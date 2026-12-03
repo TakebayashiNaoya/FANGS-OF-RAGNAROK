@@ -17,6 +17,7 @@
   <ItemGroup>
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
+    <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Input\SdlGamepadReader.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
@@ -45,8 +46,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
+    <ClInclude Include="Input\Action.h" />
+    <ClInclude Include="Input\ActionSet.h" />
+    <ClInclude Include="Input\ActionState.h" />
     <ClInclude Include="Input\DeadZone.h" />
     <ClInclude Include="Input\GamepadState.h" />
+    <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Input\SdlGamepadReader.h" />
     <ClInclude Include="Core\Log.h" />
     <ClInclude Include="Core\Math\Math.h" />
