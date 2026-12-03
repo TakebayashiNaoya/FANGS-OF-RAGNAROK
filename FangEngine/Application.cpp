@@ -94,6 +94,9 @@ namespace fangEngine
 		// DebugOverlayを作る
 		if (m_debugOverlay.Initialize(window, m_renderContext) == false) return false;
 
+		// InputManagerを作る
+		if (m_inputManager.Initialize() == false) return false;
+
 		return true;
 	}
 
@@ -126,6 +129,9 @@ namespace fangEngine
 			}
 			previousFrameTime = currentFrameTime;
 			core::GameTime::GetInstance().SetDeltaTime(deltaTime);
+
+			// 入力の更新。フレームの中で値が変わらないよう、ゲームオブジェクトより先に1回だけ読む
+			m_inputManager.Update();
 
 			// ゲームオブジェクトの更新
 			m_gameObjectManager.StartPendingObjects();
