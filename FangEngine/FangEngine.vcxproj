@@ -16,6 +16,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Application.cpp" />
+    <ClCompile Include="Resource\ResourceManager.cpp" />
+    <ClCompile Include="..\Game\Character\Wolf.cpp" />
+    <ClCompile Include="Render\ModelRender.cpp" />
+    <ClCompile Include="Render\RenderScene.cpp" />
+    <ClCompile Include="..\Game\Character\Character.cpp" />
+    <ClCompile Include="..\Game\Character\PlayerController.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Input\SdlGamepadReader.cpp" />
@@ -46,6 +52,16 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
+    <ClInclude Include="Resource\ResourceManager.h" />
+    <ClInclude Include="..\Game\Character\Wolf.h" />
+    <ClInclude Include="Render\CameraData.h" />
+    <ClInclude Include="Render\ModelRender.h" />
+    <ClInclude Include="Render\RenderScene.h" />
+    <ClInclude Include="Render\RenderView.h" />
+    <ClInclude Include="..\Game\Character\Character.h" />
+    <ClInclude Include="..\Game\Character\CharacterCommand.h" />
+    <ClInclude Include="..\Game\Character\ICharacterController.h" />
+    <ClInclude Include="..\Game\Character\PlayerController.h" />
     <ClInclude Include="Input\Action.h" />
     <ClInclude Include="Input\ActionSet.h" />
     <ClInclude Include="Input\ActionState.h" />
@@ -145,7 +161,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..;$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;FANG_DEBUG_OR_PROFILE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -165,7 +181,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..;$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
@@ -188,7 +204,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..;$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>

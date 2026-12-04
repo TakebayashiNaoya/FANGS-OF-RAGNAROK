@@ -9,7 +9,7 @@
 #include "PipelineState.h"
 #include "ConstantBuffer.h"
 #include "Core/Math/Matrix.h"
-#include "Model.h"
+#include "RenderScene.h"
 #include "SceneLight.h"
 
 
@@ -30,12 +30,11 @@ namespace fangEngine::render
 		bool Initialize(ID3D12Device* device);
 
 		/**
-		 * @brief モデルを描く
+		 * @brief RenderSceneに登録されたモデルを全部描く
 		 * @param commandList 描画の命令を積むコマンドリスト
 		 * @param shaderResourceViewDescriptorHeap モデルのテクスチャのSRVを持つディスクリプタヒープ
 		 * @param frameIndex 書き込む定数バッファを決めるフレームの番号
-		 * @param model 描画するモデル
-		 * @param world モデルの置き方を決めるワールド行列
+		 * @param renderScene 描く物の一覧
 		 * @param viewProjection カメラの見え方を決めるビュー行列とプロジェクション行列の積
 		 * @param sceneLight シーンの光
 		 */
@@ -43,8 +42,7 @@ namespace fangEngine::render
 			ID3D12GraphicsCommandList* commandList,
 			ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
 			UINT frameIndex,
-			const Model& model,
-			const core::Matrix& world,
+			const RenderScene& renderScene,
 			const core::Matrix& viewProjection,
 			const SceneLight& sceneLight
 		);
@@ -56,7 +54,7 @@ namespace fangEngine::render
 		RootSignature  m_rootSignature;            // シェーダーに渡す値の場所を決めるルートシグネチャ
 		PipelineState  m_pipelineState;            // シェーダーやルートシグネチャなどをまとめたパイプラインステート
 		PipelineState  m_doubleSidedPipelineState; // MASKのメッシュ（毛など）を描くパイプラインステート
-		ConstantBuffer m_constantBuffer;           // 毎フレームの行列をGPUへ渡す定数バッファ
+		ConstantBuffer m_constantBuffer;           // 毎フレームの物ごとの行列をGPUへ渡す定数バッファ。RenderSceneの枠と同じ数だけ並べる
 		ConstantBuffer m_lightConstantBuffer;      // 毎フレームの光の情報をGPUへ渡す定数バッファ
 	};
 } // namespace fangEngine::render

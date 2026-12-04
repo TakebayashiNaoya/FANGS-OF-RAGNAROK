@@ -4,9 +4,13 @@
  */
 #include "Application.h"
 #include <chrono>
+#include <memory>
 #include "Core/Log.h"
-#include "Core/Math/Math.h"
 #include "Core/GameTime.h"
+#include "Render/RenderScene.h"
+#include "Resource/ResourceManager.h"
+#include "Game/Character/PlayerController.h"
+#include "Game/Character/Wolf.h"
 
 
 namespace fangEngine
@@ -19,9 +23,6 @@ namespace fangEngine
 		constexpr int            WINDOW_HEIGHT       = 600;
 
 		constexpr float MAX_DELTA_TIME = 1.0f / 30.0f;
-
-		constexpr float          MODEL_ROTATION_SPEED = core::DegreesToRadians(90.0f);
-		constexpr const wchar_t* WOLF_MODEL_PATH = L"Assets/Models/Wolf/Wolf.fmodel";  // 作業フォルダから見た狼のモデルのパス
 
 		/**
 		 * @brief WM_DESTROYの場合はループを抜ける指示を出し、それ以外の場合はWindowsの既定の処理に任せる
@@ -49,6 +50,9 @@ namespace fangEngine
 		// DebugOverlayが捨てるものをGPUが読み終えるのを待つ
 		m_renderContext.WaitForGpu();
 
+		// モデルのGPUの物を、RenderContextより先に捨てる
+		resource::ResourceManager::GetInstance().Finalize();
+
 		// メモリを解放する
 		m_memory.FreeMemory(m_firstBlock);
 		m_memory.FreeMemory(m_secondBlock);
@@ -68,23 +72,14 @@ namespace fangEngine
 		// RenderContextを作る
 		if (m_renderContext.Initialize(window) == false) return false;
 
-		// Modelを作る
-		render::ModelData wolfModelData{};
-		if (render::LoadModel(WOLF_MODEL_PATH, wolfModelData) == false) return false;
-
-		// モデルを作り、テクスチャのコピーを1回でGPUに流す
-		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
-		if (m_renderContext.BeginUpload() == false)                          return false;
-		if (m_wolfModel.Initialize(m_renderContext, wolfModelData) == false) return false;
-		if (m_renderContext.EndUpload() == false)                            return false;
+		// ResourceManagerにRenderContextを渡す
+		resource::ResourceManager::GetInstance().Initialize(m_renderContext);
 
 		// ModelPassを作る
 		if (m_modelPass.Initialize(m_renderContext.GetDevice()) == false) return false;
 
-		// カメラの行列を作る
-		const core::Matrix view       = core::Matrix::LookAt({ 0.0f, 1.5f, -3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f });
-		const core::Matrix projection = core::Matrix::Perspective(core::DegreesToRadians(60.0f), static_cast<float>(WINDOW_WIDTH) / WINDOW_HEIGHT, 0.1f, 100.0f);
-		m_viewProjection = view * projection;
+		// 画面の縦横比をカメラに伝える
+		m_mainView.SetAspectRatio(static_cast<float>(WINDOW_WIDTH) / WINDOW_HEIGHT);
 
 		// シーンの光を作る
 		m_sceneLight.directionLight.direction = core::Normalize(core::Vector3(0.0f, -1.0f, 0.0f));
@@ -96,6 +91,11 @@ namespace fangEngine
 
 		// InputManagerを作る
 		if (m_inputManager.Initialize() == false) return false;
+
+		// プレイヤーの狼を作る
+		m_gameObjectManager.CreateObject<game::Wolf>(
+			std::make_unique<game::PlayerController>(m_inputManager.GetActions(), m_mainView)
+		);
 
 		return true;
 	}
@@ -146,9 +146,6 @@ namespace fangEngine
 			// 破棄予約したオブジェクトが描画されないように、描画前に破棄する
 			m_gameObjectManager.DestroyRequestedObjects();
 
-			// モデルの回転角度を更新する
-			m_modelAngle = core::WrapAngle(m_modelAngle + MODEL_ROTATION_SPEED * deltaTime);
-
 			// 描画の開始
 			if (m_renderContext.BeginFrame() == false) return false;
 			// モデルの描画
@@ -156,9 +153,8 @@ namespace fangEngine
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetShaderResourceViewDescriptorHeap(),
 				m_renderContext.GetBackBufferIndex(),
-				m_wolfModel,
-				core::Matrix::RotationY(m_modelAngle),
-				m_viewProjection,
+				render::RenderScene::GetInstance(),
+				m_mainView.GetViewProjection(),
 				m_sceneLight
 			);
 			// デバッグ情報の描画
