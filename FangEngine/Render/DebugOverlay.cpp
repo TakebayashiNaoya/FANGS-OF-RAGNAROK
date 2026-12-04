@@ -109,6 +109,11 @@ namespace fangEngine::render
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();
 
+		// ImGuiを触るときだけカーソルを出す
+		if (ImGui::IsKeyPressed(ImGuiKey_F1, false)) {
+			m_isUsingMouse = !m_isUsingMouse;
+		}
+
 		// メニューバーの中身を組み立てる
 		const float framesPerSecond       = ImGui::GetIO().Framerate;
 		const float frameTimeMilliseconds = MILLISECONDS_PER_SECOND / framesPerSecond;

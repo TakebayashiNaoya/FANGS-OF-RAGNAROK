@@ -1,6 +1,6 @@
 ﻿/**
  * @file InputManager.cpp
- * @brief パッドとキーボードを読み、アクションに直すクラスの実装
+ * @brief パッドとキーボードとマウスを読み、アクションに直すクラスの実装
  */
 #include "InputManager.h"
 #include <array>
@@ -23,6 +23,7 @@ namespace fangEngine::input
 			enVector2Source_RightStick,
 			enVector2Source_WasdKeys,
 			enVector2Source_ArrowKeys,
+			enVector2Source_MouseDelta,
 		};
 
 		/**
@@ -46,6 +47,12 @@ namespace fangEngine::input
 			EnKeyboardKey key;
 		};
 
+		struct MouseButtonBinding
+		{
+			Action        action;
+			EnMouseButton button;
+		};
+
 		struct Vector2Binding
 		{
 			Action          action;
@@ -54,7 +61,8 @@ namespace fangEngine::input
 			EnVector2Mode   mode;
 		};
 
-		constexpr float LOOK_RATE = core::DegreesToRadians(150.0f); // ラジアン毎秒
+		constexpr float LOOK_RATE         = core::DegreesToRadians(150.0f); // ラジアン毎秒
+		constexpr float MOUSE_SENSITIVITY = 0.0025f;                        // マウスの1カウントで回すラジアン
 
 		// 割り当ての表。
 		// 1行をactions.jsonのbindingsの1要素と同じ形にしてあるため、JSONに替えるときはこの表だけを置き換える。
@@ -69,11 +77,16 @@ namespace fangEngine::input
 			{ Action::LockOn, enKeyboardKey_Q },
 		};
 
+		constexpr MouseButtonBinding MOUSE_BUTTON_BINDINGS[] = {
+			{ Action::Attack, enMouseButton_Left },
+		};
+
 		constexpr Vector2Binding VECTOR2_BINDINGS[] = {
 			{ Action::Move, enVector2Source_LeftStick,  1.0f,      enVector2Mode_Value },
 			{ Action::Move, enVector2Source_WasdKeys,   1.0f,      enVector2Mode_Value },
 			{ Action::Look, enVector2Source_RightStick, LOOK_RATE, enVector2Mode_Rate },
 			{ Action::Look, enVector2Source_ArrowKeys,  LOOK_RATE, enVector2Mode_Rate },
+			{ Action::Look, enVector2Source_MouseDelta, MOUSE_SENSITIVITY, enVector2Mode_Value },
 		};
 
 		/**
@@ -101,6 +114,8 @@ namespace fangEngine::input
 				return ReadKeyVector2(keyboardMouseState, enKeyboardKey_W, enKeyboardKey_S, enKeyboardKey_A, enKeyboardKey_D);
 			case enVector2Source_ArrowKeys:
 				return ReadKeyVector2(keyboardMouseState, enKeyboardKey_Up, enKeyboardKey_Down, enKeyboardKey_Left, enKeyboardKey_Right);
+			case enVector2Source_MouseDelta:
+				return keyboardMouseState.mouseDelta;
 			}
 			return core::Vector2::ZERO;
 		}
@@ -109,7 +124,7 @@ namespace fangEngine::input
 
 	bool InputManager::Initialize(HWND window)
 	{
-		m_keyboardMouseReader.Initialize(window);
+		if (m_keyboardMouseReader.Initialize(window) == false) return false;
 		return m_gamepadReader.Initialize();
 	}
 
@@ -132,6 +147,10 @@ namespace fangEngine::input
 		for (const KeyBinding& binding : KEY_BINDINGS) {
 			const size_t actionIndex = static_cast<size_t>(binding.action);
 			isDown[actionIndex] = isDown[actionIndex] || keyboardMouseState.keys[binding.key];
+		}
+		for (const MouseButtonBinding& binding : MOUSE_BUTTON_BINDINGS) {
+			const size_t actionIndex = static_cast<size_t>(binding.action);
+			isDown[actionIndex] = isDown[actionIndex] || keyboardMouseState.mouseButtons[binding.button];
 		}
 
 		// 2軸は、同じ単位にそろえてから、長さが大きいほうを採る

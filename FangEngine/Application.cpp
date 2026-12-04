@@ -106,6 +106,7 @@ namespace fangEngine
 					running = false;
 					break;
 				}
+				m_inputManager.HandleMessage(message);
 				TranslateMessage(&message);
 				DispatchMessageW(&message);
 			}
@@ -123,6 +124,7 @@ namespace fangEngine
 			core::GameTime::GetInstance().SetDeltaTime(deltaTime);
 
 			// 入力の更新。フレームの中で値が変わらないよう、ゲームオブジェクトより先に1回だけ読む
+			m_inputManager.SetRelativeMouseMode(m_debugOverlay.IsUsingMouse() == false);
 			m_inputManager.Update();
 
 			// ゲームオブジェクトの更新
