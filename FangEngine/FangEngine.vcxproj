@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -22,6 +22,7 @@
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Input\SdlGamepadReader.cpp" />
+    <ClCompile Include="Input\Win32KeyboardMouseReader.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
@@ -59,7 +60,9 @@
     <ClInclude Include="Input\DeadZone.h" />
     <ClInclude Include="Input\GamepadState.h" />
     <ClInclude Include="Input\InputManager.h" />
+    <ClInclude Include="Input\KeyboardMouseState.h" />
     <ClInclude Include="Input\SdlGamepadReader.h" />
+    <ClInclude Include="Input\Win32KeyboardMouseReader.h" />
     <ClInclude Include="Core\Log.h" />
     <ClInclude Include="Core\Math\Math.h" />
     <ClInclude Include="Core\Math\Matrix.h" />

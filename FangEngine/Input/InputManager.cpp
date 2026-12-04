@@ -1,69 +1,146 @@
 ﻿/**
  * @file InputManager.cpp
- * @brief パッドを読み、アクションに直すクラスの実装
+ * @brief パッドとキーボードを読み、アクションに直すクラスの実装
  */
 #include "InputManager.h"
 #include <array>
+#include "Core/GameTime.h"
+#include "Core/Math/Math.h"
 #include "Input/GamepadState.h"
+#include "Input/KeyboardMouseState.h"
 
 
 namespace fangEngine::input
 {
 	namespace
 	{
-		struct ButtonBinding
+		/**
+		 * @brief 2軸の値をどこから取るか
+		 */
+		enum EnVector2Source
+		{
+			enVector2Source_LeftStick,
+			enVector2Source_RightStick,
+			enVector2Source_WasdKeys,
+			enVector2Source_ArrowKeys,
+		};
+
+		/**
+		 * @brief 2軸の値をどう扱うか
+		 */
+		enum EnVector2Mode
+		{
+			enVector2Mode_Value, // 値×scale
+			enVector2Mode_Rate,  // 値を速さとみなし、値×scale×deltaTimeでこのフレームの量にする
+		};
+
+		struct GamepadButtonBinding
 		{
 			Action          action;
 			EnGamepadButton button;
 		};
 
-		struct StickBinding
+		struct KeyBinding
 		{
-			Action         action;
-			EnGamepadStick stick;
+			Action        action;
+			EnKeyboardKey key;
 		};
 
+		struct Vector2Binding
+		{
+			Action          action;
+			EnVector2Source source;
+			float           scale;
+			EnVector2Mode   mode;
+		};
+
+		constexpr float LOOK_RATE = core::DegreesToRadians(150.0f); // ラジアン毎秒
+
 		// 割り当ての表。
-		// 1行をactions.jsonのbindingsの1要素と同じ形にしてあるため、JSONに替えるときはこの2つの表だけを置き換える。
-		constexpr ButtonBinding BUTTON_BINDINGS[] = {
+		// 1行をactions.jsonのbindingsの1要素と同じ形にしてあるため、JSONに替えるときはこの表だけを置き換える。
+		constexpr GamepadButtonBinding GAMEPAD_BUTTON_BINDINGS[] = {
 			{ Action::Attack, enGamepadButton_RightShoulder },
 			{ Action::Roll,   enGamepadButton_East },
 			{ Action::LockOn, enGamepadButton_RightStickPress },
 		};
 
-		constexpr StickBinding STICK_BINDINGS[] = {
-			{ Action::Move, enGamepadStick_Left },
-			{ Action::Look, enGamepadStick_Right },
+		constexpr KeyBinding KEY_BINDINGS[] = {
+			{ Action::Roll,   enKeyboardKey_Space },
+			{ Action::LockOn, enKeyboardKey_Q },
 		};
+
+		constexpr Vector2Binding VECTOR2_BINDINGS[] = {
+			{ Action::Move, enVector2Source_LeftStick,  1.0f,      enVector2Mode_Value },
+			{ Action::Move, enVector2Source_WasdKeys,   1.0f,      enVector2Mode_Value },
+			{ Action::Look, enVector2Source_RightStick, LOOK_RATE, enVector2Mode_Rate },
+			{ Action::Look, enVector2Source_ArrowKeys,  LOOK_RATE, enVector2Mode_Rate },
+		};
+
+		/**
+		 * @brief 上下左右の4つのキーを、右と上が+の2軸にする
+		 * @details 逆向きを同時に押したら打ち消し、斜めは長さを1にする。
+		 */
+		core::Vector2 ReadKeyVector2(const KeyboardMouseState& state, EnKeyboardKey up, EnKeyboardKey down, EnKeyboardKey left, EnKeyboardKey right)
+		{
+			const core::Vector2 vector2{
+				static_cast<float>(state.keys[right]) - static_cast<float>(state.keys[left]),
+				static_cast<float>(state.keys[up]) - static_cast<float>(state.keys[down]),
+			};
+			return core::Normalize(vector2);
+		}
+
+		core::Vector2 ReadVector2Source(EnVector2Source source, const GamepadState& gamepadState, const KeyboardMouseState& keyboardMouseState)
+		{
+			switch (source)
+			{
+			case enVector2Source_LeftStick:
+				return gamepadState.sticks[enGamepadStick_Left];
+			case enVector2Source_RightStick:
+				return gamepadState.sticks[enGamepadStick_Right];
+			case enVector2Source_WasdKeys:
+				return ReadKeyVector2(keyboardMouseState, enKeyboardKey_W, enKeyboardKey_S, enKeyboardKey_A, enKeyboardKey_D);
+			case enVector2Source_ArrowKeys:
+				return ReadKeyVector2(keyboardMouseState, enKeyboardKey_Up, enKeyboardKey_Down, enKeyboardKey_Left, enKeyboardKey_Right);
+			}
+			return core::Vector2::ZERO;
+		}
 	}
 
 
-	bool InputManager::Initialize()
+	bool InputManager::Initialize(HWND window)
 	{
+		m_keyboardMouseReader.Initialize(window);
 		return m_gamepadReader.Initialize();
 	}
 
 
 	void InputManager::Update()
 	{
-		const GamepadState gamepadState = m_gamepadReader.Read();
+		const GamepadState       gamepadState       = m_gamepadReader.Read();
+		const KeyboardMouseState keyboardMouseState = m_keyboardMouseReader.Read();
+		const float              deltaTime          = core::GameTime::GetInstance().GetDeltaTime();
 
 		// 1つのアクションに割り当てが2つ以上あっても、ActionStateの更新を1回にするため、先にまとめる
 		std::array<bool, ACTION_NUM>          isDown{};
 		std::array<core::Vector2, ACTION_NUM> vector2{};
 
 		// ボタンは、どれか1つでも押されていれば押している
-		for (const ButtonBinding& binding : BUTTON_BINDINGS) {
+		for (const GamepadButtonBinding& binding : GAMEPAD_BUTTON_BINDINGS) {
 			const size_t actionIndex = static_cast<size_t>(binding.action);
 			isDown[actionIndex] = isDown[actionIndex] || gamepadState.buttons[binding.button];
 		}
+		for (const KeyBinding& binding : KEY_BINDINGS) {
+			const size_t actionIndex = static_cast<size_t>(binding.action);
+			isDown[actionIndex] = isDown[actionIndex] || keyboardMouseState.keys[binding.key];
+		}
 
-		// 2軸は、長さが大きいほうを採る
-		for (const StickBinding& binding : STICK_BINDINGS) {
-			const size_t         actionIndex = static_cast<size_t>(binding.action);
-			const core::Vector2& stick       = gamepadState.sticks[binding.stick];
-			if (core::LengthSquared(stick) > core::LengthSquared(vector2[actionIndex])) {
-				vector2[actionIndex] = stick;
+		// 2軸は、同じ単位にそろえてから、長さが大きいほうを採る
+		for (const Vector2Binding& binding : VECTOR2_BINDINGS) {
+			const size_t        actionIndex = static_cast<size_t>(binding.action);
+			const float         scale       = binding.mode == enVector2Mode_Rate ? binding.scale * deltaTime : binding.scale;
+			const core::Vector2 value       = ReadVector2Source(binding.source, gamepadState, keyboardMouseState) * scale;
+			if (core::LengthSquared(value) > core::LengthSquared(vector2[actionIndex])) {
+				vector2[actionIndex] = value;
 			}
 		}
 

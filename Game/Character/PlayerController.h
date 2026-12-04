@@ -1,6 +1,6 @@
 ﻿/**
  * @file PlayerController.h
- * @brief パッドの入力でキャラクターを操作する役
+ * @brief プレイヤーの入力でキャラクターを操作する役
  */
 #pragma once
 #include "ICharacterController.h"
@@ -19,8 +19,8 @@ namespace fangEngine::render
 namespace game
 {
 	/**
-	 * @brief パッドの入力でキャラクターを操作する役
-	 * @details スティックの値を、カメラから見た向きに直してCharacterCommandに書く。
+	 * @brief プレイヤーの入力でキャラクターを操作する役
+	 * @details Moveの値を、カメラから見た向きに直してCharacterCommandに書く。
 	 */
 	class PlayerController : public ICharacterController
 	{

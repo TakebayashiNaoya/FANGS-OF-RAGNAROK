@@ -1,17 +1,19 @@
 ﻿/**
  * @file InputManager.h
- * @brief パッドを読み、アクションに直すクラス
+ * @brief パッドとキーボードを読み、アクションに直すクラス
  */
 #pragma once
 #include "Core/Noncopyable.h"
+#include <Windows.h>
 #include "Input/SdlGamepadReader.h"
+#include "Input/Win32KeyboardMouseReader.h"
 #include "Input/ActionSet.h"
 
 
 namespace fangEngine::input
 {
 	/**
-	 * @brief パッドを読み、アクションに直すクラス
+	 * @brief パッドとキーボードを読み、アクションに直すクラス
 	 * @details SDLの初期化と開いたパッドを持ち、壊す順があるため、シングルトンにせずApplicationが持つ。
 	 * ゲームオブジェクトにはGetActionsの参照を渡す。
 	 */
@@ -19,13 +21,14 @@ namespace fangEngine::input
 	{
 	public:
 		/**
-		 * @brief パッドの読み手を初期化する
+		 * @brief パッドとキーボードの読み手を初期化する
+		 * @param window キーボードの入力を受けるウィンドウ
 		 * @return 初期化できたらtrue、失敗したらfalse
 		 */
-		bool Initialize();
+		bool Initialize(HWND window);
 
 		/**
-		 * @brief パッドを読み、アクションを今のフレームの値に入れ替える
+		 * @brief パッドとキーボードを読み、アクションを今のフレームの値に入れ替える
 		 * @details フレームの中で値が変わらないよう、ゲームオブジェクトの更新より前に1回だけ呼ぶ。
 		 */
 		void Update();
@@ -34,7 +37,8 @@ namespace fangEngine::input
 
 
 	private:
-		SdlGamepadReader m_gamepadReader;
-		ActionSet        m_actions;
+		SdlGamepadReader         m_gamepadReader;
+		Win32KeyboardMouseReader m_keyboardMouseReader;
+		ActionSet                m_actions;
 	};
 } // namespace fangEngine::input

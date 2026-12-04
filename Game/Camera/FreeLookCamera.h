@@ -1,6 +1,6 @@
 ﻿/**
  * @file FreeLookCamera.h
- * @brief 右スティックで回し、キャラクターを追うカメラ
+ * @brief 視点の入力で回し、キャラクターを追うカメラ
  */
 #pragma once
 #include "Core/Math/Vector.h"
@@ -23,7 +23,7 @@ namespace game
 
 
 	/**
-	 * @brief 右スティックで回し、キャラクターを追うカメラ
+	 * @brief 視点の入力で回し、キャラクターを追うカメラ
 	 * @details 結果はRenderViewに書くだけで、移動の向きを決める側はRenderViewを読む。
 	 */
 	class FreeLookCamera : public fangEngine::gameObject::IGameObject

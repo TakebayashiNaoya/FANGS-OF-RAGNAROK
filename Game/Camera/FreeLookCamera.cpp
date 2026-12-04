@@ -1,6 +1,6 @@
 ﻿/**
  * @file FreeLookCamera.cpp
- * @brief 右スティックで回し、キャラクターを追うカメラの実装
+ * @brief 視点の入力で回し、キャラクターを追うカメラの実装
  */
 #include "FreeLookCamera.h"
 #include "Character/Character.h"
@@ -20,7 +20,6 @@ namespace game
 	{
 		constexpr float DISTANCE           = 3.5f;                           // メートル
 		constexpr float FOCUS_HEIGHT       = 1.0f;                           // 足元から注視点までのメートル
-		constexpr float LOOK_SPEED         = core::DegreesToRadians(150.0f); // ラジアン毎秒
 		constexpr float FOLLOW_SMOOTH_TIME = 0.1f;                           // 秒
 		constexpr float INITIAL_PITCH      = core::DegreesToRadians(20.0f);
 		constexpr float MIN_PITCH          = core::DegreesToRadians(-15.0f);
@@ -49,10 +48,10 @@ namespace game
 	{
 		const float deltaTime = core::GameTime::GetInstance().GetDeltaTime();
 
-		// スティックの右で視線を右へ、上で視線を上へ回す
+		// Lookの右で視線を右へ、上で視線を上へ回す
 		const core::Vector2 look = m_actions.Get(input::Action::Look).GetVector2();
-		m_yaw   = core::WrapAngle(m_yaw + look.x * LOOK_SPEED * deltaTime);
-		m_pitch = core::Clamp(m_pitch - look.y * LOOK_SPEED * deltaTime, MIN_PITCH, MAX_PITCH);
+		m_yaw   = core::WrapAngle(m_yaw + look.x);
+		m_pitch = core::Clamp(m_pitch - look.y, MIN_PITCH, MAX_PITCH);
 
 		m_focus = core::SmoothDamp(m_focus, GetFocusTarget(), m_focusVelocity, FOLLOW_SMOOTH_TIME, deltaTime);
 		WriteCamera();

@@ -14,7 +14,7 @@ namespace game
 
 	/**
 	 * @brief キャラクターを操作する役のインターフェース
-	 * @details プレイヤーはパッドを読み、敵はAIで決める。どちらもCharacterCommandを書くだけにする。
+	 * @details プレイヤーは入力を読み、敵はAIで決める。どちらもCharacterCommandを書くだけにする。
 	 */
 	class ICharacterController
 	{

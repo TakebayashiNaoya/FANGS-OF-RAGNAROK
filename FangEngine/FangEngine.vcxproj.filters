@@ -16,6 +16,9 @@
     <ClCompile Include="Input\SdlGamepadReader.cpp">
       <Filter>Input</Filter>
     </ClCompile>
+    <ClCompile Include="Input\Win32KeyboardMouseReader.cpp">
+      <Filter>Input</Filter>
+    </ClCompile>
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
@@ -159,7 +162,13 @@
     <ClInclude Include="Input\InputManager.h">
       <Filter>Input</Filter>
     </ClInclude>
+    <ClInclude Include="Input\KeyboardMouseState.h">
+      <Filter>Input</Filter>
+    </ClInclude>
     <ClInclude Include="Input\SdlGamepadReader.h">
+      <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\Win32KeyboardMouseReader.h">
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="Core\Math\Math.h">
