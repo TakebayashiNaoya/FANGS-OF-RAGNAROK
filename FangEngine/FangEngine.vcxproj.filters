@@ -25,7 +25,9 @@
     <ClCompile Include="Input\SdlGamepadReader.cpp">
       <Filter>Input</Filter>
     </ClCompile>
-    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="..\Game\Main.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>

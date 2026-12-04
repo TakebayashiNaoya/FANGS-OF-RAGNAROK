@@ -7,6 +7,7 @@
 #include "Render/RenderContext.h"
 #include "Render/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
+#include "Input/ActionSet.h"
 #include "Input/InputManager.h"
 #include "Core/Memory/Memory.h"
 #include "Render/ModelPass.h"
@@ -37,6 +38,10 @@ namespace fangEngine
 		 * @return 閉じられて抜けた場合はtrue、描画に失敗した場合はfalse
 		 */
 		bool Run();
+
+		gameObject::GameObjectManager& GetGameObjectManager() { return m_gameObjectManager; }
+		const input::ActionSet& GetActions() const { return m_inputManager.GetActions(); }
+		render::RenderView& GetMainView() { return m_mainView; }
 
 
 	private:

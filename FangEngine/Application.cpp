@@ -4,13 +4,10 @@
  */
 #include "Application.h"
 #include <chrono>
-#include <memory>
 #include "Core/Log.h"
 #include "Core/GameTime.h"
 #include "Render/RenderScene.h"
 #include "Resource/ResourceManager.h"
-#include "Game/Character/PlayerController.h"
-#include "Game/Character/Wolf.h"
 
 
 namespace fangEngine
@@ -91,11 +88,6 @@ namespace fangEngine
 
 		// InputManagerを作る
 		if (m_inputManager.Initialize() == false) return false;
-
-		// プレイヤーの狼を作る
-		m_gameObjectManager.CreateObject<game::Wolf>(
-			std::make_unique<game::PlayerController>(m_inputManager.GetActions(), m_mainView)
-		);
 
 		return true;
 	}

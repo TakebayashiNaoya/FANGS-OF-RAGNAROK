@@ -27,7 +27,7 @@
     <ClCompile Include="Input\SdlGamepadReader.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
-    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="..\Game\Main.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
     <ClCompile Include="Render\CpuProfiler.cpp" />
     <ClCompile Include="Render\DebugOverlay.cpp" />
