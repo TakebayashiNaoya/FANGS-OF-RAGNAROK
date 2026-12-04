@@ -4,29 +4,17 @@
     <ClCompile Include="Resource\ResourceManager.cpp">
       <Filter>Resource</Filter>
     </ClCompile>
-    <ClCompile Include="..\Game\Character\Wolf.cpp">
-      <Filter>Game\Character</Filter>
-    </ClCompile>
     <ClCompile Include="Render\ModelRender.cpp">
       <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\RenderScene.cpp">
       <Filter>Render</Filter>
     </ClCompile>
-    <ClCompile Include="..\Game\Character\Character.cpp">
-      <Filter>Game\Character</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Game\Character\PlayerController.cpp">
-      <Filter>Game\Character</Filter>
-    </ClCompile>
     <ClCompile Include="Input\InputManager.cpp">
       <Filter>Input</Filter>
     </ClCompile>
     <ClCompile Include="Input\SdlGamepadReader.cpp">
       <Filter>Input</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Game\Main.cpp">
-      <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
@@ -112,12 +100,6 @@
     <Filter Include="Core\Memory">
       <UniqueIdentifier>{1e129c8a-1865-46e8-b550-22b904951da2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game">
-      <UniqueIdentifier>{b4ffc3e9-58cb-4ecf-8367-b827d36f79b2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Game\Character">
-      <UniqueIdentifier>{ce637b5f-1c29-4622-8de6-6fe90e3d4449}</UniqueIdentifier>
-    </Filter>
     <Filter Include="GameObject">
       <UniqueIdentifier>{0bf3483d-50d2-4ea7-8a18-647d3a3adbda}</UniqueIdentifier>
     </Filter>
@@ -147,9 +129,6 @@
     <ClInclude Include="Resource\ResourceManager.h">
       <Filter>Resource</Filter>
     </ClInclude>
-    <ClInclude Include="..\Game\Character\Wolf.h">
-      <Filter>Game\Character</Filter>
-    </ClInclude>
     <ClInclude Include="Render\CameraData.h">
       <Filter>Render</Filter>
     </ClInclude>
@@ -161,18 +140,6 @@
     </ClInclude>
     <ClInclude Include="Render\RenderView.h">
       <Filter>Render</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Game\Character\Character.h">
-      <Filter>Game\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Game\Character\CharacterCommand.h">
-      <Filter>Game\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Game\Character\ICharacterController.h">
-      <Filter>Game\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Game\Character\PlayerController.h">
-      <Filter>Game\Character</Filter>
     </ClInclude>
     <ClInclude Include="Input\Action.h">
       <Filter>Input</Filter>
