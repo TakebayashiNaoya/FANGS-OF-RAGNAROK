@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <ClCompile Include="Camera\FreeLookCamera.cpp">
+      <Filter>Camera</Filter>
+    </ClCompile>
     <ClCompile Include="Character\Character.cpp">
       <Filter>Character</Filter>
     </ClCompile>
@@ -13,6 +16,9 @@
     <ClCompile Include="Main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Camera\FreeLookCamera.h">
+      <Filter>Camera</Filter>
+    </ClInclude>
     <ClInclude Include="Character\Character.h">
       <Filter>Character</Filter>
     </ClInclude>
@@ -30,6 +36,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="Camera">
+      <UniqueIdentifier>{4d6f1c2a-8b3e-4f7a-9c5d-2e1b0a9f8c37}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Character">
       <UniqueIdentifier>{b871ea62-29f0-4944-a370-b41e31dfbf5b}</UniqueIdentifier>
     </Filter>

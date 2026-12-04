@@ -15,12 +15,14 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Camera\FreeLookCamera.cpp" />
     <ClCompile Include="Character\Character.cpp" />
     <ClCompile Include="Character\PlayerController.cpp" />
     <ClCompile Include="Character\Wolf.cpp" />
     <ClCompile Include="Main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Camera\FreeLookCamera.h" />
     <ClInclude Include="Character\Character.h" />
     <ClInclude Include="Character\CharacterCommand.h" />
     <ClInclude Include="Character\ICharacterController.h" />
