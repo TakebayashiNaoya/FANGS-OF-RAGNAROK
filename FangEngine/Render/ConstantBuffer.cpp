@@ -3,13 +3,14 @@
  * @brief 定数バッファを管理するクラスの実装
  */
 #include "ConstantBuffer.h"
+#include <cstdint>
 #include <cstring>
 #include "Core/Log.h"
 
 
 namespace fangEngine::render
 {
-	bool ConstantBuffer::Initialize(ID3D12Device* device, UINT size)
+	bool ConstantBuffer::Initialize(ID3D12Device* device, UINT size, UINT elementCount)
 	{
 		// 定数バッファのサイズは256バイト単位で作られるため、呼ぶ側が頼んだサイズを256バイト単位に切り上げる
 		UINT alignedSize = (size + D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT - 1) / D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT * D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT;
@@ -20,7 +21,7 @@ namespace fangEngine::render
 
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
-		resourceDesc.Width            = alignedSize;
+		resourceDesc.Width            = static_cast<UINT64>(alignedSize) * elementCount;
 		resourceDesc.Height           = 1;
 		resourceDesc.DepthOrArraySize = 1;
 		resourceDesc.MipLevels        = 1;
@@ -48,21 +49,23 @@ namespace fangEngine::render
 		}
 
 		// Copyで写すバイト数に使うため、頼まれた大きさを覚える
-		m_size = size;
+		m_size        = size;
+		m_alignedSize = alignedSize;
 
 		return true;
 	}
 
 
-	void ConstantBuffer::Copy(UINT frameIndex, const void* data)
+	void ConstantBuffer::Copy(UINT frameIndex, const void* data, UINT elementIndex)
 	{
 		// CPU側で作ったデータを、GPU側の定数バッファに写す
-		std::memcpy(m_mappedData[frameIndex], data, m_size);
+		std::uint8_t* destination = static_cast<std::uint8_t*>(m_mappedData[frameIndex]) + static_cast<size_t>(m_alignedSize) * elementIndex;
+		std::memcpy(destination, data, m_size);
 	}
 
 
-	D3D12_GPU_VIRTUAL_ADDRESS ConstantBuffer::GetGpuVirtualAddress(UINT frameIndex) const
+	D3D12_GPU_VIRTUAL_ADDRESS ConstantBuffer::GetGpuVirtualAddress(UINT frameIndex, UINT elementIndex) const
 	{
-		return m_resources[frameIndex]->GetGPUVirtualAddress();
+		return m_resources[frameIndex]->GetGPUVirtualAddress() + static_cast<D3D12_GPU_VIRTUAL_ADDRESS>(m_alignedSize) * elementIndex;
 	}
 } // namespace fangEngine::render

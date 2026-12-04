@@ -208,6 +208,39 @@ namespace fangEngine::core
 	constexpr Vector3 Lerp(const Vector3& start, const Vector3& end, float rate) { return start + (end - start) * rate; }
 
 	/**
+	 * @brief 速さを持ったまま、目標へ滑らかに近づける
+	 * @details floatのSmoothDampと同じ計算を3軸まとめて行う。
+	 * 軸ごとに呼ぶと通り越しの判定が軸ごとに分かれ、斜めに追うときに道筋が曲がる。
+	 * @param current 今の位置
+	 * @param target 目標の位置
+	 * @param velocity 今の速さ(呼ぶ側が持ち続け、この関数が書き換える)
+	 * @param smoothTime 目標に届くまでのおおよその秒数
+	 * @param deltaTime 前のフレームからの秒数
+	 * @return 近づけた位置
+	 */
+	inline Vector3 SmoothDamp(const Vector3& current, const Vector3& target, Vector3& velocity, float smoothTime, float deltaTime)
+	{
+		// 0で割らないため
+		if (smoothTime < 1.0e-4f) smoothTime = 1.0e-4f;
+
+		// ばねの減衰をexpの近似で解く
+		const float   omega   = 2.0f / smoothTime;
+		const float   x       = omega * deltaTime;
+		const float   decay   = 1.0f / (1.0f + x + 0.48f * x * x + 0.235f * x * x * x);
+		const Vector3 change  = current - target;
+		const Vector3 impulse = (velocity + change * omega) * deltaTime;
+		velocity              = (velocity - impulse * omega) * decay;
+		Vector3 result        = target + (change + impulse) * decay;
+
+		// 目標を通り越したら、目標で止める
+		if (Dot(target - current, result - target) > 0.0f) {
+			result   = target;
+			velocity = Vector3::ZERO;
+		}
+		return result;
+	}
+
+	/**
 	 * @brief 長さが上限を超えないように縮める
 	 * @details 斜めに倒したスティックの長さを1に収めるときに使う。
 	 * @param vector 縮めるベクトル

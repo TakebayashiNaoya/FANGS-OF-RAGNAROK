@@ -5,6 +5,7 @@
 #include "ModelPass.h"
 #include <cstddef>
 #include <cstdint>
+#include "Model.h"
 #include "RenderContext.h"
 
 
@@ -141,7 +142,7 @@ namespace fangEngine::render
 		if (m_vertexShader.Load(L"ModelVertexShader.cso") == false)                    return false;
 		if (m_pixelShader.Load(L"ModelPixelShader.cso") == false)                      return false;
 		if (m_rootSignature.Initialize(device, rootSignatureDesc) == false)            return false;
-		if (m_constantBuffer.Initialize(device, sizeof(ObjectConstants)) == false)     return false;
+		if (m_constantBuffer.Initialize(device, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT) == false) return false;
 		if (m_lightConstantBuffer.Initialize(device, sizeof(LightConstants)) == false) return false;
 
 		// パイプラインステートを作る
@@ -177,21 +178,13 @@ namespace fangEngine::render
 		ID3D12GraphicsCommandList* commandList,
 		ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
 		UINT frameIndex,
-		const Model& model,
-		const core::Matrix& world,
+		const RenderScene& renderScene,
 		const core::Matrix& viewProjection,
 		const SceneLight& sceneLight
 	)
 	{
 		// ルートシグネチャをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
-
-		// 物ごとの行列を定数バッファ（b0）に書き込む
-		ObjectConstants objectConstants{};
-		objectConstants.worldViewProjection = world * viewProjection;
-		objectConstants.world               = world;
-		m_constantBuffer.Copy(frameIndex, &objectConstants);
-		commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex));
 
 		// シーンの光の情報を定数バッファ（b2）に書き込む
 		LightConstants lightConstants{};
@@ -207,33 +200,48 @@ namespace fangEngine::render
 		// インデックス3つにつき三角形1つを描くことを伝える
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		// メッシュごとにバッファとテクスチャをセットして描く
-		for (const Mesh& mesh : model.GetMeshes())
+		const auto& proxies = renderScene.GetProxies();
+		for (ProxyId proxyId = 0; proxyId < RenderScene::MAX_PROXY_COUNT; ++proxyId)
 		{
-			// 現状ブレンドの処理がないため、アルファブレンドのメッシュは描かない
-			if (mesh.alphaMode == AlphaMode::Blend) continue;
+			const ModelProxy& proxy = proxies[proxyId];
+			if (proxy.model == nullptr) continue;
 
-			// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
-			if (mesh.alphaMode == AlphaMode::Mask) {
-				commandList->SetPipelineState(m_doubleSidedPipelineState.GetPipelineState());
+			// 物ごとの行列を、枠の番号の場所の定数バッファ（b0）に書き込む
+			// GPUが読むのはコマンドリストを実行するときのため、物ごとに別の場所に書く。
+			ObjectConstants objectConstants{};
+			objectConstants.worldViewProjection = proxy.world * viewProjection;
+			objectConstants.world               = proxy.world;
+			m_constantBuffer.Copy(frameIndex, &objectConstants, proxyId);
+			commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, proxyId));
+
+			// メッシュごとにバッファとテクスチャをセットして描く
+			for (const Mesh& mesh : proxy.model->GetMeshes())
+			{
+				// 現状ブレンドの処理がないため、アルファブレンドのメッシュは描かない
+				if (mesh.alphaMode == AlphaMode::Blend) continue;
+
+				// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
+				if (mesh.alphaMode == AlphaMode::Mask) {
+					commandList->SetPipelineState(m_doubleSidedPipelineState.GetPipelineState());
+				}
+				else {
+					commandList->SetPipelineState(m_pipelineState.GetPipelineState());
+				}
+				// 頂点バッファをセットする
+				commandList->IASetVertexBuffers(0, 1, &mesh.vertexBuffer.GetView());
+				// インデックスバッファをセットする
+				commandList->IASetIndexBuffer(&mesh.indexBuffer.GetView());
+				// b1に色の係数の4値を入れる
+				commandList->SetGraphicsRoot32BitConstants(enRootParameter_MaterialConstants, 4, mesh.baseColorFactor, 0);
+				// t0にベースカラーのテクスチャのSRVを入れる
+				commandList->SetGraphicsRootDescriptorTable(enRootParameter_BaseColorTexture, mesh.baseColorTexture->GetGpuHandle());
+				// t1にアルファのテクスチャのSRVを入れる
+				commandList->SetGraphicsRootDescriptorTable(enRootParameter_AlphaTexture, mesh.alphaTexture->GetGpuHandle());
+				// t2に法線のテクスチャのSRVを入れる
+				commandList->SetGraphicsRootDescriptorTable(enRootParameter_NormalTexture, mesh.normalTexture->GetGpuHandle());
+				// メッシュを描く
+				commandList->DrawIndexedInstanced(mesh.indexCount, 1, 0, 0, 0);
 			}
-			else {
-				commandList->SetPipelineState(m_pipelineState.GetPipelineState());
-			}
-			// 頂点バッファをセットする
-			commandList->IASetVertexBuffers(0, 1, &mesh.vertexBuffer.GetView());
-			// インデックスバッファをセットする
-			commandList->IASetIndexBuffer(&mesh.indexBuffer.GetView());
-			// b1に色の係数の4値を入れる
-			commandList->SetGraphicsRoot32BitConstants(enRootParameter_MaterialConstants, 4, mesh.baseColorFactor, 0);
-			// t0にベースカラーのテクスチャのSRVを入れる
-			commandList->SetGraphicsRootDescriptorTable(enRootParameter_BaseColorTexture, mesh.baseColorTexture->GetGpuHandle());
-			// t1にアルファのテクスチャのSRVを入れる
-			commandList->SetGraphicsRootDescriptorTable(enRootParameter_AlphaTexture, mesh.alphaTexture->GetGpuHandle());
-			// t2に法線のテクスチャのSRVを入れる
-			commandList->SetGraphicsRootDescriptorTable(enRootParameter_NormalTexture, mesh.normalTexture->GetGpuHandle());
-			// メッシュを描く
-			commandList->DrawIndexedInstanced(mesh.indexCount, 1, 0, 0, 0);
 		}
 	}
 } // namespace fangEngine::render

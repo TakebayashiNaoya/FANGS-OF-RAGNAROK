@@ -7,9 +7,11 @@
 #include "Render/RenderContext.h"
 #include "Render/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
+#include "Input/ActionSet.h"
 #include "Input/InputManager.h"
 #include "Core/Memory/Memory.h"
 #include "Render/ModelPass.h"
+#include "Render/RenderView.h"
 
 
 namespace fangEngine
@@ -37,6 +39,10 @@ namespace fangEngine
 		 */
 		bool Run();
 
+		gameObject::GameObjectManager& GetGameObjectManager() { return m_gameObjectManager; }
+		const input::ActionSet& GetActions() const { return m_inputManager.GetActions(); }
+		render::RenderView& GetMainView() { return m_mainView; }
+
 
 	private:
 		/**
@@ -49,7 +55,7 @@ namespace fangEngine
 	private:
 		render::RenderContext m_renderContext;
 		render::ModelPass     m_modelPass;
-		render::Model         m_wolfModel;
+		render::RenderView    m_mainView;
 		render::DebugOverlay  m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		input::InputManager m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
@@ -60,10 +66,6 @@ namespace fangEngine
 		void*        m_firstBlock  = nullptr; // 確認用に確保した64バイトのブロック
 		void*        m_secondBlock = nullptr; // 確認用に確保した32バイトのブロック
 
-		core::Matrix m_viewProjection{}; // カメラの見え方を決める行列。カメラの段まで仮に持つ
-
 		render::SceneLight m_sceneLight{}; // シーンの光。シーンの段まで仮に持つ
-
-		float m_modelAngle = 0.0f; // モデルの回転角度(ラジアン)
 	};
 } // namespace fangEngine

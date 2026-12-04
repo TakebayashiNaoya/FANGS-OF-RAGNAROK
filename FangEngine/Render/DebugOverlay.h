@@ -59,6 +59,12 @@ namespace fangEngine::render
 		 */
 		static bool HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
+		/**
+		 * @brief ImGuiを触るためにカーソルを出しているか
+		 * @details F1で切り替える。Releaseではいつもfalse。
+		 */
+		bool IsUsingMouse() const { return m_isUsingMouse; }
+
 
 	private:
 		/**
@@ -88,6 +94,7 @@ namespace fangEngine::render
 		std::vector<UINT> m_freeDescriptorIndices;             // 空いている番号の一覧
 		UINT              m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
 
-		bool m_initialized = false; // Initializeが最後まで終わったらtrue
+		bool m_initialized  = false; // Initializeが最後まで終わったらtrue
+		bool m_isUsingMouse = false;
 	};
 } // namespace fangEngine::render

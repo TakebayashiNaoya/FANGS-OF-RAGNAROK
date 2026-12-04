@@ -1,13 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <ClCompile Include="Resource\ResourceManager.cpp">
+      <Filter>Resource</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\ModelRender.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\RenderScene.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Input\InputManager.cpp">
       <Filter>Input</Filter>
     </ClCompile>
     <ClCompile Include="Input\SdlGamepadReader.cpp">
       <Filter>Input</Filter>
     </ClCompile>
-    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Input\Win32KeyboardMouseReader.cpp">
+      <Filter>Input</Filter>
+    </ClCompile>
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
@@ -98,6 +109,9 @@
     <Filter Include="Input">
       <UniqueIdentifier>{47970746-9390-4d18-b115-3e774ac1e928}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Resource">
+      <UniqueIdentifier>{214aed79-5302-4fd3-b4b1-ac3777503f53}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Render">
       <UniqueIdentifier>{dfb629e9-1142-4859-a992-2dceb4e47427}</UniqueIdentifier>
     </Filter>
@@ -115,6 +129,21 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Resource\ResourceManager.h">
+      <Filter>Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\CameraData.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\ModelRender.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\RenderScene.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\RenderView.h">
+      <Filter>Render</Filter>
+    </ClInclude>
     <ClInclude Include="Input\Action.h">
       <Filter>Input</Filter>
     </ClInclude>
@@ -133,7 +162,13 @@
     <ClInclude Include="Input\InputManager.h">
       <Filter>Input</Filter>
     </ClInclude>
+    <ClInclude Include="Input\KeyboardMouseState.h">
+      <Filter>Input</Filter>
+    </ClInclude>
     <ClInclude Include="Input\SdlGamepadReader.h">
+      <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\Win32KeyboardMouseReader.h">
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="Core\Math\Math.h">
