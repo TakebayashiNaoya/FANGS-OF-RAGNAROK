@@ -2,6 +2,7 @@
 /Bin/
 /Intermediate/
 x64/
+!/ThirdParty/SDL3/lib/x64/
 
 # ---- Visual Studio ----
 .vs/
