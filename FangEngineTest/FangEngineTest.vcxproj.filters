@@ -5,6 +5,9 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Physics\ClosestPointTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\ColliderOwnerTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -12,6 +15,9 @@
       <Filter>Physics</Filter>
     </ClCompile>
     <ClCompile Include="Physics\PhysicsWorldTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\WorldShapeTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
   </ItemGroup>

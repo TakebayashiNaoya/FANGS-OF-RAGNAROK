@@ -22,10 +22,16 @@
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\ClosestPoint.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\ColliderOwner.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
     <ClCompile Include="Physics\PhysicsWorld.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\WorldShape.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
     <ClCompile Include="Render\RenderContext.cpp">
@@ -198,6 +204,9 @@
     <ClInclude Include="Core\Memory\Memory.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
+    <ClInclude Include="Physics\ClosestPoint.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Physics\Collider.h">
       <Filter>Physics</Filter>
     </ClInclude>
@@ -208,6 +217,9 @@
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Physics\PhysicsWorld.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\WorldShape.h">
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderContext.h">

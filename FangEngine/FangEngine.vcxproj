@@ -25,8 +25,10 @@
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
+    <ClCompile Include="Physics\ClosestPoint.cpp" />
     <ClCompile Include="Physics\ColliderOwner.cpp" />
     <ClCompile Include="Physics\PhysicsWorld.cpp" />
+    <ClCompile Include="Physics\WorldShape.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
     <ClCompile Include="Render\CpuProfiler.cpp" />
     <ClCompile Include="Render\DebugOverlay.cpp" />
@@ -72,10 +74,12 @@
     <ClInclude Include="Core\Math\Vector.h" />
     <ClInclude Include="Core\Memory\Array.h" />
     <ClInclude Include="Core\Memory\Memory.h" />
+    <ClInclude Include="Physics\ClosestPoint.h" />
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\ColliderOwner.h" />
     <ClInclude Include="Physics\ColliderPool.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
+    <ClInclude Include="Physics\WorldShape.h" />
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />
     <ClInclude Include="GameObject\UpdateGroup.h" />
