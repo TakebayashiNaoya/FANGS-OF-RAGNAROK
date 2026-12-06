@@ -5,6 +5,15 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Physics\ColliderOwnerTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\ColliderPoolTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\PhysicsWorldTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestHelper.h" />
@@ -12,6 +21,9 @@
   <ItemGroup>
     <Filter Include="Core">
       <UniqueIdentifier>{8140d43c-5774-41f3-8157-749d8b17cb7c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics">
+      <UniqueIdentifier>{027578d5-03c0-4569-833b-f4875dc80066}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

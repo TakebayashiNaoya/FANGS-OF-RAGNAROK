@@ -17,6 +17,9 @@
   <ItemGroup>
     <ClCompile Include="Core\MathTest.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Physics\ColliderOwnerTest.cpp" />
+    <ClCompile Include="Physics\ColliderPoolTest.cpp" />
+    <ClCompile Include="Physics\PhysicsWorldTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestHelper.h" />

@@ -89,6 +89,9 @@ namespace fangEngine
 		// InputManagerを作る
 		if (m_inputManager.Initialize(window) == false) return false;
 
+		// PhysicsWorldを作る
+		if (m_physicsWorld.Initialize() == false) return false;
+
 		return true;
 	}
 
