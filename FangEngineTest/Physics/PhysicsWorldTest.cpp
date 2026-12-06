@@ -67,4 +67,31 @@ namespace fangEngine::test
 
 		CHECK_FALSE(world.IsValid(ColliderId{}));
 	}
+
+	TEST_CASE("ForEachOverlap: 重なる相手だけを返し、自分、無効な相手、層の表で当たらない相手は飛ばす")
+	{
+		PhysicsWorld world;
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		// 半径0.5mのカプセルの横に並べる。遠い箱のほかはどれも形として重なる
+		const ColliderId player      = world.CreateCapsule(LAYER_PLAYER, nullptr, core::Vector3::ZERO, core::Quaternion::IDENTITY, 0.5f, 2.0f, 1.0f);
+		const ColliderId wall        = world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 1.4f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, core::Vector3{ 2.0f, 2.0f, 2.0f }, core::Vector3::ONE);
+		const ColliderId disabled    = world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ -1.4f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, core::Vector3{ 2.0f, 2.0f, 2.0f }, core::Vector3::ONE);
+		const ColliderId farWall     = world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 10.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, core::Vector3{ 2.0f, 2.0f, 2.0f }, core::Vector3::ONE);
+		const ColliderId otherPlayer = world.CreateCapsule(LAYER_PLAYER, nullptr, core::Vector3{ 0.0f, 0.0f, 0.9f }, core::Quaternion::IDENTITY, 0.5f, 2.0f, 1.0f);
+		world.SetEnabled(disabled, false);
+		REQUIRE(world.IsValid(farWall));
+		REQUIRE(world.IsValid(otherPlayer));
+
+		int        count = 0;
+		ColliderId found{};
+		world.ForEachOverlap(player, [&](const ColliderBase& other) {
+			++count;
+			found = other.id;
+		});
+		CHECK(count == 1);
+		CHECK(found.shapeType == wall.shapeType);
+		CHECK(found.index == wall.index);
+	}
 } // namespace fangEngine::test

@@ -14,6 +14,12 @@
     <ClCompile Include="Physics\ColliderPoolTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\CollisionDispatchTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\OverlapTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\PhysicsWorldTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>

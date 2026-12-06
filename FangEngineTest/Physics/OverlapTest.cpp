@@ -1,0 +1,100 @@
+﻿/**
+ * @file OverlapTest.cpp
+ * @brief 重なりの3本のテスト
+ * @details どの組も、当たる配置、1mm離した配置、回すと初めて届く配置を見る。
+ */
+#include "Core/Math/Math.h"
+#include "Core/Math/Quaternion.h"
+#include "Physics/Overlap.h"
+#include "TestHelper.h"
+
+
+namespace fangEngine::test
+{
+	using namespace fangEngine::physics;
+
+	namespace
+	{
+		// 半径0.5m、全高2mのカプセル。回さなければ芯はY軸に沿う
+		WorldCapsule MakeCapsule(const core::Vector3& center, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
+		{
+			CapsuleCollider collider;
+			collider.position          = center;
+			collider.rotation          = rotation;
+			collider.radius            = 0.5f;
+			collider.halfSegmentLength = 0.5f;
+			return ToWorld(collider);
+		}
+
+		// 1辺2mの箱
+		WorldBox MakeBox(const core::Quaternion& rotation = core::Quaternion::IDENTITY)
+		{
+			BoxCollider collider;
+			collider.rotation = rotation;
+			collider.halfSize = core::Vector3::ONE;
+			return ToWorld(collider);
+		}
+
+		core::Quaternion Turn(const core::Vector3& axis, float degrees)
+		{
+			return core::Quaternion::AngleAxis(axis, core::DegreesToRadians(degrees));
+		}
+	}
+
+
+	TEST_CASE("球とカプセル: 半径の和より近ければ当たり、1mm離すと当たらない")
+	{
+		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
+		CHECK(OverlapSphereCapsule(WorldSphere{ core::Vector3{ 0.999f, 0.0f, 0.0f }, 0.5f }, capsule));
+		CHECK(OverlapSphereCapsule(WorldSphere{ core::Vector3{ 0.0f, 1.499f, 0.0f }, 0.5f }, capsule));
+		CHECK_FALSE(OverlapSphereCapsule(WorldSphere{ core::Vector3{ 1.001f, 0.0f, 0.0f }, 0.5f }, capsule));
+		CHECK_FALSE(OverlapSphereCapsule(WorldSphere{ core::Vector3{ 0.0f, 1.501f, 0.0f }, 0.5f }, capsule));
+	}
+
+
+	TEST_CASE("球とカプセル: 立てると届かず、Z軸で90度倒すと端が届く")
+	{
+		const WorldSphere sphere{ core::Vector3{ 1.4f, 0.0f, 0.0f }, 0.5f };
+		CHECK_FALSE(OverlapSphereCapsule(sphere, MakeCapsule(core::Vector3::ZERO)));
+		CHECK(OverlapSphereCapsule(sphere, MakeCapsule(core::Vector3::ZERO, Turn(core::Vector3::FORWARD, 90.0f))));
+	}
+
+
+	TEST_CASE("カプセルとカプセル: 半径の和より近ければ当たり、1mm離すと当たらない")
+	{
+		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
+		CHECK(OverlapCapsuleCapsule(capsule, MakeCapsule(core::Vector3{ 0.999f, 0.0f, 0.0f })));
+		CHECK(OverlapCapsuleCapsule(capsule, MakeCapsule(core::Vector3{ 0.0f, 1.999f, 0.0f })));
+		CHECK_FALSE(OverlapCapsuleCapsule(capsule, MakeCapsule(core::Vector3{ 1.001f, 0.0f, 0.0f })));
+		CHECK_FALSE(OverlapCapsuleCapsule(capsule, MakeCapsule(core::Vector3{ 0.0f, 2.001f, 0.0f })));
+	}
+
+
+	TEST_CASE("カプセルとカプセル: 立てると届かず、X軸で90度倒すと端が届く")
+	{
+		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
+		const core::Vector3 center{ 0.0f, 0.0f, 1.4f };
+		CHECK_FALSE(OverlapCapsuleCapsule(capsule, MakeCapsule(center)));
+		CHECK(OverlapCapsuleCapsule(capsule, MakeCapsule(center, Turn(core::Vector3::RIGHT, 90.0f))));
+	}
+
+
+	TEST_CASE("カプセルと箱: 面まで半径より近ければ当たり、1mm離すと当たらない。貫けば当たり")
+	{
+		const WorldBox box = MakeBox();
+		CHECK(OverlapCapsuleBox(MakeCapsule(core::Vector3{ 1.499f, 0.0f, 0.0f }), box));
+		CHECK(OverlapCapsuleBox(MakeCapsule(core::Vector3{ 0.0f, 1.999f, 0.0f }), box));
+		CHECK(OverlapCapsuleBox(MakeCapsule(core::Vector3::ZERO), box));
+		CHECK_FALSE(OverlapCapsuleBox(MakeCapsule(core::Vector3{ 1.501f, 0.0f, 0.0f }), box));
+		CHECK_FALSE(OverlapCapsuleBox(MakeCapsule(core::Vector3{ 0.0f, 2.001f, 0.0f }), box));
+	}
+
+
+	TEST_CASE("カプセルと箱: 回さない箱には届かず、Y軸で45度回すと角が届く")
+	{
+		// 回した箱の角はx = √2 ≒ 1.414まで出る
+		const WorldCapsule capsule = MakeCapsule(core::Vector3{ 1.8f, 0.0f, 0.0f });
+		CHECK_FALSE(OverlapCapsuleBox(capsule, MakeBox()));
+		CHECK(OverlapCapsuleBox(capsule, MakeBox(Turn(core::Vector3::UP, 45.0f))));
+	}
+} // namespace fangEngine::test

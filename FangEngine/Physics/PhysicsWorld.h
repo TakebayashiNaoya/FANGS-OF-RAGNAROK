@@ -11,6 +11,7 @@
 #include "Core/Noncopyable.h"
 #include "Physics/Collider.h"
 #include "Physics/ColliderPool.h"
+#include "Physics/CollisionDispatch.h"
 
 
 namespace fangEngine::physics
@@ -46,6 +47,27 @@ namespace fangEngine::physics
 		 */
 		void SetLayersCollide(std::uint8_t layerA, std::uint8_t layerB, bool collide);
 		bool GetLayersCollide(std::uint8_t layerA, std::uint8_t layerB) const;
+
+		/**
+		 * @brief colliderと重なる当たりごとに、function(const ColliderBase&)を呼ぶ
+		 * @details 自分と、無効な相手と、層の表で当たらない相手は飛ばす。持ち主は相手のownerで引く。
+		 */
+		template <typename TFunction>
+		void ForEachOverlap(ColliderId collider, TFunction&& function) const
+		{
+			const ColliderBase* self = Find(collider);
+			if (self == nullptr) return;
+
+			const auto visit = [&](const ColliderBase& other) {
+				if (&other == self || other.isEnabled == false) return;
+				if (GetLayersCollide(self->layer, other.layer) == false) return;
+				if (OverlapColliders(*self, other)) function(other);
+			};
+			m_spheres.ForEach(visit);
+			m_capsules.ForEach(visit);
+			m_boxes.ForEach(visit);
+			m_meshes.ForEach(visit);
+		}
 
 
 	private:

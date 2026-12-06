@@ -27,6 +27,8 @@
     <ClCompile Include="Core\Memory\Memory.cpp" />
     <ClCompile Include="Physics\ClosestPoint.cpp" />
     <ClCompile Include="Physics\ColliderOwner.cpp" />
+    <ClCompile Include="Physics\CollisionDispatch.cpp" />
+    <ClCompile Include="Physics\Overlap.cpp" />
     <ClCompile Include="Physics\PhysicsWorld.cpp" />
     <ClCompile Include="Physics\WorldShape.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
@@ -78,6 +80,8 @@
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\ColliderOwner.h" />
     <ClInclude Include="Physics\ColliderPool.h" />
+    <ClInclude Include="Physics\CollisionDispatch.h" />
+    <ClInclude Include="Physics\Overlap.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
     <ClInclude Include="Physics\WorldShape.h" />
     <ClInclude Include="Core\Noncopyable.h" />

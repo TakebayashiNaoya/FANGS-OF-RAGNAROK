@@ -1,0 +1,16 @@
+﻿/**
+ * @file Overlap.h
+ * @brief 2つの形が重なっているかを調べる関数
+ * @details 関数名と引数は、EnShapeTypeの番号が小さい形を先に置く。
+ * 表面がちょうど触れている配置も重なりとする。
+ */
+#pragma once
+#include "Physics/WorldShape.h"
+
+
+namespace fangEngine::physics
+{
+	bool OverlapSphereCapsule(const WorldSphere& sphere, const WorldCapsule& capsule);
+	bool OverlapCapsuleCapsule(const WorldCapsule& capsuleA, const WorldCapsule& capsuleB);
+	bool OverlapCapsuleBox(const WorldCapsule& capsule, const WorldBox& box);
+} // namespace fangEngine::physics

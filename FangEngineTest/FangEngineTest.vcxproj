@@ -20,6 +20,8 @@
     <ClCompile Include="Physics\ClosestPointTest.cpp" />
     <ClCompile Include="Physics\ColliderOwnerTest.cpp" />
     <ClCompile Include="Physics\ColliderPoolTest.cpp" />
+    <ClCompile Include="Physics\CollisionDispatchTest.cpp" />
+    <ClCompile Include="Physics\OverlapTest.cpp" />
     <ClCompile Include="Physics\PhysicsWorldTest.cpp" />
     <ClCompile Include="Physics\WorldShapeTest.cpp" />
   </ItemGroup>

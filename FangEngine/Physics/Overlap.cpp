@@ -1,0 +1,41 @@
+﻿/**
+ * @file Overlap.cpp
+ * @brief 重なりを調べる関数の実装
+ * @details どれも芯どうしの最近点を出し、その距離を半径の和と比べる。
+ */
+#include "Overlap.h"
+#include "Physics/ClosestPoint.h"
+
+
+namespace fangEngine::physics
+{
+	namespace
+	{
+		bool IsWithin(const core::Vector3& pointA, const core::Vector3& pointB, float radiusSum)
+		{
+			return core::LengthSquared(pointB - pointA) <= radiusSum * radiusSum;
+		}
+	}
+
+
+	bool OverlapSphereCapsule(const WorldSphere& sphere, const WorldCapsule& capsule)
+	{
+		const core::Vector3 nearest = ClosestPointOnSegment(sphere.center, capsule.pointA, capsule.pointB);
+		return IsWithin(sphere.center, nearest, sphere.radius + capsule.radius);
+	}
+
+
+	bool OverlapCapsuleCapsule(const WorldCapsule& capsuleA, const WorldCapsule& capsuleB)
+	{
+		const ClosestPoints points = ClosestPointsSegmentSegment(capsuleA.pointA, capsuleA.pointB, capsuleB.pointA, capsuleB.pointB);
+		return IsWithin(points.pointA, points.pointB, capsuleA.radius + capsuleB.radius);
+	}
+
+
+	bool OverlapCapsuleBox(const WorldCapsule& capsule, const WorldBox& box)
+	{
+		// 箱は半径を持たないため、カプセルの半径だけと比べる
+		const ClosestPoints points = ClosestPointsSegmentBox(capsule.pointA, capsule.pointB, box);
+		return IsWithin(points.pointA, points.pointB, capsule.radius);
+	}
+} // namespace fangEngine::physics
