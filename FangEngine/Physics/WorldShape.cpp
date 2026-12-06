@@ -78,4 +78,21 @@ namespace fangEngine::physics
 		};
 		return Bounds{ box.center - extent, box.center + extent };
 	}
+
+
+	Bounds Merge(const Bounds& a, const Bounds& b)
+	{
+		return Bounds{
+			core::Vector3{ std::fmin(a.minimum.x, b.minimum.x), std::fmin(a.minimum.y, b.minimum.y), std::fmin(a.minimum.z, b.minimum.z) },
+			core::Vector3{ std::fmax(a.maximum.x, b.maximum.x), std::fmax(a.maximum.y, b.maximum.y), std::fmax(a.maximum.z, b.maximum.z) },
+		};
+	}
+
+
+	bool Intersects(const Bounds& a, const Bounds& b)
+	{
+		return a.minimum.x <= b.maximum.x && b.minimum.x <= a.maximum.x
+			&& a.minimum.y <= b.maximum.y && b.minimum.y <= a.maximum.y
+			&& a.minimum.z <= b.maximum.z && b.minimum.z <= a.maximum.z;
+	}
 } // namespace fangEngine::physics

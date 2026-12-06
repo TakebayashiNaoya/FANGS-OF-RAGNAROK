@@ -3,7 +3,9 @@
  * @brief 当たりを作り、消し、動かす窓口の実装
  */
 #include "PhysicsWorld.h"
+#include <cfloat>
 #include "Core/Log.h"
+#include "Physics/WorldShape.h"
 
 
 namespace fangEngine::physics
@@ -39,6 +41,19 @@ namespace fangEngine::physics
 			collider->position = position;
 			collider->rotation = rotation;
 			return collider;
+		}
+
+		Bounds ComputeColliderBounds(const ColliderBase& collider)
+		{
+			switch (collider.id.shapeType)
+			{
+			case enShapeType_Sphere:  return ComputeBounds(ToWorld(static_cast<const SphereCollider&>(collider)));
+			case enShapeType_Capsule: return ComputeBounds(ToWorld(static_cast<const CapsuleCollider&>(collider)));
+			case enShapeType_Box:     return ComputeBounds(ToWorld(static_cast<const BoxCollider&>(collider)));
+			default:
+				// メッシュはまだ形に直せないので絞らない(入口でLogErrorが出る)
+				return Bounds{ core::Vector3{ -FLT_MAX, -FLT_MAX, -FLT_MAX }, core::Vector3{ FLT_MAX, FLT_MAX, FLT_MAX } };
+			}
 		}
 	}
 
@@ -164,6 +179,38 @@ namespace fangEngine::physics
 	{
 		if (layerA >= MAX_COLLISION_LAYERS || layerB >= MAX_COLLISION_LAYERS) return false;
 		return m_layersCollide[layerA][layerB];
+	}
+
+
+	bool PhysicsWorld::Sweep(ColliderId moving, const core::Vector3& displacement, SweepResult& result) const
+	{
+		const ColliderBase* self = Find(moving);
+		if (self == nullptr) return false;
+
+		// 始点だけで絞ると、途中にある薄い板を見落とす
+		const Bounds        start = ComputeColliderBounds(*self);
+		const Bounds        path  = Merge(start, Bounds{ start.minimum + displacement, start.maximum + displacement });
+		const core::Vector3 margin{ CONTACT_TOLERANCE, CONTACT_TOLERANCE, CONTACT_TOLERANCE };
+		const Bounds        searchBounds{ path.minimum - margin, path.maximum + margin };
+
+		bool isHit = false;
+		const auto visit = [&](const ColliderBase& other) {
+			if (&other == self || other.isEnabled == false) return;
+			if (GetLayersCollide(self->layer, other.layer) == false) return;
+			if (Intersects(searchBounds, ComputeColliderBounds(other)) == false) return;
+
+			SweepHit hit;
+			if (SweepColliders(*self, displacement, other, hit) == false) return;
+			if (isHit && result.hit.time <= hit.time) return;
+
+			result = SweepResult{ other.id, hit };
+			isHit  = true;
+		};
+		m_spheres.ForEach(visit);
+		m_capsules.ForEach(visit);
+		m_boxes.ForEach(visit);
+		m_meshes.ForEach(visit);
+		return isHit;
 	}
 
 

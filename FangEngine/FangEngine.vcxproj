@@ -30,6 +30,7 @@
     <ClCompile Include="Physics\CollisionDispatch.cpp" />
     <ClCompile Include="Physics\Overlap.cpp" />
     <ClCompile Include="Physics\PhysicsWorld.cpp" />
+    <ClCompile Include="Physics\Sweep.cpp" />
     <ClCompile Include="Physics\WorldShape.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
     <ClCompile Include="Render\CpuProfiler.cpp" />
@@ -81,8 +82,10 @@
     <ClInclude Include="Physics\ColliderOwner.h" />
     <ClInclude Include="Physics\ColliderPool.h" />
     <ClInclude Include="Physics\CollisionDispatch.h" />
+    <ClInclude Include="Physics\ConservativeAdvancement.h" />
     <ClInclude Include="Physics\Overlap.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
+    <ClInclude Include="Physics\Sweep.h" />
     <ClInclude Include="Physics\WorldShape.h" />
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />

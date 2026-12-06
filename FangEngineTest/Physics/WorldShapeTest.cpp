@@ -86,4 +86,19 @@ namespace fangEngine::test
 		CHECK(IsNear(bounds.minimum, core::Vector3{ -diagonal, -1.0f, -diagonal }));
 		CHECK(IsNear(bounds.maximum, core::Vector3{ diagonal, 1.0f, diagonal }));
 	}
+
+
+	TEST_CASE("範囲: 合わせると両方を包み、面が触れているだけでも交わる")
+	{
+		const Bounds left{ core::Vector3{ -2.0f, 0.0f, 0.0f }, core::Vector3{ -1.0f, 1.0f, 1.0f } };
+		const Bounds right{ core::Vector3{ 1.0f, -1.0f, 0.0f }, core::Vector3{ 2.0f, 0.5f, 1.0f } };
+
+		const Bounds merged = Merge(left, right);
+		CHECK(IsNear(merged.minimum, core::Vector3{ -2.0f, -1.0f, 0.0f }));
+		CHECK(IsNear(merged.maximum, core::Vector3{ 2.0f, 1.0f, 1.0f }));
+
+		const Bounds touching{ core::Vector3{ -1.0f, 0.0f, 0.0f }, core::Vector3{ 0.0f, 1.0f, 1.0f } };
+		CHECK(Intersects(left, touching));
+		CHECK_FALSE(Intersects(left, right));
+	}
 } // namespace fangEngine::test

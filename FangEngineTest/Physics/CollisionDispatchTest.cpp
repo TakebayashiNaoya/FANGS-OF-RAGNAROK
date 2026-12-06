@@ -4,6 +4,7 @@
  * @details まだ計算のない組はLogErrorを通るため、ここでは呼ばない。
  */
 #include "Physics/CollisionDispatch.h"
+#include "Physics/WorldShape.h"
 #include "TestHelper.h"
 
 
@@ -68,5 +69,41 @@ namespace fangEngine::test
 		const CapsuleCollider capsule = MakeCapsule(core::Vector3::ZERO);
 		CHECK(OverlapColliders(capsule, MakeCapsule(core::Vector3{ 0.999f, 0.0f, 0.0f })));
 		CHECK_FALSE(OverlapColliders(capsule, MakeCapsule(core::Vector3{ 1.001f, 0.0f, 0.0f })));
+	}
+
+
+	TEST_CASE("スイープの入口: 並べ替えのいらない組は、計算の関数を直接呼んだ答えと同じになる")
+	{
+		const SphereCollider  sphere  = MakeSphere(core::Vector3{ -3.0f, 0.0f, 0.0f });
+		const CapsuleCollider capsule = MakeCapsule(core::Vector3::ZERO);
+		const core::Vector3   displacement{ 4.0f, 1.0f, 0.0f };
+
+		SweepHit throughDispatch;
+		SweepHit direct;
+		REQUIRE(SweepColliders(sphere, displacement, capsule, throughDispatch));
+		REQUIRE(SweepSphereCapsule(ToWorld(sphere), displacement, ToWorld(capsule), direct));
+		CHECK(throughDispatch.time == direct.time);
+		CHECK(IsNear(throughDispatch.normal, direct.normal));
+		CHECK(IsNear(throughDispatch.position, direct.position));
+	}
+
+
+	TEST_CASE("スイープの入口: 動く側と相手を入れ替えると、時刻は同じ、法線は逆、接点は動いたぶんずれる")
+	{
+		// sweepAB: Aをdisplacementだけ動かす。sweepBA: Bを逆向きに動かす
+		const auto checkSwapped = [](const ColliderBase& a, const ColliderBase& b, const core::Vector3& displacement) {
+			SweepHit sweepAB;
+			SweepHit sweepBA;
+			REQUIRE(SweepColliders(a, displacement, b, sweepAB));
+			REQUIRE(SweepColliders(b, -displacement, a, sweepBA));
+			CHECK(sweepBA.time == doctest::Approx(sweepAB.time));
+			CHECK(IsNear(sweepBA.normal, -sweepAB.normal));
+			CHECK(IsNear(sweepAB.position, sweepBA.position + displacement * sweepAB.time, 1.0e-4f));
+		};
+
+		const CapsuleCollider capsule = MakeCapsule(core::Vector3::ZERO);
+		checkSwapped(MakeSphere(core::Vector3{ -3.0f, 0.0f, 0.0f }), capsule, core::Vector3{ 4.0f, 1.0f, 0.0f });
+		checkSwapped(MakeCapsule(core::Vector3{ 3.0f, 0.3f, 0.0f }), MakeBox(core::Vector3::ZERO), core::Vector3{ -2.0f, 0.0f, 0.2f });
+		checkSwapped(MakeCapsule(core::Vector3{ 0.0f, 0.0f, 3.0f }), capsule, core::Vector3{ 0.5f, 0.0f, -3.0f });
 	}
 } // namespace fangEngine::test

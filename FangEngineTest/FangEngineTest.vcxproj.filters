@@ -23,6 +23,9 @@
     <ClCompile Include="Physics\PhysicsWorldTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\SweepTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\WorldShapeTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>

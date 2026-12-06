@@ -40,4 +40,38 @@ namespace fangEngine::physics
 			return false;
 		}
 	}
+
+
+	bool SweepColliders(const ColliderBase& moving, const core::Vector3& displacement, const ColliderBase& target, SweepHit& hit)
+	{
+		const bool          isSwapped         = target.id.shapeType < moving.id.shapeType;
+		const ColliderBase& first             = isSwapped ? target : moving;
+		const ColliderBase& second            = isSwapped ? moving : target;
+		const core::Vector3 firstDisplacement = isSwapped ? -displacement : displacement;
+
+		bool isHit = false;
+		switch (MakePairKey(first.id.shapeType, second.id.shapeType))
+		{
+		case MakePairKey(enShapeType_Sphere, enShapeType_Capsule):
+			isHit = SweepSphereCapsule(ToWorld(static_cast<const SphereCollider&>(first)), firstDisplacement, ToWorld(static_cast<const CapsuleCollider&>(second)), hit);
+			break;
+		case MakePairKey(enShapeType_Capsule, enShapeType_Capsule):
+			isHit = SweepCapsuleCapsule(ToWorld(static_cast<const CapsuleCollider&>(first)), firstDisplacement, ToWorld(static_cast<const CapsuleCollider&>(second)), hit);
+			break;
+		case MakePairKey(enShapeType_Capsule, enShapeType_Box):
+			isHit = SweepCapsuleBox(ToWorld(static_cast<const CapsuleCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);
+			break;
+		default:
+			core::LogError(L"この形の組のスイープは、まだ調べられません");
+			return false;
+		}
+
+		// 入れ替えて解いた答えは「相手が逆に動いた」ときのもの。
+		// 法線を裏返し、接点は動いたぶんずらして戻す。
+		if (isHit && isSwapped) {
+			hit.normal    = -hit.normal;
+			hit.position += displacement * hit.time;
+		}
+		return isHit;
+	}
 } // namespace fangEngine::physics

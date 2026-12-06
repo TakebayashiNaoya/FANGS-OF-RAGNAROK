@@ -37,6 +37,9 @@
     <ClCompile Include="Physics\PhysicsWorld.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\Sweep.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\WorldShape.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -225,10 +228,16 @@
     <ClInclude Include="Physics\CollisionDispatch.h">
       <Filter>Physics</Filter>
     </ClInclude>
+    <ClInclude Include="Physics\ConservativeAdvancement.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Physics\Overlap.h">
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Physics\PhysicsWorld.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\Sweep.h">
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Physics\WorldShape.h">

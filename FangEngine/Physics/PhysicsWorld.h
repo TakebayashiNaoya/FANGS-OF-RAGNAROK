@@ -16,6 +16,13 @@
 
 namespace fangEngine::physics
 {
+	struct SweepResult
+	{
+		ColliderId collider{}; // 当たった相手
+		SweepHit   hit{};
+	};
+
+
 	/**
 	 * @brief 当たりを作り、消し、動かす窓口
 	 * @details ゲームは中の入れ物に触らず、この関数だけを呼ぶ。
@@ -47,6 +54,12 @@ namespace fangEngine::physics
 		 */
 		void SetLayersCollide(std::uint8_t layerA, std::uint8_t layerB, bool collide);
 		bool GetLayersCollide(std::uint8_t layerA, std::uint8_t layerB) const;
+
+		/**
+		 * @brief movingをdisplacementだけ動かして、最初に当たる相手を返す
+		 * @details 自分、無効な相手、層の表で当たらない相手は飛ばす。
+		 */
+		bool Sweep(ColliderId moving, const core::Vector3& displacement, SweepResult& result) const;
 
 		/**
 		 * @brief colliderと重なる当たりごとに、function(const ColliderBase&)を呼ぶ

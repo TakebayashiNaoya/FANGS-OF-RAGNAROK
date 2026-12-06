@@ -94,4 +94,56 @@ namespace fangEngine::test
 		CHECK(found.shapeType == wall.shapeType);
 		CHECK(found.index == wall.index);
 	}
+
+
+	TEST_CASE("Sweep: いちばん早く当たる相手を返し、自分、無効な相手、層の表で当たらない相手は飛ばす")
+	{
+		PhysicsWorld world;
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		// 半径0.5mのカプセルを+Xへ10m動かす。道筋の手前から、無効な箱、敵の層の箱、壁、遠い壁が並ぶ
+		const core::Vector3 boxSize{ 2.0f, 2.0f, 2.0f };
+		const ColliderId    player   = world.CreateCapsule(LAYER_PLAYER, nullptr, core::Vector3::ZERO, core::Quaternion::IDENTITY, 0.5f, 2.0f, 1.0f);
+		const ColliderId    disabled = world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 3.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, boxSize, core::Vector3::ONE);
+		const ColliderId    enemy    = world.CreateBox(LAYER_ENEMY, nullptr, core::Vector3{ 4.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, boxSize, core::Vector3::ONE);
+		const ColliderId    wall     = world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 6.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, boxSize, core::Vector3::ONE);
+		const ColliderId    farWall  = world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 8.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, boxSize, core::Vector3::ONE);
+		world.SetEnabled(disabled, false);
+		REQUIRE(world.IsValid(enemy));
+		REQUIRE(world.IsValid(farWall));
+
+		// 壁の面x = 5に、カプセルの側面が届くまで4.5m
+		SweepResult result;
+		REQUIRE(world.Sweep(player, core::Vector3{ 10.0f, 0.0f, 0.0f }, result));
+		CHECK(result.collider.shapeType == wall.shapeType);
+		CHECK(result.collider.index == wall.index);
+		CHECK(result.hit.time == doctest::Approx(0.45f).epsilon(1.0e-4f));
+	}
+
+
+	TEST_CASE("Sweep: 始点と終点では離れていて、途中だけ通る薄い箱にも当たる")
+	{
+		PhysicsWorld world;
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		const ColliderId player = world.CreateCapsule(LAYER_PLAYER, nullptr, core::Vector3::ZERO, core::Quaternion::IDENTITY, 0.5f, 2.0f, 1.0f);
+		world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 5.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, core::Vector3{ 0.1f, 2.0f, 2.0f }, core::Vector3::ONE);
+
+		// 板の面x = 4.95に、カプセルの側面が届くまで4.45m
+		SweepResult result;
+		REQUIRE(world.Sweep(player, core::Vector3{ 10.0f, 0.0f, 0.0f }, result));
+		CHECK(result.hit.time == doctest::Approx(0.445f).epsilon(1.0e-4f));
+	}
+
+
+	TEST_CASE("Sweep: 無効なIDを動かしても当たらない")
+	{
+		PhysicsWorld world;
+		REQUIRE(world.Initialize());
+
+		SweepResult result;
+		CHECK_FALSE(world.Sweep(ColliderId{}, core::Vector3{ 1.0f, 0.0f, 0.0f }, result));
+	}
 } // namespace fangEngine::test

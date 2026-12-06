@@ -52,4 +52,7 @@ namespace fangEngine::physics
 	Bounds ComputeBounds(const WorldSphere& sphere);
 	Bounds ComputeBounds(const WorldCapsule& capsule);
 	Bounds ComputeBounds(const WorldBox& box);
+
+	Bounds Merge(const Bounds& a, const Bounds& b);
+	bool   Intersects(const Bounds& a, const Bounds& b); // 面が触れているだけでも交わる扱い
 } // namespace fangEngine::physics

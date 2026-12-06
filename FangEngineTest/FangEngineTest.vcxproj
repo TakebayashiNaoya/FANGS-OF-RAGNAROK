@@ -23,6 +23,7 @@
     <ClCompile Include="Physics\CollisionDispatchTest.cpp" />
     <ClCompile Include="Physics\OverlapTest.cpp" />
     <ClCompile Include="Physics\PhysicsWorldTest.cpp" />
+    <ClCompile Include="Physics\SweepTest.cpp" />
     <ClCompile Include="Physics\WorldShapeTest.cpp" />
   </ItemGroup>
   <ItemGroup>
