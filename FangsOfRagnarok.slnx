@@ -7,5 +7,4 @@
   </Configurations>
   <Project Path="Game/Game.vcxproj" Id="db2d04dc-3806-41df-adf8-e8b8051e5935" />
   <Project Path="FangEngine/FangEngine.vcxproj" Id="c60aa4ec-5d36-4659-b21c-6b91aec3cc6a" />
-  <Project Path="ThirdParty/JoltPhysics/Jolt.vcxproj" Id="957f59b5-3f47-47a3-bb30-f8ee1141f6d0" />
 </Solution>
