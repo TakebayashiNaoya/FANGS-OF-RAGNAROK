@@ -9,6 +9,12 @@
 namespace fangEngine::core
 {
 	/**
+	 * @brief LogErrorでウィンドウを出すかを切り替える
+	 * @param enabled 出すならtrue。テストの実行中はfalseにする
+	 */
+	void SetErrorDialogEnabled(bool enabled);
+
+	/**
 	 * @brief 出力とウィンドウにエラーの文を出す
 	 * @param message 出力するエラーの文字列
 	 */
