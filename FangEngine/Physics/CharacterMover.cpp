@@ -3,22 +3,56 @@
  * @brief カプセルを動かす処理と、PhysicsWorld::CreateCharacterMoverの実装
  */
 #include "CharacterMover.h"
+#include "Physics/JoltQuery.h"
+#include "Physics/JoltShape.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsWorldImpl.h"
 #include <Jolt/Physics/Character/CharacterVirtual.h>
-#include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
-#include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
 #include <vector>
 #include "Core/Log.h"
 
 
 namespace fangEngine::physics
 {
+	namespace
+	{
+		bool IsOnGround(const JPH::CharacterVirtual& character)
+		{
+			return character.GetGroundState() == JPH::CharacterBase::EGroundState::OnGround;
+		}
+
+
+		// 接地中は地面に合わせ、空中は落ちる速さを引き継ぐ
+		JPH::Vec3 GetStartVelocity(const JPH::CharacterVirtual& character)
+		{
+			if (IsOnGround(character)) return character.GetGroundVelocity();
+			return JPH::Vec3(0.0f, character.GetLinearVelocity().GetY(), 0.0f);
+		}
+
+
+		// 今の速度で動かし、ぶつかった壁や床に沿って滑らせる
+		void MoveAndSlide(JPH::CharacterVirtual& character, JPH::PhysicsSystem& physicsSystem, JPH::TempAllocator& temporaryAllocator, std::uint8_t layer, float deltaTime)
+		{
+			const QueryFilter filter(physicsSystem, layer);
+			character.ExtendedUpdate(
+				deltaTime,
+				physicsSystem.GetGravity(),
+				JPH::CharacterVirtual::ExtendedUpdateSettings{},
+				filter.broadPhaseLayerFilter,
+				filter.objectLayerFilter,
+				JPH::BodyFilter{},
+				JPH::ShapeFilter{},
+				temporaryAllocator
+			);
+		}
+	}
+
+
 	struct CharacterMover::Impl
 	{
 		PhysicsWorld::Impl&                world;
 		JPH::Ref<JPH::CharacterVirtual>    character;
-		JPH::ObjectLayer                   layer = 0;
+		std::uint8_t                       layer = 0;
 	};
 
 
@@ -31,17 +65,9 @@ namespace fangEngine::physics
 			return nullptr;
 		}
 
-		// Joltのカプセルは中心が原点のため、全高の半分だけ上げて足元を原点にする
-		const JPH::RotatedTranslatedShapeSettings shape(
-			JPH::Vec3(0.0f, height * 0.5f, 0.0f),
-			JPH::Quat::sIdentity(),
-			new JPH::CapsuleShape(height * 0.5f - radius, radius)
-		);
-		shape.SetEmbedded();
-
 		JPH::CharacterVirtualSettings settings;
 		settings.SetEmbedded();
-		settings.mShape = shape.Create().Get();
+		settings.mShape = CreateCapsuleShapeAtFeet(radius, height);
 		// 下の半球の中心より下で触れた物だけを床として扱う
 		settings.mSupportingVolume = JPH::Plane(JPH::Vec3::sAxisY(), -radius);
 
@@ -71,33 +97,20 @@ namespace fangEngine::physics
 	void CharacterMover::Move(const core::Vector3& desiredVelocity, float deltaTime)
 	{
 		JPH::CharacterVirtual& character = *m_impl->character;
-		JPH::PhysicsSystem& physicsSystem = m_impl->world.physicsSystem;
-		const JPH::Vec3 gravity = physicsSystem.GetGravity();
+		PhysicsWorld::Impl& world = m_impl->world;
 
-		// 接地中は地面に合わせ、空中は落ちる速さを引き継ぐ
-		JPH::Vec3 velocity = character.GetGroundState() == JPH::CharacterBase::EGroundState::OnGround
-			? character.GetGroundVelocity()
-			: JPH::Vec3(0.0f, character.GetLinearVelocity().GetY(), 0.0f);
-		velocity += gravity * deltaTime;
+		JPH::Vec3 velocity = GetStartVelocity(character);
+		velocity += world.physicsSystem.GetGravity() * deltaTime;
 		velocity += JPH::Vec3(desiredVelocity.x, 0.0f, desiredVelocity.z);
 		character.SetLinearVelocity(velocity);
 
-		character.ExtendedUpdate(
-			deltaTime,
-			gravity,
-			JPH::CharacterVirtual::ExtendedUpdateSettings{},
-			physicsSystem.GetDefaultBroadPhaseLayerFilter(m_impl->layer),
-			physicsSystem.GetDefaultLayerFilter(m_impl->layer),
-			JPH::BodyFilter{},
-			JPH::ShapeFilter{},
-			m_impl->world.temporaryAllocator
-		);
+		MoveAndSlide(character, world.physicsSystem, world.temporaryAllocator, m_impl->layer, deltaTime);
 		m_position = ToVector3(character.GetPosition());
 	}
 
 
 	bool CharacterMover::IsOnGround() const
 	{
-		return m_impl->character->GetGroundState() == JPH::CharacterBase::EGroundState::OnGround;
+		return physics::IsOnGround(*m_impl->character);
 	}
 } // namespace fangEngine::physics

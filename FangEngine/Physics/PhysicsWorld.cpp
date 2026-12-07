@@ -3,15 +3,13 @@
  * @brief 物理の世界の実装
  */
 #include "PhysicsWorld.h"
+#include "Physics/JoltQuery.h"
+#include "Physics/JoltShape.h"
 #include "Physics/PhysicsWorldImpl.h"
 #include <Jolt/Core/Factory.h>
 #include <Jolt/Core/IssueReporting.h>
 #include <Jolt/Core/Memory.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
-#include <Jolt/Physics/Body/BodyLock.h>
-#include <Jolt/Physics/Collision/CastResult.h>
-#include <Jolt/Physics/Collision/RayCast.h>
-#include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/RegisterTypes.h>
 #include <cstdarg>
 #include <cstdio>
@@ -60,6 +58,18 @@ namespace fangEngine::physics
 			return IsDebuggerPresent() != FALSE;
 		}
 #endif
+
+
+		// 向きを長さ1に直してから距離を掛け、Joltに渡す動きにする。
+		// 長さ0では向きが決まらないため、falseを返して調べずに外れにする。
+		bool ToMovement(const core::Vector3& direction, float maxDistance, JPH::Vec3& movement)
+		{
+			const float directionLength = core::Length(direction);
+			if (directionLength < MIN_DIRECTION_LENGTH) return false;
+
+			movement = ToJoltVector(direction / directionLength * maxDistance);
+			return true;
+		}
 	} // namespace
 
 
@@ -132,12 +142,13 @@ namespace fangEngine::physics
 			return BodyId{};
 		}
 
-		// Joltの箱は中心から面までの長さで作るため、全幅を半分にする
-		const JPH::BoxShapeSettings shape(ToJoltVector(size * 0.5f));
-		// 参照の数が0になったときにdeleteされないよう、ローカル変数だと印を付ける
-		shape.SetEmbedded();
+		const JPH::RefConst<JPH::Shape> shape = CreateBoxShape(size);
+		if (shape == nullptr) {
+			core::LogError(L"箱の形を作れませんでした。");
+			return BodyId{};
+		}
 		const JPH::BodyCreationSettings settings(
-			&shape,
+			shape,
 			ToJoltVector(position),
 			ToJoltQuaternion(rotation),
 			JPH::EMotionType::Static,
@@ -172,37 +183,19 @@ namespace fangEngine::physics
 	}
 
 
-	bool PhysicsWorld::Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, RaycastResult& result) const
+	bool PhysicsWorld::Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result) const
 	{
 		if (IsValidLayer(layer) == false) return false;
 
-		const float directionLength = core::Length(direction);
-		// 長さ0では向きが決まらないため、調べずに外れにする
-		if (directionLength < MIN_DIRECTION_LENGTH) return false;
+		JPH::Vec3 movement;
+		if (ToMovement(direction, maxDistance, movement) == false) return false;
 
-		// Joltのレイは向きの長さまでを調べるため、長さ1に直してから距離を掛ける
-		const JPH::RRayCast ray(ToJoltVector(start), ToJoltVector(direction / directionLength * maxDistance));
-		JPH::RayCastResult hit;
-		const bool isHit = m_impl->physicsSystem.GetNarrowPhaseQuery().CastRay(
-			ray,
-			hit,
-			m_impl->physicsSystem.GetDefaultBroadPhaseLayerFilter(layer),
-			m_impl->physicsSystem.GetDefaultLayerFilter(layer)
-		);
-		if (isHit == false) return false;
-
-		const JPH::RVec3 position = ray.GetPointOnRay(hit.mFraction);
-		// レイの結果には面の向きがないため、本体を引いて形から出す
-		const JPH::BodyLockRead lock(m_impl->physicsSystem.GetBodyLockInterface(), hit.mBodyID);
-		result.distance = hit.mFraction * maxDistance;
-		result.position = ToVector3(position);
-		result.normal = ToVector3(lock.GetBody().GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, position));
-		result.body = BodyId{ hit.mBodyID.GetIndexAndSequenceNumber() };
-		return true;
+		const QueryFilter filter(m_impl->physicsSystem, layer);
+		return RaycastNearest(m_impl->physicsSystem, ToJoltVector(start), movement, filter, result);
 	}
 
 
-	bool PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, RaycastResult& result) const
+	bool PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result) const
 	{
 		const core::Vector3 offset = end - start;
 		return Raycast(start, offset, core::Length(offset), layer, result);

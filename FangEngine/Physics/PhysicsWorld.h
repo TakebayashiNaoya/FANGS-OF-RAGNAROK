@@ -29,7 +29,8 @@ namespace fangEngine::physics
 	};
 
 
-	struct RaycastResult
+	// レイ・スイープ・重なりの結果
+	struct HitResult
 	{
 		float         distance = 0.0f; // 始点から当たった位置まで(m)
 		core::Vector3 position{};
@@ -63,8 +64,8 @@ namespace fangEngine::physics
 		// heightは半球を含めた全高、positionは足元
 		std::unique_ptr<CharacterMover> CreateCharacterMover(std::uint8_t layer, float radius, float height, const core::Vector3& position);
 
-		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, RaycastResult& result) const;
-		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, RaycastResult& result) const;
+		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result) const;
+		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result) const;
 
 		// 進めた回数(0〜2)を返す
 		int StepFixed(float deltaTime);
