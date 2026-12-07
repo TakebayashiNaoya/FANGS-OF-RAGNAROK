@@ -4,6 +4,7 @@
  * @details LogErrorを通る道はメッセージボックスでビルドが止まるため踏まない。
  */
 #include "Physics/PhysicsWorld.h"
+#include "ScopedPhysicsWorld.h"
 #include "TestHelper.h"
 
 
@@ -18,7 +19,8 @@ namespace fangEngine::test
 
 	TEST_CASE("層の表: 書いた組だけ当たり、引数の順を入れ替えても同じになる")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
 
 		CHECK(world.GetLayersCollide(LAYER_STAGE, LAYER_PLAYER));
@@ -30,7 +32,8 @@ namespace fangEngine::test
 
 	TEST_CASE("層の表: 当たらないと書き直すと、両側とも当たらなくなる")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
 		world.SetLayersCollide(LAYER_PLAYER, LAYER_STAGE, false);
 
@@ -41,7 +44,8 @@ namespace fangEngine::test
 
 	TEST_CASE("作った当たりは有効で、消すと無効になる")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		REQUIRE(world.Initialize());
 
 		const ColliderId sphere = world.CreateSphere(LAYER_PLAYER, nullptr, core::Vector3::ZERO, 0.5f, 1.0f);
@@ -62,7 +66,8 @@ namespace fangEngine::test
 
 	TEST_CASE("初めの値のIDは無効になる")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		REQUIRE(world.Initialize());
 
 		CHECK_FALSE(world.IsValid(ColliderId{}));
@@ -70,7 +75,8 @@ namespace fangEngine::test
 
 	TEST_CASE("ForEachOverlap: 重なる相手だけを返し、自分、無効な相手、層の表で当たらない相手は飛ばす")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		REQUIRE(world.Initialize());
 		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
 
@@ -98,7 +104,8 @@ namespace fangEngine::test
 
 	TEST_CASE("Sweep: いちばん早く当たる相手を返し、自分、無効な相手、層の表で当たらない相手は飛ばす")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		REQUIRE(world.Initialize());
 		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
 
@@ -124,7 +131,8 @@ namespace fangEngine::test
 
 	TEST_CASE("Sweep: 始点と終点では離れていて、途中だけ通る薄い箱にも当たる")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		REQUIRE(world.Initialize());
 		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
 
@@ -140,7 +148,8 @@ namespace fangEngine::test
 
 	TEST_CASE("Sweep: 無効なIDを動かしても当たらない")
 	{
-		PhysicsWorld world;
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
 		REQUIRE(world.Initialize());
 
 		SweepResult result;

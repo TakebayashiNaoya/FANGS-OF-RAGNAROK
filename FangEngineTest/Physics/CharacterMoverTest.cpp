@@ -8,6 +8,7 @@
 #include "Core/Math/Quaternion.h"
 #include "Physics/CharacterMover.h"
 #include "Physics/PhysicsWorld.h"
+#include "ScopedPhysicsWorld.h"
 #include "TestHelper.h"
 
 
@@ -33,7 +34,8 @@ namespace fangEngine::test
 
 		struct Room
 		{
-			PhysicsWorld world;
+			ScopedPhysicsWorld scopedWorld;
+			PhysicsWorld&      world = PhysicsWorld::GetInstance();
 
 			Room()
 			{

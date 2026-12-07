@@ -58,6 +58,9 @@ namespace fangEngine::physics
 	}
 
 
+	PhysicsWorld* PhysicsWorld::m_instance = nullptr;
+
+
 	bool PhysicsWorld::Initialize()
 	{
 		m_spheres.Initialize(enShapeType_Sphere, MAX_SPHERES);

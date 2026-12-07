@@ -28,6 +28,7 @@
     <ClCompile Include="Physics\Shape\WorldShapeTest.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Physics\ScopedPhysicsWorld.h" />
     <ClInclude Include="TestHelper.h" />
   </ItemGroup>
   <ItemGroup>

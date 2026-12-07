@@ -14,6 +14,9 @@
       <Filter>Character</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Stage\Room.cpp">
+      <Filter>Stage</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera\FreeLookCamera.h">
@@ -34,6 +37,10 @@
     <ClInclude Include="Character\Wolf.h">
       <Filter>Character</Filter>
     </ClInclude>
+    <ClInclude Include="CollisionLayer.h" />
+    <ClInclude Include="Stage\Room.h">
+      <Filter>Stage</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Camera">
@@ -41,6 +48,9 @@
     </Filter>
     <Filter Include="Character">
       <UniqueIdentifier>{b871ea62-29f0-4944-a370-b41e31dfbf5b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Stage">
+      <UniqueIdentifier>{3c9e5a71-6d24-4b8f-a1e0-7f52c8d4b916}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <array>
+#include <cassert>
 #include <cstdint>
 #include <span>
 #include "Core/Math/Quaternion.h"
@@ -107,5 +108,37 @@ namespace fangEngine::physics
 		ColliderPool<MeshCollider>    m_meshes;
 
 		std::array<std::array<bool, MAX_COLLISION_LAYERS>, MAX_COLLISION_LAYERS> m_layersCollide{};
+
+
+		/**
+		 * @brief シングルトン
+		 */
+	private:
+		PhysicsWorld()  = default;
+		~PhysicsWorld() = default;
+
+
+	public:
+		static void CreateInstance()
+		{
+			assert(m_instance == nullptr);
+			m_instance = new PhysicsWorld();
+		}
+
+		static PhysicsWorld& GetInstance()
+		{
+			assert(m_instance != nullptr);
+			return *m_instance;
+		}
+
+		static void DestroyInstance()
+		{
+			delete m_instance;
+			m_instance = nullptr;
+		}
+
+
+	private:
+		static PhysicsWorld* m_instance;
 	};
 } // namespace fangEngine::physics

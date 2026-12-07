@@ -10,7 +10,6 @@
 #include "GameObject/GameObjectManager.h"
 #include "Input/ActionSet.h"
 #include "Input/InputManager.h"
-#include "Physics/PhysicsWorld.h"
 #include "Core/Memory/Memory.h"
 #include "Render/ModelPass.h"
 #include "Render/RenderView.h"
@@ -44,7 +43,6 @@ namespace fangEngine
 		gameObject::GameObjectManager& GetGameObjectManager() { return m_gameObjectManager; }
 		const input::ActionSet& GetActions() const { return m_inputManager.GetActions(); }
 		render::RenderView& GetMainView() { return m_mainView; }
-		physics::PhysicsWorld& GetPhysicsWorld() { return m_physicsWorld; }
 
 
 	private:
@@ -63,8 +61,6 @@ namespace fangEngine
 		render::DebugOverlay      m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		input::InputManager m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
-
-		physics::PhysicsWorld m_physicsWorld; // GameObjectが当たりをColliderOwnerで持ち、デストラクタで消すため、GameObjectより後に壊れるように上に置く
 
 		gameObject::GameObjectManager m_gameObjectManager; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
 

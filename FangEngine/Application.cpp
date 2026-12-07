@@ -6,6 +6,7 @@
 #include <chrono>
 #include "Core/Log.h"
 #include "Core/GameTime.h"
+#include "Physics/PhysicsWorld.h"
 #include "Render/RenderScene.h"
 #include "Resource/ResourceManager.h"
 
@@ -46,6 +47,10 @@ namespace fangEngine
 	{
 		// DebugOverlayが捨てるものをGPUが読み終えるのを待つ
 		m_renderContext.WaitForGpu();
+
+		// GameObjectが当たりを消すため、世界より先にGameObjectを壊す
+		m_gameObjectManager.DestroyAllObjects();
+		physics::PhysicsWorld::DestroyInstance();
 
 		// モデルのGPUの物を、RenderContextより先に捨てる
 		resource::ResourceManager::GetInstance().Finalize();
@@ -93,7 +98,8 @@ namespace fangEngine
 		if (m_inputManager.Initialize(window) == false) return false;
 
 		// PhysicsWorldを作る
-		if (m_physicsWorld.Initialize() == false) return false;
+		physics::PhysicsWorld::CreateInstance();
+		if (physics::PhysicsWorld::GetInstance().Initialize() == false) return false;
 
 		return true;
 	}
@@ -158,7 +164,7 @@ namespace fangEngine
 				m_sceneLight
 			);
 			// 当たりの形の描画
-			m_physicsWorld.DrawDebug(m_debugLineRenderer);
+			physics::PhysicsWorld::GetInstance().DrawDebug(m_debugLineRenderer);
 			m_debugLineRenderer.Render(
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetBackBufferIndex(),

@@ -6,6 +6,7 @@
 #include <utility>
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
+#include "Physics/PhysicsWorld.h"
 
 
 namespace game
@@ -20,10 +21,11 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, std::uint8_t layer, float capsuleRadius, float capsuleHeight)
 		: m_controller(std::move(controller))
 		, m_modelFilePath(modelFilePath)
 	{
+		m_mover.Initialize(physics::PhysicsWorld::GetInstance(), capsuleRadius, capsuleHeight, layer, this, core::Vector3::ZERO);
 	}
 
 
@@ -35,7 +37,7 @@ namespace game
 
 	void Character::Start()
 	{
-		m_modelRender.SetTransform(m_position, m_rotation);
+		m_modelRender.SetTransform(m_mover.GetPosition(), m_rotation);
 		m_modelRender.Start();
 	}
 
@@ -47,7 +49,7 @@ namespace game
 		m_controller->Update(*this, m_command);
 
 		const core::Vector3 velocity = m_command.moveDirection * (m_command.moveAmount * MOVE_SPEED);
-		m_position += velocity * deltaTime;
+		m_mover.Move(velocity, deltaTime);
 
 		// 止まったときに向きが戻らないよう、動いているときだけ進む向きへ回す
 		if (core::LengthSquared(m_command.moveDirection) > 0.0f) {
@@ -55,6 +57,6 @@ namespace game
 			m_rotation = core::RotateTowards(m_rotation, targetRotation, TURN_SPEED * deltaTime);
 		}
 
-		m_modelRender.SetTransform(m_position, m_rotation);
+		m_modelRender.SetTransform(m_mover.GetPosition(), m_rotation);
 	}
 } // namespace game

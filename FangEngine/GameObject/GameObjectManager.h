@@ -53,6 +53,11 @@ namespace fangEngine::gameObject
 		 */
 		void DestroyRequestedObjects();
 
+		/**
+		 * @brief すべてのゲームオブジェクトにOnDestroy()を呼んで破棄する
+		 */
+		void DestroyAllObjects();
+
 
 	private:
 		std::vector<std::unique_ptr<IGameObject>> m_pendingObjects; // 待機中のゲームオブジェクト

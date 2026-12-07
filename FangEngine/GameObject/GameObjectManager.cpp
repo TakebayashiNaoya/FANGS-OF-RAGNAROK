@@ -9,15 +9,23 @@ namespace fangEngine::gameObject
 {
 	GameObjectManager::~GameObjectManager()
 	{
+		DestroyAllObjects();
+	}
+
+
+	void GameObjectManager::DestroyAllObjects()
+	{
 		for (auto& group : m_objects) {
 			for (auto& object : group) {
 				object->OnDestroy();
 			}
+			group.clear();
 		}
 
 		for (auto& object : m_pendingObjects) {
 			object->OnDestroy();
 		}
+		m_pendingObjects.clear();
 	}
 
 
