@@ -5,7 +5,7 @@
 #include "PhysicsWorld.h"
 #include <cfloat>
 #include "Core/Log.h"
-#include "Physics/WorldShape.h"
+#include "Physics/Shape/WorldShape.h"
 
 
 namespace fangEngine::physics
@@ -36,8 +36,8 @@ namespace fangEngine::physics
 				return nullptr;
 			}
 
-			collider->layer    = layer;
-			collider->owner    = owner;
+			collider->layer = layer;
+			collider->owner = owner;
 			collider->position = position;
 			collider->rotation = rotation;
 			return collider;
@@ -74,7 +74,7 @@ namespace fangEngine::physics
 		if (sphere == nullptr) return ColliderId{};
 
 		sphere->radius = radius;
-		sphere->scale  = scale;
+		sphere->scale = scale;
 		return sphere->id;
 	}
 
@@ -90,9 +90,9 @@ namespace fangEngine::physics
 		CapsuleCollider* capsule = CreateCollider(m_capsules, L"カプセルの当たりの枠が足りません", layer, owner, position, rotation);
 		if (capsule == nullptr) return ColliderId{};
 
-		capsule->radius            = radius;
+		capsule->radius = radius;
 		capsule->halfSegmentLength = height * 0.5f - radius;
-		capsule->scale             = scale;
+		capsule->scale = scale;
 		return capsule->id;
 	}
 
@@ -103,7 +103,7 @@ namespace fangEngine::physics
 		if (box == nullptr) return ColliderId{};
 
 		box->halfSize = size * 0.5f;
-		box->scale    = scale;
+		box->scale = scale;
 		return box->id;
 	}
 
@@ -188,10 +188,10 @@ namespace fangEngine::physics
 		if (self == nullptr) return false;
 
 		// 始点だけで絞ると、途中にある薄い板を見落とす
-		const Bounds        start = ComputeColliderBounds(*self);
-		const Bounds        path  = Merge(start, Bounds{ start.minimum + displacement, start.maximum + displacement });
+		const Bounds start = ComputeColliderBounds(*self);
+		const Bounds path = Merge(start, Bounds{ start.minimum + displacement, start.maximum + displacement });
 		const core::Vector3 margin{ CONTACT_TOLERANCE, CONTACT_TOLERANCE, CONTACT_TOLERANCE };
-		const Bounds        searchBounds{ path.minimum - margin, path.maximum + margin };
+		const Bounds searchBounds{ path.minimum - margin, path.maximum + margin };
 
 		bool isHit = false;
 		const auto visit = [&](const ColliderBase& other) {
@@ -204,7 +204,7 @@ namespace fangEngine::physics
 			if (isHit && result.hit.time <= hit.time) return;
 
 			result = SweepResult{ other.id, hit };
-			isHit  = true;
+			isHit = true;
 		};
 		m_spheres.ForEach(visit);
 		m_capsules.ForEach(visit);

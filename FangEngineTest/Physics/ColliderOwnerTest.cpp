@@ -32,7 +32,7 @@ namespace fangEngine::test
 	{
 		PhysicsWorld world;
 		REQUIRE(world.Initialize());
-		const ColliderId first  = world.CreateSphere(0, nullptr, core::Vector3::ZERO, 0.5f, 1.0f);
+		const ColliderId first = world.CreateSphere(0, nullptr, core::Vector3::ZERO, 0.5f, 1.0f);
 		const ColliderId second = world.CreateSphere(0, nullptr, core::Vector3::ZERO, 0.5f, 1.0f);
 
 		ColliderOwner owner;

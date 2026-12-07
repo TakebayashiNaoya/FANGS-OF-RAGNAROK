@@ -35,14 +35,14 @@ namespace fangEngine::physics
 
 	bool CharacterMover::Initialize(PhysicsWorld& physicsWorld, float radius, float height, std::uint8_t layer, gameObject::IGameObject* owner, const core::Vector3& position)
 	{
-		m_physicsWorld  = &physicsWorld;
-		m_halfHeight    = height * 0.5f;
-		m_position      = position;
+		m_physicsWorld = &physicsWorld;
+		m_halfHeight = height * 0.5f;
+		m_position = position;
 		m_verticalSpeed = 0.0f;
-		m_isOnGround    = false;
+		m_isOnGround = false;
 
 		const core::Vector3 center = position + core::Vector3::UP * m_halfHeight;
-		const ColliderId    id     = physicsWorld.CreateCapsule(layer, owner, center, core::Quaternion::IDENTITY, radius, height, 1.0f);
+		const ColliderId id = physicsWorld.CreateCapsule(layer, owner, center, core::Quaternion::IDENTITY, radius, height, 1.0f);
 		if (physicsWorld.IsValid(id) == false) return false;
 
 		m_collider.Reset(physicsWorld, id);
@@ -128,7 +128,7 @@ namespace fangEngine::physics
 		if (result.hit.normal.y < MIN_GROUND_NORMAL_Y) return;
 
 		SetPosition(m_position + probe * result.hit.time);
-		m_isOnGround    = true;
+		m_isOnGround = true;
 		m_verticalSpeed = 0.0f;
 	}
 

@@ -5,7 +5,7 @@
  */
 #pragma once
 #include "Core/Math/Vector.h"
-#include "Physics/Collider.h"
+#include "Physics/Shape/Collider.h"
 
 
 namespace fangEngine::physics

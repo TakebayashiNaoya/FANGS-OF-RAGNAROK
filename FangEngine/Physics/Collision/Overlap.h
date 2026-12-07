@@ -5,7 +5,7 @@
  * 表面がちょうど触れている配置も重なりとする。
  */
 #pragma once
-#include "Physics/WorldShape.h"
+#include "Physics/Shape/WorldShape.h"
 
 
 namespace fangEngine::physics

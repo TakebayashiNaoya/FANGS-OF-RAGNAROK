@@ -4,7 +4,7 @@
  * @details どれも芯どうしの最近点を出し、その距離を半径の和と比べる。
  */
 #include "Overlap.h"
-#include "Physics/ClosestPoint.h"
+#include "Physics/Collision/ClosestPoint.h"
 
 
 namespace fangEngine::physics

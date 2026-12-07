@@ -4,7 +4,7 @@
  */
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
-#include "Physics/WorldShape.h"
+#include "Physics/Shape/WorldShape.h"
 #include "TestHelper.h"
 
 
@@ -17,8 +17,8 @@ namespace fangEngine::test
 	{
 		SphereCollider collider;
 		collider.position = core::Vector3{ 1.0f, 2.0f, 3.0f };
-		collider.radius   = 0.5f;
-		collider.scale    = 2.0f;
+		collider.radius = 0.5f;
+		collider.scale = 2.0f;
 
 		const WorldSphere sphere = ToWorld(collider);
 		CHECK(IsNear(sphere.center, core::Vector3{ 1.0f, 2.0f, 3.0f }));
@@ -32,11 +32,11 @@ namespace fangEngine::test
 	TEST_CASE("カプセル: Z軸で90度回すと、芯の線分がX軸に沿い、倍率で長さと半径が伸びる")
 	{
 		CapsuleCollider collider;
-		collider.position          = core::Vector3{ 1.0f, 0.0f, 0.0f };
-		collider.rotation          = core::Quaternion::AngleAxis(core::Vector3{ 0.0f, 0.0f, 1.0f }, core::DegreesToRadians(90.0f));
-		collider.radius            = 0.5f;
+		collider.position = core::Vector3{ 1.0f, 0.0f, 0.0f };
+		collider.rotation = core::Quaternion::AngleAxis(core::Vector3{ 0.0f, 0.0f, 1.0f }, core::DegreesToRadians(90.0f));
+		collider.radius = 0.5f;
 		collider.halfSegmentLength = 0.5f;
-		collider.scale             = 2.0f;
+		collider.scale = 2.0f;
 
 		// ローカルの+Yは、Z軸で90度回すと−Xを向く
 		const WorldCapsule capsule = ToWorld(collider);
@@ -52,7 +52,7 @@ namespace fangEngine::test
 		collider.position = core::Vector3{ 0.0f, 1.0f, 0.0f };
 		collider.rotation = core::Quaternion::AngleAxis(core::Vector3::UP, core::DegreesToRadians(90.0f));
 		collider.halfSize = core::Vector3{ 1.0f, 2.0f, 3.0f };
-		collider.scale    = core::Vector3{ 2.0f, 1.0f, 0.5f };
+		collider.scale = core::Vector3{ 2.0f, 1.0f, 0.5f };
 
 		const WorldBox box = ToWorld(collider);
 		CHECK(IsNear(box.center, core::Vector3{ 0.0f, 1.0f, 0.0f }));
@@ -81,8 +81,8 @@ namespace fangEngine::test
 		collider.rotation = core::Quaternion::AngleAxis(core::Vector3::UP, core::DegreesToRadians(45.0f));
 		collider.halfSize = core::Vector3::ONE;
 
-		const Bounds  bounds   = ComputeBounds(ToWorld(collider));
-		const float   diagonal = std::sqrt(2.0f);
+		const Bounds bounds = ComputeBounds(ToWorld(collider));
+		const float diagonal = std::sqrt(2.0f);
 		CHECK(IsNear(bounds.minimum, core::Vector3{ -diagonal, -1.0f, -diagonal }));
 		CHECK(IsNear(bounds.maximum, core::Vector3{ diagonal, 1.0f, diagonal }));
 	}

@@ -3,8 +3,8 @@
  * @brief 形の組で計算を選ぶ入口のテスト
  * @details まだ計算のない組はLogErrorを通るため、ここでは呼ばない。
  */
-#include "Physics/CollisionDispatch.h"
-#include "Physics/WorldShape.h"
+#include "Physics/Collision/CollisionDispatch.h"
+#include "Physics/Shape/WorldShape.h"
 #include "TestHelper.h"
 
 
@@ -18,17 +18,17 @@ namespace fangEngine::test
 		{
 			SphereCollider collider;
 			collider.id.shapeType = enShapeType_Sphere;
-			collider.position     = position;
-			collider.radius       = 0.5f;
+			collider.position = position;
+			collider.radius = 0.5f;
 			return collider;
 		}
 
 		CapsuleCollider MakeCapsule(const core::Vector3& position)
 		{
 			CapsuleCollider collider;
-			collider.id.shapeType      = enShapeType_Capsule;
-			collider.position          = position;
-			collider.radius            = 0.5f;
+			collider.id.shapeType = enShapeType_Capsule;
+			collider.position = position;
+			collider.radius = 0.5f;
 			collider.halfSegmentLength = 0.5f;
 			return collider;
 		}
@@ -37,8 +37,8 @@ namespace fangEngine::test
 		{
 			BoxCollider collider;
 			collider.id.shapeType = enShapeType_Box;
-			collider.position     = position;
-			collider.halfSize     = core::Vector3::ONE;
+			collider.position = position;
+			collider.halfSize = core::Vector3::ONE;
 			return collider;
 		}
 	}
@@ -49,14 +49,14 @@ namespace fangEngine::test
 		const CapsuleCollider capsule = MakeCapsule(core::Vector3::ZERO);
 
 		const SphereCollider nearSphere = MakeSphere(core::Vector3{ 0.999f, 0.0f, 0.0f });
-		const SphereCollider farSphere  = MakeSphere(core::Vector3{ 1.001f, 0.0f, 0.0f });
+		const SphereCollider farSphere = MakeSphere(core::Vector3{ 1.001f, 0.0f, 0.0f });
 		CHECK(OverlapColliders(nearSphere, capsule));
 		CHECK(OverlapColliders(capsule, nearSphere));
 		CHECK_FALSE(OverlapColliders(farSphere, capsule));
 		CHECK_FALSE(OverlapColliders(capsule, farSphere));
 
 		const BoxCollider nearBox = MakeBox(core::Vector3{ 1.499f, 0.0f, 0.0f });
-		const BoxCollider farBox  = MakeBox(core::Vector3{ 1.501f, 0.0f, 0.0f });
+		const BoxCollider farBox = MakeBox(core::Vector3{ 1.501f, 0.0f, 0.0f });
 		CHECK(OverlapColliders(nearBox, capsule));
 		CHECK(OverlapColliders(capsule, nearBox));
 		CHECK_FALSE(OverlapColliders(farBox, capsule));
@@ -74,9 +74,9 @@ namespace fangEngine::test
 
 	TEST_CASE("スイープの入口: 並べ替えのいらない組は、計算の関数を直接呼んだ答えと同じになる")
 	{
-		const SphereCollider  sphere  = MakeSphere(core::Vector3{ -3.0f, 0.0f, 0.0f });
+		const SphereCollider sphere = MakeSphere(core::Vector3{ -3.0f, 0.0f, 0.0f });
 		const CapsuleCollider capsule = MakeCapsule(core::Vector3::ZERO);
-		const core::Vector3   displacement{ 4.0f, 1.0f, 0.0f };
+		const core::Vector3 displacement{ 4.0f, 1.0f, 0.0f };
 
 		SweepHit throughDispatch;
 		SweepHit direct;

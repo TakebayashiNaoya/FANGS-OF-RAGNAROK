@@ -22,8 +22,8 @@
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\ClosestPoint.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\ClosestPoint.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
     <ClCompile Include="Physics\CharacterMover.cpp">
       <Filter>Physics</Filter>
@@ -31,20 +31,20 @@
     <ClCompile Include="Physics\ColliderOwner.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\CollisionDispatch.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\CollisionDispatch.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\Overlap.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\Overlap.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
     <ClCompile Include="Physics\PhysicsWorld.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\Sweep.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\Sweep.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\WorldShape.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Shape\WorldShape.cpp">
+      <Filter>Physics\Shape</Filter>
     </ClCompile>
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
@@ -133,6 +133,12 @@
     <Filter Include="Physics">
       <UniqueIdentifier>{868c7249-8d4a-4509-8cf6-816170d1dc89}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Physics\Collision">
+      <UniqueIdentifier>{3c1930ac-018f-43fe-81d1-0ac3794d8fe2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Shape">
+      <UniqueIdentifier>{d96cfdd3-9ffe-427d-99de-532a14ea6863}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Input">
       <UniqueIdentifier>{47970746-9390-4d18-b115-3e774ac1e928}</UniqueIdentifier>
     </Filter>
@@ -216,38 +222,38 @@
     <ClInclude Include="Core\Memory\Memory.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\ClosestPoint.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Collision\ClosestPoint.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
     <ClInclude Include="Physics\CharacterMover.h">
       <Filter>Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\Collider.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Shape\Collider.h">
+      <Filter>Physics\Shape</Filter>
     </ClInclude>
     <ClInclude Include="Physics\ColliderOwner.h">
       <Filter>Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\ColliderPool.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Shape\ColliderPool.h">
+      <Filter>Physics\Shape</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\CollisionDispatch.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Collision\CollisionDispatch.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\ConservativeAdvancement.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Collision\ConservativeAdvancement.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\Overlap.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Collision\Overlap.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
     <ClInclude Include="Physics\PhysicsWorld.h">
       <Filter>Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\Sweep.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Collision\Sweep.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\WorldShape.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Shape\WorldShape.h">
+      <Filter>Physics\Shape</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderContext.h">
       <Filter>Render</Filter>

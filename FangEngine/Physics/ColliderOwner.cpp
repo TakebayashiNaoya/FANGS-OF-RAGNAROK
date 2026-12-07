@@ -18,7 +18,7 @@ namespace fangEngine::physics
 	{
 		DestroyCollider();
 		m_physicsWorld = &physicsWorld;
-		m_id           = id;
+		m_id = id;
 	}
 
 
@@ -28,6 +28,6 @@ namespace fangEngine::physics
 
 		m_physicsWorld->Destroy(m_id);
 		m_physicsWorld = nullptr;
-		m_id           = ColliderId{};
+		m_id = ColliderId{};
 	}
 } // namespace fangEngine::physics

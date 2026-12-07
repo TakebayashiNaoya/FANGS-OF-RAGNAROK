@@ -5,7 +5,7 @@
  */
 #pragma once
 #include "Core/Math/Vector.h"
-#include "Physics/WorldShape.h"
+#include "Physics/Shape/WorldShape.h"
 
 
 namespace fangEngine::physics

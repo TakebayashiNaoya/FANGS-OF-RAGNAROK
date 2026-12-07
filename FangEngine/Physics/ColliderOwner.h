@@ -4,7 +4,7 @@
  */
 #pragma once
 #include "Core/Noncopyable.h"
-#include "Physics/Collider.h"
+#include "Physics/Shape/Collider.h"
 
 
 namespace fangEngine::physics

@@ -5,8 +5,8 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
-    <ClCompile Include="Physics\ClosestPointTest.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\ClosestPointTest.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
     <ClCompile Include="Physics\CharacterMoverTest.cpp">
       <Filter>Physics</Filter>
@@ -14,23 +14,23 @@
     <ClCompile Include="Physics\ColliderOwnerTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\ColliderPoolTest.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Shape\ColliderPoolTest.cpp">
+      <Filter>Physics\Shape</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\CollisionDispatchTest.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\CollisionDispatchTest.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\OverlapTest.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\OverlapTest.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
     <ClCompile Include="Physics\PhysicsWorldTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\SweepTest.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Collision\SweepTest.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\WorldShapeTest.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Shape\WorldShapeTest.cpp">
+      <Filter>Physics\Shape</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -42,6 +42,12 @@
     </Filter>
     <Filter Include="Physics">
       <UniqueIdentifier>{027578d5-03c0-4569-833b-f4875dc80066}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Collision">
+      <UniqueIdentifier>{23f27dc5-8d78-4591-b994-8cd389ed1aaf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Shape">
+      <UniqueIdentifier>{c3fa9893-6686-4466-aa47-dd7eac016e6c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

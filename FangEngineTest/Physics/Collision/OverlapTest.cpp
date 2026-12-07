@@ -5,7 +5,7 @@
  */
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
-#include "Physics/Overlap.h"
+#include "Physics/Collision/Overlap.h"
 #include "TestHelper.h"
 
 
@@ -19,9 +19,9 @@ namespace fangEngine::test
 		WorldCapsule MakeCapsule(const core::Vector3& center, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
 		{
 			CapsuleCollider collider;
-			collider.position          = center;
-			collider.rotation          = rotation;
-			collider.radius            = 0.5f;
+			collider.position = center;
+			collider.rotation = rotation;
+			collider.radius = 0.5f;
 			collider.halfSegmentLength = 0.5f;
 			return ToWorld(collider);
 		}

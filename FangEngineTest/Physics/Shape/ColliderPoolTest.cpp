@@ -3,7 +3,7 @@
  * @brief 形ごとの当たりの入れ物のテスト
  */
 #include <vector>
-#include "Physics/ColliderPool.h"
+#include "Physics/Shape/ColliderPool.h"
 #include "TestHelper.h"
 
 
@@ -57,9 +57,9 @@ namespace fangEngine::test
 	{
 		ColliderPool<SphereCollider> pool;
 		pool.Initialize(enShapeType_Sphere, 3);
-		const ColliderId first  = pool.Create()->id;
+		const ColliderId first = pool.Create()->id;
 		const ColliderId second = pool.Create()->id;
-		const ColliderId third  = pool.Create()->id;
+		const ColliderId third = pool.Create()->id;
 		pool.Destroy(second);
 
 		std::vector<std::uint32_t> visited;
@@ -86,7 +86,7 @@ namespace fangEngine::test
 		ColliderPool<SphereCollider> pool;
 		pool.Initialize(enShapeType_Sphere, 1);
 		ColliderId id = pool.Create()->id;
-		id.shapeType  = enShapeType_Box;
+		id.shapeType = enShapeType_Box;
 
 		CHECK(pool.Find(id) == nullptr);
 	}

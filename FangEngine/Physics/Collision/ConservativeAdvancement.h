@@ -8,8 +8,8 @@
 #pragma once
 #include "Core/Math/Math.h"
 #include "Core/Math/Vector.h"
-#include "Physics/ClosestPoint.h"
-#include "Physics/Sweep.h"
+#include "Physics/Collision/ClosestPoint.h"
+#include "Physics/Collision/Sweep.h"
 
 
 namespace fangEngine::physics
@@ -17,7 +17,7 @@ namespace fangEngine::physics
 	struct AdvanceResult
 	{
 		float         time = 1.0f;
-		core::Vector3 normal{};     // 相手 ➡ 動く側の向き(長さ1)
+		core::Vector3 normal{};     // 相手➡動く側の向き(長さ1)
 		ClosestPoints corePoints{}; // pointAが動く側
 	};
 
@@ -37,7 +37,7 @@ namespace fangEngine::physics
 		for (int iteration = 0; iteration < MAX_ITERATIONS; ++iteration) {
 			const ClosestPoints corePoints = closestPointsAt(displacement * time);
 			const core::Vector3 separation = corePoints.pointA - corePoints.pointB;
-			const float         distance   = core::Length(separation);
+			const float distance = core::Length(separation);
 
 			// 芯どうしが重なると法線が決まらない。
 			// 当たりにすると抜け出せなくなるので、外れにする。

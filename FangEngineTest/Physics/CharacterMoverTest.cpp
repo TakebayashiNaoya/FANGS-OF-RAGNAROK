@@ -220,9 +220,9 @@ namespace fangEngine::test
 		// 2枚の壁の面はどちらも(2, y, 0)を通り、x軸から30度ずつ開く
 		const core::Vector3 apex{ 2.0f, 2.0f, 0.0f };
 		for (const float degrees : { 60.0f, -60.0f }) {
-			const core::Quaternion rotation  = core::Quaternion::AngleAxis(core::Vector3::UP, core::DegreesToRadians(degrees));
-			const core::Vector3    thickness = core::Rotate(rotation, core::Vector3::RIGHT);
-			const core::Vector3    inward    = thickness.x < 0.0f ? thickness : -thickness; // 壁 ➡ 角の内側
+			const core::Quaternion rotation = core::Quaternion::AngleAxis(core::Vector3::UP, core::DegreesToRadians(degrees));
+			const core::Vector3 thickness = core::Rotate(rotation, core::Vector3::RIGHT);
+			const core::Vector3 inward = thickness.x < 0.0f ? thickness : -thickness; // 壁 ➡ 角の内側
 			room.world.CreateBox(LAYER_STAGE, nullptr, apex - inward * 0.5f, rotation, core::Vector3{ 1.0f, 4.0f, 6.0f }, core::Vector3::ONE);
 		}
 
@@ -252,8 +252,8 @@ namespace fangEngine::test
 		room.AddWallZ(1.0f);
 
 		// x = 1から+xへ30度で登る坂
-		const float            slopeRadians = core::DegreesToRadians(30.0f);
-		core::Quaternion       rotation     = core::Quaternion::AngleAxis(core::Vector3::FORWARD, slopeRadians);
+		const float slopeRadians = core::DegreesToRadians(30.0f);
+		core::Quaternion rotation = core::Quaternion::AngleAxis(core::Vector3::FORWARD, slopeRadians);
 		if (core::Rotate(rotation, core::Vector3::UP).x > 0.0f) rotation = core::Quaternion::AngleAxis(core::Vector3::FORWARD, -slopeRadians);
 		const core::Vector3 slopeNormal = core::Rotate(rotation, core::Vector3::UP);
 		room.world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 1.0f, 0.0f, 0.0f } - slopeNormal * 0.5f, rotation, core::Vector3{ 8.0f, 1.0f, 8.0f }, core::Vector3::ONE);

@@ -4,7 +4,7 @@
  */
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
-#include "Physics/ClosestPoint.h"
+#include "Physics/Collision/ClosestPoint.h"
 #include "TestHelper.h"
 
 

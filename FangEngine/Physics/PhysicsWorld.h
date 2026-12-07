@@ -9,9 +9,9 @@
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Core/Noncopyable.h"
-#include "Physics/Collider.h"
-#include "Physics/ColliderPool.h"
-#include "Physics/CollisionDispatch.h"
+#include "Physics/Shape/Collider.h"
+#include "Physics/Shape/ColliderPool.h"
+#include "Physics/Collision/CollisionDispatch.h"
 
 
 namespace fangEngine::physics

@@ -8,9 +8,9 @@
 #include <random>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
-#include "Physics/ClosestPoint.h"
-#include "Physics/Overlap.h"
-#include "Physics/Sweep.h"
+#include "Physics/Collision/ClosestPoint.h"
+#include "Physics/Collision/Overlap.h"
+#include "Physics/Collision/Sweep.h"
 #include "TestHelper.h"
 
 
@@ -28,9 +28,9 @@ namespace fangEngine::test
 		WorldCapsule MakeCapsule(const core::Vector3& center, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
 		{
 			CapsuleCollider collider;
-			collider.position          = center;
-			collider.rotation          = rotation;
-			collider.radius            = 0.5f;
+			collider.position = center;
+			collider.rotation = rotation;
+			collider.radius = 0.5f;
 			collider.halfSegmentLength = 0.5f;
 			return ToWorld(collider);
 		}
@@ -54,7 +54,7 @@ namespace fangEngine::test
 	TEST_CASE("球をカプセルへ: 横から当てると芯の中ほど、上から当てると半球の頂点で止まる")
 	{
 		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
-		SweepHit           hit;
+		SweepHit hit;
 
 		// 中心どうしが半径の和1mになるx = -1で触れる。4m動くうちの2m
 		REQUIRE(SweepSphereCapsule(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ 4.0f, 0.0f, 0.0f }, capsule, hit));
@@ -73,7 +73,7 @@ namespace fangEngine::test
 	TEST_CASE("球をカプセルへ: 1mm横を通る移動、届かない移動、離れる移動は外れ")
 	{
 		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
-		SweepHit           hit;
+		SweepHit hit;
 
 		CHECK_FALSE(SweepSphereCapsule(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 1.001f }, 0.5f }, core::Vector3{ 6.0f, 0.0f, 0.0f }, capsule, hit));
 		CHECK_FALSE(SweepSphereCapsule(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ 1.999f, 0.0f, 0.0f }, capsule, hit));
@@ -86,7 +86,7 @@ namespace fangEngine::test
 	{
 		// 相手の芯はZ軸に沿う。動く側の芯との最近点は、相手の中心(0, 0, 0)
 		const WorldCapsule target = MakeCapsule(core::Vector3::ZERO, Turn(core::Vector3::RIGHT, 90.0f));
-		SweepHit           hit;
+		SweepHit hit;
 
 		REQUIRE(SweepCapsuleCapsule(MakeCapsule(core::Vector3{ -3.0f, 0.0f, 0.0f }), core::Vector3{ 4.0f, 0.0f, 0.0f }, target, hit));
 		CHECK(hit.time == doctest::Approx(0.5f).epsilon(TIME_TOLERANCE));
@@ -126,8 +126,8 @@ namespace fangEngine::test
 	{
 		// 下の半球の底がちょうどy = 1の上面に触れている
 		WorldCapsule capsule = MakeCapsule(core::Vector3{ 0.0f, 2.0f, 0.0f });
-		const WorldBox box   = MakeBox();
-		SweepHit       hit;
+		const WorldBox box = MakeBox();
+		SweepHit hit;
 
 		const core::Vector3 step{ 0.1f, 0.0f, 0.05f };
 		for (int frame = 0; frame < 5; ++frame) {
@@ -142,8 +142,8 @@ namespace fangEngine::test
 	TEST_CASE("カプセルを箱へ: 0.1mめり込んだ配置は、押し込むと時刻0、抜ける向きは外れ")
 	{
 		const WorldCapsule capsule = MakeCapsule(core::Vector3{ 0.0f, 1.9f, 0.0f });
-		const WorldBox     box     = MakeBox();
-		SweepHit           hit;
+		const WorldBox box = MakeBox();
+		SweepHit hit;
 
 		REQUIRE(SweepCapsuleBox(capsule, core::Vector3{ 0.0f, -1.0f, 0.0f }, box, hit));
 		CHECK(hit.time == 0.0f);
@@ -192,9 +192,9 @@ namespace fangEngine::test
 			WorldCapsule Capsule()
 			{
 				CapsuleCollider collider;
-				collider.position          = Point(3.0f);
-				collider.rotation          = Rotation();
-				collider.radius            = Range(0.2f, 1.0f);
+				collider.position = Point(3.0f);
+				collider.rotation = Rotation();
+				collider.radius = Range(0.2f, 1.0f);
 				collider.halfSegmentLength = Range(0.0f, 1.5f);
 				return ToWorld(collider);
 			}
@@ -258,8 +258,8 @@ namespace fangEngine::test
 
 		struct CrossCheckCount
 		{
-			int hits       = 0;
-			int misses     = 0;
+			int hits = 0;
+			int misses = 0;
 			int mismatches = 0;
 		};
 
@@ -271,16 +271,16 @@ namespace fangEngine::test
 		CrossCheckCount CrossCheck(TMakeMoving&& makeMoving, TMakeTarget&& makeTarget, RandomPlacement& random)
 		{
 			// 最近点の距離はfloatなので、少し誤差を見込む
-			constexpr float GAP_ERROR      = 1.0e-5f;
-			constexpr int   PLACEMENTS     = 1000;
-			constexpr int   PATH_DIVISIONS = 32;
+			constexpr float GAP_ERROR = 1.0e-5f;
+			constexpr int PLACEMENTS = 1000;
+			constexpr int PATH_DIVISIONS = 32;
 
 			CrossCheckCount count;
 			for (int placement = 0; placement < PLACEMENTS; ++placement) {
 				// だいたい相手のほうへ動かす。
 				// 長さと向きをばらして、届く・届かない・かすめるを混ぜる。
-				const TMoving       moving       = makeMoving();
-				const TTarget       target       = makeTarget();
+				const TMoving moving = makeMoving();
+				const TTarget target = makeTarget();
 				const core::Vector3 displacement = (Center(target) - Center(moving)) * random.Range(0.3f, 1.5f) + random.Point(1.0f);
 				if (Overlap(moving, target)) continue;
 

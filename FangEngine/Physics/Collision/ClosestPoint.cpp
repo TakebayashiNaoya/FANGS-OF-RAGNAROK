@@ -44,10 +44,10 @@ namespace fangEngine::physics
 		 */
 		bool ClipSegmentToBox(const core::Vector3& segmentStart, const core::Vector3& direction, const WorldBox& box, float& enterRate)
 		{
-			const core::Vector3 axes[3]     = { box.axisX, box.axisY, box.axisZ };
-			const float         halfSize[3] = { box.halfSize.x, box.halfSize.y, box.halfSize.z };
+			const core::Vector3 axes[3] = { box.axisX, box.axisY, box.axisZ };
+			const float halfSize[3] = { box.halfSize.x, box.halfSize.y, box.halfSize.z };
 
-			enterRate      = 0.0f;
+			enterRate = 0.0f;
 			float exitRate = 1.0f;
 			for (int axis = 0; axis < 3; ++axis) {
 				const float start = core::Dot(segmentStart - box.center, axes[axis]);
@@ -63,7 +63,7 @@ namespace fangEngine::physics
 				float rateB = (halfSize[axis] - start) / speed;
 				if (rateA > rateB) std::swap(rateA, rateB);
 				enterRate = std::fmax(enterRate, rateA);
-				exitRate  = std::fmin(exitRate, rateB);
+				exitRate = std::fmin(exitRate, rateB);
 				if (enterRate > exitRate) return false;
 			}
 			return true;
@@ -73,8 +73,8 @@ namespace fangEngine::physics
 
 	core::Vector3 ClosestPointOnSegment(const core::Vector3& point, const core::Vector3& segmentStart, const core::Vector3& segmentEnd)
 	{
-		const core::Vector3 direction     = segmentEnd - segmentStart;
-		const float         lengthSquared = core::LengthSquared(direction);
+		const core::Vector3 direction = segmentEnd - segmentStart;
+		const float lengthSquared = core::LengthSquared(direction);
 		if (lengthSquared < core::NEARLY_EQUAL_TOLERANCE * core::NEARLY_EQUAL_TOLERANCE) return segmentStart;
 
 		const float rate = core::Saturate(core::Dot(point - segmentStart, direction) / lengthSquared);
@@ -86,9 +86,9 @@ namespace fangEngine::physics
 	{
 		// 箱の3軸へ射影し、halfSizeの範囲に収めてから世界へ戻す
 		const core::Vector3 offset = point - box.center;
-		const float         x      = core::Clamp(core::Dot(offset, box.axisX), -box.halfSize.x, box.halfSize.x);
-		const float         y      = core::Clamp(core::Dot(offset, box.axisY), -box.halfSize.y, box.halfSize.y);
-		const float         z      = core::Clamp(core::Dot(offset, box.axisZ), -box.halfSize.z, box.halfSize.z);
+		const float x = core::Clamp(core::Dot(offset, box.axisX), -box.halfSize.x, box.halfSize.x);
+		const float y = core::Clamp(core::Dot(offset, box.axisY), -box.halfSize.y, box.halfSize.y);
+		const float z = core::Clamp(core::Dot(offset, box.axisZ), -box.halfSize.z, box.halfSize.z);
 		return box.center + box.axisX * x + box.axisY * y + box.axisZ * z;
 	}
 
@@ -96,11 +96,11 @@ namespace fangEngine::physics
 	ClosestPoints ClosestPointsSegmentSegment(const core::Vector3& startA, const core::Vector3& endA, const core::Vector3& startB, const core::Vector3& endB)
 	{
 		// floatの内積では、平行に近い線分の分母a·e − b²が0に丸まるため、doubleで計算する
-		const Vector3Double pointA     = ToDouble(startA);
-		const Vector3Double pointB     = ToDouble(startB);
+		const Vector3Double pointA = ToDouble(startA);
+		const Vector3Double pointB = ToDouble(startB);
 		const Vector3Double directionA = ToDouble(endA) - pointA;
 		const Vector3Double directionB = ToDouble(endB) - pointB;
-		const Vector3Double offset     = pointA - pointB;
+		const Vector3Double offset = pointA - pointB;
 		const double a = Dot(directionA, directionA);
 		const double e = Dot(directionB, directionB);
 		const double f = Dot(directionB, offset);
@@ -123,7 +123,7 @@ namespace fangEngine::physics
 				s = std::clamp(-c / a, 0.0, 1.0);
 			}
 			else {
-				const double b           = Dot(directionA, directionB);
+				const double b = Dot(directionA, directionB);
 				const double denominator = a * e - b * b;
 
 				if (denominator < a * e * 1e-12) {
@@ -137,12 +137,12 @@ namespace fangEngine::physics
 
 					double nearestDistanceSquared = std::numeric_limits<double>::infinity();
 					for (const auto& rates : candidateRates) {
-						const Vector3Double between         = (pointA + directionA * rates[0]) - (pointB + directionB * rates[1]);
-						const double        distanceSquared = Dot(between, between);
+						const Vector3Double between = (pointA + directionA * rates[0]) - (pointB + directionB * rates[1]);
+						const double distanceSquared = Dot(between, between);
 						if (distanceSquared < nearestDistanceSquared) {
 							nearestDistanceSquared = distanceSquared;
-							s                      = rates[0];
-							t                      = rates[1];
+							s = rates[0];
+							t = rates[1];
 						}
 					}
 				}
@@ -168,9 +168,9 @@ namespace fangEngine::physics
 
 	ClosestPoints ClosestPointsSegmentBox(const core::Vector3& segmentStart, const core::Vector3& segmentEnd, const WorldBox& box)
 	{
-		const core::Vector3 axes[3]     = { box.axisX, box.axisY, box.axisZ };
-		const float         halfSize[3] = { box.halfSize.x, box.halfSize.y, box.halfSize.z };
-		const core::Vector3 direction   = segmentEnd - segmentStart;
+		const core::Vector3 axes[3] = { box.axisX, box.axisY, box.axisZ };
+		const float halfSize[3] = { box.halfSize.x, box.halfSize.y, box.halfSize.z };
+		const core::Vector3 direction = segmentEnd - segmentStart;
 
 		float enterRate = 0.0f;
 		if (ClipSegmentToBox(segmentStart, direction, box, enterRate)) {
@@ -180,13 +180,13 @@ namespace fangEngine::physics
 
 		// 貫かないなら、いちばん近い組は線分の端点か箱の辺が関わる。端点2つと辺12本の14候補の最小を取る
 		ClosestPoints nearest{ segmentStart, ClosestPointOnBox(segmentStart, box) };
-		float         nearestDistanceSquared = core::LengthSquared(nearest.pointA - nearest.pointB);
+		float nearestDistanceSquared = core::LengthSquared(nearest.pointA - nearest.pointB);
 
 		const auto keepIfNearer = [&](const ClosestPoints& candidate) {
 			const float distanceSquared = core::LengthSquared(candidate.pointA - candidate.pointB);
 			if (distanceSquared < nearestDistanceSquared) {
 				nearestDistanceSquared = distanceSquared;
-				nearest                = candidate;
+				nearest = candidate;
 			}
 		};
 
@@ -194,8 +194,8 @@ namespace fangEngine::physics
 
 		// 辺は、軸ごとにその軸と平行な4本
 		for (int axis = 0; axis < 3; ++axis) {
-			const int           sideAxisA  = (axis + 1) % 3;
-			const int           sideAxisB  = (axis + 2) % 3;
+			const int sideAxisA = (axis + 1) % 3;
+			const int sideAxisB = (axis + 2) % 3;
 			const core::Vector3 halfLength = axes[axis] * halfSize[axis];
 			for (const float signA : { -1.0f, 1.0f }) {
 				for (const float signB : { -1.0f, 1.0f }) {

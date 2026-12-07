@@ -3,8 +3,8 @@
  * @brief スイープの実装
  */
 #include "Sweep.h"
-#include "Physics/ClosestPoint.h"
-#include "Physics/ConservativeAdvancement.h"
+#include "Physics/Collision/ClosestPoint.h"
+#include "Physics/Collision/ConservativeAdvancement.h"
 
 
 namespace fangEngine::physics

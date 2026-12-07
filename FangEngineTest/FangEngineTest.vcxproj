@@ -17,15 +17,15 @@
   <ItemGroup>
     <ClCompile Include="Core\MathTest.cpp" />
     <ClCompile Include="Main.cpp" />
-    <ClCompile Include="Physics\ClosestPointTest.cpp" />
+    <ClCompile Include="Physics\Collision\ClosestPointTest.cpp" />
     <ClCompile Include="Physics\CharacterMoverTest.cpp" />
     <ClCompile Include="Physics\ColliderOwnerTest.cpp" />
-    <ClCompile Include="Physics\ColliderPoolTest.cpp" />
-    <ClCompile Include="Physics\CollisionDispatchTest.cpp" />
-    <ClCompile Include="Physics\OverlapTest.cpp" />
+    <ClCompile Include="Physics\Shape\ColliderPoolTest.cpp" />
+    <ClCompile Include="Physics\Collision\CollisionDispatchTest.cpp" />
+    <ClCompile Include="Physics\Collision\OverlapTest.cpp" />
     <ClCompile Include="Physics\PhysicsWorldTest.cpp" />
-    <ClCompile Include="Physics\SweepTest.cpp" />
-    <ClCompile Include="Physics\WorldShapeTest.cpp" />
+    <ClCompile Include="Physics\Collision\SweepTest.cpp" />
+    <ClCompile Include="Physics\Shape\WorldShapeTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestHelper.h" />
