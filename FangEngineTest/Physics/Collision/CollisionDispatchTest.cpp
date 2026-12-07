@@ -69,6 +69,22 @@ namespace fangEngine::test
 		const CapsuleCollider capsule = MakeCapsule(core::Vector3::ZERO);
 		CHECK(OverlapColliders(capsule, MakeCapsule(core::Vector3{ 0.999f, 0.0f, 0.0f })));
 		CHECK_FALSE(OverlapColliders(capsule, MakeCapsule(core::Vector3{ 1.001f, 0.0f, 0.0f })));
+
+		const SphereCollider sphere = MakeSphere(core::Vector3::ZERO);
+		CHECK(OverlapColliders(sphere, MakeSphere(core::Vector3{ 0.999f, 0.0f, 0.0f })));
+		CHECK_FALSE(OverlapColliders(sphere, MakeSphere(core::Vector3{ 1.001f, 0.0f, 0.0f })));
+	}
+
+
+	TEST_CASE("重なりの入口: 球と箱は、引数の順を入れ替えても同じ答えになる")
+	{
+		const BoxCollider box = MakeBox(core::Vector3::ZERO);
+		const SphereCollider nearSphere = MakeSphere(core::Vector3{ 1.499f, 0.0f, 0.0f });
+		const SphereCollider farSphere = MakeSphere(core::Vector3{ 1.501f, 0.0f, 0.0f });
+		CHECK(OverlapColliders(nearSphere, box));
+		CHECK(OverlapColliders(box, nearSphere));
+		CHECK_FALSE(OverlapColliders(farSphere, box));
+		CHECK_FALSE(OverlapColliders(box, farSphere));
 	}
 
 
@@ -105,5 +121,7 @@ namespace fangEngine::test
 		checkSwapped(MakeSphere(core::Vector3{ -3.0f, 0.0f, 0.0f }), capsule, core::Vector3{ 4.0f, 1.0f, 0.0f });
 		checkSwapped(MakeCapsule(core::Vector3{ 3.0f, 0.3f, 0.0f }), MakeBox(core::Vector3::ZERO), core::Vector3{ -2.0f, 0.0f, 0.2f });
 		checkSwapped(MakeCapsule(core::Vector3{ 0.0f, 0.0f, 3.0f }), capsule, core::Vector3{ 0.5f, 0.0f, -3.0f });
+		checkSwapped(MakeSphere(core::Vector3{ 0.0f, 3.0f, 0.0f }), MakeSphere(core::Vector3::ZERO), core::Vector3{ 0.3f, -4.0f, 0.0f });
+		checkSwapped(MakeBox(core::Vector3::ZERO), MakeSphere(core::Vector3{ 0.5f, 0.0f, 3.0f }), core::Vector3{ 0.0f, 0.0f, 2.0f });
 	}
 } // namespace fangEngine::test

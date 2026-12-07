@@ -29,8 +29,12 @@ namespace fangEngine::physics
 		// 入れ物は形ごとに分かれているため、shapeTypeが指す型へ戻せる
 		switch (MakePairKey(first.id.shapeType, second.id.shapeType))
 		{
+		case MakePairKey(enShapeType_Sphere, enShapeType_Sphere):
+			return OverlapSphereSphere(ToWorld(static_cast<const SphereCollider&>(first)), ToWorld(static_cast<const SphereCollider&>(second)));
 		case MakePairKey(enShapeType_Sphere, enShapeType_Capsule):
 			return OverlapSphereCapsule(ToWorld(static_cast<const SphereCollider&>(first)), ToWorld(static_cast<const CapsuleCollider&>(second)));
+		case MakePairKey(enShapeType_Sphere, enShapeType_Box):
+			return OverlapSphereBox(ToWorld(static_cast<const SphereCollider&>(first)), ToWorld(static_cast<const BoxCollider&>(second)));
 		case MakePairKey(enShapeType_Capsule, enShapeType_Capsule):
 			return OverlapCapsuleCapsule(ToWorld(static_cast<const CapsuleCollider&>(first)), ToWorld(static_cast<const CapsuleCollider&>(second)));
 		case MakePairKey(enShapeType_Capsule, enShapeType_Box):
@@ -53,8 +57,14 @@ namespace fangEngine::physics
 		bool isHit = false;
 		switch (MakePairKey(first.id.shapeType, second.id.shapeType))
 		{
+		case MakePairKey(enShapeType_Sphere, enShapeType_Sphere):
+			isHit = SweepSphereSphere(ToWorld(static_cast<const SphereCollider&>(first)), firstDisplacement, ToWorld(static_cast<const SphereCollider&>(second)), hit);
+			break;
 		case MakePairKey(enShapeType_Sphere, enShapeType_Capsule):
 			isHit = SweepSphereCapsule(ToWorld(static_cast<const SphereCollider&>(first)), firstDisplacement, ToWorld(static_cast<const CapsuleCollider&>(second)), hit);
+			break;
+		case MakePairKey(enShapeType_Sphere, enShapeType_Box):
+			isHit = SweepSphereBox(ToWorld(static_cast<const SphereCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);
 			break;
 		case MakePairKey(enShapeType_Capsule, enShapeType_Capsule):
 			isHit = SweepCapsuleCapsule(ToWorld(static_cast<const CapsuleCollider&>(first)), firstDisplacement, ToWorld(static_cast<const CapsuleCollider&>(second)), hit);

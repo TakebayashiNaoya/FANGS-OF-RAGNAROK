@@ -1,7 +1,8 @@
 ﻿/**
  * @file OverlapTest.cpp
- * @brief 重なりの3本のテスト
+ * @brief 重なりの5本のテスト
  * @details どの組も、当たる配置、1mm離した配置、回すと初めて届く配置を見る。
+ * 球どうしは回しても形が変わらないため、回す配置を見ない。
  */
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
@@ -42,6 +43,15 @@ namespace fangEngine::test
 	}
 
 
+	TEST_CASE("球と球: 半径の和より近ければ当たり、1mm離すと当たらない")
+	{
+		const WorldSphere sphere{ core::Vector3::ZERO, 0.5f };
+		CHECK(OverlapSphereSphere(sphere, WorldSphere{ core::Vector3{ 0.0f, 0.799f, 0.0f }, 0.3f }));
+		CHECK(OverlapSphereSphere(sphere, WorldSphere{ core::Vector3{ 0.3f, 0.0f, 0.3f }, 0.3f }));
+		CHECK_FALSE(OverlapSphereSphere(sphere, WorldSphere{ core::Vector3{ 0.0f, 0.801f, 0.0f }, 0.3f }));
+	}
+
+
 	TEST_CASE("球とカプセル: 半径の和より近ければ当たり、1mm離すと当たらない")
 	{
 		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
@@ -57,6 +67,28 @@ namespace fangEngine::test
 		const WorldSphere sphere{ core::Vector3{ 1.4f, 0.0f, 0.0f }, 0.5f };
 		CHECK_FALSE(OverlapSphereCapsule(sphere, MakeCapsule(core::Vector3::ZERO)));
 		CHECK(OverlapSphereCapsule(sphere, MakeCapsule(core::Vector3::ZERO, Turn(core::Vector3::FORWARD, 90.0f))));
+	}
+
+
+	TEST_CASE("球と箱: 面まで半径より近ければ当たり、1mm離すと当たらない。中に入れば当たり")
+	{
+		const WorldBox box = MakeBox();
+		CHECK(OverlapSphereBox(WorldSphere{ core::Vector3{ 1.499f, 0.0f, 0.0f }, 0.5f }, box));
+		CHECK(OverlapSphereBox(WorldSphere{ core::Vector3::ZERO, 0.5f }, box));
+		CHECK_FALSE(OverlapSphereBox(WorldSphere{ core::Vector3{ 1.501f, 0.0f, 0.0f }, 0.5f }, box));
+
+		// 角(1, 1, 1)までの距離は√3 × 0.2 ≒ 0.346
+		CHECK(OverlapSphereBox(WorldSphere{ core::Vector3{ 1.2f, 1.2f, 1.2f }, 0.347f }, box));
+		CHECK_FALSE(OverlapSphereBox(WorldSphere{ core::Vector3{ 1.2f, 1.2f, 1.2f }, 0.345f }, box));
+	}
+
+
+	TEST_CASE("球と箱: 回さない箱には届かず、Y軸で45度回すと角が届く")
+	{
+		// 回した箱の角はx = √2 ≒ 1.414まで出る
+		const WorldSphere sphere{ core::Vector3{ 1.8f, 0.0f, 0.0f }, 0.5f };
+		CHECK_FALSE(OverlapSphereBox(sphere, MakeBox()));
+		CHECK(OverlapSphereBox(sphere, MakeBox(Turn(core::Vector3::UP, 45.0f))));
 	}
 
 

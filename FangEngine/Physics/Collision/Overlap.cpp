@@ -18,10 +18,23 @@ namespace fangEngine::physics
 	}
 
 
+	bool OverlapSphereSphere(const WorldSphere& sphereA, const WorldSphere& sphereB)
+	{
+		return IsWithin(sphereA.center, sphereB.center, sphereA.radius + sphereB.radius);
+	}
+
+
 	bool OverlapSphereCapsule(const WorldSphere& sphere, const WorldCapsule& capsule)
 	{
 		const core::Vector3 nearest = FindNearestPointOnSegment(sphere.center, capsule.pointA, capsule.pointB);
 		return IsWithin(sphere.center, nearest, sphere.radius + capsule.radius);
+	}
+
+
+	bool OverlapSphereBox(const WorldSphere& sphere, const WorldBox& box)
+	{
+		const core::Vector3 nearest = FindNearestPointOnBox(sphere.center, box);
+		return IsWithin(sphere.center, nearest, sphere.radius);
 	}
 
 

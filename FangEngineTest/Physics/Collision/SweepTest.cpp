@@ -1,13 +1,15 @@
 ﻿/**
  * @file SweepTest.cpp
- * @brief スイープの3本のテスト
+ * @brief スイープの5本のテスト
  * @details 手で計算した時刻・接点・法線と比べる。
- * 最後に乱数の配置で、重なりの判定と食い違わないかを見る。
+ * 最後に乱数の配置で、重なりの判定と食い違わないか、保守的前進が解析解と食い違わないかを見る。
  */
+#include <algorithm>
 #include <cmath>
 #include <random>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
+#include "Physics/Collision/ConservativeAdvancement.h"
 #include "Physics/Collision/NearestPoint.h"
 #include "Physics/Collision/Overlap.h"
 #include "Physics/Collision/Sweep.h"
@@ -51,6 +53,55 @@ namespace fangEngine::test
 	}
 
 
+	TEST_CASE("球を球へ: 正面から当てると中心を結ぶ線の上、ずらして当てると斜めの法線で止まる")
+	{
+		const WorldSphere target{ core::Vector3::ZERO, 0.3f };
+		SweepHit hit;
+
+		// 中心どうしが半径の和0.8mになるx = -0.8で触れる。4m動くうちの2.2m
+		REQUIRE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ 4.0f, 0.0f, 0.0f }, target, hit));
+		CHECK(hit.time == doctest::Approx(0.55f).epsilon(TIME_TOLERANCE));
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ -0.3f, 0.0f, 0.0f }, POINT_TOLERANCE));
+
+		// y = 0.4を通ると、x² + 0.4² = 0.8²のx = -√0.48で触れる
+		const float contactX = -std::sqrt(0.48f);
+		const core::Vector3 normal = core::Vector3{ contactX, 0.4f, 0.0f } / 0.8f;
+		REQUIRE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.4f, 0.0f }, 0.5f }, core::Vector3{ 4.0f, 0.0f, 0.0f }, target, hit));
+		CHECK(hit.time == doctest::Approx((contactX + 3.0f) / 4.0f).epsilon(TIME_TOLERANCE));
+		CHECK(IsNear(hit.normal, normal, POINT_TOLERANCE));
+		CHECK(IsNear(hit.position, normal * 0.3f, POINT_TOLERANCE));
+	}
+
+
+	TEST_CASE("球を球へ: 1mm横を通る移動、届かない移動、離れる移動、動かない移動は外れ")
+	{
+		const WorldSphere target{ core::Vector3::ZERO, 0.3f };
+		SweepHit hit;
+
+		CHECK_FALSE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.801f }, 0.5f }, core::Vector3{ 6.0f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ 2.199f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ -4.0f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3::ZERO, target, hit));
+	}
+
+
+	TEST_CASE("球を球へ: めり込んだ配置は、近づくと時刻0、離れる向きと面に沿う向きは外れ。中心が重なれば外れ")
+	{
+		const WorldSphere target{ core::Vector3::ZERO, 0.3f };
+		const WorldSphere moving{ core::Vector3{ -0.7f, 0.0f, 0.0f }, 0.5f };
+		SweepHit hit;
+
+		REQUIRE(SweepSphereSphere(moving, core::Vector3{ 1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK(hit.time == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+
+		CHECK_FALSE(SweepSphereSphere(moving, core::Vector3{ -1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepSphereSphere(moving, core::Vector3{ 0.0f, 1.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepSphereSphere(WorldSphere{ core::Vector3::ZERO, 0.5f }, core::Vector3{ 1.0f, 0.0f, 0.0f }, target, hit));
+	}
+
+
 	TEST_CASE("球をカプセルへ: 横から当てると芯の中ほど、上から当てると半球の頂点で止まる")
 	{
 		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
@@ -79,6 +130,44 @@ namespace fangEngine::test
 		CHECK_FALSE(SweepSphereCapsule(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ 1.999f, 0.0f, 0.0f }, capsule, hit));
 		CHECK_FALSE(SweepSphereCapsule(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ -4.0f, 0.0f, 0.0f }, capsule, hit));
 		CHECK_FALSE(SweepSphereCapsule(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3::ZERO, capsule, hit));
+	}
+
+
+	TEST_CASE("球を箱へ: 落とすと上面、Z軸で45度回した箱には横の角で止まる")
+	{
+		SweepHit hit;
+
+		// 球の底(中心から0.5m下)が、y = 1の上面に届くまで1.5m
+		REQUIRE(SweepSphereBox(WorldSphere{ core::Vector3{ 0.0f, 3.0f, 0.0f }, 0.5f }, core::Vector3{ 0.0f, -2.0f, 0.0f }, MakeBox(), hit));
+		CHECK(hit.time == doctest::Approx(0.75f).epsilon(TIME_TOLERANCE));
+		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ 0.0f, 1.0f, 0.0f }, POINT_TOLERANCE));
+
+		// 回すと、Z軸に沿う辺が(√2, 0, 0)に出る。
+		// 中心がx = √2 + 0.5に着くまでの時刻
+		const float diagonal = std::sqrt(2.0f);
+		REQUIRE(SweepSphereBox(WorldSphere{ core::Vector3{ 3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ -2.0f, 0.0f, 0.0f }, MakeBox(Turn(core::Vector3::FORWARD, 45.0f)), hit));
+		CHECK(hit.time == doctest::Approx((3.0f - diagonal - 0.5f) / 2.0f).epsilon(TIME_TOLERANCE));
+		CHECK(IsNear(hit.normal, core::Vector3{ 1.0f, 0.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ diagonal, 0.0f, 0.0f }, POINT_TOLERANCE));
+
+		// 回さなければ、球は辺の外を1mm離れて通り過ぎる
+		CHECK_FALSE(SweepSphereBox(WorldSphere{ core::Vector3{ 3.0f, 1.501f, 0.0f }, 0.5f }, core::Vector3{ -6.0f, 0.0f, 0.0f }, MakeBox(), hit));
+	}
+
+
+	TEST_CASE("球を箱へ: 上面に載ったまま横へ動かしても、上へ離れても当たらない。押しつけると時刻0")
+	{
+		const WorldSphere sphere{ core::Vector3{ 0.0f, 1.5f, 0.0f }, 0.5f };
+		const WorldBox box = MakeBox();
+		SweepHit hit;
+
+		CHECK_FALSE(SweepSphereBox(sphere, core::Vector3{ 0.1f, 0.0f, 0.05f }, box, hit));
+		CHECK_FALSE(SweepSphereBox(sphere, core::Vector3{ 0.0f, 1.0f, 0.0f }, box, hit));
+
+		REQUIRE(SweepSphereBox(sphere, core::Vector3{ 0.0f, -1.0f, 0.0f }, box, hit));
+		CHECK(hit.time == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
 	}
 
 
@@ -230,18 +319,32 @@ namespace fangEngine::test
 		core::Vector3 Center(const WorldCapsule& capsule) { return (capsule.pointA + capsule.pointB) * 0.5f; }
 		core::Vector3 Center(const WorldBox& box) { return box.center; }
 
+		bool Overlap(const WorldSphere& a, const WorldSphere& b) { return OverlapSphereSphere(a, b); }
 		bool Overlap(const WorldSphere& a, const WorldCapsule& b) { return OverlapSphereCapsule(a, b); }
+		bool Overlap(const WorldSphere& a, const WorldBox& b) { return OverlapSphereBox(a, b); }
 		bool Overlap(const WorldCapsule& a, const WorldCapsule& b) { return OverlapCapsuleCapsule(a, b); }
 		bool Overlap(const WorldCapsule& a, const WorldBox& b) { return OverlapCapsuleBox(a, b); }
 
+		bool Sweep(const WorldSphere& a, const core::Vector3& displacement, const WorldSphere& b, SweepHit& hit) { return SweepSphereSphere(a, displacement, b, hit); }
 		bool Sweep(const WorldSphere& a, const core::Vector3& displacement, const WorldCapsule& b, SweepHit& hit) { return SweepSphereCapsule(a, displacement, b, hit); }
+		bool Sweep(const WorldSphere& a, const core::Vector3& displacement, const WorldBox& b, SweepHit& hit) { return SweepSphereBox(a, displacement, b, hit); }
 		bool Sweep(const WorldCapsule& a, const core::Vector3& displacement, const WorldCapsule& b, SweepHit& hit) { return SweepCapsuleCapsule(a, displacement, b, hit); }
 		bool Sweep(const WorldCapsule& a, const core::Vector3& displacement, const WorldBox& b, SweepHit& hit) { return SweepCapsuleBox(a, displacement, b, hit); }
 
 		// 表面どうしの隙間(負ならめり込み)
+		float Gap(const WorldSphere& a, const WorldSphere& b)
+		{
+			return core::Distance(a.center, b.center) - a.radius - b.radius;
+		}
+
 		float Gap(const WorldSphere& a, const WorldCapsule& b)
 		{
 			return core::Distance(a.center, FindNearestPointOnSegment(a.center, b.pointA, b.pointB)) - a.radius - b.radius;
+		}
+
+		float Gap(const WorldSphere& a, const WorldBox& b)
+		{
+			return core::Distance(a.center, FindNearestPointOnBox(a.center, b)) - a.radius;
 		}
 
 		float Gap(const WorldCapsule& a, const WorldCapsule& b)
@@ -310,9 +413,23 @@ namespace fangEngine::test
 	{
 		RandomPlacement random;
 
+		SUBCASE("球と球")
+		{
+			const CrossCheckCount count = CrossCheck<WorldSphere, WorldSphere>([&] { return random.Sphere(); }, [&] { return random.Sphere(); }, random);
+			CHECK(count.mismatches == 0);
+			CHECK(count.hits > 100);
+			CHECK(count.misses > 100);
+		}
 		SUBCASE("球とカプセル")
 		{
 			const CrossCheckCount count = CrossCheck<WorldSphere, WorldCapsule>([&] { return random.Sphere(); }, [&] { return random.Capsule(); }, random);
+			CHECK(count.mismatches == 0);
+			CHECK(count.hits > 100);
+			CHECK(count.misses > 100);
+		}
+		SUBCASE("球と箱")
+		{
+			const CrossCheckCount count = CrossCheck<WorldSphere, WorldBox>([&] { return random.Sphere(); }, [&] { return random.Box(); }, random);
 			CHECK(count.mismatches == 0);
 			CHECK(count.hits > 100);
 			CHECK(count.misses > 100);
@@ -331,5 +448,55 @@ namespace fangEngine::test
 			CHECK(count.hits > 100);
 			CHECK(count.misses > 100);
 		}
+	}
+
+
+	TEST_CASE("保守的前進: 球どうしを解いた答えが、解析解より手前で、隙間がCONTACT_TOLERANCE以内")
+	{
+		// 解析解の時刻もfloatで出すので、少し誤差を見込む
+		constexpr float TIME_ERROR = 1.0e-5f;
+		constexpr float GAP_ERROR  = 1.0e-5f;
+		constexpr int PLACEMENTS = 1000;
+
+		RandomPlacement random;
+		int hits = 0;
+		int mismatches = 0;
+		int maxIterations = 0;
+		for (int placement = 0; placement < PLACEMENTS; ++placement) {
+			const WorldSphere moving = random.Sphere();
+			const WorldSphere target = random.Sphere();
+			const core::Vector3 displacement = (target.center - moving.center) * random.Range(0.3f, 1.5f) + random.Point(1.0f);
+			if (OverlapSphereSphere(moving, target)) continue;
+
+			// 最近点を求めた回数が、回った回数になる
+			int iterations = 0;
+			const auto nearestPointsAt = [&](const core::Vector3& offset) {
+				++iterations;
+				return NearestPoints{ moving.center + offset, target.center };
+			};
+			AdvanceResult advanced;
+			const bool isAdvancedHit = AdvanceConservatively(displacement, moving.radius + target.radius, nearestPointsAt, advanced);
+			maxIterations = std::max(maxIterations, iterations);
+
+			SweepHit analytic;
+			const bool isAnalyticHit = SweepSphereSphere(moving, displacement, target, analytic);
+			if (isAnalyticHit) ++hits;
+
+			// 解析解で当たるのに外す、または解析解より先へ進むのは誤り。
+			// 解析解で外れても、隙間CONTACT_TOLERANCE以内をかすめれば当たりになってよい。
+			if (isAnalyticHit && isAdvancedHit == false) {
+				++mismatches;
+				continue;
+			}
+			if (isAdvancedHit == false) continue;
+			if (isAnalyticHit && analytic.time + TIME_ERROR < advanced.time) ++mismatches;
+
+			const float gap = Gap(Shift(moving, displacement * advanced.time), target);
+			if (gap < -GAP_ERROR || CONTACT_TOLERANCE + GAP_ERROR < gap) ++mismatches;
+		}
+
+		MESSAGE("保守的前進の最大の回数: " << maxIterations);
+		CHECK(mismatches == 0);
+		CHECK(hits > 100);
 	}
 } // namespace fangEngine::test

@@ -10,7 +10,9 @@
 
 namespace fangEngine::physics
 {
+	bool OverlapSphereSphere(const WorldSphere& sphereA, const WorldSphere& sphereB);
 	bool OverlapSphereCapsule(const WorldSphere& sphere, const WorldCapsule& capsule);
+	bool OverlapSphereBox(const WorldSphere& sphere, const WorldBox& box);
 	bool OverlapCapsuleCapsule(const WorldCapsule& capsuleA, const WorldCapsule& capsuleB);
 	bool OverlapCapsuleBox(const WorldCapsule& capsule, const WorldBox& box);
 } // namespace fangEngine::physics
