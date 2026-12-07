@@ -26,6 +26,7 @@
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
     <ClCompile Include="Physics\ClosestPoint.cpp" />
+    <ClCompile Include="Physics\CharacterMover.cpp" />
     <ClCompile Include="Physics\ColliderOwner.cpp" />
     <ClCompile Include="Physics\CollisionDispatch.cpp" />
     <ClCompile Include="Physics\Overlap.cpp" />
@@ -78,6 +79,7 @@
     <ClInclude Include="Core\Memory\Array.h" />
     <ClInclude Include="Core\Memory\Memory.h" />
     <ClInclude Include="Physics\ClosestPoint.h" />
+    <ClInclude Include="Physics\CharacterMover.h" />
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\ColliderOwner.h" />
     <ClInclude Include="Physics\ColliderPool.h" />

@@ -8,6 +8,9 @@
     <ClCompile Include="Physics\ClosestPointTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\CharacterMoverTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\ColliderOwnerTest.cpp">
       <Filter>Physics</Filter>
     </ClCompile>

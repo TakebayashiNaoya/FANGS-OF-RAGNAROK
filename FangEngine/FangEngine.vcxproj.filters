@@ -25,6 +25,9 @@
     <ClCompile Include="Physics\ClosestPoint.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\CharacterMover.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\ColliderOwner.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -214,6 +217,9 @@
       <Filter>Core\Memory</Filter>
     </ClInclude>
     <ClInclude Include="Physics\ClosestPoint.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\CharacterMover.h">
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Physics\Collider.h">
