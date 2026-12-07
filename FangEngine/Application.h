@@ -64,7 +64,7 @@ namespace fangEngine
 
 		physics::PhysicsWorld m_physicsWorld; // GameObjectが世界に本体を置くため、GameObjectより後に壊れるように上に置く
 
-		gameObject::GameObjectManager m_gameObjectManager; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
+		gameObject::GameObjectManager m_gameObjectManager{ m_physicsWorld }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
 
 		core::Memory m_memory;
 		void*        m_firstBlock  = nullptr; // 確認用に確保した64バイトのブロック

@@ -7,6 +7,12 @@
 #include "UpdateGroup.h"
 
 
+namespace fangEngine::physics
+{
+	class PhysicsWorld;
+} // namespace fangEngine::physics
+
+
 namespace fangEngine::gameObject
 {
 	// 前方宣言
@@ -57,8 +63,13 @@ namespace fangEngine::gameObject
 		 */
 		virtual void OnDestroy() {}
 
+		// Awakeより前に入るが、他のオブジェクトに触るのはStartから
+		physics::PhysicsWorld& GetPhysicsWorld() const { return *m_physicsWorld; }
+
 
 	private:
+		physics::PhysicsWorld* m_physicsWorld = nullptr; // GameObjectManagerがAwakeの前に入れる
+
 		bool m_isDestroyRequested = false; // 破棄要求が出ているかどうか
 
 		friend class GameObjectManager; // GameObjectManagerからのみアクセス可能
