@@ -23,13 +23,13 @@ namespace fangEngine::physics
 
 
 	/**
-	 * @details 近づくときだけ当たりにする。面に沿って動くときと離れるときは外れ。
+	 * @details 近づくときだけ当たりにする。
 	 * 最初から重なっていればmoveRatioは0。
-	 * 芯どうしまで重なっているときは外れ。
 	 */
 	bool SweepSphereSphere(const WorldSphere& moving, const core::Vector3& displacement, const WorldSphere& target, SweepHit& hit);
 	bool SweepSphereCapsule(const WorldSphere& moving, const core::Vector3& displacement, const WorldCapsule& target, SweepHit& hit);
 	bool SweepSphereBox(const WorldSphere& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
 	bool SweepCapsuleCapsule(const WorldCapsule& moving, const core::Vector3& displacement, const WorldCapsule& target, SweepHit& hit);
 	bool SweepCapsuleBox(const WorldCapsule& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
+	bool SweepBoxBox(const WorldBox& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
 } // namespace fangEngine::physics

@@ -7,6 +7,7 @@
 #include "Core/Math/Math.h"
 #include "Physics/Collision/NearestPoint.h"
 #include "Physics/Collision/ConservativeAdvancement.h"
+#include "Physics/Collision/SeparatingAxis.h"
 
 
 namespace fangEngine::physics
@@ -110,5 +111,13 @@ namespace fangEngine::physics
 
 		hit = MakeHit(result, 0.0f);
 		return true;
+	}
+
+
+	bool SweepBoxBox(const WorldBox& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit)
+	{
+		const ConvexBox convexMoving = MakeConvexBox(moving);
+		const ConvexBox convexTarget = MakeConvexBox(target);
+		return SweepConvex(convexMoving.ToConvexShape(), displacement, convexTarget.ToConvexShape(), hit);
 	}
 } // namespace fangEngine::physics

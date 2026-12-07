@@ -1,9 +1,10 @@
 ﻿/**
  * @file OverlapTest.cpp
- * @brief 重なりの5本のテスト
+ * @brief 重なりの6本のテスト
  * @details どの組も、当たる配置、1mm離した配置、回すと初めて届く配置を見る。
  * 球どうしは回しても形が変わらないため、回す配置を見ない。
  */
+#include <cmath>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Physics/Collision/Overlap.h"
@@ -31,6 +32,16 @@ namespace fangEngine::test
 		WorldBox MakeBox(const core::Quaternion& rotation = core::Quaternion::IDENTITY)
 		{
 			BoxCollider collider;
+			collider.rotation = rotation;
+			collider.halfSize = core::Vector3::ONE;
+			return ToWorld(collider);
+		}
+
+		// 回さなければ1辺2m
+		WorldBox MakeBoxAt(const core::Vector3& center, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
+		{
+			BoxCollider collider;
+			collider.position = center;
 			collider.rotation = rotation;
 			collider.halfSize = core::Vector3::ONE;
 			return ToWorld(collider);
@@ -128,5 +139,37 @@ namespace fangEngine::test
 		const WorldCapsule capsule = MakeCapsule(core::Vector3{ 1.8f, 0.0f, 0.0f });
 		CHECK_FALSE(OverlapCapsuleBox(capsule, MakeBox()));
 		CHECK(OverlapCapsuleBox(capsule, MakeBox(Turn(core::Vector3::UP, 45.0f))));
+	}
+
+
+	TEST_CASE("箱と箱: 面どうしが届けば当たり、1mm離すと当たらない。中に入れば当たり")
+	{
+		const WorldBox box = MakeBox();
+		CHECK(OverlapBoxBox(MakeBoxAt(core::Vector3{ 1.999f, 0.0f, 0.0f }), box));
+		CHECK(OverlapBoxBox(MakeBoxAt(core::Vector3{ 0.5f, 1.999f, -0.5f }), box));
+		CHECK(OverlapBoxBox(MakeBoxAt(core::Vector3{ 0.1f, 0.0f, 0.0f }), box));
+		CHECK_FALSE(OverlapBoxBox(MakeBoxAt(core::Vector3{ 2.001f, 0.0f, 0.0f }), box));
+		CHECK_FALSE(OverlapBoxBox(MakeBoxAt(core::Vector3{ 0.5f, 2.001f, -0.5f }), box));
+	}
+
+
+	TEST_CASE("箱と箱: 回さない箱には届かず、Z軸で45度回すと角が届く")
+	{
+		// 回した箱の角は中心から√2 ≒ 1.414まで出る
+		const WorldBox box = MakeBox();
+		CHECK_FALSE(OverlapBoxBox(MakeBoxAt(core::Vector3{ 2.4f, 0.0f, 0.0f }), box));
+		CHECK(OverlapBoxBox(MakeBoxAt(core::Vector3{ 2.4f, 0.0f, 0.0f }, Turn(core::Vector3::FORWARD, 45.0f)), box));
+	}
+
+
+	TEST_CASE("箱と箱: Y軸で45度回した箱の縦の辺と、Z軸で45度回した箱の奥行きの辺は、2√2で触れる")
+	{
+		// 2本の辺はどちらも中心から√2出ていて、向きが直交する。
+		// 面の法線では離れて見えないので、辺の外積の軸で初めて分かれる。
+		const WorldBox box = MakeBox(Turn(core::Vector3::FORWARD, 45.0f));
+		const core::Quaternion turned = Turn(core::Vector3::UP, 45.0f);
+		const float touching = 2.0f * std::sqrt(2.0f);
+		CHECK(OverlapBoxBox(MakeBoxAt(core::Vector3{ touching - 0.001f, 0.0f, 0.0f }, turned), box));
+		CHECK_FALSE(OverlapBoxBox(MakeBoxAt(core::Vector3{ touching + 0.001f, 0.0f, 0.0f }, turned), box));
 	}
 } // namespace fangEngine::test

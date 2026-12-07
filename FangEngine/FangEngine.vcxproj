@@ -32,6 +32,7 @@
     <ClCompile Include="Physics\Collision\Overlap.cpp" />
     <ClCompile Include="Physics\PhysicsDebugDraw.cpp" />
     <ClCompile Include="Physics\PhysicsWorld.cpp" />
+    <ClCompile Include="Physics\Collision\SeparatingAxis.cpp" />
     <ClCompile Include="Physics\Collision\Sweep.cpp" />
     <ClCompile Include="Physics\Shape\WorldShape.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
@@ -89,6 +90,7 @@
     <ClInclude Include="Physics\Collision\ConservativeAdvancement.h" />
     <ClInclude Include="Physics\Collision\Overlap.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
+    <ClInclude Include="Physics\Collision\SeparatingAxis.h" />
     <ClInclude Include="Physics\Collision\Sweep.h" />
     <ClInclude Include="Physics\Shape\WorldShape.h" />
     <ClInclude Include="Core\Noncopyable.h" />

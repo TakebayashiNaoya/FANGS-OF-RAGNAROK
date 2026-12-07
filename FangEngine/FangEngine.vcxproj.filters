@@ -43,6 +43,9 @@
     <ClCompile Include="Physics\PhysicsWorld.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\Collision\SeparatingAxis.cpp">
+      <Filter>Physics\Collision</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\Collision\Sweep.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>
@@ -254,6 +257,9 @@
     </ClInclude>
     <ClInclude Include="Physics\PhysicsWorld.h">
       <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\Collision\SeparatingAxis.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
     <ClInclude Include="Physics\Collision\Sweep.h">
       <Filter>Physics\Collision</Filter>

@@ -1,11 +1,12 @@
 ﻿/**
  * @file SweepTest.cpp
- * @brief スイープの5本のテスト
+ * @brief スイープの6本のテスト
  * @details 手で計算した進めた割合・接点・法線と比べる。
  * 最後に乱数の配置で、重なりの判定と食い違わないか、保守的前進が解析解と食い違わないかを見る。
  */
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <random>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
@@ -43,6 +44,15 @@ namespace fangEngine::test
 			BoxCollider collider;
 			collider.rotation = rotation;
 			collider.halfSize = core::Vector3::ONE;
+			return ToWorld(collider);
+		}
+
+		WorldBox MakeBoxAt(const core::Vector3& center, const core::Vector3& halfSize = core::Vector3::ONE, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
+		{
+			BoxCollider collider;
+			collider.position = center;
+			collider.rotation = rotation;
+			collider.halfSize = halfSize;
 			return ToWorld(collider);
 		}
 
@@ -250,6 +260,154 @@ namespace fangEngine::test
 	}
 
 
+	TEST_CASE("箱を箱へ: 面と面は重なった面の中ほど、Y軸で45度回した箱は縦の辺の中ほどで止まる")
+	{
+		const WorldBox target = MakeBox();
+		const core::Vector3 displacement{ 4.0f, 0.0f, 0.0f };
+		SweepHit hit;
+
+		// 右の面がx = -1に届くまで3m。重なる面はyが-0.5〜1
+		REQUIRE(SweepBoxBox(MakeBoxAt(core::Vector3{ -5.0f, 0.5f, 0.0f }), displacement, target, hit));
+		CHECK(hit.moveRatio == doctest::Approx(0.75f));
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ -1.0f, 0.25f, 0.0f }, POINT_TOLERANCE));
+
+		// 縦の辺は中心から√2前に出る。辺のうちyが1を超える所は面から外れる
+		const core::Quaternion turned = Turn(core::Vector3::UP, 45.0f);
+		REQUIRE(SweepBoxBox(MakeBoxAt(core::Vector3{ -5.0f, 0.5f, 0.0f }, core::Vector3::ONE, turned), displacement, target, hit));
+		CHECK(hit.moveRatio == doctest::Approx((4.0f - std::sqrt(2.0f)) / 4.0f));
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ -1.0f, 0.25f, 0.0f }, POINT_TOLERANCE));
+	}
+
+
+	TEST_CASE("箱を箱へ: Y軸で45度回した箱の縦の辺が、Z軸で45度回した箱の奥行きの辺に交わって止まる")
+	{
+		// 2本の辺はどちらも中心から√2出ている。中心の間が2√2になるまで進む
+		const WorldBox target = MakeBox(Turn(core::Vector3::FORWARD, 45.0f));
+		const WorldBox moving = MakeBoxAt(core::Vector3{ -5.0f, 0.0f, 0.0f }, core::Vector3::ONE, Turn(core::Vector3::UP, 45.0f));
+		SweepHit hit;
+
+		REQUIRE(SweepBoxBox(moving, core::Vector3{ 4.0f, 0.0f, 0.0f }, target, hit));
+		CHECK(hit.moveRatio == doctest::Approx((5.0f - 2.0f * std::sqrt(2.0f)) / 4.0f));
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ -std::sqrt(2.0f), 0.0f, 0.0f }, POINT_TOLERANCE));
+	}
+
+
+	TEST_CASE("箱を箱へ: 角を真下に向けて落とすと、角が上面に触れた所で止まる")
+	{
+		// 角(-1, -1, -1)の向きを真下へ回す。角は中心から√3下に出る
+		const core::Vector3 corner = core::Normalize(core::Vector3{ -1.0f, -1.0f, -1.0f });
+		const core::Vector3 down{ 0.0f, -1.0f, 0.0f };
+		const core::Quaternion cornerDown = core::Quaternion::AngleAxis(core::Normalize(core::Cross(corner, down)), std::acos(core::Dot(corner, down)));
+		const WorldBox moving = MakeBoxAt(core::Vector3{ 0.3f, 5.0f, 0.2f }, core::Vector3::ONE, cornerDown);
+		SweepHit hit;
+
+		REQUIRE(SweepBoxBox(moving, core::Vector3{ 0.0f, -4.0f, 0.0f }, MakeBox(), hit));
+		CHECK(hit.moveRatio == doctest::Approx((4.0f - std::sqrt(3.0f)) / 4.0f));
+		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ 0.3f, 1.0f, 0.2f }, POINT_TOLERANCE));
+	}
+
+
+	TEST_CASE("箱を箱へ: 1mm上を通る移動、1mm届かない移動は外れ")
+	{
+		const WorldBox target = MakeBox();
+		SweepHit hit;
+
+		CHECK_FALSE(SweepBoxBox(MakeBoxAt(core::Vector3{ -5.0f, 2.001f, 0.0f }), core::Vector3{ 6.0f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepBoxBox(MakeBoxAt(core::Vector3{ -5.0f, 0.0f, 0.0f }), core::Vector3{ 2.999f, 0.0f, 0.0f }, target, hit));
+	}
+
+
+	TEST_CASE("箱を箱へ: 上面に載った箱は、横へ動かしても上へ離れても当たらない。押しつけると割合0")
+	{
+		// 底がちょうどy = 1の上面に触れている。横は床の中心へ向かう向きと離れる向き
+		const WorldBox moving = MakeBoxAt(core::Vector3{ 0.5f, 1.5f, 0.0f }, core::Vector3::ONE * 0.5f);
+		const WorldBox target = MakeBox();
+		SweepHit hit;
+
+		CHECK_FALSE(SweepBoxBox(moving, core::Vector3{ -1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepBoxBox(moving, core::Vector3{ 1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepBoxBox(moving, core::Vector3{ 0.0f, 1.0f, 0.0f }, target, hit));
+
+		REQUIRE(SweepBoxBox(moving, core::Vector3{ 0.0f, -1.0f, 0.0f }, target, hit));
+		CHECK(hit.moveRatio == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
+
+		REQUIRE(SweepBoxBox(moving, core::Vector3{ 1.0f, -1.0f, 0.0f }, target, hit));
+		CHECK(hit.moveRatio == 0.0f);
+	}
+
+
+	TEST_CASE("箱を箱へ: 並んだ2つの床の箱の継ぎ目をまたいでも当たらない")
+	{
+		// 2つの上面はどちらもy = 0で、動く箱の底と同じ高さ。
+		// 右の床とは横に0.2m離れていて、近づく途中で右の床の角の高さを通る。
+		const WorldBox leftFloor = MakeBoxAt(core::Vector3{ -1.0f, -1.0f, 0.0f });
+		const WorldBox rightFloor = MakeBoxAt(core::Vector3{ 1.0f, -1.0f, 0.0f });
+		const WorldBox moving = MakeBoxAt(core::Vector3{ -0.7f, 0.5f, 0.0f }, core::Vector3::ONE * 0.5f);
+		const core::Vector3 displacement{ 1.0f, 0.0f, 0.0f };
+		SweepHit hit;
+
+		CHECK_FALSE(SweepBoxBox(moving, displacement, leftFloor, hit));
+		CHECK_FALSE(SweepBoxBox(moving, displacement, rightFloor, hit));
+	}
+
+
+	TEST_CASE("箱を箱へ: 角の線だけで触れた箱は、どちらの面に沿って動かしても当たらず、角へ向かうと割合0")
+	{
+		const WorldBox moving = MakeBoxAt(core::Vector3{ 2.0f, 2.0f, 0.0f });
+		const WorldBox target = MakeBox();
+		SweepHit hit;
+
+		CHECK_FALSE(SweepBoxBox(moving, core::Vector3{ -1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK_FALSE(SweepBoxBox(moving, core::Vector3{ 0.0f, -1.0f, 0.0f }, target, hit));
+
+		REQUIRE(SweepBoxBox(moving, core::Vector3{ -1.0f, -1.0f, 0.0f }, target, hit));
+		CHECK(hit.moveRatio == 0.0f);
+	}
+
+
+	TEST_CASE("箱を箱へ: 0.1mめり込んだ配置は、押し込むと割合0、抜ける向きは外れ。1度回しても、薄い箱でも同じ")
+	{
+		const WorldBox target = MakeBox();
+		SweepHit hit;
+
+		const WorldBox moving = MakeBoxAt(core::Vector3{ 1.4f, 0.0f, 0.0f }, core::Vector3::ONE * 0.5f);
+		REQUIRE(SweepBoxBox(moving, core::Vector3{ -1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK(hit.moveRatio == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ 1.0f, 0.0f, 0.0f }));
+		CHECK_FALSE(SweepBoxBox(moving, core::Vector3{ 1.0f, 0.0f, 0.0f }, target, hit));
+
+		// 辺の外積の軸は長さ1にそろえないと、深さを面の法線と比べられない
+		const WorldBox turned = MakeBoxAt(core::Vector3{ 1.4f, 0.0f, 0.0f }, core::Vector3::ONE * 0.5f, Turn(core::Vector3::FORWARD, 1.0f));
+		REQUIRE(SweepBoxBox(turned, core::Vector3{ -1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK(hit.moveRatio == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ 1.0f, 0.0f, 0.0f }));
+
+		// 厚み4cmの板。yの射影は相手の内側にあるが、深さは板の厚みではない
+		const WorldBox plate = MakeBoxAt(core::Vector3{ -1.4f, 0.0f, 0.0f }, core::Vector3{ 0.5f, 0.02f, 0.5f });
+		REQUIRE(SweepBoxBox(plate, core::Vector3{ 1.0f, 0.0f, 0.0f }, target, hit));
+		CHECK(hit.moveRatio == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+	}
+
+
+	TEST_CASE("箱を箱へ: 大きい箱がめり込んだ配置は、接点が重なった面の中ほどで、2つの面の間の高さ")
+	{
+		// 大きい箱の底はy = 0.9、相手の上面はy = 1
+		const WorldBox moving = MakeBoxAt(core::Vector3{ 0.0f, 1.4f, 0.0f }, core::Vector3{ 3.0f, 0.5f, 3.0f });
+		SweepHit hit;
+
+		REQUIRE(SweepBoxBox(moving, core::Vector3{ 0.0f, -1.0f, 0.0f }, MakeBox(), hit));
+		CHECK(hit.moveRatio == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
+		CHECK(IsNear(hit.position, core::Vector3{ 0.0f, 0.95f, 0.0f }, POINT_TOLERANCE));
+	}
+
+
 	namespace
 	{
 		// 乱数で形と移動を作る
@@ -315,6 +473,12 @@ namespace fangEngine::test
 			return capsule;
 		}
 
+		WorldBox Shift(WorldBox box, const core::Vector3& offset)
+		{
+			box.center += offset;
+			return box;
+		}
+
 		core::Vector3 Center(const WorldSphere& sphere) { return sphere.center; }
 		core::Vector3 Center(const WorldCapsule& capsule) { return (capsule.pointA + capsule.pointB) * 0.5f; }
 		core::Vector3 Center(const WorldBox& box) { return box.center; }
@@ -324,12 +488,14 @@ namespace fangEngine::test
 		bool Overlap(const WorldSphere& a, const WorldBox& b) { return OverlapSphereBox(a, b); }
 		bool Overlap(const WorldCapsule& a, const WorldCapsule& b) { return OverlapCapsuleCapsule(a, b); }
 		bool Overlap(const WorldCapsule& a, const WorldBox& b) { return OverlapCapsuleBox(a, b); }
+		bool Overlap(const WorldBox& a, const WorldBox& b) { return OverlapBoxBox(a, b); }
 
 		bool Sweep(const WorldSphere& a, const core::Vector3& displacement, const WorldSphere& b, SweepHit& hit) { return SweepSphereSphere(a, displacement, b, hit); }
 		bool Sweep(const WorldSphere& a, const core::Vector3& displacement, const WorldCapsule& b, SweepHit& hit) { return SweepSphereCapsule(a, displacement, b, hit); }
 		bool Sweep(const WorldSphere& a, const core::Vector3& displacement, const WorldBox& b, SweepHit& hit) { return SweepSphereBox(a, displacement, b, hit); }
 		bool Sweep(const WorldCapsule& a, const core::Vector3& displacement, const WorldCapsule& b, SweepHit& hit) { return SweepCapsuleCapsule(a, displacement, b, hit); }
 		bool Sweep(const WorldCapsule& a, const core::Vector3& displacement, const WorldBox& b, SweepHit& hit) { return SweepCapsuleBox(a, displacement, b, hit); }
+		bool Sweep(const WorldBox& a, const core::Vector3& displacement, const WorldBox& b, SweepHit& hit) { return SweepBoxBox(a, displacement, b, hit); }
 
 		// 表面どうしの隙間(負ならめり込み)
 		float Gap(const WorldSphere& a, const WorldSphere& b)
@@ -357,6 +523,73 @@ namespace fangEngine::test
 		{
 			const NearestPoints points = FindNearestPointsBetweenSegmentAndBox(a.pointA, a.pointB, b);
 			return core::Distance(points.pointA, points.pointB) - a.radius;
+		}
+
+		// 箱の12本の辺のうち、相手の箱にいちばん近い辺との距離
+		float DistanceFromEdges(const WorldBox& box, const WorldBox& other)
+		{
+			const core::Vector3 halfAxes[3] = { box.axisX * box.halfSize.x, box.axisY * box.halfSize.y, box.axisZ * box.halfSize.z };
+			float nearest = std::numeric_limits<float>::max();
+			for (int along = 0; along < 3; ++along) {
+				const core::Vector3& sideA = halfAxes[(along + 1) % 3];
+				const core::Vector3& sideB = halfAxes[(along + 2) % 3];
+				for (const float signA : { -1.0f, 1.0f }) {
+					for (const float signB : { -1.0f, 1.0f }) {
+						const core::Vector3 middle = box.center + sideA * signA + sideB * signB;
+						const NearestPoints points = FindNearestPointsBetweenSegmentAndBox(middle - halfAxes[along], middle + halfAxes[along], other);
+						nearest = std::min(nearest, core::Distance(points.pointA, points.pointB));
+					}
+				}
+			}
+			return nearest;
+		}
+
+		/**
+		 * @details 離れていれば、どちらかの辺が関わる最近点の距離。
+		 * 重なっていれば、15本の軸のうちいちばん浅い重なりを負で返す。
+		 * 軸ごとの深さは、箱の中心と3辺の長さから出す(分離軸の実装とは別の式で確かめるため)。
+		 */
+		float Gap(const WorldBox& a, const WorldBox& b)
+		{
+			const float distance = std::min(DistanceFromEdges(a, b), DistanceFromEdges(b, a));
+			if (distance > 0.0f) return distance;
+
+			const core::Vector3 halfAxesA[3] = { a.axisX * a.halfSize.x, a.axisY * a.halfSize.y, a.axisZ * a.halfSize.z };
+			const core::Vector3 halfAxesB[3] = { b.axisX * b.halfSize.x, b.axisY * b.halfSize.y, b.axisZ * b.halfSize.z };
+			float shallowest = std::numeric_limits<float>::max();
+			const auto measure = [&](const core::Vector3& direction) {
+				if (core::LengthSquared(direction) < 1.0e-6f) return;
+				const core::Vector3 axis = core::Normalize(direction);
+				float radiusSum = 0.0f;
+				for (int index = 0; index < 3; ++index) {
+					radiusSum += std::abs(core::Dot(halfAxesA[index], axis)) + std::abs(core::Dot(halfAxesB[index], axis));
+				}
+				shallowest = std::min(shallowest, radiusSum - std::abs(core::Dot(b.center - a.center, axis)));
+			};
+			const core::Vector3 axesA[3] = { a.axisX, a.axisY, a.axisZ };
+			const core::Vector3 axesB[3] = { b.axisX, b.axisY, b.axisZ };
+			for (int indexA = 0; indexA < 3; ++indexA) {
+				measure(axesA[indexA]);
+				measure(axesB[indexA]);
+				for (int indexB = 0; indexB < 3; ++indexB) {
+					measure(core::Cross(axesA[indexA], axesB[indexB]));
+				}
+			}
+			return -shallowest;
+		}
+
+		// 点から箱の表面までの距離。中にあっても外にあっても正
+		float DistanceToSurface(const core::Vector3& point, const WorldBox& box)
+		{
+			const core::Vector3 offset = point - box.center;
+			const core::Vector3 beyond{
+				std::abs(core::Dot(offset, box.axisX)) - box.halfSize.x,
+				std::abs(core::Dot(offset, box.axisY)) - box.halfSize.y,
+				std::abs(core::Dot(offset, box.axisZ)) - box.halfSize.z,
+			};
+			const core::Vector3 outside{ std::max(beyond.x, 0.0f), std::max(beyond.y, 0.0f), std::max(beyond.z, 0.0f) };
+			if (core::LengthSquared(outside) > 0.0f) return core::Length(outside);
+			return -std::max({ beyond.x, beyond.y, beyond.z });
 		}
 
 		struct CrossCheckCount
@@ -448,6 +681,41 @@ namespace fangEngine::test
 			CHECK(count.hits > 100);
 			CHECK(count.misses > 100);
 		}
+		SUBCASE("箱と箱")
+		{
+			const CrossCheckCount count = CrossCheck<WorldBox, WorldBox>([&] { return random.Box(); }, [&] { return random.Box(); }, random);
+			CHECK(count.mismatches == 0);
+			CHECK(count.hits > 100);
+			CHECK(count.misses > 100);
+		}
+	}
+
+
+	TEST_CASE("箱を箱へ: 乱数の1000配置で、当たった位置の接点が両方の箱の表面にある")
+	{
+		// 接点は表面からCONTACT_TOLERANCEの幅で集めた頂点から出すので、その幅まで離れてよい
+		constexpr float SURFACE_ERROR = CONTACT_TOLERANCE + 1.0e-5f;
+		constexpr int PLACEMENTS = 1000;
+
+		RandomPlacement random;
+		int hits = 0;
+		int mismatches = 0;
+		for (int placement = 0; placement < PLACEMENTS; ++placement) {
+			const WorldBox moving = random.Box();
+			const WorldBox target = random.Box();
+			const core::Vector3 displacement = (target.center - moving.center) * random.Range(0.3f, 1.5f) + random.Point(1.0f);
+			if (OverlapBoxBox(moving, target)) continue;
+
+			SweepHit hit;
+			if (SweepBoxBox(moving, displacement, target, hit) == false) continue;
+
+			++hits;
+			const WorldBox moved = Shift(moving, displacement * hit.moveRatio);
+			if (DistanceToSurface(hit.position, moved) > SURFACE_ERROR || DistanceToSurface(hit.position, target) > SURFACE_ERROR) ++mismatches;
+		}
+
+		CHECK(mismatches == 0);
+		CHECK(hits > 100);
 	}
 
 

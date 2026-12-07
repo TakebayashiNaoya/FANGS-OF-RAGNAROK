@@ -1,10 +1,12 @@
 ﻿/**
  * @file Overlap.cpp
  * @brief 重なりを調べる関数の実装
- * @details どれも芯どうしの最近点を出し、その距離を半径の和と比べる。
+ * @details 箱どうしは分離軸で調べる。
+ * ほかは芯どうしの最近点を出し、その距離を半径の和と比べる。
  */
 #include "Overlap.h"
 #include "Physics/Collision/NearestPoint.h"
+#include "Physics/Collision/SeparatingAxis.h"
 
 
 namespace fangEngine::physics
@@ -50,5 +52,13 @@ namespace fangEngine::physics
 		// 箱は半径を持たないため、カプセルの半径だけと比べる
 		const NearestPoints points = FindNearestPointsBetweenSegmentAndBox(capsule.pointA, capsule.pointB, box);
 		return IsWithin(points.pointA, points.pointB, capsule.radius);
+	}
+
+
+	bool OverlapBoxBox(const WorldBox& boxA, const WorldBox& boxB)
+	{
+		const ConvexBox convexA = MakeConvexBox(boxA);
+		const ConvexBox convexB = MakeConvexBox(boxB);
+		return OverlapConvex(convexA.ToConvexShape(), convexB.ToConvexShape());
 	}
 } // namespace fangEngine::physics

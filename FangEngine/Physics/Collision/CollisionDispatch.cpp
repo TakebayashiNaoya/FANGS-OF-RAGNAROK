@@ -39,6 +39,8 @@ namespace fangEngine::physics
 			return OverlapCapsuleCapsule(ToWorld(static_cast<const CapsuleCollider&>(first)), ToWorld(static_cast<const CapsuleCollider&>(second)));
 		case MakePairKey(enShapeType_Capsule, enShapeType_Box):
 			return OverlapCapsuleBox(ToWorld(static_cast<const CapsuleCollider&>(first)), ToWorld(static_cast<const BoxCollider&>(second)));
+		case MakePairKey(enShapeType_Box, enShapeType_Box):
+			return OverlapBoxBox(ToWorld(static_cast<const BoxCollider&>(first)), ToWorld(static_cast<const BoxCollider&>(second)));
 		default:
 			core::LogError(L"この形の組の重なりは、まだ調べられません");
 			return false;
@@ -71,6 +73,9 @@ namespace fangEngine::physics
 			break;
 		case MakePairKey(enShapeType_Capsule, enShapeType_Box):
 			isHit = SweepCapsuleBox(ToWorld(static_cast<const CapsuleCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);
+			break;
+		case MakePairKey(enShapeType_Box, enShapeType_Box):
+			isHit = SweepBoxBox(ToWorld(static_cast<const BoxCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);
 			break;
 		default:
 			core::LogError(L"この形の組のスイープは、まだ調べられません");

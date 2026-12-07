@@ -73,6 +73,10 @@ namespace fangEngine::test
 		const SphereCollider sphere = MakeSphere(core::Vector3::ZERO);
 		CHECK(OverlapColliders(sphere, MakeSphere(core::Vector3{ 0.999f, 0.0f, 0.0f })));
 		CHECK_FALSE(OverlapColliders(sphere, MakeSphere(core::Vector3{ 1.001f, 0.0f, 0.0f })));
+
+		const BoxCollider box = MakeBox(core::Vector3::ZERO);
+		CHECK(OverlapColliders(box, MakeBox(core::Vector3{ 1.999f, 0.0f, 0.0f })));
+		CHECK_FALSE(OverlapColliders(box, MakeBox(core::Vector3{ 2.001f, 0.0f, 0.0f })));
 	}
 
 
@@ -98,6 +102,14 @@ namespace fangEngine::test
 		SweepHit direct;
 		REQUIRE(SweepColliders(sphere, displacement, capsule, throughDispatch));
 		REQUIRE(SweepSphereCapsule(ToWorld(sphere), displacement, ToWorld(capsule), direct));
+		CHECK(throughDispatch.moveRatio == direct.moveRatio);
+		CHECK(IsNear(throughDispatch.normal, direct.normal));
+		CHECK(IsNear(throughDispatch.position, direct.position));
+
+		const BoxCollider movingBox = MakeBox(core::Vector3{ -3.0f, 0.5f, 0.0f });
+		const BoxCollider targetBox = MakeBox(core::Vector3::ZERO);
+		REQUIRE(SweepColliders(movingBox, displacement, targetBox, throughDispatch));
+		REQUIRE(SweepBoxBox(ToWorld(movingBox), displacement, ToWorld(targetBox), direct));
 		CHECK(throughDispatch.moveRatio == direct.moveRatio);
 		CHECK(IsNear(throughDispatch.normal, direct.normal));
 		CHECK(IsNear(throughDispatch.position, direct.position));

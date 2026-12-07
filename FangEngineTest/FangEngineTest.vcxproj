@@ -24,6 +24,7 @@
     <ClCompile Include="Physics\Collision\CollisionDispatchTest.cpp" />
     <ClCompile Include="Physics\Collision\OverlapTest.cpp" />
     <ClCompile Include="Physics\PhysicsWorldTest.cpp" />
+    <ClCompile Include="Physics\Collision\SeparatingAxisTest.cpp" />
     <ClCompile Include="Physics\Collision\SweepTest.cpp" />
     <ClCompile Include="Physics\Shape\WorldShapeTest.cpp" />
   </ItemGroup>
