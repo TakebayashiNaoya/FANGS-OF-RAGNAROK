@@ -5,6 +5,9 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Physics\PhysicsWorldTest.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestHelper.h" />
@@ -12,6 +15,9 @@
   <ItemGroup>
     <Filter Include="Core">
       <UniqueIdentifier>{8140d43c-5774-41f3-8157-749d8b17cb7c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics">
+      <UniqueIdentifier>{5d0b6f0e-3c1a-4f7e-9a42-2e8c7b1d6a93}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

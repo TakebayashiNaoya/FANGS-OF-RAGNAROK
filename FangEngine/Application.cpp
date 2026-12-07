@@ -132,6 +132,7 @@ namespace fangEngine
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_PreUpdate);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Gameplay);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_ParallelGameplay);
+			m_physicsWorld.StepFixed(deltaTime);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_PostPhysics);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_PostAnimation);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Camera);

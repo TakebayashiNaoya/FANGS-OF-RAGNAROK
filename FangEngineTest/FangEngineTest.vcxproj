@@ -17,6 +17,7 @@
   <ItemGroup>
     <ClCompile Include="Core\MathTest.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Physics\PhysicsWorldTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestHelper.h" />
@@ -24,6 +25,9 @@
   <ItemGroup>
     <ProjectReference Include="..\FangEngine\FangEngine.vcxproj">
       <Project>{c60aa4ec-5d36-4659-b21c-6b91aec3cc6a}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\ThirdParty\JoltPhysics\Jolt.vcxproj">
+      <Project>{957f59b5-3f47-47a3-bb30-f8ee1141f6d0}</Project>
     </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -75,7 +79,6 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\FangEngine;$(ProjectDir)..\ThirdParty\doctest;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
