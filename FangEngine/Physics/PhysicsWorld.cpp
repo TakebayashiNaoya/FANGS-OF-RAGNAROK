@@ -204,7 +204,7 @@ namespace fangEngine::physics
 
 			SweepHit hit;
 			if (SweepColliders(*self, displacement, other, hit) == false) return;
-			if (isHit && result.hit.time <= hit.time) return;
+			if (isHit && result.hit.moveRatio <= hit.moveRatio) return;
 
 			result = SweepResult{ other.id, hit };
 			isHit = true;

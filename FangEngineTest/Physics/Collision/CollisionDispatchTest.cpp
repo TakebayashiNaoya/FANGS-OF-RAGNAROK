@@ -98,13 +98,13 @@ namespace fangEngine::test
 		SweepHit direct;
 		REQUIRE(SweepColliders(sphere, displacement, capsule, throughDispatch));
 		REQUIRE(SweepSphereCapsule(ToWorld(sphere), displacement, ToWorld(capsule), direct));
-		CHECK(throughDispatch.time == direct.time);
+		CHECK(throughDispatch.moveRatio == direct.moveRatio);
 		CHECK(IsNear(throughDispatch.normal, direct.normal));
 		CHECK(IsNear(throughDispatch.position, direct.position));
 	}
 
 
-	TEST_CASE("スイープの入口: 動く側と相手を入れ替えると、時刻は同じ、法線は逆、接点は動いたぶんずれる")
+	TEST_CASE("スイープの入口: 動く側と相手を入れ替えると、進めた割合は同じ、法線は逆、接点は動いたぶんずれる")
 	{
 		// sweepAB: Aをdisplacementだけ動かす。sweepBA: Bを逆向きに動かす
 		const auto checkSwapped = [](const ColliderBase& a, const ColliderBase& b, const core::Vector3& displacement) {
@@ -112,9 +112,9 @@ namespace fangEngine::test
 			SweepHit sweepBA;
 			REQUIRE(SweepColliders(a, displacement, b, sweepAB));
 			REQUIRE(SweepColliders(b, -displacement, a, sweepBA));
-			CHECK(sweepBA.time == doctest::Approx(sweepAB.time));
+			CHECK(sweepBA.moveRatio == doctest::Approx(sweepAB.moveRatio));
 			CHECK(IsNear(sweepBA.normal, -sweepAB.normal));
-			CHECK(IsNear(sweepAB.position, sweepBA.position + displacement * sweepAB.time, 1.0e-4f));
+			CHECK(IsNear(sweepAB.position, sweepBA.position + displacement * sweepAB.moveRatio, 1.0e-4f));
 		};
 
 		const CapsuleCollider capsule = MakeCapsule(core::Vector3::ZERO);

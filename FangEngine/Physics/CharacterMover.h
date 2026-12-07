@@ -48,8 +48,8 @@ namespace fangEngine::physics
 		void MoveVertically(float deltaTime);
 		void SnapToGround();
 
-		// 当たった時刻まで進め、法線の向きへSKIN_WIDTHだけ離す
-		void MoveToHit(const core::Vector3& displacement, float time, const core::Vector3& normal);
+		// 当たった位置まで進め、法線の向きへSKIN_WIDTHだけ離す
+		void MoveToHit(const core::Vector3& displacement, float moveRatio, const core::Vector3& normal);
 		void SetPosition(const core::Vector3& position);
 
 

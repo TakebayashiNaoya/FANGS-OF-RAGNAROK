@@ -1,7 +1,7 @@
 ﻿/**
  * @file ConservativeAdvancement.h
- * @brief Conservative Advancementで、動く形が相手に触れる時刻を求める
- * @details 「今の隙間 ÷ 近づく速さ」だけ時間を進めても、その間はぶつからない。
+ * @brief Conservative Advancementで、動く形が相手に触れるまでに、移動のどれだけを進めるかを求める
+ * @details 「今の隙間 ÷ 近づく速さ」だけ進めても、その間はぶつからない。
  * これを触れるまで繰り返すので、すり抜けない。
  * 芯が凸な形どうしでしか使えない。
  */
@@ -16,9 +16,9 @@ namespace fangEngine::physics
 {
 	struct AdvanceResult
 	{
-		float         time = 1.0f;
-		core::Vector3 normal{};     // 相手➡動く側の向き(長さ1)
-		NearestPoints corePoints{}; // pointAが動く側
+		float         moveRatio = 1.0f;
+		core::Vector3 normal{};         // 相手➡動く側の向き(長さ1)
+		NearestPoints corePoints{};     // pointAが動く側
 	};
 
 
@@ -33,9 +33,9 @@ namespace fangEngine::physics
 		// すり抜けるよりはいいので、そのときも当たりにする。
 		constexpr int MAX_ITERATIONS = 32;
 
-		float time = 0.0f;
+		float moveRatio = 0.0f;
 		for (int iteration = 0; iteration < MAX_ITERATIONS; ++iteration) {
-			const NearestPoints corePoints = nearestPointsAt(displacement * time);
+			const NearestPoints corePoints = nearestPointsAt(displacement * moveRatio);
 			const core::Vector3 separation = corePoints.pointA - corePoints.pointB;
 			const float distance = core::Length(separation);
 
@@ -43,7 +43,7 @@ namespace fangEngine::physics
 			// 当たりにすると抜け出せなくなるので、外れにする。
 			if (distance < core::NEARLY_EQUAL_TOLERANCE) return false;
 
-			result = AdvanceResult{ time, separation / distance, corePoints };
+			result = AdvanceResult{ moveRatio, separation / distance, corePoints };
 
 			// 法線の向きに近づいていなければ、この先も当たらない。
 			// 床に立って歩くときはここで抜ける。
@@ -53,8 +53,8 @@ namespace fangEngine::physics
 			const float gap = distance - radiusSum;
 			if (gap <= CONTACT_TOLERANCE) return true;
 
-			time += gap / approachSpeed;
-			if (time > 1.0f) return false;
+			moveRatio += gap / approachSpeed;
+			if (moveRatio > 1.0f) return false;
 		}
 		return true;
 	}

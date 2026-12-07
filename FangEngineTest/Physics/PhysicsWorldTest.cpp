@@ -125,7 +125,7 @@ namespace fangEngine::test
 		REQUIRE(world.Sweep(player, core::Vector3{ 10.0f, 0.0f, 0.0f }, result));
 		CHECK(result.collider.shapeType == wall.shapeType);
 		CHECK(result.collider.index == wall.index);
-		CHECK(result.hit.time == doctest::Approx(0.45f).epsilon(1.0e-4f));
+		CHECK(result.hit.moveRatio == doctest::Approx(0.45f).epsilon(1.0e-4f));
 	}
 
 
@@ -142,7 +142,7 @@ namespace fangEngine::test
 		// 板の面x = 4.95に、カプセルの側面が届くまで4.45m
 		SweepResult result;
 		REQUIRE(world.Sweep(player, core::Vector3{ 10.0f, 0.0f, 0.0f }, result));
-		CHECK(result.hit.time == doctest::Approx(0.445f).epsilon(1.0e-4f));
+		CHECK(result.hit.moveRatio == doctest::Approx(0.445f).epsilon(1.0e-4f));
 	}
 
 

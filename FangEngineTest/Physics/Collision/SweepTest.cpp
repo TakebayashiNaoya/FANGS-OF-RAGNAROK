@@ -1,7 +1,7 @@
 ﻿/**
  * @file SweepTest.cpp
  * @brief スイープの5本のテスト
- * @details 手で計算した時刻・接点・法線と比べる。
+ * @details 手で計算した進めた割合・接点・法線と比べる。
  * 最後に乱数の配置で、重なりの判定と食い違わないか、保守的前進が解析解と食い違わないかを見る。
  */
 #include <algorithm>
@@ -22,9 +22,9 @@ namespace fangEngine::test
 
 	namespace
 	{
-		// 隙間CONTACT_TOLERANCEのぶん、時刻は少し手前になる(近づく速さは2m以上)
-		constexpr float TIME_TOLERANCE  = 1.0e-4f;
-		constexpr float POINT_TOLERANCE = 1.0e-3f;
+		// 隙間CONTACT_TOLERANCEのぶん、進めた割合は少し手前になる(近づく速さは2m以上)
+		constexpr float MOVE_RATIO_TOLERANCE = 1.0e-4f;
+		constexpr float POINT_TOLERANCE      = 1.0e-3f;
 
 		// 半径0.5m、全高2mのカプセル。回さなければ芯はY軸に沿い、中心から0.5mに芯の端がある
 		WorldCapsule MakeCapsule(const core::Vector3& center, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
@@ -60,7 +60,7 @@ namespace fangEngine::test
 
 		// 中心どうしが半径の和0.8mになるx = -0.8で触れる。4m動くうちの2.2m
 		REQUIRE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ 4.0f, 0.0f, 0.0f }, target, hit));
-		CHECK(hit.time == doctest::Approx(0.55f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx(0.55f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ -0.3f, 0.0f, 0.0f }, POINT_TOLERANCE));
 
@@ -68,7 +68,7 @@ namespace fangEngine::test
 		const float contactX = -std::sqrt(0.48f);
 		const core::Vector3 normal = core::Vector3{ contactX, 0.4f, 0.0f } / 0.8f;
 		REQUIRE(SweepSphereSphere(WorldSphere{ core::Vector3{ -3.0f, 0.4f, 0.0f }, 0.5f }, core::Vector3{ 4.0f, 0.0f, 0.0f }, target, hit));
-		CHECK(hit.time == doctest::Approx((contactX + 3.0f) / 4.0f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx((contactX + 3.0f) / 4.0f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, normal, POINT_TOLERANCE));
 		CHECK(IsNear(hit.position, normal * 0.3f, POINT_TOLERANCE));
 	}
@@ -86,14 +86,14 @@ namespace fangEngine::test
 	}
 
 
-	TEST_CASE("球を球へ: めり込んだ配置は、近づくと時刻0、離れる向きと面に沿う向きは外れ。中心が重なれば外れ")
+	TEST_CASE("球を球へ: めり込んだ配置は、近づくと割合0、離れる向きと面に沿う向きは外れ。中心が重なれば外れ")
 	{
 		const WorldSphere target{ core::Vector3::ZERO, 0.3f };
 		const WorldSphere moving{ core::Vector3{ -0.7f, 0.0f, 0.0f }, 0.5f };
 		SweepHit hit;
 
 		REQUIRE(SweepSphereSphere(moving, core::Vector3{ 1.0f, 0.0f, 0.0f }, target, hit));
-		CHECK(hit.time == 0.0f);
+		CHECK(hit.moveRatio == 0.0f);
 		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
 
 		CHECK_FALSE(SweepSphereSphere(moving, core::Vector3{ -1.0f, 0.0f, 0.0f }, target, hit));
@@ -109,13 +109,13 @@ namespace fangEngine::test
 
 		// 中心どうしが半径の和1mになるx = -1で触れる。4m動くうちの2m
 		REQUIRE(SweepSphereCapsule(WorldSphere{ core::Vector3{ -3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ 4.0f, 0.0f, 0.0f }, capsule, hit));
-		CHECK(hit.time == doctest::Approx(0.5f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx(0.5f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ -0.5f, 0.0f, 0.0f }, POINT_TOLERANCE));
 
 		// 芯の上端0.5mから半径の和1mのy = 1.5で触れる。2m動くうちの1.5m
 		REQUIRE(SweepSphereCapsule(WorldSphere{ core::Vector3{ 0.0f, 3.0f, 0.0f }, 0.5f }, core::Vector3{ 0.0f, -2.0f, 0.0f }, capsule, hit));
-		CHECK(hit.time == doctest::Approx(0.75f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx(0.75f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ 0.0f, 1.0f, 0.0f }, POINT_TOLERANCE));
 	}
@@ -139,15 +139,15 @@ namespace fangEngine::test
 
 		// 球の底(中心から0.5m下)が、y = 1の上面に届くまで1.5m
 		REQUIRE(SweepSphereBox(WorldSphere{ core::Vector3{ 0.0f, 3.0f, 0.0f }, 0.5f }, core::Vector3{ 0.0f, -2.0f, 0.0f }, MakeBox(), hit));
-		CHECK(hit.time == doctest::Approx(0.75f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx(0.75f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ 0.0f, 1.0f, 0.0f }, POINT_TOLERANCE));
 
 		// 回すと、Z軸に沿う辺が(√2, 0, 0)に出る。
-		// 中心がx = √2 + 0.5に着くまでの時刻
+		// 中心がx = √2 + 0.5に着くまでの割合
 		const float diagonal = std::sqrt(2.0f);
 		REQUIRE(SweepSphereBox(WorldSphere{ core::Vector3{ 3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ -2.0f, 0.0f, 0.0f }, MakeBox(Turn(core::Vector3::FORWARD, 45.0f)), hit));
-		CHECK(hit.time == doctest::Approx((3.0f - diagonal - 0.5f) / 2.0f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx((3.0f - diagonal - 0.5f) / 2.0f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ 1.0f, 0.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ diagonal, 0.0f, 0.0f }, POINT_TOLERANCE));
 
@@ -156,7 +156,7 @@ namespace fangEngine::test
 	}
 
 
-	TEST_CASE("球を箱へ: 上面に載ったまま横へ動かしても、上へ離れても当たらない。押しつけると時刻0")
+	TEST_CASE("球を箱へ: 上面に載ったまま横へ動かしても、上へ離れても当たらない。押しつけると割合0")
 	{
 		const WorldSphere sphere{ core::Vector3{ 0.0f, 1.5f, 0.0f }, 0.5f };
 		const WorldBox box = MakeBox();
@@ -166,7 +166,7 @@ namespace fangEngine::test
 		CHECK_FALSE(SweepSphereBox(sphere, core::Vector3{ 0.0f, 1.0f, 0.0f }, box, hit));
 
 		REQUIRE(SweepSphereBox(sphere, core::Vector3{ 0.0f, -1.0f, 0.0f }, box, hit));
-		CHECK(hit.time == 0.0f);
+		CHECK(hit.moveRatio == 0.0f);
 		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
 	}
 
@@ -178,7 +178,7 @@ namespace fangEngine::test
 		SweepHit hit;
 
 		REQUIRE(SweepCapsuleCapsule(MakeCapsule(core::Vector3{ -3.0f, 0.0f, 0.0f }), core::Vector3{ 4.0f, 0.0f, 0.0f }, target, hit));
-		CHECK(hit.time == doctest::Approx(0.5f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx(0.5f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ -0.5f, 0.0f, 0.0f }, POINT_TOLERANCE));
 
@@ -193,19 +193,19 @@ namespace fangEngine::test
 
 		// 下の半球の底(中心から1m下)が、y = 1の上面に届くまで1m
 		REQUIRE(SweepCapsuleBox(MakeCapsule(core::Vector3{ 0.0f, 3.0f, 0.0f }), core::Vector3{ 0.0f, -2.0f, 0.0f }, MakeBox(), hit));
-		CHECK(hit.time == doctest::Approx(0.5f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx(0.5f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ 0.0f, 1.0f, 0.0f }, POINT_TOLERANCE));
 
 		// 回さなければ、x = 1の面で止まる。3m − 1.5mで2m動くうちの1.5m
 		REQUIRE(SweepCapsuleBox(MakeCapsule(core::Vector3{ 3.0f, 0.0f, 0.0f }), core::Vector3{ -2.0f, 0.0f, 0.0f }, MakeBox(), hit));
-		CHECK(hit.time == doctest::Approx(0.75f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx(0.75f).epsilon(MOVE_RATIO_TOLERANCE));
 
 		// 回すと、Z軸に沿う辺が(√2, 0, 0)に出る。
-		// 芯がx = √2 + 0.5に着くまでの時刻
+		// 芯がx = √2 + 0.5に着くまでの割合
 		const float diagonal = std::sqrt(2.0f);
 		REQUIRE(SweepCapsuleBox(MakeCapsule(core::Vector3{ 3.0f, 0.0f, 0.0f }), core::Vector3{ -2.0f, 0.0f, 0.0f }, MakeBox(Turn(core::Vector3::FORWARD, 45.0f)), hit));
-		CHECK(hit.time == doctest::Approx((3.0f - diagonal - 0.5f) / 2.0f).epsilon(TIME_TOLERANCE));
+		CHECK(hit.moveRatio == doctest::Approx((3.0f - diagonal - 0.5f) / 2.0f).epsilon(MOVE_RATIO_TOLERANCE));
 		CHECK(IsNear(hit.normal, core::Vector3{ 1.0f, 0.0f, 0.0f }));
 		CHECK(IsNear(hit.position, core::Vector3{ diagonal, 0.0f, 0.0f }, POINT_TOLERANCE));
 	}
@@ -228,14 +228,14 @@ namespace fangEngine::test
 	}
 
 
-	TEST_CASE("カプセルを箱へ: 0.1mめり込んだ配置は、押し込むと時刻0、抜ける向きは外れ")
+	TEST_CASE("カプセルを箱へ: 0.1mめり込んだ配置は、押し込むと割合0、抜ける向きは外れ")
 	{
 		const WorldCapsule capsule = MakeCapsule(core::Vector3{ 0.0f, 1.9f, 0.0f });
 		const WorldBox box = MakeBox();
 		SweepHit hit;
 
 		REQUIRE(SweepCapsuleBox(capsule, core::Vector3{ 0.0f, -1.0f, 0.0f }, box, hit));
-		CHECK(hit.time == 0.0f);
+		CHECK(hit.moveRatio == 0.0f);
 		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
 
 		CHECK_FALSE(SweepCapsuleBox(capsule, core::Vector3{ 0.0f, 1.0f, 0.0f }, box, hit));
@@ -367,7 +367,7 @@ namespace fangEngine::test
 		};
 
 		/**
-		 * @details 当たりなら、止まった時刻の隙間が0以上CONTACT_TOLERANCE以内。
+		 * @details 当たりなら、止まった位置の隙間が0以上CONTACT_TOLERANCE以内。
 		 * 外れなら、道筋を32等分したどの位置でも重ならない。始めから重なっている配置は数えない。
 		 */
 		template <typename TMoving, typename TTarget, typename TMakeMoving, typename TMakeTarget>
@@ -390,7 +390,7 @@ namespace fangEngine::test
 				SweepHit hit;
 				if (Sweep(moving, displacement, target, hit)) {
 					++count.hits;
-					const float gap = Gap(Shift(moving, displacement * hit.time), target);
+					const float gap = Gap(Shift(moving, displacement * hit.moveRatio), target);
 					if (gap < -GAP_ERROR || CONTACT_TOLERANCE + GAP_ERROR < gap) ++count.mismatches;
 					continue;
 				}
@@ -453,9 +453,9 @@ namespace fangEngine::test
 
 	TEST_CASE("保守的前進: 球どうしを解いた答えが、解析解より手前で、隙間がCONTACT_TOLERANCE以内")
 	{
-		// 解析解の時刻もfloatで出すので、少し誤差を見込む
-		constexpr float TIME_ERROR = 1.0e-5f;
-		constexpr float GAP_ERROR  = 1.0e-5f;
+		// 解析解の割合もfloatで出すので、少し誤差を見込む
+		constexpr float MOVE_RATIO_ERROR = 1.0e-5f;
+		constexpr float GAP_ERROR        = 1.0e-5f;
 		constexpr int PLACEMENTS = 1000;
 
 		RandomPlacement random;
@@ -489,9 +489,9 @@ namespace fangEngine::test
 				continue;
 			}
 			if (isAdvancedHit == false) continue;
-			if (isAnalyticHit && analytic.time + TIME_ERROR < advanced.time) ++mismatches;
+			if (isAnalyticHit && analytic.moveRatio + MOVE_RATIO_ERROR < advanced.moveRatio) ++mismatches;
 
-			const float gap = Gap(Shift(moving, displacement * advanced.time), target);
+			const float gap = Gap(Shift(moving, displacement * advanced.moveRatio), target);
 			if (gap < -GAP_ERROR || CONTACT_TOLERANCE + GAP_ERROR < gap) ++mismatches;
 		}
 

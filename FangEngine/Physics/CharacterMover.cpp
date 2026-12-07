@@ -76,8 +76,8 @@ namespace fangEngine::physics
 			}
 
 			const core::Vector3 normal = result.hit.normal;
-			MoveToHit(remaining, result.hit.time, normal);
-			remaining = core::ProjectOnPlane(remaining * (1.0f - result.hit.time), normal);
+			MoveToHit(remaining, result.hit.moveRatio, normal);
+			remaining = core::ProjectOnPlane(remaining * (1.0f - result.hit.moveRatio), normal);
 
 			// 角では、今の面に沿った残りが前の面へ戻る向きになる。
 			// そのまま進むと2枚の面の間を往復するので、2枚の交線に沿う向きだけ残す。
@@ -110,7 +110,7 @@ namespace fangEngine::physics
 		}
 
 		// 床でも天井でも、当たったら縦の速さはなくす
-		MoveToHit(displacement, result.hit.time, result.hit.normal);
+		MoveToHit(displacement, result.hit.moveRatio, result.hit.normal);
 		m_verticalSpeed = 0.0f;
 	}
 
@@ -127,15 +127,15 @@ namespace fangEngine::physics
 		if (m_physicsWorld->Sweep(m_collider.GetId(), probe, result) == false) return;
 		if (result.hit.normal.y < MIN_GROUND_NORMAL_Y) return;
 
-		SetPosition(m_position + probe * result.hit.time);
+		SetPosition(m_position + probe * result.hit.moveRatio);
 		m_isOnGround = true;
 		m_verticalSpeed = 0.0f;
 	}
 
 
-	void CharacterMover::MoveToHit(const core::Vector3& displacement, float time, const core::Vector3& normal)
+	void CharacterMover::MoveToHit(const core::Vector3& displacement, float moveRatio, const core::Vector3& normal)
 	{
-		SetPosition(m_position + displacement * time + normal * SKIN_WIDTH);
+		SetPosition(m_position + displacement * moveRatio + normal * SKIN_WIDTH);
 	}
 
 

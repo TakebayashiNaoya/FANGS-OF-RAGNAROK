@@ -81,7 +81,7 @@ namespace fangEngine::physics
 		// 法線を裏返し、接点は動いたぶんずらして戻す。
 		if (isHit && isSwapped) {
 			hit.normal = -hit.normal;
-			hit.position += displacement * hit.time;
+			hit.position += displacement * hit.moveRatio;
 		}
 		return isHit;
 	}

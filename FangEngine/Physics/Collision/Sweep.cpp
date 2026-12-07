@@ -16,14 +16,14 @@ namespace fangEngine::physics
 		// 接点は相手の表面に取る(相手の芯から、半径ぶん法線の向きへ)
 		SweepHit MakeHit(const AdvanceResult& result, float targetRadius)
 		{
-			return SweepHit{ result.time, result.corePoints.pointB + result.normal * targetRadius, result.normal };
+			return SweepHit{ result.moveRatio, result.corePoints.pointB + result.normal * targetRadius, result.normal };
 		}
 	}
 
 
 	bool SweepSphereSphere(const WorldSphere& moving, const core::Vector3& displacement, const WorldSphere& target, SweepHit& hit)
 	{
-		// 中心の距離が半径の和になる時刻を、2次方程式で直接解く。
+		// 中心の距離が半径の和になる割合を、2次方程式で直接解く。
 		// |separation + displacement × t|² = radiusSum² を a t² + 2 halfB t + c = 0 に直す。
 		const core::Vector3 separation = moving.center - target.center;
 		const float radiusSum = moving.radius + target.radius;
@@ -34,21 +34,21 @@ namespace fangEngine::physics
 		// 近づいていなければ当たらない。動かないときもここで抜ける
 		if (halfB >= 0.0f) return false;
 
-		float time = 0.0f;
+		float moveRatio = 0.0f;
 		if (c > 0.0f) {
 			const float discriminant = halfB * halfB - a * c;
 			if (discriminant < 0.0f) return false;
 
-			time = (-halfB - std::sqrt(discriminant)) / a;
-			if (time > 1.0f) return false;
+			moveRatio = (-halfB - std::sqrt(discriminant)) / a;
+			if (moveRatio > 1.0f) return false;
 		}
 		// 中心どうしが重なると法線が決まらないので、保守的前進と同じく外れにする
 		else if (core::Length(separation) < core::NEARLY_EQUAL_TOLERANCE) {
 			return false;
 		}
 
-		const core::Vector3 normal = core::Normalize(separation + displacement * time);
-		hit = SweepHit{ time, target.center + normal * target.radius, normal };
+		const core::Vector3 normal = core::Normalize(separation + displacement * moveRatio);
+		hit = SweepHit{ moveRatio, target.center + normal * target.radius, normal };
 		return true;
 	}
 

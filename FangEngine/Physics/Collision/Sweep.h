@@ -1,6 +1,6 @@
 ﻿/**
  * @file Sweep.h
- * @brief 動く形が相手に最初に触れる時刻を求める
+ * @brief 動く形が相手に最初に触れるまでに、移動のどれだけを進めるかを求める
  * @details 名前と引数はEnShapeTypeの番号順。1つ目が動く側。
  */
 #pragma once
@@ -16,15 +16,15 @@ namespace fangEngine::physics
 
 	struct SweepHit
 	{
-		float         time = 1.0f; // displacementのうち進めた割合(0〜1)
-		core::Vector3 position{};  // 接点
-		core::Vector3 normal{};    // 相手 ➡ 動く側の向き(長さ1)
+		float         moveRatio = 1.0f; // displacementのうち進めた割合(0〜1)
+		core::Vector3 position{};       // 接点
+		core::Vector3 normal{};         // 相手 ➡ 動く側の向き(長さ1)
 	};
 
 
 	/**
 	 * @details 近づくときだけ当たりにする。面に沿って動くときと離れるときは外れ。
-	 * 最初から重なっていればtimeは0。
+	 * 最初から重なっていればmoveRatioは0。
 	 * 芯どうしまで重なっているときは外れ。
 	 */
 	bool SweepSphereSphere(const WorldSphere& moving, const core::Vector3& displacement, const WorldSphere& target, SweepHit& hit);
