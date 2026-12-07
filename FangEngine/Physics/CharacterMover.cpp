@@ -8,7 +8,6 @@
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsWorldImpl.h"
 #include <Jolt/Physics/Character/CharacterVirtual.h>
-#include <vector>
 #include "Core/Log.h"
 
 
@@ -71,13 +70,15 @@ namespace fangEngine::physics
 		settings.mShape = CreateCapsuleShapeAtFeet(radius, height);
 		// 下の半球の中心より下で触れた物だけを床として扱う
 		settings.mSupportingVolume = JPH::Plane(JPH::Vec3::sAxisY(), -radius);
+		// CharacterVirtualはレイに当たらないため、同じ形の本体を持たせる
+		settings.mInnerBodyShape = settings.mShape;
+		settings.mInnerBodyLayer = layer;
 
 		auto impl = std::make_unique<CharacterMover::Impl>(CharacterMover::Impl{
 			*m_impl,
 			new JPH::CharacterVirtual(&settings, ToJoltVector(position), JPH::Quat::sIdentity(), &m_impl->physicsSystem),
 			layer
 		});
-		m_impl->characters.push_back(impl->character.GetPtr());
 		return std::unique_ptr<CharacterMover>(new CharacterMover(std::move(impl), position));
 	}
 
@@ -89,10 +90,7 @@ namespace fangEngine::physics
 	}
 
 
-	CharacterMover::~CharacterMover()
-	{
-		std::erase(m_impl->world.characters, m_impl->character.GetPtr());
-	}
+	CharacterMover::~CharacterMover() = default;
 
 
 	void CharacterMover::Move(const core::Vector3& desiredVelocity, float deltaTime)
@@ -113,5 +111,11 @@ namespace fangEngine::physics
 	bool CharacterMover::IsOnGround() const
 	{
 		return physics::IsOnGround(*m_impl->character);
+	}
+
+
+	BodyId CharacterMover::GetBody() const
+	{
+		return BodyId{ m_impl->character->GetInnerBodyID().GetIndexAndSequenceNumber() };
 	}
 } // namespace fangEngine::physics

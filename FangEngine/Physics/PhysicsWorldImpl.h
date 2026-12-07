@@ -10,17 +10,10 @@
 #include <Jolt/Physics/Collision/ObjectLayerPairFilterTable.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
-#include <vector>
 #include "Core/Log.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
-
-
-namespace JPH
-{
-	class CharacterVirtual;
-}
 
 
 namespace fangEngine::physics
@@ -39,9 +32,6 @@ namespace fangEngine::physics
 		JPH::TempAllocatorImpl              temporaryAllocator{ TEMPORARY_MEMORY_BYTES };
 		JPH::JobSystemSingleThreaded        jobSystem{ JPH::cMaxPhysicsJobs };
 		JPH::PhysicsSystem                  physicsSystem;
-
-		// CharacterVirtualは世界に登録されないため、線を描くときのために自分で覚えておく
-		std::vector<const JPH::CharacterVirtual*> characters;
 	};
 
 

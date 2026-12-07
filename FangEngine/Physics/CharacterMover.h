@@ -5,6 +5,7 @@
 #pragma once
 #include <memory>
 #include "Core/Math/Vector.h"
+#include "Physics/PhysicsWorld.h"
 #include "Core/Noncopyable.h"
 
 
@@ -34,6 +35,7 @@ namespace fangEngine::physics
 		 */
 		const core::Vector3& GetPosition() const { return m_position; }
 		bool IsOnGround() const;
+		BodyId GetBody() const;
 
 
 	private:
