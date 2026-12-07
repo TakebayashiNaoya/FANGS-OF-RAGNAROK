@@ -19,6 +19,72 @@ namespace fangEngine::physics
 		{
 			return SweepHit{ result.moveRatio, result.corePoints.pointB + result.normal * targetRadius, result.normal };
 		}
+
+		bool IsOnEdge(const core::Vector3& point, const core::Vector3& edgeStart, const core::Vector3& edgeEnd)
+		{
+			return core::LengthSquared(point - FindNearestPointOnSegment(point, edgeStart, edgeEnd)) <= CONTACT_TOLERANCE * CONTACT_TOLERANCE;
+		}
+
+		/**
+		 * @brief 最近点が乗っている辺がどれも平らなら、三角形の面の法線を動く側へ向けて返す
+		 * @details 面の中なら乗っている辺がないので、面の法線になる。
+		 * 床の継ぎ目の辺は、隣の三角形から見ると少し傾いた法線になり、床に沿う移動でも近づくと判断されるため。
+		 */
+		core::Vector3 ChooseTriangleNormal(const WorldTriangle& triangle, std::uint8_t flatEdgeMask, const core::Vector3& pointOnTriangle, const core::Vector3& separationNormal)
+		{
+			const bool isOnEdges[3] = {
+				IsOnEdge(pointOnTriangle, triangle.pointA, triangle.pointB),
+				IsOnEdge(pointOnTriangle, triangle.pointB, triangle.pointC),
+				IsOnEdge(pointOnTriangle, triangle.pointC, triangle.pointA),
+			};
+			const std::uint8_t edgeBits[3] = { FLAT_EDGE_AB, FLAT_EDGE_BC, FLAT_EDGE_CA };
+			for (int edge = 0; edge < 3; ++edge) {
+				if (isOnEdges[edge] && (flatEdgeMask & edgeBits[edge]) == 0) return separationNormal;
+			}
+
+			const core::Vector3 faceNormal = core::Normalize(core::Cross(triangle.pointB - triangle.pointA, triangle.pointC - triangle.pointA));
+			// 潰れた三角形は面の向きがない
+			if (core::LengthSquared(faceNormal) == 0.0f) return separationNormal;
+			return core::Dot(faceNormal, separationNormal) < 0.0f ? -faceNormal : faceNormal;
+		}
+
+		/**
+		 * @brief 三角形ごとに保守的前進し、いちばん早く当たる三角形を取る
+		 * @param nearestPointsOn (const WorldTriangle&) を受け取り、AdvanceConservativelyに渡す関数を返す
+		 */
+		template <typename TFunction>
+		bool SweepAgainstTriangles(const Bounds& movingBounds, const core::Vector3& displacement, float radius, const WorldMesh& target, TFunction&& nearestPointsOn, SweepHit& hit)
+		{
+			const Bounds searchBounds = ComputeSweepBounds(movingBounds, displacement);
+
+			bool isHit = false;
+			for (size_t index = 0; index < target.triangles.size(); ++index) {
+				const WorldTriangle& triangle = target.triangles[index];
+				if (Intersects(searchBounds, ComputeBounds(triangle)) == false) continue;
+
+				const std::uint8_t flatEdgeMask = target.flatEdgeMasks[index];
+				const auto normalAt = [&](const NearestPoints& corePoints, const core::Vector3& separationNormal) {
+					return ChooseTriangleNormal(triangle, flatEdgeMask, corePoints.pointB, separationNormal);
+				};
+
+				// 三角形は半径がないので、動く側の半径だけ
+				AdvanceResult result;
+				if (AdvanceConservatively(displacement, radius, nearestPointsOn(triangle), normalAt, result) == false) continue;
+				if (isHit && hit.moveRatio <= result.moveRatio) continue;
+
+				hit = MakeHit(result, 0.0f);
+				isHit = true;
+			}
+			return isHit;
+		}
+	}
+
+
+	Bounds ComputeSweepBounds(const Bounds& start, const core::Vector3& displacement)
+	{
+		const Bounds path = Merge(start, Bounds{ start.minimum + displacement, start.maximum + displacement });
+		const core::Vector3 margin{ CONTACT_TOLERANCE, CONTACT_TOLERANCE, CONTACT_TOLERANCE };
+		return Bounds{ path.minimum - margin, path.maximum + margin };
 	}
 
 
@@ -85,6 +151,18 @@ namespace fangEngine::physics
 	}
 
 
+	bool SweepSphereMesh(const WorldSphere& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit)
+	{
+		const auto nearestPointsOn = [&](const WorldTriangle& triangle) {
+			return [&moving, &triangle](const core::Vector3& offset) {
+				const core::Vector3 center = moving.center + offset;
+				return NearestPoints{ center, FindNearestPointOnTriangle(center, triangle) };
+			};
+		};
+		return SweepAgainstTriangles(ComputeBounds(moving), displacement, moving.radius, target, nearestPointsOn, hit);
+	}
+
+
 	bool SweepCapsuleCapsule(const WorldCapsule& moving, const core::Vector3& displacement, const WorldCapsule& target, SweepHit& hit)
 	{
 		const auto nearestPointsAt = [&](const core::Vector3& offset) {
@@ -111,6 +189,17 @@ namespace fangEngine::physics
 
 		hit = MakeHit(result, 0.0f);
 		return true;
+	}
+
+
+	bool SweepCapsuleMesh(const WorldCapsule& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit)
+	{
+		const auto nearestPointsOn = [&](const WorldTriangle& triangle) {
+			return [&moving, &triangle](const core::Vector3& offset) {
+				return FindNearestPointsBetweenSegmentAndTriangle(moving.pointA + offset, moving.pointB + offset, triangle);
+			};
+		};
+		return SweepAgainstTriangles(ComputeBounds(moving), displacement, moving.radius, target, nearestPointsOn, hit);
 	}
 
 

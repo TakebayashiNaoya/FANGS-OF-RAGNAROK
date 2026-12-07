@@ -6,6 +6,7 @@
  */
 #include <array>
 #include "Physics/Collision/SeparatingAxis.h"
+#include "Physics/Shape/Collider.h"
 #include "TestHelper.h"
 
 

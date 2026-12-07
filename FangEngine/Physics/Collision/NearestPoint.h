@@ -25,7 +25,11 @@ namespace fangEngine::physics
 
 	core::Vector3 FindNearestPointOnBox(const core::Vector3& point, const WorldBox& box);
 
+	core::Vector3 FindNearestPointOnTriangle(const core::Vector3& point, const WorldTriangle& triangle);
+
 	NearestPoints FindNearestPointsBetweenSegments(const core::Vector3& startA, const core::Vector3& endA, const core::Vector3& startB, const core::Vector3& endB);
 
 	NearestPoints FindNearestPointsBetweenSegmentAndBox(const core::Vector3& segmentStart, const core::Vector3& segmentEnd, const WorldBox& box);
+
+	NearestPoints FindNearestPointsBetweenSegmentAndTriangle(const core::Vector3& segmentStart, const core::Vector3& segmentEnd, const WorldTriangle& triangle);
 } // namespace fangEngine::physics

@@ -1,19 +1,23 @@
 ﻿/**
  * @file SweepTest.cpp
- * @brief スイープの6本のテスト
+ * @brief スイープの8本のテスト
  * @details 手で計算した進めた割合・接点・法線と比べる。
  * 最後に乱数の配置で、重なりの判定と食い違わないか、保守的前進が解析解と食い違わないかを見る。
  */
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <random>
+#include <vector>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Physics/Collision/ConservativeAdvancement.h"
 #include "Physics/Collision/NearestPoint.h"
 #include "Physics/Collision/Overlap.h"
 #include "Physics/Collision/Sweep.h"
+#include "Physics/Shape/Collider.h"
+#include "Physics/TestMesh.h"
 #include "TestHelper.h"
 
 
@@ -59,6 +63,51 @@ namespace fangEngine::test
 		core::Quaternion Turn(const core::Vector3& axis, float degrees)
 		{
 			return core::Quaternion::AngleAxis(axis, core::DegreesToRadians(degrees));
+		}
+
+		// y = 0の、-2から2までを1m四方の升に分けた床。升はx = zの向きの対角線で2枚に分ける
+		MeshCollider MakeGridFloorMesh()
+		{
+			constexpr int CELLS = 4;
+			std::vector<core::Vector3> vertices;
+			for (int z = 0; z <= CELLS; ++z) {
+				for (int x = 0; x <= CELLS; ++x) {
+					vertices.push_back(core::Vector3{ static_cast<float>(x - 2), 0.0f, static_cast<float>(z - 2) });
+				}
+			}
+
+			std::vector<std::uint32_t> indices;
+			for (int z = 0; z < CELLS; ++z) {
+				for (int x = 0; x < CELLS; ++x) {
+					const std::uint32_t corner = static_cast<std::uint32_t>(z * (CELLS + 1) + x);
+					const std::uint32_t right = corner + 1;
+					const std::uint32_t far = corner + CELLS + 1;
+					const std::uint32_t farRight = far + 1;
+					indices.insert(indices.end(), { corner, right, farRight, corner, farRight, far });
+				}
+			}
+			return MakeMesh(vertices, indices, core::Vector3::ZERO, core::Quaternion::IDENTITY, core::Vector3::ONE);
+		}
+
+		// x、zが-2から2の床と、x = 2に立つ高さ3mの壁を、1つのメッシュにしたもの
+		MeshCollider MakeFloorAndWallMesh()
+		{
+			const std::array<core::Vector3, 6> vertices = {
+				core::Vector3{ -2.0f, 0.0f, -2.0f },
+				core::Vector3{ 2.0f, 0.0f, -2.0f },
+				core::Vector3{ 2.0f, 0.0f, 2.0f },
+				core::Vector3{ -2.0f, 0.0f, 2.0f },
+				core::Vector3{ 2.0f, 3.0f, -2.0f },
+				core::Vector3{ 2.0f, 3.0f, 2.0f },
+			};
+			const std::array<std::uint32_t, 12> indices = { 0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2 };
+			return MakeMesh(vertices, indices, core::Vector3::ZERO, core::Quaternion::IDENTITY, core::Vector3::ONE);
+		}
+
+		void MoveCapsule(WorldCapsule& capsule, const core::Vector3& offset)
+		{
+			capsule.pointA += offset;
+			capsule.pointB += offset;
 		}
 	}
 
@@ -181,6 +230,51 @@ namespace fangEngine::test
 	}
 
 
+	TEST_CASE("球をメッシュへ: 箱の形のメッシュには、箱と同じ割合・接点・法線で止まる。上面の継ぎ目に落としても、Z軸で45度回しても同じ")
+	{
+		const auto checkSameAsBox = [](const WorldSphere& sphere, const core::Vector3& displacement, const core::Quaternion& rotation) {
+			const MeshCollider boxMesh = MakeBoxMesh(core::Vector3::ZERO, core::Vector3::ONE, rotation);
+			SweepHit boxHit;
+			SweepHit meshHit;
+			REQUIRE(SweepSphereBox(sphere, displacement, MakeBox(rotation), boxHit));
+			REQUIRE(SweepSphereMesh(sphere, displacement, ToWorld(boxMesh), meshHit));
+			CHECK(meshHit.moveRatio == doctest::Approx(boxHit.moveRatio).epsilon(MOVE_RATIO_TOLERANCE));
+			CHECK(IsNear(meshHit.normal, boxHit.normal, POINT_TOLERANCE));
+			CHECK(IsNear(meshHit.position, boxHit.position, POINT_TOLERANCE));
+		};
+
+		// 上面の対角線はちょうど原点の真上を通る
+		checkSameAsBox(WorldSphere{ core::Vector3{ 0.0f, 3.0f, 0.0f }, 0.5f }, core::Vector3{ 0.0f, -2.0f, 0.0f }, core::Quaternion::IDENTITY);
+		checkSameAsBox(WorldSphere{ core::Vector3{ 3.0f, 0.0f, 0.0f }, 0.5f }, core::Vector3{ -2.0f, 0.0f, 0.0f }, Turn(core::Vector3::FORWARD, 45.0f));
+		checkSameAsBox(WorldSphere{ core::Vector3{ 3.0f, 3.0f, 3.0f }, 0.5f }, core::Vector3{ -2.0f, -2.0f, -2.0f }, core::Quaternion::IDENTITY);
+
+		SweepHit hit;
+		const MeshCollider boxMesh = MakeBoxMesh(core::Vector3::ZERO);
+		CHECK_FALSE(SweepSphereMesh(WorldSphere{ core::Vector3{ 3.0f, 1.501f, 0.0f }, 0.5f }, core::Vector3{ -6.0f, 0.0f, 0.0f }, ToWorld(boxMesh), hit));
+	}
+
+
+	TEST_CASE("球をメッシュへ: 三角形2枚の床に載ったまま継ぎ目をまたいでも、上へ離れても当たらない。押しつけると割合0")
+	{
+		const MeshCollider floor = MakeFloorMesh(core::Vector3::ZERO, 2.0f);
+		const WorldMesh mesh = ToWorld(floor);
+		SweepHit hit;
+
+		// 継ぎ目はx = zの対角線。x < zの側からx > zの側へ渡る
+		WorldSphere sphere{ core::Vector3{ -0.5f, 0.5f, 0.3f }, 0.5f };
+		const core::Vector3 step{ 0.2f, 0.0f, 0.05f };
+		for (int frame = 0; frame < 10; ++frame) {
+			CHECK_FALSE(SweepSphereMesh(sphere, step, mesh, hit));
+			sphere.center += step;
+		}
+		CHECK_FALSE(SweepSphereMesh(sphere, core::Vector3{ 0.0f, 1.0f, 0.0f }, mesh, hit));
+
+		REQUIRE(SweepSphereMesh(sphere, core::Vector3{ 0.0f, -1.0f, 0.0f }, mesh, hit));
+		CHECK(hit.moveRatio == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
+	}
+
+
 	TEST_CASE("カプセルをカプセルへ: X軸で90度倒した相手に、芯が交わる位置で止まる")
 	{
 		// 相手の芯はZ軸に沿う。動く側の芯との最近点は、相手の中心(0, 0, 0)
@@ -257,6 +351,117 @@ namespace fangEngine::test
 	{
 		SweepHit hit;
 		CHECK_FALSE(SweepCapsuleBox(MakeCapsule(core::Vector3::ZERO), core::Vector3{ 0.0f, -1.0f, 0.0f }, MakeBox(), hit));
+	}
+
+
+	TEST_CASE("カプセルをメッシュへ: 箱の形のメッシュには、箱と同じ割合・接点・法線で止まる。Z軸で45度回しても同じ")
+	{
+		const auto sweepBoth = [](const WorldCapsule& capsule, const core::Vector3& displacement, const core::Quaternion& rotation, SweepHit& boxHit, SweepHit& meshHit) {
+			const MeshCollider boxMesh = MakeBoxMesh(core::Vector3::ZERO, core::Vector3::ONE, rotation);
+			REQUIRE(SweepCapsuleBox(capsule, displacement, MakeBox(rotation), boxHit));
+			REQUIRE(SweepCapsuleMesh(capsule, displacement, ToWorld(boxMesh), meshHit));
+			CHECK(meshHit.moveRatio == doctest::Approx(boxHit.moveRatio).epsilon(MOVE_RATIO_TOLERANCE));
+			CHECK(IsNear(meshHit.normal, boxHit.normal, POINT_TOLERANCE));
+		};
+
+		SweepHit boxHit;
+		SweepHit meshHit;
+		sweepBoth(MakeCapsule(core::Vector3{ 0.0f, 3.0f, 0.0f }), core::Vector3{ 0.0f, -2.0f, 0.0f }, core::Quaternion::IDENTITY, boxHit, meshHit);
+		CHECK(IsNear(meshHit.position, boxHit.position, POINT_TOLERANCE));
+		sweepBoth(MakeCapsule(core::Vector3{ 3.0f, 0.0f, 0.0f }), core::Vector3{ -2.0f, 0.0f, 0.0f }, Turn(core::Vector3::FORWARD, 45.0f), boxHit, meshHit);
+		CHECK(IsNear(meshHit.position, boxHit.position, POINT_TOLERANCE));
+
+		// 芯が面と平行なので、触れるのは線になる。接点はその線のどこかなので比べない
+		sweepBoth(MakeCapsule(core::Vector3{ 3.0f, 0.0f, 0.0f }), core::Vector3{ -2.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, boxHit, meshHit);
+		CHECK(meshHit.position.x == doctest::Approx(1.0f));
+	}
+
+
+	TEST_CASE("カプセルをメッシュへ: 三角形2枚の床に載ったまま継ぎ目をまたいでも、上へ離れても当たらない")
+	{
+		const MeshCollider floor = MakeFloorMesh(core::Vector3::ZERO, 2.0f);
+		const WorldMesh mesh = ToWorld(floor);
+		SweepHit hit;
+
+		WorldCapsule capsule = MakeCapsule(core::Vector3{ -0.5f, 1.0f, 0.3f });
+		const core::Vector3 step{ 0.2f, 0.0f, 0.05f };
+		for (int frame = 0; frame < 10; ++frame) {
+			CHECK_FALSE(SweepCapsuleMesh(capsule, step, mesh, hit));
+			capsule.pointA += step;
+			capsule.pointB += step;
+		}
+		CHECK_FALSE(SweepCapsuleMesh(capsule, core::Vector3{ 0.0f, 1.0f, 0.0f }, mesh, hit));
+	}
+
+
+	TEST_CASE("メッシュの継ぎ目: 格子の床を、中の頂点の上を通って歩いても当たらない")
+	{
+		const MeshCollider grid = MakeGridFloorMesh();
+		const WorldMesh mesh = ToWorld(grid);
+		SweepHit hit;
+
+		// (-1, 0, -1)、(0, 0, 0)、(1, 0, 1)の頂点の真上を通る
+		const core::Vector3 step{ 0.1f, 0.0f, 0.1f };
+		WorldSphere sphere{ core::Vector3{ -1.5f, 0.5f, -1.5f }, 0.5f };
+		WorldCapsule capsule = MakeCapsule(core::Vector3{ -1.5f, 1.0f, -1.5f });
+		for (int frame = 0; frame < 30; ++frame) {
+			CHECK_FALSE(SweepSphereMesh(sphere, step, mesh, hit));
+			CHECK_FALSE(SweepCapsuleMesh(capsule, step, mesh, hit));
+			sphere.center += step;
+			MoveCapsule(capsule, step);
+		}
+	}
+
+
+	TEST_CASE("メッシュの継ぎ目: 寝かせたカプセルを、継ぎ目と平行に動かしても、斜めに動かしても当たらない")
+	{
+		const MeshCollider grid = MakeGridFloorMesh();
+		const WorldMesh mesh = ToWorld(grid);
+		SweepHit hit;
+
+		// 芯がx軸に沿う。z = 0の升の境目の真上に置き、境目に沿って動かす
+		WorldCapsule alongSeam = MakeCapsule(core::Vector3{ -1.0f, 0.5f, 0.0f }, Turn(core::Vector3::FORWARD, 90.0f));
+		WorldCapsule acrossSeams = MakeCapsule(core::Vector3{ -1.0f, 0.5f, -1.0f }, Turn(core::Vector3::FORWARD, 90.0f));
+		for (int frame = 0; frame < 20; ++frame) {
+			CHECK_FALSE(SweepCapsuleMesh(alongSeam, core::Vector3{ 0.1f, 0.0f, 0.0f }, mesh, hit));
+			CHECK_FALSE(SweepCapsuleMesh(acrossSeams, core::Vector3{ 0.05f, 0.0f, 0.1f }, mesh, hit));
+			MoveCapsule(alongSeam, core::Vector3{ 0.1f, 0.0f, 0.0f });
+			MoveCapsule(acrossSeams, core::Vector3{ 0.05f, 0.0f, 0.1f });
+		}
+	}
+
+
+	TEST_CASE("メッシュの継ぎ目: 床と壁の凹んだ角では、床に載ったまま壁に当たる")
+	{
+		const MeshCollider floorAndWall = MakeFloorAndWallMesh();
+		const WorldMesh mesh = ToWorld(floorAndWall);
+		SweepHit hit;
+
+		// 球の中心がx = 1.5に着くまで、3m動くうちの1.5m
+		REQUIRE(SweepSphereMesh(WorldSphere{ core::Vector3{ 0.0f, 0.5f, 0.0f }, 0.5f }, core::Vector3{ 3.0f, 0.0f, 0.0f }, mesh, hit));
+		CHECK(hit.moveRatio == doctest::Approx(0.5f).epsilon(MOVE_RATIO_TOLERANCE));
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+
+		REQUIRE(SweepCapsuleMesh(MakeCapsule(core::Vector3{ 0.0f, 1.0f, 0.0f }), core::Vector3{ 3.0f, 0.0f, 0.0f }, mesh, hit));
+		CHECK(hit.moveRatio == doctest::Approx(0.5f).epsilon(MOVE_RATIO_TOLERANCE));
+		CHECK(IsNear(hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+	}
+
+
+	TEST_CASE("カプセルをメッシュへ: 0.1mめり込んだ配置は、押し込むと割合0、抜ける向きは外れ。芯が床を貫けば外れ")
+	{
+		const MeshCollider floor = MakeFloorMesh(core::Vector3::ZERO, 2.0f);
+		const WorldMesh mesh = ToWorld(floor);
+		SweepHit hit;
+
+		const WorldCapsule capsule = MakeCapsule(core::Vector3{ 0.5f, 0.9f, -0.5f });
+		REQUIRE(SweepCapsuleMesh(capsule, core::Vector3{ 0.0f, -1.0f, 0.0f }, mesh, hit));
+		CHECK(hit.moveRatio == 0.0f);
+		CHECK(IsNear(hit.normal, core::Vector3{ 0.0f, 1.0f, 0.0f }));
+		CHECK_FALSE(SweepCapsuleMesh(capsule, core::Vector3{ 0.0f, 1.0f, 0.0f }, mesh, hit));
+		CHECK_FALSE(SweepCapsuleMesh(capsule, core::Vector3{ 1.0f, 0.0f, 0.0f }, mesh, hit));
+
+		CHECK_FALSE(SweepCapsuleMesh(MakeCapsule(core::Vector3{ 0.5f, 0.0f, -0.5f }), core::Vector3{ 0.0f, -1.0f, 0.0f }, mesh, hit));
 	}
 
 
@@ -496,6 +701,8 @@ namespace fangEngine::test
 		bool Sweep(const WorldCapsule& a, const core::Vector3& displacement, const WorldCapsule& b, SweepHit& hit) { return SweepCapsuleCapsule(a, displacement, b, hit); }
 		bool Sweep(const WorldCapsule& a, const core::Vector3& displacement, const WorldBox& b, SweepHit& hit) { return SweepCapsuleBox(a, displacement, b, hit); }
 		bool Sweep(const WorldBox& a, const core::Vector3& displacement, const WorldBox& b, SweepHit& hit) { return SweepBoxBox(a, displacement, b, hit); }
+		bool Sweep(const WorldSphere& a, const core::Vector3& displacement, const WorldMesh& b, SweepHit& hit) { return SweepSphereMesh(a, displacement, b, hit); }
+		bool Sweep(const WorldCapsule& a, const core::Vector3& displacement, const WorldMesh& b, SweepHit& hit) { return SweepCapsuleMesh(a, displacement, b, hit); }
 
 		// 表面どうしの隙間(負ならめり込み)
 		float Gap(const WorldSphere& a, const WorldSphere& b)
@@ -684,6 +891,64 @@ namespace fangEngine::test
 		SUBCASE("箱と箱")
 		{
 			const CrossCheckCount count = CrossCheck<WorldBox, WorldBox>([&] { return random.Box(); }, [&] { return random.Box(); }, random);
+			CHECK(count.mismatches == 0);
+			CHECK(count.hits > 100);
+			CHECK(count.misses > 100);
+		}
+	}
+
+
+	TEST_CASE("突き合わせ: 乱数の1000配置で、箱の形のメッシュへのスイープが、箱へのスイープと同じ答えになる")
+	{
+		// 法線は止まった位置の少しの違いでずれるので、少し広く見る
+		constexpr float GAP_ERROR = 1.0e-5f;
+		constexpr float NORMAL_TOLERANCE = 1.0e-2f;
+		constexpr int PLACEMENTS = 1000;
+		RandomPlacement random;
+
+		const auto compare = [&](auto makeMoving) {
+			CrossCheckCount count;
+			for (int placement = 0; placement < PLACEMENTS; ++placement) {
+				const auto moving = makeMoving();
+				const core::Vector3 center = random.Point(3.0f);
+				const core::Quaternion rotation = random.Rotation();
+				const core::Vector3 halfSize{ random.Range(0.1f, 2.0f), random.Range(0.1f, 2.0f), random.Range(0.1f, 2.0f) };
+				const WorldBox box = MakeBoxAt(center, halfSize, rotation);
+				const MeshCollider boxMesh = MakeBoxMesh(center, halfSize, rotation);
+				const core::Vector3 displacement = (center - Center(moving)) * random.Range(0.3f, 1.5f) + random.Point(1.0f);
+				if (Overlap(moving, box)) continue;
+
+				SweepHit boxHit;
+				SweepHit meshHit;
+				const bool isBoxHit = Sweep(moving, displacement, box, boxHit);
+				const bool isMeshHit = Sweep(moving, displacement, ToWorld(boxMesh), meshHit);
+				if (isBoxHit != isMeshHit) {
+					++count.mismatches;
+					continue;
+				}
+				if (isMeshHit == false) {
+					++count.misses;
+					continue;
+				}
+
+				++count.hits;
+				const float gap = Gap(Shift(moving, displacement * meshHit.moveRatio), box);
+				if (gap < -GAP_ERROR || CONTACT_TOLERANCE + GAP_ERROR < gap) ++count.mismatches;
+				else if (IsNear(meshHit.normal, boxHit.normal, NORMAL_TOLERANCE) == false) ++count.mismatches;
+			}
+			return count;
+		};
+
+		SUBCASE("球")
+		{
+			const CrossCheckCount count = compare([&] { return random.Sphere(); });
+			CHECK(count.mismatches == 0);
+			CHECK(count.hits > 100);
+			CHECK(count.misses > 100);
+		}
+		SUBCASE("カプセル")
+		{
+			const CrossCheckCount count = compare([&] { return random.Capsule(); });
 			CHECK(count.mismatches == 0);
 			CHECK(count.hits > 100);
 			CHECK(count.misses > 100);

@@ -1,7 +1,7 @@
 ﻿/**
  * @file NearestPoint.cpp
  * @brief 2つの形のいちばん近い点を求める部品の実装
- * @details 式はEricson「Real-Time Collision Detection」の5.1.2(点と線分)、5.1.4(点と箱)、5.1.9(線分と線分)。
+ * @details 式はEricson「Real-Time Collision Detection」の5.1.2(点と線分)、5.1.4(点と箱)、5.1.5(点と三角形)、5.1.9(線分と線分)。
  */
 #include "NearestPoint.h"
 #include <algorithm>
@@ -68,6 +68,30 @@ namespace fangEngine::physics
 			}
 			return true;
 		}
+
+		/**
+		 * @brief 線分が三角形を貫く点を求める
+		 * @return 貫けばtrue。三角形の面と平行な線分や、潰れた三角形はfalse
+		 */
+		bool IntersectSegmentWithTriangle(const core::Vector3& segmentStart, const core::Vector3& segmentEnd, const WorldTriangle& triangle, core::Vector3& intersection)
+		{
+			const core::Vector3 normal = core::Cross(triangle.pointB - triangle.pointA, triangle.pointC - triangle.pointA);
+			const float startHeight = core::Dot(segmentStart - triangle.pointA, normal);
+			const float endHeight = core::Dot(segmentEnd - triangle.pointA, normal);
+			// 両端が面の同じ側にある。面と平行なときと、法線が0の潰れた三角形もここで抜ける
+			if (startHeight * endHeight > 0.0f || startHeight == endHeight) return false;
+
+			intersection = segmentStart + (segmentEnd - segmentStart) * (startHeight / (startHeight - endHeight));
+
+			// 3辺のどれから見ても、内側(法線の向きに回る側)にあれば三角形の中
+			const core::Vector3 points[3] = { triangle.pointA, triangle.pointB, triangle.pointC };
+			for (int i = 0; i < 3; ++i) {
+				const core::Vector3& edgeStart = points[i];
+				const core::Vector3& edgeEnd = points[(i + 1) % 3];
+				if (core::Dot(core::Cross(edgeEnd - edgeStart, intersection - edgeStart), normal) < 0.0f) return false;
+			}
+			return true;
+		}
 	}
 
 
@@ -91,6 +115,53 @@ namespace fangEngine::physics
 		const float y = core::Clamp(core::Dot(offset, box.axisY), -box.halfSize.y, box.halfSize.y);
 		const float z = core::Clamp(core::Dot(offset, box.axisZ), -box.halfSize.z, box.halfSize.z);
 		return box.center + box.axisX * x + box.axisY * y + box.axisZ * z;
+	}
+
+
+	core::Vector3 FindNearestPointOnTriangle(const core::Vector3& point, const WorldTriangle& triangle)
+	{
+		// 点がどの頂点・辺・面の領域にあるかを、辺の向きとの内積で順に調べる
+		const core::Vector3& a = triangle.pointA;
+		const core::Vector3& b = triangle.pointB;
+		const core::Vector3& c = triangle.pointC;
+		const core::Vector3 ab = b - a;
+		const core::Vector3 ac = c - a;
+
+		const core::Vector3 ap = point - a;
+		const float d1 = core::Dot(ab, ap);
+		const float d2 = core::Dot(ac, ap);
+		if (d1 <= 0.0f && d2 <= 0.0f) return a;
+
+		const core::Vector3 bp = point - b;
+		const float d3 = core::Dot(ab, bp);
+		const float d4 = core::Dot(ac, bp);
+		if (d3 >= 0.0f && d4 <= d3) return b;
+
+		const float vc = d1 * d4 - d3 * d2;
+		if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) return a + ab * (d1 / (d1 - d3));
+
+		const core::Vector3 cp = point - c;
+		const float d5 = core::Dot(ab, cp);
+		const float d6 = core::Dot(ac, cp);
+		if (d6 >= 0.0f && d5 <= d6) return c;
+
+		const float vb = d5 * d2 - d1 * d6;
+		if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f) return a + ac * (d2 / (d2 - d6));
+
+		const float va = d3 * d6 - d5 * d4;
+		if (va <= 0.0f && d4 - d3 >= 0.0f && d5 - d6 >= 0.0f) return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));
+
+		// 潰れた三角形は面がないので、辺の上の最近点を取る
+		const float areaSquared = va + vb + vc;
+		if (areaSquared <= 0.0f) {
+			core::Vector3 nearest = FindNearestPointOnSegment(point, a, b);
+			for (const core::Vector3& candidate : { FindNearestPointOnSegment(point, b, c), FindNearestPointOnSegment(point, c, a) }) {
+				if (core::LengthSquared(candidate - point) < core::LengthSquared(nearest - point)) nearest = candidate;
+			}
+			return nearest;
+		}
+
+		return a + ab * (vb / areaSquared) + ac * (vc / areaSquared);
 	}
 
 
@@ -207,6 +278,31 @@ namespace fangEngine::physics
 			}
 		}
 
+		return nearest;
+	}
+
+
+	NearestPoints FindNearestPointsBetweenSegmentAndTriangle(const core::Vector3& segmentStart, const core::Vector3& segmentEnd, const WorldTriangle& triangle)
+	{
+		core::Vector3 intersection;
+		if (IntersectSegmentWithTriangle(segmentStart, segmentEnd, triangle, intersection)) return NearestPoints{ intersection, intersection };
+
+		// 貫かないなら、箱と同じく端点か辺が関わる。端点2つと辺3本の5候補の最小を取る
+		NearestPoints nearest{ segmentStart, FindNearestPointOnTriangle(segmentStart, triangle) };
+		float nearestDistanceSquared = core::LengthSquared(nearest.pointA - nearest.pointB);
+
+		const auto keepIfNearer = [&](const NearestPoints& candidate) {
+			const float distanceSquared = core::LengthSquared(candidate.pointA - candidate.pointB);
+			if (distanceSquared < nearestDistanceSquared) {
+				nearestDistanceSquared = distanceSquared;
+				nearest = candidate;
+			}
+		};
+
+		keepIfNearer(NearestPoints{ segmentEnd, FindNearestPointOnTriangle(segmentEnd, triangle) });
+		keepIfNearer(FindNearestPointsBetweenSegments(segmentStart, segmentEnd, triangle.pointA, triangle.pointB));
+		keepIfNearer(FindNearestPointsBetweenSegments(segmentStart, segmentEnd, triangle.pointB, triangle.pointC));
+		keepIfNearer(FindNearestPointsBetweenSegments(segmentStart, segmentEnd, triangle.pointC, triangle.pointA));
 		return nearest;
 	}
 } // namespace fangEngine::physics

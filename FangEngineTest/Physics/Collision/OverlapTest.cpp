@@ -8,6 +8,8 @@
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Physics/Collision/Overlap.h"
+#include "Physics/Shape/Collider.h"
+#include "Physics/TestMesh.h"
 #include "TestHelper.h"
 
 
@@ -103,6 +105,44 @@ namespace fangEngine::test
 	}
 
 
+	TEST_CASE("球とメッシュ: 三角形2枚の床に半径より近ければ当たり、1mm離すと当たらない。継ぎ目の上も、床の下からも同じ")
+	{
+		const MeshCollider floor = MakeFloorMesh(core::Vector3::ZERO, 1.0f);
+		const WorldMesh mesh = ToWorld(floor);
+		CHECK(OverlapSphereMesh(WorldSphere{ core::Vector3{ 0.3f, 0.499f, -0.5f }, 0.5f }, mesh));
+		CHECK_FALSE(OverlapSphereMesh(WorldSphere{ core::Vector3{ 0.3f, 0.501f, -0.5f }, 0.5f }, mesh));
+
+		// 継ぎ目はx = zの対角線
+		CHECK(OverlapSphereMesh(WorldSphere{ core::Vector3{ 0.3f, 0.499f, 0.3f }, 0.5f }, mesh));
+		CHECK_FALSE(OverlapSphereMesh(WorldSphere{ core::Vector3{ 0.3f, 0.501f, 0.3f }, 0.5f }, mesh));
+		CHECK(OverlapSphereMesh(WorldSphere{ core::Vector3{ 0.3f, -0.499f, 0.3f }, 0.5f }, mesh));
+	}
+
+
+	TEST_CASE("球とメッシュ: 箱の形のメッシュには箱と同じく面と角で当たり、中に入りきると当たらない")
+	{
+		const MeshCollider boxMesh = MakeBoxMesh(core::Vector3::ZERO);
+		const WorldMesh mesh = ToWorld(boxMesh);
+		CHECK(OverlapSphereMesh(WorldSphere{ core::Vector3{ 1.499f, 0.0f, 0.0f }, 0.5f }, mesh));
+		CHECK_FALSE(OverlapSphereMesh(WorldSphere{ core::Vector3{ 1.501f, 0.0f, 0.0f }, 0.5f }, mesh));
+		CHECK(OverlapSphereMesh(WorldSphere{ core::Vector3{ 1.2f, 1.2f, 1.2f }, 0.347f }, mesh));
+		CHECK_FALSE(OverlapSphereMesh(WorldSphere{ core::Vector3{ 1.2f, 1.2f, 1.2f }, 0.345f }, mesh));
+
+		// メッシュは面だけで中身がない
+		CHECK_FALSE(OverlapSphereMesh(WorldSphere{ core::Vector3::ZERO, 0.5f }, mesh));
+	}
+
+
+	TEST_CASE("球とメッシュ: 回さない箱の形には届かず、Y軸で45度回すと角が届く")
+	{
+		const WorldSphere sphere{ core::Vector3{ 1.8f, 0.0f, 0.0f }, 0.5f };
+		const MeshCollider straight = MakeBoxMesh(core::Vector3::ZERO);
+		const MeshCollider turned = MakeBoxMesh(core::Vector3::ZERO, core::Vector3::ONE, Turn(core::Vector3::UP, 45.0f));
+		CHECK_FALSE(OverlapSphereMesh(sphere, ToWorld(straight)));
+		CHECK(OverlapSphereMesh(sphere, ToWorld(turned)));
+	}
+
+
 	TEST_CASE("カプセルとカプセル: 半径の和より近ければ当たり、1mm離すと当たらない")
 	{
 		const WorldCapsule capsule = MakeCapsule(core::Vector3::ZERO);
@@ -139,6 +179,34 @@ namespace fangEngine::test
 		const WorldCapsule capsule = MakeCapsule(core::Vector3{ 1.8f, 0.0f, 0.0f });
 		CHECK_FALSE(OverlapCapsuleBox(capsule, MakeBox()));
 		CHECK(OverlapCapsuleBox(capsule, MakeBox(Turn(core::Vector3::UP, 45.0f))));
+	}
+
+
+	TEST_CASE("カプセルとメッシュ: 三角形2枚の床に半径より近ければ当たり、1mm離すと当たらない。貫けば当たり")
+	{
+		const MeshCollider floor = MakeFloorMesh(core::Vector3::ZERO, 1.0f);
+		const WorldMesh mesh = ToWorld(floor);
+		CHECK(OverlapCapsuleMesh(MakeCapsule(core::Vector3{ 0.3f, 0.999f, 0.3f }), mesh));
+		CHECK_FALSE(OverlapCapsuleMesh(MakeCapsule(core::Vector3{ 0.3f, 1.001f, 0.3f }), mesh));
+		CHECK(OverlapCapsuleMesh(MakeCapsule(core::Vector3{ 0.3f, 0.0f, 0.3f }), mesh));
+
+		// 寝かせると、側面が床に近づく
+		const core::Quaternion lying = Turn(core::Vector3::FORWARD, 90.0f);
+		CHECK(OverlapCapsuleMesh(MakeCapsule(core::Vector3{ 0.3f, 0.499f, 0.3f }, lying), mesh));
+		CHECK_FALSE(OverlapCapsuleMesh(MakeCapsule(core::Vector3{ 0.3f, 0.501f, 0.3f }, lying), mesh));
+	}
+
+
+	TEST_CASE("カプセルとメッシュ: 回さない箱の形には届かず、Y軸で45度回すと角が届く。中に入りきると当たらない")
+	{
+		const WorldCapsule capsule = MakeCapsule(core::Vector3{ 1.8f, 0.0f, 0.0f });
+		const MeshCollider straight = MakeBoxMesh(core::Vector3::ZERO);
+		const MeshCollider turned = MakeBoxMesh(core::Vector3::ZERO, core::Vector3::ONE, Turn(core::Vector3::UP, 45.0f));
+		CHECK_FALSE(OverlapCapsuleMesh(capsule, ToWorld(straight)));
+		CHECK(OverlapCapsuleMesh(capsule, ToWorld(turned)));
+
+		const MeshCollider large = MakeBoxMesh(core::Vector3::ZERO, core::Vector3{ 2.0f, 2.0f, 2.0f });
+		CHECK_FALSE(OverlapCapsuleMesh(MakeCapsule(core::Vector3::ZERO), ToWorld(large)));
 	}
 
 

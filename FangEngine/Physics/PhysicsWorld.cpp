@@ -50,8 +50,9 @@ namespace fangEngine::physics
 			case enShapeType_Sphere:  return ComputeBounds(ToWorld(static_cast<const SphereCollider&>(collider)));
 			case enShapeType_Capsule: return ComputeBounds(ToWorld(static_cast<const CapsuleCollider&>(collider)));
 			case enShapeType_Box:     return ComputeBounds(ToWorld(static_cast<const BoxCollider&>(collider)));
+			case enShapeType_Mesh:    return ComputeBounds(ToWorld(static_cast<const MeshCollider&>(collider)));
 			default:
-				// メッシュはまだ形に直せないので絞らない(入口でLogErrorが出る)
+				// 絞らずに入口へ渡し、入口のLogErrorで知らせる
 				return Bounds{ core::Vector3{ -FLT_MAX, -FLT_MAX, -FLT_MAX }, core::Vector3{ FLT_MAX, FLT_MAX, FLT_MAX } };
 			}
 		}
@@ -117,6 +118,12 @@ namespace fangEngine::physics
 			core::LogError(L"メッシュの添字の数が3の倍数ではありません");
 			return ColliderId{};
 		}
+		for (const std::uint32_t index : indices) {
+			if (index >= vertices.size()) {
+				core::LogError(L"メッシュの添字が頂点の数を超えています");
+				return ColliderId{};
+			}
+		}
 
 		MeshCollider* mesh = CreateCollider(m_meshes, L"メッシュの当たりの枠が足りません", layer, owner, position, rotation);
 		if (mesh == nullptr) return ColliderId{};
@@ -124,6 +131,8 @@ namespace fangEngine::physics
 		mesh->vertices.assign(vertices.begin(), vertices.end());
 		mesh->indices.assign(indices.begin(), indices.end());
 		mesh->scale = scale;
+		BakeWorldTriangles(*mesh);
+		MarkFlatEdges(*mesh);
 		return mesh->id;
 	}
 
@@ -148,6 +157,7 @@ namespace fangEngine::physics
 
 		collider->position = position;
 		collider->rotation = rotation;
+		if (id.shapeType == enShapeType_Mesh) BakeWorldTriangles(static_cast<MeshCollider&>(*collider));
 	}
 
 
@@ -190,11 +200,7 @@ namespace fangEngine::physics
 		const ColliderBase* self = Find(moving);
 		if (self == nullptr) return false;
 
-		// 始点だけで絞ると、途中にある薄い板を見落とす
-		const Bounds start = ComputeColliderBounds(*self);
-		const Bounds path = Merge(start, Bounds{ start.minimum + displacement, start.maximum + displacement });
-		const core::Vector3 margin{ CONTACT_TOLERANCE, CONTACT_TOLERANCE, CONTACT_TOLERANCE };
-		const Bounds searchBounds{ path.minimum - margin, path.maximum + margin };
+		const Bounds searchBounds = ComputeSweepBounds(ComputeColliderBounds(*self), displacement);
 
 		bool isHit = false;
 		const auto visit = [&](const ColliderBase& other) {

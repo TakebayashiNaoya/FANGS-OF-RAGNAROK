@@ -30,6 +30,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Physics\ScopedPhysicsWorld.h" />
+    <ClInclude Include="Physics\TestMesh.h" />
     <ClInclude Include="TestHelper.h" />
   </ItemGroup>
   <ItemGroup>

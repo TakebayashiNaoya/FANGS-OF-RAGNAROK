@@ -25,9 +25,11 @@ namespace fangEngine::physics
 	/**
 	 * @param radiusSum 両方の半径の和。箱は半径0として足す
 	 * @param nearestPointsAt NearestPoints(const core::Vector3& offset)。動く側をoffsetだけずらして、芯どうしの最近点を返す
+	 * @param normalAt core::Vector3(const NearestPoints& corePoints, const core::Vector3& separationNormal)。
+	 * 法線を最近点を結ぶ向きから替えたいとき(メッシュの平らな継ぎ目)に渡す
 	 */
-	template <typename TFunction>
-	bool AdvanceConservatively(const core::Vector3& displacement, float radiusSum, TFunction&& nearestPointsAt, AdvanceResult& result)
+	template <typename TFunction, typename TNormalFunction>
+	bool AdvanceConservatively(const core::Vector3& displacement, float radiusSum, TFunction&& nearestPointsAt, TNormalFunction&& normalAt, AdvanceResult& result)
 	{
 		// 32回で触れないのは、かすめるように近づくときくらい。
 		// すり抜けるよりはいいので、そのときも当たりにする。
@@ -43,11 +45,16 @@ namespace fangEngine::physics
 			// 当たりにすると抜け出せなくなるので、外れにする。
 			if (distance < core::NEARLY_EQUAL_TOLERANCE) return false;
 
-			result = AdvanceResult{ moveRatio, separation / distance, corePoints };
+			const core::Vector3 separationNormal = separation / distance;
+			result = AdvanceResult{ moveRatio, normalAt(corePoints, separationNormal), corePoints };
 
 			// 法線の向きに近づいていなければ、この先も当たらない。
 			// 床に立って歩くときはここで抜ける。
-			const float approachSpeed = -core::Dot(displacement, result.normal);
+			if (-core::Dot(displacement, result.normal) <= 0.0f) return false;
+
+			// 進める幅は、最近点を結ぶ向きの速さで出す。
+			// 替えた法線の速さは本当の近づく速さより小さいことがあり、進みすぎるため。
+			const float approachSpeed = -core::Dot(displacement, separationNormal);
 			if (approachSpeed <= 0.0f) return false;
 
 			const float gap = distance - radiusSum;
@@ -57,5 +64,14 @@ namespace fangEngine::physics
 			if (moveRatio > 1.0f) return false;
 		}
 		return true;
+	}
+
+
+	// 法線は最近点を結ぶ向きのまま
+	template <typename TFunction>
+	bool AdvanceConservatively(const core::Vector3& displacement, float radiusSum, TFunction&& nearestPointsAt, AdvanceResult& result)
+	{
+		const auto separationNormal = [](const NearestPoints&, const core::Vector3& normal) { return normal; };
+		return AdvanceConservatively(displacement, radiusSum, nearestPointsAt, separationNormal, result);
 	}
 } // namespace fangEngine::physics

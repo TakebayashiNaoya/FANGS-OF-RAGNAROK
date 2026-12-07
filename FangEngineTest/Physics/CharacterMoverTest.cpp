@@ -3,6 +3,8 @@
  * @brief カプセルを面に沿って動かすクラスのテスト
  * @details 床の上面はy = 0。カプセルは半径0.5m、全高2m。
  */
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
@@ -61,6 +63,22 @@ namespace fangEngine::test
 			}
 
 			// 内側の面がz = faceZの壁
+			// x < 0は高さ0の平らな床、x > 0は10度の下り坂。継ぎ目のx = 0が山になる
+			void AddRidgeMesh()
+			{
+				const float drop = 10.0f * std::tan(core::DegreesToRadians(10.0f));
+				const std::array<core::Vector3, 6> vertices = {
+					core::Vector3{ -10.0f, 0.0f, -5.0f },
+					core::Vector3{ 0.0f, 0.0f, -5.0f },
+					core::Vector3{ 0.0f, 0.0f, 5.0f },
+					core::Vector3{ -10.0f, 0.0f, 5.0f },
+					core::Vector3{ 10.0f, -drop, -5.0f },
+					core::Vector3{ 10.0f, -drop, 5.0f },
+				};
+				const std::array<std::uint32_t, 12> indices = { 0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2 };
+				world.CreateMesh(LAYER_STAGE, nullptr, core::Vector3::ZERO, core::Quaternion::IDENTITY, vertices, indices, core::Vector3::ONE);
+			}
+
 			void AddWallZ(float faceZ)
 			{
 				AddBox(core::Vector3{ 0.0f, 2.0f, faceZ + 0.5f }, core::Vector3{ 20.0f, 4.0f, 1.0f });
@@ -306,5 +324,27 @@ namespace fangEngine::test
 		CHECK_FALSE(mover.IsOnGround());
 		CHECK(mover.GetPosition().y < -1.0f);
 		CHECK(mover.GetPosition().x > 1.0f + RADIUS);
+	}
+
+
+	TEST_CASE("CharacterMover: メッシュの山の継ぎ目を、水平の速さを落とさずに越える")
+	{
+		Room room;
+		room.AddRidgeMesh();
+		CharacterMover mover;
+		Initialize(mover, room, core::Vector3{ -2.0f, 0.0f, 0.0f });
+
+		// 秒速3mで2秒。1フレームに0.05m進む
+		constexpr float SPEED = 3.0f;
+		float smallestStep = SPEED * DELTA_TIME;
+		for (int frame = 0; frame < 120; ++frame) {
+			const float startX = mover.GetPosition().x;
+			mover.Move(core::Vector3{ SPEED, 0.0f, 0.0f }, DELTA_TIME);
+			smallestStep = std::min(smallestStep, mover.GetPosition().x - startX);
+		}
+
+		CHECK(smallestStep >= SPEED * DELTA_TIME * 0.99f);
+		CHECK(mover.GetPosition().x == doctest::Approx(4.0f).epsilon(0.01f));
+		CHECK(mover.IsOnGround());
 	}
 } // namespace fangEngine::test

@@ -8,6 +8,7 @@
 #include <vector>
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
+#include "Physics/Shape/WorldShape.h"
 
 
 namespace fangEngine::gameObject
@@ -84,5 +85,7 @@ namespace fangEngine::physics
 		std::vector<core::Vector3> vertices;
 		std::vector<std::uint32_t> indices; // 3つで三角形1つ
 		core::Vector3              scale = core::Vector3::ONE;
+		std::vector<WorldTriangle> worldTriangles; // BakeWorldTrianglesが作る
+		std::vector<std::uint8_t>  flatEdgeMasks;  // MarkFlatEdgesが作る
 	};
 } // namespace fangEngine::physics

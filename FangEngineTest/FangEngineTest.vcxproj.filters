@@ -40,6 +40,9 @@
     <ClInclude Include="Physics\ScopedPhysicsWorld.h">
       <Filter>Physics</Filter>
     </ClInclude>
+    <ClInclude Include="Physics\TestMesh.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
     <ClInclude Include="TestHelper.h" />
   </ItemGroup>
   <ItemGroup>

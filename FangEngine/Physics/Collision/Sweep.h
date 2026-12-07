@@ -23,13 +23,22 @@ namespace fangEngine::physics
 
 
 	/**
+	 * @brief 動く側の始点と終点の範囲を包み、CONTACT_TOLERANCEを足した範囲
+	 * @details 始点だけで絞ると、途中にある薄い板を見落とす。
+	 */
+	Bounds ComputeSweepBounds(const Bounds& start, const core::Vector3& displacement);
+
+
+	/**
 	 * @details 近づくときだけ当たりにする。
 	 * 最初から重なっていればmoveRatioは0。
 	 */
 	bool SweepSphereSphere(const WorldSphere& moving, const core::Vector3& displacement, const WorldSphere& target, SweepHit& hit);
 	bool SweepSphereCapsule(const WorldSphere& moving, const core::Vector3& displacement, const WorldCapsule& target, SweepHit& hit);
 	bool SweepSphereBox(const WorldSphere& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
+	bool SweepSphereMesh(const WorldSphere& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit);
 	bool SweepCapsuleCapsule(const WorldCapsule& moving, const core::Vector3& displacement, const WorldCapsule& target, SweepHit& hit);
 	bool SweepCapsuleBox(const WorldCapsule& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
+	bool SweepCapsuleMesh(const WorldCapsule& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit);
 	bool SweepBoxBox(const WorldBox& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
 } // namespace fangEngine::physics

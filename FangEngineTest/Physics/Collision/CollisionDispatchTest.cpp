@@ -5,6 +5,7 @@
  */
 #include "Physics/Collision/CollisionDispatch.h"
 #include "Physics/Shape/WorldShape.h"
+#include "Physics/TestMesh.h"
 #include "TestHelper.h"
 
 
@@ -39,6 +40,14 @@ namespace fangEngine::test
 			collider.id.shapeType = enShapeType_Box;
 			collider.position = position;
 			collider.halfSize = core::Vector3::ONE;
+			return collider;
+		}
+
+		// 1辺2mの箱の形
+		MeshCollider MakeMesh(const core::Vector3& position)
+		{
+			MeshCollider collider = MakeBoxMesh(position);
+			collider.id.shapeType = enShapeType_Mesh;
 			return collider;
 		}
 	}
@@ -92,6 +101,25 @@ namespace fangEngine::test
 	}
 
 
+	TEST_CASE("重なりの入口: 球・カプセルとメッシュは、引数の順を入れ替えても同じ答えになる")
+	{
+		const MeshCollider mesh = MakeMesh(core::Vector3::ZERO);
+		const SphereCollider nearSphere = MakeSphere(core::Vector3{ 1.499f, 0.0f, 0.0f });
+		const SphereCollider farSphere = MakeSphere(core::Vector3{ 1.501f, 0.0f, 0.0f });
+		CHECK(OverlapColliders(nearSphere, mesh));
+		CHECK(OverlapColliders(mesh, nearSphere));
+		CHECK_FALSE(OverlapColliders(farSphere, mesh));
+		CHECK_FALSE(OverlapColliders(mesh, farSphere));
+
+		const CapsuleCollider nearCapsule = MakeCapsule(core::Vector3{ 0.0f, 1.999f, 0.0f });
+		const CapsuleCollider farCapsule = MakeCapsule(core::Vector3{ 0.0f, 2.001f, 0.0f });
+		CHECK(OverlapColliders(nearCapsule, mesh));
+		CHECK(OverlapColliders(mesh, nearCapsule));
+		CHECK_FALSE(OverlapColliders(farCapsule, mesh));
+		CHECK_FALSE(OverlapColliders(mesh, farCapsule));
+	}
+
+
 	TEST_CASE("スイープの入口: 並べ替えのいらない組は、計算の関数を直接呼んだ答えと同じになる")
 	{
 		const SphereCollider sphere = MakeSphere(core::Vector3{ -3.0f, 0.0f, 0.0f });
@@ -110,6 +138,13 @@ namespace fangEngine::test
 		const BoxCollider targetBox = MakeBox(core::Vector3::ZERO);
 		REQUIRE(SweepColliders(movingBox, displacement, targetBox, throughDispatch));
 		REQUIRE(SweepBoxBox(ToWorld(movingBox), displacement, ToWorld(targetBox), direct));
+		CHECK(throughDispatch.moveRatio == direct.moveRatio);
+		CHECK(IsNear(throughDispatch.normal, direct.normal));
+		CHECK(IsNear(throughDispatch.position, direct.position));
+
+		const MeshCollider mesh = MakeMesh(core::Vector3::ZERO);
+		REQUIRE(SweepColliders(sphere, displacement, mesh, throughDispatch));
+		REQUIRE(SweepSphereMesh(ToWorld(sphere), displacement, ToWorld(mesh), direct));
 		CHECK(throughDispatch.moveRatio == direct.moveRatio);
 		CHECK(IsNear(throughDispatch.normal, direct.normal));
 		CHECK(IsNear(throughDispatch.position, direct.position));
@@ -135,5 +170,7 @@ namespace fangEngine::test
 		checkSwapped(MakeCapsule(core::Vector3{ 0.0f, 0.0f, 3.0f }), capsule, core::Vector3{ 0.5f, 0.0f, -3.0f });
 		checkSwapped(MakeSphere(core::Vector3{ 0.0f, 3.0f, 0.0f }), MakeSphere(core::Vector3::ZERO), core::Vector3{ 0.3f, -4.0f, 0.0f });
 		checkSwapped(MakeBox(core::Vector3::ZERO), MakeSphere(core::Vector3{ 0.5f, 0.0f, 3.0f }), core::Vector3{ 0.0f, 0.0f, 2.0f });
+		checkSwapped(MakeSphere(core::Vector3{ 0.3f, 3.0f, 0.0f }), MakeMesh(core::Vector3::ZERO), core::Vector3{ 0.0f, -2.0f, 0.2f });
+		checkSwapped(MakeMesh(core::Vector3::ZERO), MakeCapsule(core::Vector3{ 3.0f, 0.3f, 0.0f }), core::Vector3{ 2.0f, 0.0f, 0.2f });
 	}
 } // namespace fangEngine::test

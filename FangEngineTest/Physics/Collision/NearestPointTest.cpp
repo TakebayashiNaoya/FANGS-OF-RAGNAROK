@@ -2,6 +2,7 @@
  * @file NearestPointTest.cpp
  * @brief 最近点の部品のテスト。答えは手で計算した値
  */
+#include <cmath>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Physics/Collision/NearestPoint.h"
@@ -32,6 +33,9 @@ namespace fangEngine::test
 				core::Vector3::ONE,
 			};
 		}
+
+		// y = 0の床の上の、直角を原点に置いた三角形
+		constexpr WorldTriangle FLOOR_TRIANGLE{ core::Vector3::ZERO, core::Vector3{ 2.0f, 0.0f, 0.0f }, core::Vector3{ 0.0f, 0.0f, 2.0f } };
 
 		float ComputeDistance(const NearestPoints& points) { return core::Distance(points.pointA, points.pointB); }
 	}
@@ -170,5 +174,72 @@ namespace fangEngine::test
 		const NearestPoints points = FindNearestPointsBetweenSegmentAndBox(core::Vector3{ 3.0f, 0.0f, 2.0f }, core::Vector3{ 0.0f, 3.0f, 2.0f }, MakeUnitBox());
 		CHECK(IsNear(points.pointA, core::Vector3{ 1.5f, 1.5f, 2.0f }));
 		CHECK(IsNear(points.pointB, core::Vector3{ 1.0f, 1.0f, 1.0f }));
+	}
+
+
+	TEST_CASE("点と三角形: 面の上の点は真下へ、辺と頂点の外の点はその辺と頂点へ寄る。裏からも同じ")
+	{
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ 0.5f, 1.0f, 0.5f }, FLOOR_TRIANGLE), core::Vector3{ 0.5f, 0.0f, 0.5f }));
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ 0.5f, -1.0f, 0.5f }, FLOOR_TRIANGLE), core::Vector3{ 0.5f, 0.0f, 0.5f }));
+
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ -1.0f, 1.0f, -1.0f }, FLOOR_TRIANGLE), core::Vector3::ZERO));
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ 3.0f, 0.0f, -1.0f }, FLOOR_TRIANGLE), core::Vector3{ 2.0f, 0.0f, 0.0f }));
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ -1.0f, 0.0f, 3.0f }, FLOOR_TRIANGLE), core::Vector3{ 0.0f, 0.0f, 2.0f }));
+
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ 1.0f, 2.0f, -1.0f }, FLOOR_TRIANGLE), core::Vector3{ 1.0f, 0.0f, 0.0f }));
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ -1.0f, 0.0f, 1.0f }, FLOOR_TRIANGLE), core::Vector3{ 0.0f, 0.0f, 1.0f }));
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ 2.0f, 0.5f, 2.0f }, FLOOR_TRIANGLE), core::Vector3{ 1.0f, 0.0f, 1.0f }));
+	}
+
+
+	TEST_CASE("点と三角形: 3点が1直線に並んだ三角形では、線の上の点になる")
+	{
+		const WorldTriangle flat{ core::Vector3::ZERO, core::Vector3{ 1.0f, 0.0f, 0.0f }, core::Vector3{ 2.0f, 0.0f, 0.0f } };
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ 1.5f, 1.0f, 0.0f }, flat), core::Vector3{ 1.5f, 0.0f, 0.0f }));
+		CHECK(IsNear(FindNearestPointOnTriangle(core::Vector3{ 3.0f, 0.0f, 0.0f }, flat), core::Vector3{ 2.0f, 0.0f, 0.0f }));
+	}
+
+
+	TEST_CASE("線分と三角形: 面を貫く線分は、貫く点が両方の点になる。端が面の延長に触れても、三角形の外なら貫かない")
+	{
+		const NearestPoints straight = FindNearestPointsBetweenSegmentAndTriangle(core::Vector3{ 0.5f, 1.0f, 0.5f }, core::Vector3{ 0.5f, -1.0f, 0.5f }, FLOOR_TRIANGLE);
+		CHECK(IsNear(straight.pointA, core::Vector3{ 0.5f, 0.0f, 0.5f }));
+		CHECK(IsNear(straight.pointB, core::Vector3{ 0.5f, 0.0f, 0.5f }));
+
+		const NearestPoints slanted = FindNearestPointsBetweenSegmentAndTriangle(core::Vector3{ 0.0f, 1.0f, 0.5f }, core::Vector3{ 1.0f, -1.0f, 0.5f }, FLOOR_TRIANGLE);
+		CHECK(IsNear(slanted.pointA, core::Vector3{ 0.5f, 0.0f, 0.5f }));
+		CHECK(IsNear(slanted.pointB, core::Vector3{ 0.5f, 0.0f, 0.5f }));
+
+		// (3, 0, 3)から斜辺の中点(1, 0, 1)まで
+		const NearestPoints outside = FindNearestPointsBetweenSegmentAndTriangle(core::Vector3{ 3.0f, 0.0f, 3.0f }, core::Vector3{ 3.0f, 1.0f, 3.0f }, FLOOR_TRIANGLE);
+		CHECK(ComputeDistance(outside) == doctest::Approx(std::sqrt(8.0f)));
+	}
+
+
+	TEST_CASE("線分と三角形: 面と平行に上を通る線分は、面までの距離になる")
+	{
+		const NearestPoints points = FindNearestPointsBetweenSegmentAndTriangle(core::Vector3{ 0.2f, 1.0f, 0.2f }, core::Vector3{ 0.8f, 1.0f, 0.2f }, FLOOR_TRIANGLE);
+		CHECK(ComputeDistance(points) == doctest::Approx(1.0f));
+		CHECK(points.pointB.y == doctest::Approx(0.0f));
+	}
+
+
+	TEST_CASE("線分と三角形: 線分の途中が辺に最も近いときは、端点ではなく途中の点を返す")
+	{
+		// 斜辺の外に立てた線分。高さ0の点が斜辺の中点(1, 0, 1)にいちばん近い
+		const NearestPoints points = FindNearestPointsBetweenSegmentAndTriangle(core::Vector3{ 1.5f, 0.5f, 1.5f }, core::Vector3{ 1.5f, -0.5f, 1.5f }, FLOOR_TRIANGLE);
+		CHECK(IsNear(points.pointA, core::Vector3{ 1.5f, 0.0f, 1.5f }));
+		CHECK(IsNear(points.pointB, core::Vector3{ 1.0f, 0.0f, 1.0f }));
+	}
+
+
+	TEST_CASE("線分と三角形: 面の中に寝た線分は距離0、長さ0の線分は点として扱う")
+	{
+		CHECK(ComputeDistance(FindNearestPointsBetweenSegmentAndTriangle(core::Vector3{ 0.2f, 0.0f, 0.2f }, core::Vector3{ 0.6f, 0.0f, 0.2f }, FLOOR_TRIANGLE)) == doctest::Approx(0.0f));
+
+		const core::Vector3 point{ 0.5f, 1.0f, 0.5f };
+		const NearestPoints points = FindNearestPointsBetweenSegmentAndTriangle(point, point, FLOOR_TRIANGLE);
+		CHECK(IsNear(points.pointA, point));
+		CHECK(IsNear(points.pointB, core::Vector3{ 0.5f, 0.0f, 0.5f }));
 	}
 } // namespace fangEngine::test

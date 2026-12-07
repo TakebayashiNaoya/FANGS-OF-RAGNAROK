@@ -5,6 +5,7 @@
  */
 #include "Physics/PhysicsWorld.h"
 #include "ScopedPhysicsWorld.h"
+#include "TestMesh.h"
 #include "TestHelper.h"
 
 
@@ -61,6 +62,34 @@ namespace fangEngine::test
 		CHECK_FALSE(world.IsValid(sphere));
 		CHECK_FALSE(world.IsValid(capsule));
 		CHECK_FALSE(world.IsValid(box));
+	}
+
+
+	TEST_CASE("メッシュ: 作ると有効で、消すと無効になる。SetTransformで動かすと、三角形もついて動く")
+	{
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		const ColliderId sphere = world.CreateSphere(LAYER_PLAYER, nullptr, core::Vector3::ZERO, 0.5f, 1.0f);
+		const ColliderId floor = world.CreateMesh(LAYER_STAGE, nullptr, core::Vector3{ 0.0f, -5.0f, 0.0f }, core::Quaternion::IDENTITY, FLOOR_MESH_VERTICES, FLOOR_MESH_INDICES, core::Vector3::ONE);
+		REQUIRE(world.IsValid(floor));
+
+		int count = 0;
+		const auto countOverlaps = [&] {
+			count = 0;
+			world.ForEachOverlap(sphere, [&](const ColliderBase&) { ++count; });
+		};
+		countOverlaps();
+		CHECK(count == 0);
+
+		world.SetTransform(floor, core::Vector3{ 0.0f, -0.4f, 0.0f }, core::Quaternion::IDENTITY);
+		countOverlaps();
+		CHECK(count == 1);
+
+		world.Destroy(floor);
+		CHECK_FALSE(world.IsValid(floor));
 	}
 
 
@@ -143,6 +172,31 @@ namespace fangEngine::test
 		SweepResult result;
 		REQUIRE(world.Sweep(player, core::Vector3{ 10.0f, 0.0f, 0.0f }, result));
 		CHECK(result.hit.moveRatio == doctest::Approx(0.445f).epsilon(1.0e-4f));
+	}
+
+
+	TEST_CASE("Sweep: 始点と終点では離れていて、途中だけ通る三角形1枚にも当たる")
+	{
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		// x = 5に立てた三角形。z = 0ではyが−1.2から1.2まで広がる
+		const std::array<core::Vector3, 3> vertices = {
+			core::Vector3{ 5.0f, -2.0f, -2.0f },
+			core::Vector3{ 5.0f, 2.0f, -2.0f },
+			core::Vector3{ 5.0f, 0.0f, 3.0f },
+		};
+		const std::array<std::uint32_t, 3> indices = { 0, 1, 2 };
+		const ColliderId player = world.CreateCapsule(LAYER_PLAYER, nullptr, core::Vector3::ZERO, core::Quaternion::IDENTITY, 0.5f, 2.0f, 1.0f);
+		world.CreateMesh(LAYER_STAGE, nullptr, core::Vector3::ZERO, core::Quaternion::IDENTITY, vertices, indices, core::Vector3::ONE);
+
+		// 三角形x = 5に、カプセルの側面が届くまで4.5m
+		SweepResult result;
+		REQUIRE(world.Sweep(player, core::Vector3{ 10.0f, 0.0f, 0.0f }, result));
+		CHECK(result.collider.shapeType == enShapeType_Mesh);
+		CHECK(result.hit.moveRatio == doctest::Approx(0.45f).epsilon(1.0e-4f));
 	}
 
 

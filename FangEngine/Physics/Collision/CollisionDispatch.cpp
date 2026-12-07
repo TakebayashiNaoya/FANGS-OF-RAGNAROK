@@ -35,10 +35,14 @@ namespace fangEngine::physics
 			return OverlapSphereCapsule(ToWorld(static_cast<const SphereCollider&>(first)), ToWorld(static_cast<const CapsuleCollider&>(second)));
 		case MakePairKey(enShapeType_Sphere, enShapeType_Box):
 			return OverlapSphereBox(ToWorld(static_cast<const SphereCollider&>(first)), ToWorld(static_cast<const BoxCollider&>(second)));
+		case MakePairKey(enShapeType_Sphere, enShapeType_Mesh):
+			return OverlapSphereMesh(ToWorld(static_cast<const SphereCollider&>(first)), ToWorld(static_cast<const MeshCollider&>(second)));
 		case MakePairKey(enShapeType_Capsule, enShapeType_Capsule):
 			return OverlapCapsuleCapsule(ToWorld(static_cast<const CapsuleCollider&>(first)), ToWorld(static_cast<const CapsuleCollider&>(second)));
 		case MakePairKey(enShapeType_Capsule, enShapeType_Box):
 			return OverlapCapsuleBox(ToWorld(static_cast<const CapsuleCollider&>(first)), ToWorld(static_cast<const BoxCollider&>(second)));
+		case MakePairKey(enShapeType_Capsule, enShapeType_Mesh):
+			return OverlapCapsuleMesh(ToWorld(static_cast<const CapsuleCollider&>(first)), ToWorld(static_cast<const MeshCollider&>(second)));
 		case MakePairKey(enShapeType_Box, enShapeType_Box):
 			return OverlapBoxBox(ToWorld(static_cast<const BoxCollider&>(first)), ToWorld(static_cast<const BoxCollider&>(second)));
 		default:
@@ -68,11 +72,17 @@ namespace fangEngine::physics
 		case MakePairKey(enShapeType_Sphere, enShapeType_Box):
 			isHit = SweepSphereBox(ToWorld(static_cast<const SphereCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);
 			break;
+		case MakePairKey(enShapeType_Sphere, enShapeType_Mesh):
+			isHit = SweepSphereMesh(ToWorld(static_cast<const SphereCollider&>(first)), firstDisplacement, ToWorld(static_cast<const MeshCollider&>(second)), hit);
+			break;
 		case MakePairKey(enShapeType_Capsule, enShapeType_Capsule):
 			isHit = SweepCapsuleCapsule(ToWorld(static_cast<const CapsuleCollider&>(first)), firstDisplacement, ToWorld(static_cast<const CapsuleCollider&>(second)), hit);
 			break;
 		case MakePairKey(enShapeType_Capsule, enShapeType_Box):
 			isHit = SweepCapsuleBox(ToWorld(static_cast<const CapsuleCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);
+			break;
+		case MakePairKey(enShapeType_Capsule, enShapeType_Mesh):
+			isHit = SweepCapsuleMesh(ToWorld(static_cast<const CapsuleCollider&>(first)), firstDisplacement, ToWorld(static_cast<const MeshCollider&>(second)), hit);
 			break;
 		case MakePairKey(enShapeType_Box, enShapeType_Box):
 			isHit = SweepBoxBox(ToWorld(static_cast<const BoxCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);

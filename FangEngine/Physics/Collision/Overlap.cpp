@@ -40,6 +40,17 @@ namespace fangEngine::physics
 	}
 
 
+	bool OverlapSphereMesh(const WorldSphere& sphere, const WorldMesh& mesh)
+	{
+		const Bounds sphereBounds = ComputeBounds(sphere);
+		for (const WorldTriangle& triangle : mesh.triangles) {
+			if (Intersects(sphereBounds, ComputeBounds(triangle)) == false) continue;
+			if (IsWithin(sphere.center, FindNearestPointOnTriangle(sphere.center, triangle), sphere.radius)) return true;
+		}
+		return false;
+	}
+
+
 	bool OverlapCapsuleCapsule(const WorldCapsule& capsuleA, const WorldCapsule& capsuleB)
 	{
 		const NearestPoints points = FindNearestPointsBetweenSegments(capsuleA.pointA, capsuleA.pointB, capsuleB.pointA, capsuleB.pointB);
@@ -52,6 +63,18 @@ namespace fangEngine::physics
 		// 箱は半径を持たないため、カプセルの半径だけと比べる
 		const NearestPoints points = FindNearestPointsBetweenSegmentAndBox(capsule.pointA, capsule.pointB, box);
 		return IsWithin(points.pointA, points.pointB, capsule.radius);
+	}
+
+
+	bool OverlapCapsuleMesh(const WorldCapsule& capsule, const WorldMesh& mesh)
+	{
+		const Bounds capsuleBounds = ComputeBounds(capsule);
+		for (const WorldTriangle& triangle : mesh.triangles) {
+			if (Intersects(capsuleBounds, ComputeBounds(triangle)) == false) continue;
+			const NearestPoints points = FindNearestPointsBetweenSegmentAndTriangle(capsule.pointA, capsule.pointB, triangle);
+			if (IsWithin(points.pointA, points.pointB, capsule.radius)) return true;
+		}
+		return false;
 	}
 
 
