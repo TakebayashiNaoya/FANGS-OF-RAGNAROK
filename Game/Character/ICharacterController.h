@@ -23,7 +23,7 @@ namespace game
 
 		/**
 		 * @param character 操作するキャラクター。AIが自分の位置を読むために渡す
-		 * @param command 書き込む先。前のフレームの値が入っている
+		 * @param command 書き込む先。毎フレーム初期値から始まる
 		 */
 		virtual void Update(const Character& character, CharacterCommand& command) = 0;
 	};

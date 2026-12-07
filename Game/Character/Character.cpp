@@ -6,6 +6,7 @@
 #include <utility>
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
+#include "CharacterCommand.h"
 
 
 namespace game
@@ -44,14 +45,15 @@ namespace game
 	{
 		const float deltaTime = core::GameTime::GetInstance().GetDeltaTime();
 
-		m_controller->Update(*this, m_command);
+		CharacterCommand command{};
+		m_controller->Update(*this, command);
 
-		const core::Vector3 velocity = m_command.moveDirection * (m_command.moveAmount * MOVE_SPEED);
+		const core::Vector3 velocity = command.moveDirection * (command.moveAmount * MOVE_SPEED);
 		m_position += velocity * deltaTime;
 
 		// 止まったときに向きが戻らないよう、動いているときだけ進む向きへ回す
-		if (core::LengthSquared(m_command.moveDirection) > 0.0f) {
-			const core::Quaternion targetRotation = core::Quaternion::LookRotation(m_command.moveDirection);
+		if (core::LengthSquared(command.moveDirection) > 0.0f) {
+			const core::Quaternion targetRotation = core::Quaternion::LookRotation(command.moveDirection);
 			m_rotation = core::RotateTowards(m_rotation, targetRotation, TURN_SPEED * deltaTime);
 		}
 
