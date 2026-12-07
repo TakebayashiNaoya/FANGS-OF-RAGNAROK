@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Core/Noncopyable.h"
@@ -60,6 +61,9 @@ namespace fangEngine::physics
 		// 無効なIDは何もしない
 		void Destroy(BodyId body);
 		bool IsValid(BodyId body) const;
+
+		// 三角形の頂点の並びはモデルと同じ(表から見て時計回り)。動かない本体を作る
+		BodyId CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices);
 
 		// heightは半球を含めた全高、positionは足元
 		std::unique_ptr<CharacterMover> CreateCharacterMover(std::uint8_t layer, float radius, float height, const core::Vector3& position);

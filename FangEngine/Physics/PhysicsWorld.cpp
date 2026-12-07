@@ -70,6 +70,25 @@ namespace fangEngine::physics
 			movement = ToJoltVector(direction / directionLength * maxDistance);
 			return true;
 		}
+
+
+		BodyId AddStaticBody(JPH::PhysicsSystem& physicsSystem, const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation)
+		{
+			const JPH::BodyCreationSettings settings(
+				shape,
+				ToJoltVector(position),
+				ToJoltQuaternion(rotation),
+				JPH::EMotionType::Static,
+				layer
+			);
+
+			const JPH::BodyID body = physicsSystem.GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::DontActivate);
+			if (body.IsInvalid()) {
+				core::LogError(L"本体の数が上限に達したため、作れませんでした。");
+				return BodyId{};
+			}
+			return BodyId{ body.GetIndexAndSequenceNumber() };
+		}
 	} // namespace
 
 
@@ -147,20 +166,38 @@ namespace fangEngine::physics
 			core::LogError(L"箱の形を作れませんでした。");
 			return BodyId{};
 		}
-		const JPH::BodyCreationSettings settings(
-			shape,
-			ToJoltVector(position),
-			ToJoltQuaternion(rotation),
-			JPH::EMotionType::Static,
-			layer
-		);
+		return AddStaticBody(m_impl->physicsSystem, shape, layer, position, rotation);
+	}
 
-		const JPH::BodyID body = m_impl->physicsSystem.GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::DontActivate);
-		if (body.IsInvalid()) {
-			core::LogError(L"本体の数が上限に達したため、箱を作れませんでした。");
+
+	BodyId PhysicsWorld::CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
+	{
+		if (IsValidLayer(layer) == false) return BodyId{};
+
+		if (vertices.empty()) {
+			core::LogError(L"メッシュの頂点が空です。");
 			return BodyId{};
 		}
-		return BodyId{ body.GetIndexAndSequenceNumber() };
+
+		if (indices.size() % 3 != 0) {
+			core::LogError(L"メッシュの添字の数は3の倍数にしてください。");
+			return BodyId{};
+		}
+
+		// Joltは作る前に添字で頂点を読み、範囲外でも確かめないため、ここで断る
+		for (const std::uint32_t index : indices) {
+			if (index >= vertices.size()) {
+				core::LogError(L"メッシュの添字が頂点の数を超えています。");
+				return BodyId{};
+			}
+		}
+
+		const JPH::RefConst<JPH::Shape> shape = CreateMeshShape(vertices, indices);
+		if (shape == nullptr) {
+			core::LogError(L"メッシュの形を作れませんでした。");
+			return BodyId{};
+		}
+		return AddStaticBody(m_impl->physicsSystem, shape, layer, position, rotation);
 	}
 
 
