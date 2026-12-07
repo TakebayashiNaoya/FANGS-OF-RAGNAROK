@@ -26,6 +26,15 @@ namespace fangEngine::physics
 	};
 
 
+	struct RaycastResult
+	{
+		float         distance = 0.0f; // 始点から当たった位置まで(m)
+		core::Vector3 position{};
+		core::Vector3 normal{};        // 当たった面の外向き。長さ1
+		BodyId        body{};
+	};
+
+
 	/**
 	 * @brief Joltの物理の世界を持ち、60Hzの固定ステップで進めるクラス
 	 */
@@ -44,6 +53,9 @@ namespace fangEngine::physics
 		// 無効なIDは何もしない
 		void Destroy(BodyId body);
 		bool IsValid(BodyId body) const;
+
+		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, RaycastResult& result) const;
+		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, RaycastResult& result) const;
 
 		// 進めた回数(0〜2)を返す
 		int StepFixed(float deltaTime);

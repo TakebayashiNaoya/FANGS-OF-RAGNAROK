@@ -8,6 +8,9 @@
 #include <Jolt/Core/IssueReporting.h>
 #include <Jolt/Core/Memory.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Body/BodyLock.h>
+#include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/RegisterTypes.h>
 #include <cstdarg>
@@ -20,8 +23,9 @@ namespace fangEngine::physics
 {
 	namespace
 	{
-		constexpr float FIXED_STEP_SECONDS  = 1.0f / 60.0f;
-		constexpr int   MAX_STEPS_PER_FRAME = 2;
+		constexpr float FIXED_STEP_SECONDS   = 1.0f / 60.0f;
+		constexpr int   MAX_STEPS_PER_FRAME  = 2;
+		constexpr float MIN_DIRECTION_LENGTH = 1e-5f;
 
 		// Joltの型の登録はプロセスに1つしかないため、世界の数を数えて最初と最後だけ行う
 		int g_worldCount = 0;
@@ -175,6 +179,43 @@ namespace fangEngine::physics
 		if (body.value == BodyId::INVALID_VALUE) return false;
 
 		return m_impl->physicsSystem.GetBodyInterface().IsAdded(ToJoltBodyId(body));
+	}
+
+
+	bool PhysicsWorld::Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, RaycastResult& result) const
+	{
+		if (IsValidLayer(layer) == false) return false;
+
+		const float directionLength = core::Length(direction);
+		// 長さ0では向きが決まらないため、調べずに外れにする
+		if (directionLength < MIN_DIRECTION_LENGTH) return false;
+
+		// Joltのレイは向きの長さまでを調べるため、長さ1に直してから距離を掛ける
+		const JPH::RRayCast ray(ToJoltVector(start), ToJoltVector(direction / directionLength * maxDistance));
+		JPH::RayCastResult hit;
+		const bool isHit = m_impl->physicsSystem.GetNarrowPhaseQuery().CastRay(
+			ray,
+			hit,
+			m_impl->physicsSystem.GetDefaultBroadPhaseLayerFilter(layer),
+			m_impl->physicsSystem.GetDefaultLayerFilter(layer)
+		);
+		if (isHit == false) return false;
+
+		const JPH::RVec3 position = ray.GetPointOnRay(hit.mFraction);
+		// レイの結果には面の向きがないため、本体を引いて形から出す
+		const JPH::BodyLockRead lock(m_impl->physicsSystem.GetBodyLockInterface(), hit.mBodyID);
+		result.distance = hit.mFraction * maxDistance;
+		result.position = ToVector3(position);
+		result.normal = ToVector3(lock.GetBody().GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, position));
+		result.body = BodyId{ hit.mBodyID.GetIndexAndSequenceNumber() };
+		return true;
+	}
+
+
+	bool PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, RaycastResult& result) const
+	{
+		const core::Vector3 offset = end - start;
+		return Raycast(start, offset, core::Length(offset), layer, result);
 	}
 
 
