@@ -10,8 +10,6 @@ namespace fangEngine::input
 {
 	/**
 	 * @brief ゲームが読むアクション
-	 * @details ゲームのコードはボタンではなくアクションで読む。
-	 * どのボタンをどのアクションにするかは、InputManager.cppの割り当ての表で決める。
 	 */
 	enum class Action
 	{

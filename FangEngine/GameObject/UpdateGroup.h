@@ -8,8 +8,7 @@
 namespace fangEngine::gameObject
 {
 	/**
-	 * @brief アップデートを回す順番のID
-	 * @details この並びのままにアップデートが回る
+	 * @brief この並びの順にアップデートを回す
 	 */
 	enum EnUpdateGroup
 	{

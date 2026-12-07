@@ -8,17 +8,9 @@
 
 namespace fangEngine::core
 {
-	/**
-	 * @brief 出力とウィンドウにエラーの文を出す
-	 * @param message 出力するエラーの文字列
-	 */
+	/** @brief 出力とウィンドウにエラーを出す */
 	void LogError(const wchar_t* message);
 
-	/**
-	 * @brief resultが失敗だった場合に、出力とウィンドウにエラーの文を出す
-	 * @param result HRESULTの結果
-	 * @param message 出力するエラーの文字列
-	 * @return resultが失敗だった場合はtrue、成功だった場合はfalse
-	 */
+	/** @brief 失敗なら、出力とウィンドウにエラーを出す */
 	bool LogIfFailed(HRESULT result, const wchar_t* message);
 } // namespace fangEngine::core

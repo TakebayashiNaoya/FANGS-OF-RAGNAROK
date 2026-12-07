@@ -18,37 +18,23 @@ namespace fangEngine::input
 
 	/**
 	 * @brief SDL3でPC版のパッドを読むクラス
-	 * @details Xbox版ではSDL3が動かないため、SDLを呼ぶのはこのクラスの.cppだけにする。
-	 * 読むのは1台だけで、最初に見つかった1台を抜かれるまで読む。
+	 * SDLの決まりで、Mainスレッドから呼ぶ
 	 */
 	class SdlGamepadReader : private core::Noncopyable
 	{
 	public:
 		~SdlGamepadReader();
-
-		/**
-		 * @brief SDLのパッドの機能を初期化する
-		 * @return 初期化できたらtrue、失敗したらfalse
-		 */
 		bool Initialize();
 
-		/**
-		 * @brief 抜き差しを反映し、今のパッドの値を読む
-		 * @details SDLの決まりで、Mainスレッドから呼ぶ。
-		 */
+		/** @brief 抜き差しを反映し、今の値を読む */
 		GamepadState Read();
 
 
 	private:
-		/**
-		 * @brief 抜き差しを反映する
-		 * @details SDLの決まりで、Mainスレッドから呼ぶ。
-		 */
+		/** @brief 抜き差しを反映する */
 		void UpdateConnection();
-		/**
-		 * @brief 最初に見つかったパッドを開く
-		 * @details SDLの決まりで、Mainスレッドから呼ぶ。
-		 */
+
+		/** @brief 最初に見つかったパッドを開く */
 		void OpenFirstGamepad();
 
 

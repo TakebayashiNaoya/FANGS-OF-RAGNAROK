@@ -17,8 +17,6 @@ namespace game
 {
 	/**
 	 * @brief プレイヤーと敵に共通のキャラクター
-	 * @details 読むのはCharacterCommandだけで、誰が操作しているかは知らない。
-	 *          プレイヤーか敵かは作るときに渡すControllerで、見た目は派生クラス(Wolfなど)で決める。
 	 */
 	class Character : public fangEngine::gameObject::IGameObject
 	{
@@ -27,12 +25,7 @@ namespace game
 
 
 	protected:
-		/**
-		 * @param controller 操作する役
-		 * @param modelFilePath 作業フォルダから見た.fmodelのパス
-		 */
 		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath);
-
 		void Awake() override;
 		void Start() override;
 		void Update() override;

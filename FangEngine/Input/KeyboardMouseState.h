@@ -11,7 +11,6 @@ namespace fangEngine::input
 {
 	/**
 	 * @brief 読むキーの番号
-	 * @details 割り当てに使うキーだけを並べる。
 	 */
 	enum EnKeyboardKey
 	{
@@ -41,7 +40,6 @@ namespace fangEngine::input
 
 	/**
 	 * @brief 1フレーム分のキーボードとマウスの値。ウィンドウが前面にないときは全部が既定値
-	 * @details マウスはカーソルを固定しているときだけ値が入る。
 	 */
 	struct KeyboardMouseState
 	{

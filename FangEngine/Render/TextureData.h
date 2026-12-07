@@ -23,11 +23,6 @@ namespace fangEngine::render
 	};
 
 
-	/**
-	 * @brief テクスチャを読み込む
-	 * @param path 読み込むテクスチャのパス
-	 * @param textureData 読み込んだテクスチャのデータを格納する構造体
-	 * @return 読み込めた場合はtrue、読み込めなかった場合はfalse
-	 */
+	/** @brief テクスチャを読み込む */
 	bool LoadTexture(const std::filesystem::path& path, TextureData& textureData);
 } // namespace fangEngine::render
