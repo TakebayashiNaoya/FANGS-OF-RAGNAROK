@@ -3,7 +3,7 @@
  * @brief スイープの実装
  */
 #include "Sweep.h"
-#include "Physics/Collision/ClosestPoint.h"
+#include "Physics/Collision/NearestPoint.h"
 #include "Physics/Collision/ConservativeAdvancement.h"
 
 
@@ -21,13 +21,13 @@ namespace fangEngine::physics
 
 	bool SweepSphereCapsule(const WorldSphere& moving, const core::Vector3& displacement, const WorldCapsule& target, SweepHit& hit)
 	{
-		const auto closestPointsAt = [&](const core::Vector3& offset) {
+		const auto nearestPointsAt = [&](const core::Vector3& offset) {
 			const core::Vector3 center = moving.center + offset;
-			return ClosestPoints{ center, ClosestPointOnSegment(center, target.pointA, target.pointB) };
+			return NearestPoints{ center, FindNearestPointOnSegment(center, target.pointA, target.pointB) };
 		};
 
 		AdvanceResult result;
-		if (AdvanceConservatively(displacement, moving.radius + target.radius, closestPointsAt, result) == false) return false;
+		if (AdvanceConservatively(displacement, moving.radius + target.radius, nearestPointsAt, result) == false) return false;
 
 		hit = MakeHit(result, target.radius);
 		return true;
@@ -36,12 +36,12 @@ namespace fangEngine::physics
 
 	bool SweepCapsuleCapsule(const WorldCapsule& moving, const core::Vector3& displacement, const WorldCapsule& target, SweepHit& hit)
 	{
-		const auto closestPointsAt = [&](const core::Vector3& offset) {
-			return ClosestPointsSegmentSegment(moving.pointA + offset, moving.pointB + offset, target.pointA, target.pointB);
+		const auto nearestPointsAt = [&](const core::Vector3& offset) {
+			return FindNearestPointsBetweenSegments(moving.pointA + offset, moving.pointB + offset, target.pointA, target.pointB);
 		};
 
 		AdvanceResult result;
-		if (AdvanceConservatively(displacement, moving.radius + target.radius, closestPointsAt, result) == false) return false;
+		if (AdvanceConservatively(displacement, moving.radius + target.radius, nearestPointsAt, result) == false) return false;
 
 		hit = MakeHit(result, target.radius);
 		return true;
@@ -50,13 +50,13 @@ namespace fangEngine::physics
 
 	bool SweepCapsuleBox(const WorldCapsule& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit)
 	{
-		const auto closestPointsAt = [&](const core::Vector3& offset) {
-			return ClosestPointsSegmentBox(moving.pointA + offset, moving.pointB + offset, target);
+		const auto nearestPointsAt = [&](const core::Vector3& offset) {
+			return FindNearestPointsBetweenSegmentAndBox(moving.pointA + offset, moving.pointB + offset, target);
 		};
 
 		// 箱は半径がないので、カプセルの半径だけ
 		AdvanceResult result;
-		if (AdvanceConservatively(displacement, moving.radius, closestPointsAt, result) == false) return false;
+		if (AdvanceConservatively(displacement, moving.radius, nearestPointsAt, result) == false) return false;
 
 		hit = MakeHit(result, 0.0f);
 		return true;

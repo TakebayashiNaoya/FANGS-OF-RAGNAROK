@@ -4,7 +4,7 @@
  * @details どれも芯どうしの最近点を出し、その距離を半径の和と比べる。
  */
 #include "Overlap.h"
-#include "Physics/Collision/ClosestPoint.h"
+#include "Physics/Collision/NearestPoint.h"
 
 
 namespace fangEngine::physics
@@ -20,14 +20,14 @@ namespace fangEngine::physics
 
 	bool OverlapSphereCapsule(const WorldSphere& sphere, const WorldCapsule& capsule)
 	{
-		const core::Vector3 nearest = ClosestPointOnSegment(sphere.center, capsule.pointA, capsule.pointB);
+		const core::Vector3 nearest = FindNearestPointOnSegment(sphere.center, capsule.pointA, capsule.pointB);
 		return IsWithin(sphere.center, nearest, sphere.radius + capsule.radius);
 	}
 
 
 	bool OverlapCapsuleCapsule(const WorldCapsule& capsuleA, const WorldCapsule& capsuleB)
 	{
-		const ClosestPoints points = ClosestPointsSegmentSegment(capsuleA.pointA, capsuleA.pointB, capsuleB.pointA, capsuleB.pointB);
+		const NearestPoints points = FindNearestPointsBetweenSegments(capsuleA.pointA, capsuleA.pointB, capsuleB.pointA, capsuleB.pointB);
 		return IsWithin(points.pointA, points.pointB, capsuleA.radius + capsuleB.radius);
 	}
 
@@ -35,7 +35,7 @@ namespace fangEngine::physics
 	bool OverlapCapsuleBox(const WorldCapsule& capsule, const WorldBox& box)
 	{
 		// 箱は半径を持たないため、カプセルの半径だけと比べる
-		const ClosestPoints points = ClosestPointsSegmentBox(capsule.pointA, capsule.pointB, box);
+		const NearestPoints points = FindNearestPointsBetweenSegmentAndBox(capsule.pointA, capsule.pointB, box);
 		return IsWithin(points.pointA, points.pointB, capsule.radius);
 	}
 } // namespace fangEngine::physics

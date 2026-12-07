@@ -1,9 +1,9 @@
 ﻿/**
- * @file ClosestPoint.cpp
+ * @file NearestPoint.cpp
  * @brief 2つの形のいちばん近い点を求める部品の実装
  * @details 式はEricson「Real-Time Collision Detection」の5.1.2(点と線分)、5.1.4(点と箱)、5.1.9(線分と線分)。
  */
-#include "ClosestPoint.h"
+#include "NearestPoint.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -71,10 +71,11 @@ namespace fangEngine::physics
 	}
 
 
-	core::Vector3 ClosestPointOnSegment(const core::Vector3& point, const core::Vector3& segmentStart, const core::Vector3& segmentEnd)
+	core::Vector3 FindNearestPointOnSegment(const core::Vector3& point, const core::Vector3& segmentStart, const core::Vector3& segmentEnd)
 	{
 		const core::Vector3 direction = segmentEnd - segmentStart;
 		const float lengthSquared = core::LengthSquared(direction);
+		// 長さ0の線分は点として扱う
 		if (lengthSquared < core::NEARLY_EQUAL_TOLERANCE * core::NEARLY_EQUAL_TOLERANCE) return segmentStart;
 
 		const float rate = core::Saturate(core::Dot(point - segmentStart, direction) / lengthSquared);
@@ -82,7 +83,7 @@ namespace fangEngine::physics
 	}
 
 
-	core::Vector3 ClosestPointOnBox(const core::Vector3& point, const WorldBox& box)
+	core::Vector3 FindNearestPointOnBox(const core::Vector3& point, const WorldBox& box)
 	{
 		// 箱の3軸へ射影し、halfSizeの範囲に収めてから世界へ戻す
 		const core::Vector3 offset = point - box.center;
@@ -93,7 +94,7 @@ namespace fangEngine::physics
 	}
 
 
-	ClosestPoints ClosestPointsSegmentSegment(const core::Vector3& startA, const core::Vector3& endA, const core::Vector3& startB, const core::Vector3& endB)
+	NearestPoints FindNearestPointsBetweenSegments(const core::Vector3& startA, const core::Vector3& endA, const core::Vector3& startB, const core::Vector3& endB)
 	{
 		// floatの内積では、平行に近い線分の分母a·e − b²が0に丸まるため、doubleで計算する
 		const Vector3Double pointA = ToDouble(startA);
@@ -162,27 +163,28 @@ namespace fangEngine::physics
 			}
 		}
 
-		return ClosestPoints{ ToFloat(pointA + directionA * s), ToFloat(pointB + directionB * t) };
+		return NearestPoints{ ToFloat(pointA + directionA * s), ToFloat(pointB + directionB * t) };
 	}
 
 
-	ClosestPoints ClosestPointsSegmentBox(const core::Vector3& segmentStart, const core::Vector3& segmentEnd, const WorldBox& box)
+	NearestPoints FindNearestPointsBetweenSegmentAndBox(const core::Vector3& segmentStart, const core::Vector3& segmentEnd, const WorldBox& box)
 	{
 		const core::Vector3 axes[3] = { box.axisX, box.axisY, box.axisZ };
 		const float halfSize[3] = { box.halfSize.x, box.halfSize.y, box.halfSize.z };
 		const core::Vector3 direction = segmentEnd - segmentStart;
 
+		// 貫くか箱の中にあれば、箱に入る点を両方の点にする(距離0)
 		float enterRate = 0.0f;
 		if (ClipSegmentToBox(segmentStart, direction, box, enterRate)) {
 			const core::Vector3 enterPoint = segmentStart + direction * enterRate;
-			return ClosestPoints{ enterPoint, enterPoint };
+			return NearestPoints{ enterPoint, enterPoint };
 		}
 
 		// 貫かないなら、いちばん近い組は線分の端点か箱の辺が関わる。端点2つと辺12本の14候補の最小を取る
-		ClosestPoints nearest{ segmentStart, ClosestPointOnBox(segmentStart, box) };
+		NearestPoints nearest{ segmentStart, FindNearestPointOnBox(segmentStart, box) };
 		float nearestDistanceSquared = core::LengthSquared(nearest.pointA - nearest.pointB);
 
-		const auto keepIfNearer = [&](const ClosestPoints& candidate) {
+		const auto keepIfNearer = [&](const NearestPoints& candidate) {
 			const float distanceSquared = core::LengthSquared(candidate.pointA - candidate.pointB);
 			if (distanceSquared < nearestDistanceSquared) {
 				nearestDistanceSquared = distanceSquared;
@@ -190,7 +192,7 @@ namespace fangEngine::physics
 			}
 		};
 
-		keepIfNearer(ClosestPoints{ segmentEnd, ClosestPointOnBox(segmentEnd, box) });
+		keepIfNearer(NearestPoints{ segmentEnd, FindNearestPointOnBox(segmentEnd, box) });
 
 		// 辺は、軸ごとにその軸と平行な4本
 		for (int axis = 0; axis < 3; ++axis) {
@@ -200,7 +202,7 @@ namespace fangEngine::physics
 			for (const float signA : { -1.0f, 1.0f }) {
 				for (const float signB : { -1.0f, 1.0f }) {
 					const core::Vector3 edgeCenter = box.center + axes[sideAxisA] * (halfSize[sideAxisA] * signA) + axes[sideAxisB] * (halfSize[sideAxisB] * signB);
-					keepIfNearer(ClosestPointsSegmentSegment(segmentStart, segmentEnd, edgeCenter - halfLength, edgeCenter + halfLength));
+					keepIfNearer(FindNearestPointsBetweenSegments(segmentStart, segmentEnd, edgeCenter - halfLength, edgeCenter + halfLength));
 				}
 			}
 		}

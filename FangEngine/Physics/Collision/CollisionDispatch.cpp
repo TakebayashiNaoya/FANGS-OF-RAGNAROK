@@ -44,6 +44,7 @@ namespace fangEngine::physics
 
 	bool SweepColliders(const ColliderBase& moving, const core::Vector3& displacement, const ColliderBase& target, SweepHit& hit)
 	{
+		// Sweepの関数は番号の小さい形を動く側に取るので、逆なら入れ替えて解く
 		const bool isSwapped = target.id.shapeType < moving.id.shapeType;
 		const ColliderBase& first = isSwapped ? target : moving;
 		const ColliderBase& second = isSwapped ? moving : target;

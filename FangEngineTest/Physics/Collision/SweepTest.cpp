@@ -8,7 +8,7 @@
 #include <random>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
-#include "Physics/Collision/ClosestPoint.h"
+#include "Physics/Collision/NearestPoint.h"
 #include "Physics/Collision/Overlap.h"
 #include "Physics/Collision/Sweep.h"
 #include "TestHelper.h"
@@ -241,18 +241,18 @@ namespace fangEngine::test
 		// 表面どうしの隙間(負ならめり込み)
 		float Gap(const WorldSphere& a, const WorldCapsule& b)
 		{
-			return core::Distance(a.center, ClosestPointOnSegment(a.center, b.pointA, b.pointB)) - a.radius - b.radius;
+			return core::Distance(a.center, FindNearestPointOnSegment(a.center, b.pointA, b.pointB)) - a.radius - b.radius;
 		}
 
 		float Gap(const WorldCapsule& a, const WorldCapsule& b)
 		{
-			const ClosestPoints points = ClosestPointsSegmentSegment(a.pointA, a.pointB, b.pointA, b.pointB);
+			const NearestPoints points = FindNearestPointsBetweenSegments(a.pointA, a.pointB, b.pointA, b.pointB);
 			return core::Distance(points.pointA, points.pointB) - a.radius - b.radius;
 		}
 
 		float Gap(const WorldCapsule& a, const WorldBox& b)
 		{
-			const ClosestPoints points = ClosestPointsSegmentBox(a.pointA, a.pointB, b);
+			const NearestPoints points = FindNearestPointsBetweenSegmentAndBox(a.pointA, a.pointB, b);
 			return core::Distance(points.pointA, points.pointB) - a.radius;
 		}
 

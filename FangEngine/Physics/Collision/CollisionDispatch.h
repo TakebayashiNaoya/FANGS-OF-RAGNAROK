@@ -15,8 +15,5 @@ namespace fangEngine::physics
 	 */
 	bool OverlapColliders(const ColliderBase& a, const ColliderBase& b);
 
-	/**
-	 * @details 番号の小さい形を動く側にして解き、入れ替えたときは答えを元の向きに戻す。
-	 */
 	bool SweepColliders(const ColliderBase& moving, const core::Vector3& displacement, const ColliderBase& target, SweepHit& hit);
 } // namespace fangEngine::physics

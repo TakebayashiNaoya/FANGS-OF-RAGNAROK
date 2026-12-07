@@ -25,7 +25,7 @@
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
-    <ClCompile Include="Physics\Collision\ClosestPoint.cpp" />
+    <ClCompile Include="Physics\Collision\NearestPoint.cpp" />
     <ClCompile Include="Physics\CharacterMover.cpp" />
     <ClCompile Include="Physics\ColliderOwner.cpp" />
     <ClCompile Include="Physics\Collision\CollisionDispatch.cpp" />
@@ -78,7 +78,7 @@
     <ClInclude Include="Core\Math\Vector.h" />
     <ClInclude Include="Core\Memory\Array.h" />
     <ClInclude Include="Core\Memory\Memory.h" />
-    <ClInclude Include="Physics\Collision\ClosestPoint.h" />
+    <ClInclude Include="Physics\Collision\NearestPoint.h" />
     <ClInclude Include="Physics\CharacterMover.h" />
     <ClInclude Include="Physics\Shape\Collider.h" />
     <ClInclude Include="Physics\ColliderOwner.h" />

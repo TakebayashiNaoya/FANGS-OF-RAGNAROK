@@ -5,7 +5,7 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
-    <ClCompile Include="Physics\Collision\ClosestPointTest.cpp">
+    <ClCompile Include="Physics\Collision\NearestPointTest.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>
     <ClCompile Include="Physics\CharacterMoverTest.cpp">

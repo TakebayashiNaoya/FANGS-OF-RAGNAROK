@@ -8,7 +8,7 @@
 #pragma once
 #include "Core/Math/Math.h"
 #include "Core/Math/Vector.h"
-#include "Physics/Collision/ClosestPoint.h"
+#include "Physics/Collision/NearestPoint.h"
 #include "Physics/Collision/Sweep.h"
 
 
@@ -18,16 +18,16 @@ namespace fangEngine::physics
 	{
 		float         time = 1.0f;
 		core::Vector3 normal{};     // 相手➡動く側の向き(長さ1)
-		ClosestPoints corePoints{}; // pointAが動く側
+		NearestPoints corePoints{}; // pointAが動く側
 	};
 
 
 	/**
 	 * @param radiusSum 両方の半径の和。箱は半径0として足す
-	 * @param closestPointsAt ClosestPoints(const core::Vector3& offset)。動く側をoffsetだけずらして、芯どうしの最近点を返す
+	 * @param nearestPointsAt NearestPoints(const core::Vector3& offset)。動く側をoffsetだけずらして、芯どうしの最近点を返す
 	 */
 	template <typename TFunction>
-	bool AdvanceConservatively(const core::Vector3& displacement, float radiusSum, TFunction&& closestPointsAt, AdvanceResult& result)
+	bool AdvanceConservatively(const core::Vector3& displacement, float radiusSum, TFunction&& nearestPointsAt, AdvanceResult& result)
 	{
 		// 32回で触れないのは、かすめるように近づくときくらい。
 		// すり抜けるよりはいいので、そのときも当たりにする。
@@ -35,7 +35,7 @@ namespace fangEngine::physics
 
 		float time = 0.0f;
 		for (int iteration = 0; iteration < MAX_ITERATIONS; ++iteration) {
-			const ClosestPoints corePoints = closestPointsAt(displacement * time);
+			const NearestPoints corePoints = nearestPointsAt(displacement * time);
 			const core::Vector3 separation = corePoints.pointA - corePoints.pointB;
 			const float distance = core::Length(separation);
 

@@ -22,7 +22,7 @@
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\Collision\ClosestPoint.cpp">
+    <ClCompile Include="Physics\Collision\NearestPoint.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>
     <ClCompile Include="Physics\CharacterMover.cpp">
@@ -222,7 +222,7 @@
     <ClInclude Include="Core\Memory\Memory.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\Collision\ClosestPoint.h">
+    <ClInclude Include="Physics\Collision\NearestPoint.h">
       <Filter>Physics\Collision</Filter>
     </ClInclude>
     <ClInclude Include="Physics\CharacterMover.h">
