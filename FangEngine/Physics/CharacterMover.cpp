@@ -59,6 +59,7 @@ namespace fangEngine::physics
 	std::unique_ptr<CharacterMover> PhysicsWorld::CreateCharacterMover(std::uint8_t layer, float radius, float height, const core::Vector3& position)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;
+		// heightは半球を含めた全高、positionは足元
 		// Joltのカプセルは円柱の部分が0だと作れないため、全高は直径より大きくする
 		if (radius <= 0.0f || height <= radius * 2.0f) {
 			core::LogError(L"カプセルの半径は0より大きく、全高は直径より大きくしてください。");

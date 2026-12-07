@@ -24,10 +24,14 @@ namespace fangEngine::physics
 	public:
 		~CharacterMover();
 
-		// 水平の速度(m/s)。yは使わず、縦は重力から中で決める
+		/**
+		 * @brief 移動
+		 */
 		void Move(const core::Vector3& desiredVelocity, float deltaTime);
 
-		// 足元
+		/**
+		 * @brief 状態の取得
+		 */
 		const core::Vector3& GetPosition() const { return m_position; }
 		bool IsOnGround() const;
 

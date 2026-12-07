@@ -21,6 +21,8 @@ namespace fangEngine::physics
 	};
 
 
-	// startからmovementの先までで、いちばん近い1つ。movementは向き×長さ
+	/**
+	 * @brief レイキャスト
+	 */
 	bool RaycastNearest(const JPH::PhysicsSystem& physicsSystem, JPH::Vec3Arg start, JPH::Vec3Arg movement, const QueryFilter& filter, HitResult& result);
 } // namespace fangEngine::physics
