@@ -16,69 +16,31 @@ namespace fangEngine::render
 
 	/**
 	 * @brief テクスチャを管理するクラス
-	 * @details GPUのオブジェクトを持つためコピー禁止。
 	 */
 	class Texture : private core::Noncopyable
 	{
 	public:
-		/**
-		 * @brief テクスチャを作る
-		 * @param renderContext レンダリングコンテキスト
-		 * @param textureData テクスチャのデータ
-		 * @return テクスチャを作れたらtrue、作れなかったらfalse
-		 */
 		bool Initialize(RenderContext& renderContext, const TextureData& textureData);
 
-		/**
-		 * @brief テクスチャのGPUのアドレスを取得する
-		 * @return テクスチャのGPUのアドレス
-		 */
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetGpuHandle() const { return m_gpuHandle; }
 
 
 	private:
 		struct UploadLayout;
 
-		/**
-		 * @brief テクスチャの入れ物をDEFAULTのヒープに作る
-		 * @param device GPUのオブジェクトを作るためのID3D12Device
-		 * @param textureData テクスチャのデータ
-		 * @return 作成に成功したらtrue、失敗したらfalse
-		 */
+		/** @brief DEFAULTのヒープにテクスチャを作る */
 		bool CreateTextureResource(ID3D12Device* device, const TextureData& textureData);
 
-		/**
-		 * @brief ミップごとの置き方をGPUに聞き、テクスチャの一時置き場をUPLOADのヒープに作る
-		 * @param device GPUのオブジェクトを作るためのID3D12Device
-		 * @param uploadLayout 一時置き場でのミップごとの置き方を受け取る入れ物
-		 * @param uploadBuffer 作った一時置き場を受け取る入れ物
-		 * @return 作成に成功したらtrue、失敗したらfalse
-		 */
+		/** @brief ミップごとの置き方をGPUに聞き、UPLOADのヒープに一時置き場を作る */
 		bool CreateUploadBuffer(ID3D12Device* device, UploadLayout& uploadLayout, Microsoft::WRL::ComPtr<ID3D12Resource>& uploadBuffer);
 
-		/**
-		 * @brief 一時置き場にピクセルを1行ずつ写す
-		 * @param uploadBuffer 写し先の一時置き場
-		 * @param uploadLayout 一時置き場でのミップごとの置き方
-		 * @param textureData 写し元のテクスチャのデータ
-		 * @return 写せたらtrue、マップに失敗したらfalse
-		 */
+		/** @brief 一時置き場にピクセルを1行ずつ写す */
 		bool CopyPixelsToUploadBuffer(ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout, const TextureData& textureData);
 
-		/**
-		 * @brief 一時置き場からテクスチャへのコピーと、シェーダーが読む状態への切り替えをリストに予約する
-		 * @param commandList 予約するコマンドリスト
-		 * @param uploadBuffer 写し元の一時置き場
-		 * @param uploadLayout 一時置き場でのミップごとの置き方
-		 */
+		/** @brief 一時置き場からのコピーと、シェーダーが読む状態への切り替えを積む */
 		void RecordCopy(ID3D12GraphicsCommandList* commandList, ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout);
 
-		/**
-		 * @brief シェーダーがテクスチャを読むための窓口（SRV）を作る
-		 * @param renderContext レンダリングコンテキスト
-		 * @param textureData テクスチャのデータ
-		 * @return 作成に成功したらtrue、SRVの置き場所が足りなければfalse
-		 */
+		/** @brief シェーダーが読むSRVを作る */
 		bool CreateShaderResourceView(RenderContext& renderContext, const TextureData& textureData);
 
 

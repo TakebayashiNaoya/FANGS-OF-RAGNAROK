@@ -20,13 +20,11 @@ namespace game
 {
 	/**
 	 * @brief プレイヤーの入力でキャラクターを操作する役
-	 * @details Moveの値を、カメラから見た向きに直してCharacterCommandに書く。
 	 */
 	class PlayerController : public ICharacterController
 	{
 	public:
 		PlayerController(const fangEngine::input::ActionSet& actions, const fangEngine::render::RenderView& view);
-
 		void Update(const Character& character, CharacterCommand& command) override;
 
 

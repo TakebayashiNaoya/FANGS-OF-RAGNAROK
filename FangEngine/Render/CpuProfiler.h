@@ -10,26 +10,14 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief CPUの処理時間を計測するクラス
-	 * @details BeginFrameからEndFrameまでのCPUの処理時間を測る。
-	 *          構成の切り替えの判定をRenderContextに書かなくていいようにこのクラスを作った。
 	 */
 	class CpuProfiler
 	{
 	public:
-		/**
-		 * @brief 計測を始める
-		 */
+		/** @brief 1フレームの計測の始めと終わり */
 		void BeginFrame();
-
-		/**
-		 * @brief 計測を終わらせる
-		 */
 		void EndFrame();
 
-		/**
-		 * @brief 計測した時間をミリ秒単位で返す
-		 * @return 計測した時間(ミリ秒)
-		 */
 		inline float GetFrameMilliseconds() const { return m_frameMilliseconds; }
 
 

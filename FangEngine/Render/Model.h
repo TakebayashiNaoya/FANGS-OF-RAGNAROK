@@ -14,8 +14,7 @@
 namespace fangEngine::render
 {
 	/**
-	 * @brief デフォルトのテクスチャの種類を表す列挙型
-	 * @details デフォルトのテクスチャは1×1の白、1×1の法線(0,0,1)。
+	 * @brief デフォルトのテクスチャの種類
 	 */
 	enum class DefaultTexture
 	{
@@ -42,34 +41,16 @@ namespace fangEngine::render
 
 	/**
 	 * @brief モデルを管理するクラス
-	 * @details GPUのオブジェクトを持つためコピー禁止。
 	 */
 	class Model : private core::Noncopyable
 	{
 	public:
-		/**
-		 * @brief モデルを作る
-		 * @param renderContext モデルを作るためのRenderContext
-		 * @param modelData モデルのデータ
-		 * @return モデルを作れたらtrue、作れなかったらfalse
-		 */
 		bool Initialize(RenderContext& renderContext, const ModelData& modelData);
 
-		/**
-		 * @brief メッシュの配列を返す
-		 * @return メッシュの配列
-		 */
 		inline const std::vector<Mesh>& GetMeshes() const { return m_meshes; }
 
 
 	private:
-		/**
-		 * @brief テクスチャを作るか、すでに作ったテクスチャを返す
-		 * @param renderContext テクスチャを作るためのRenderContext
-		 * @param path テクスチャのパス（空のときデフォルトのテクスチャを作る）
-		 * @param defaultTexture デフォルトのテクスチャの種類
-		 * @return 読めたら作ったテクスチャ、読めなかったらnullptr
-		 */
 		const Texture* GetOrCreateTexture(RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture);
 
 

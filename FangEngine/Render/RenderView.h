@@ -12,32 +12,26 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief 1つのカメラから見た描画の設定
-	 * @details カメラのGameObjectが書き、描画と、カメラの向きで動きを決める物が読む。
-	 *          カメラとそれを読む物の間に置き、互いを直接持たないようにする。
 	 */
 	class RenderView : private core::Noncopyable
 	{
 	public:
-		/**
-		 * @param aspectRatio 描画先の幅÷高さ
-		 */
 		void SetAspectRatio(float aspectRatio)
 		{
 			m_aspectRatio = aspectRatio;
 			UpdateViewProjection();
 		}
-
 		void SetCamera(const CameraData& camera)
 		{
 			m_camera = camera;
 			UpdateViewProjection();
 		}
-
 		const CameraData&   GetCamera() const { return m_camera; }
 		const core::Matrix& GetViewProjection() const { return m_viewProjection; }
 
 
 	private:
+		/** @brief ビュー射影行列を作り直す */
 		void UpdateViewProjection()
 		{
 			const core::Matrix view       = core::Matrix::LookAt(m_camera.position, m_camera.target, m_camera.up);

@@ -12,61 +12,27 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief GPUの処理時間を計測するクラス
-	 * @details GPUが書いたタイムスタンプの差で処理時間を測る。
-	 *          読めるのは2フレーム前の値。
-	 *          構成の切り替えの判定をRenderContextに書かなくていいようにこのクラスを作った。
 	 */
 	class GpuProfiler : private core::Noncopyable
 	{
 	public:
-		/**
-		 * @brief GPUの処理時間を計測するためのオブジェクトを作る
-		 * @param device GPUのオブジェクトを作るためのID3D12Device
-		 * @param commandQueue GPUに命令を渡すためのID3D12CommandQueue
-		 * @return 作成に成功したらtrue、失敗したらfalse
-		 */
 		bool Initialize(ID3D12Device* device, ID3D12CommandQueue* commandQueue);
 
-		/**
-		 * @brief 計測を始める
-		 * @param commandList 測る処理を積むコマンドリスト
-		 * @param frameIndex 測る処理を積むフレームの番号
-		 */
+		/** @brief 1フレームの計測の始めと終わり */
 		void BeginFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex);
-
-		/**
-		 * @brief 計測を終わらせる
-		 * @param commandList 測る処理を積むコマンドリスト
-		 * @param frameIndex 測る処理を積むフレームの番号
-		 */
 		void EndFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex);
 
-		/**
-		 * @brief 計測した時間をミリ秒単位で返す
-		 * @return 計測した時間(ミリ秒)
-		 */
 		inline float GetFrameMilliseconds() const { return m_frameMilliseconds; }
 
 
 	private:
-		/**
-		 * @brief クエリヒープを作る
-		 * @param device GPUのオブジェクトを作るためのID3D12Device
-		 * @return 作成に成功したらtrue、失敗したらfalse
-		 */
+		/** @brief GPUが時刻を書くクエリヒープを作る */
 		bool CreateQueryHeap(ID3D12Device* device);
 
-		/**
-		 * @brief 読み出し用のバッファを作る
-		 * @param device GPUのオブジェクトを作るためのID3D12Device
-		 * @return 作成に成功したらtrue、失敗したらfalse
-		 */
+		/** @brief CPUが時刻を読むバッファを作る */
 		bool CreateReadbackBuffer(ID3D12Device* device);
 
-		/**
-		 * @brief 測った時間を読み出す
-		 * @param frameIndex 読み出すフレームの番号
-		 */
+		/** @brief 測った時間を読み出す */
 		void ReadFrameMilliseconds(UINT frameIndex);
 
 

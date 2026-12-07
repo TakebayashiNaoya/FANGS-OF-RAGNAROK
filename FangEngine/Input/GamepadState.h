@@ -11,7 +11,6 @@ namespace fangEngine::input
 {
 	/**
 	 * @brief パッドのボタンの番号
-	 * @details 機種で名前が変わるため、位置の名前で呼ぶ。
 	 */
 	enum EnGamepadButton
 	{
