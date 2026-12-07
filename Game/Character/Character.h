@@ -11,7 +11,6 @@
 #include "GameObject/IGameObject.h"
 #include "Physics/CharacterMover.h"
 #include "Render/ModelRender.h"
-#include "CharacterCommand.h"
 #include "ICharacterController.h"
 
 
@@ -39,12 +38,11 @@ namespace game
 
 		void Awake() override;
 		void Start() override;
-		void Update() override;
+		void Update() override final;
 
 
 	private:
 		std::unique_ptr<ICharacterController> m_controller;
-		CharacterCommand                      m_command{};
 		std::filesystem::path                 m_modelFilePath;
 		fangEngine::render::ModelRender       m_modelRender;
 		fangEngine::core::Quaternion          m_rotation{};
