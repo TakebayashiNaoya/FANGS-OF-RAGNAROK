@@ -32,6 +32,7 @@ namespace fangEngine::physics
 		result.position = ToVector3(position);
 		result.normal = ToVector3(lock.GetBody().GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, position));
 		result.body = BodyId{ hit.mBodyID.GetIndexAndSequenceNumber() };
+		result.owner = ToOwner(lock.GetBody().GetUserData());
 		return true;
 	}
 } // namespace fangEngine::physics

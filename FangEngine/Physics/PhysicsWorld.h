@@ -12,6 +12,12 @@
 #include "Core/Noncopyable.h"
 
 
+namespace fangEngine::gameObject
+{
+	class IGameObject;
+} // namespace fangEngine::gameObject
+
+
 namespace fangEngine::physics
 {
 	class CharacterMover;
@@ -33,10 +39,11 @@ namespace fangEngine::physics
 	// レイ・スイープ・重なりの結果
 	struct HitResult
 	{
-		float         distance = 0.0f; // 始点から当たった位置まで(m)
-		core::Vector3 position{};
-		core::Vector3 normal{};        // 当たった面の外向き。長さ1
-		BodyId        body{};
+		float                    distance = 0.0f;    // 始点から当たった位置まで(m)
+		core::Vector3            position{};
+		core::Vector3            normal{};           // 当たった面の外向き。長さ1
+		BodyId                   body{};
+		gameObject::IGameObject* owner    = nullptr; // CharacterMoverに渡した持ち主。壁や箱はnullptr
 	};
 
 
@@ -83,7 +90,7 @@ namespace fangEngine::physics
 		/**
 		 * @brief キャラクタームーバー
 		 */
-		std::unique_ptr<CharacterMover> CreateCharacterMover(std::uint8_t layer, float radius, float height, const core::Vector3& position);
+		std::unique_ptr<CharacterMover> CreateCharacterMover(std::uint8_t layer, gameObject::IGameObject* owner, float radius, float height, const core::Vector3& position);
 
 
 	private:

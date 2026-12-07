@@ -53,4 +53,9 @@ namespace fangEngine::physics
 	inline JPH::Quat ToJoltQuaternion(const core::Quaternion& rotation) { return JPH::Quat(rotation.x, rotation.y, rotation.z, rotation.w); }
 
 	inline JPH::BodyID ToJoltBodyId(BodyId body) { return JPH::BodyID(body.value); }
+
+	// 本体のUserDataに持ち主の番地を入れておき、当たった結果で返す
+	inline JPH::uint64 ToUserData(gameObject::IGameObject* owner) { return reinterpret_cast<JPH::uint64>(owner); }
+
+	inline gameObject::IGameObject* ToOwner(JPH::uint64 userData) { return reinterpret_cast<gameObject::IGameObject*>(userData); }
 } // namespace fangEngine::physics

@@ -55,7 +55,7 @@ namespace fangEngine::physics
 	};
 
 
-	std::unique_ptr<CharacterMover> PhysicsWorld::CreateCharacterMover(std::uint8_t layer, float radius, float height, const core::Vector3& position)
+	std::unique_ptr<CharacterMover> PhysicsWorld::CreateCharacterMover(std::uint8_t layer, gameObject::IGameObject* owner, float radius, float height, const core::Vector3& position)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;
 		// heightは半球を含めた全高、positionは足元
@@ -76,7 +76,7 @@ namespace fangEngine::physics
 
 		auto impl = std::make_unique<CharacterMover::Impl>(CharacterMover::Impl{
 			*m_impl,
-			new JPH::CharacterVirtual(&settings, ToJoltVector(position), JPH::Quat::sIdentity(), &m_impl->physicsSystem),
+			new JPH::CharacterVirtual(&settings, ToJoltVector(position), JPH::Quat::sIdentity(), ToUserData(owner), &m_impl->physicsSystem),
 			layer
 		});
 		return std::unique_ptr<CharacterMover>(new CharacterMover(std::move(impl), position));
