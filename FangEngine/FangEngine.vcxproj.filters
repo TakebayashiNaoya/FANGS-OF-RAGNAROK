@@ -46,6 +46,9 @@
     <ClCompile Include="Physics\Collision\SeparatingAxis.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\Collision\Raycast.cpp">
+      <Filter>Physics\Collision</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\Collision\Sweep.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>
@@ -259,6 +262,9 @@
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Physics\Collision\SeparatingAxis.h">
+      <Filter>Physics\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\Collision\Raycast.h">
       <Filter>Physics\Collision</Filter>
     </ClInclude>
     <ClInclude Include="Physics\Collision\Sweep.h">

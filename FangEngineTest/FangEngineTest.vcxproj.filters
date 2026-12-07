@@ -29,6 +29,9 @@
     <ClCompile Include="Physics\Collision\SeparatingAxisTest.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\Collision\RaycastTest.cpp">
+      <Filter>Physics\Collision</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\Collision\SweepTest.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>

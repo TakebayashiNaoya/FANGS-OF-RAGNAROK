@@ -13,6 +13,7 @@
 #include "Physics/Shape/Collider.h"
 #include "Physics/Shape/ColliderPool.h"
 #include "Physics/Collision/CollisionDispatch.h"
+#include "Physics/Collision/Raycast.h"
 
 
 namespace fangEngine::render
@@ -27,6 +28,13 @@ namespace fangEngine::physics
 	{
 		ColliderId collider{}; // 当たった相手
 		SweepHit   hit{};
+	};
+
+
+	struct RaycastResult
+	{
+		ColliderId collider{}; // 当たった相手
+		RaycastHit hit{};
 	};
 
 
@@ -67,6 +75,16 @@ namespace fangEngine::physics
 		 * @details 自分、無効な相手、層の表で当たらない相手は飛ばす。
 		 */
 		bool Sweep(ColliderId moving, const core::Vector3& displacement, SweepResult& result) const;
+
+		/**
+		 * @brief startからdirectionへmaxDistanceまで撃って、いちばん近い相手を返す
+		 * @details directionは長さ1。layerと当たる層の相手だけを調べ、無効な相手は飛ばす。
+		 * 始点が形の中なら、その形には当たらない。
+		 */
+		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, RaycastResult& result) const;
+
+		// startとendが同じなら当たらない
+		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, RaycastResult& result) const;
 
 		/**
 		 * @brief colliderと重なる当たりごとに、function(const ColliderBase&)を呼ぶ

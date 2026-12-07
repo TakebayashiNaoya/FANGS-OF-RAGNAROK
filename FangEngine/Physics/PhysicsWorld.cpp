@@ -5,6 +5,7 @@
 #include "PhysicsWorld.h"
 #include <cfloat>
 #include "Core/Log.h"
+#include "Core/Math/Math.h"
 #include "Physics/Shape/WorldShape.h"
 
 
@@ -54,6 +55,37 @@ namespace fangEngine::physics
 			default:
 				// 絞らずに入口へ渡し、入口のLogErrorで知らせる
 				return Bounds{ core::Vector3{ -FLT_MAX, -FLT_MAX, -FLT_MAX }, core::Vector3{ FLT_MAX, FLT_MAX, FLT_MAX } };
+			}
+		}
+
+		// メッシュは三角形ごとに撃ち、いちばん近い当たりを取る
+		bool RaycastMesh(const core::Vector3& start, const core::Vector3& direction, float maxDistance, const Bounds& rayBounds, const WorldMesh& mesh, RaycastHit& hit)
+		{
+			bool isHit = false;
+			for (const WorldTriangle& triangle : mesh.triangles) {
+				if (Intersects(rayBounds, ComputeBounds(triangle)) == false) continue;
+
+				RaycastHit candidate;
+				if (RaycastTriangle(start, direction, maxDistance, triangle, candidate) == false) continue;
+				if (isHit && hit.distance <= candidate.distance) continue;
+
+				hit = candidate;
+				isHit = true;
+			}
+			return isHit;
+		}
+
+		bool RaycastCollider(const core::Vector3& start, const core::Vector3& direction, float maxDistance, const Bounds& rayBounds, const ColliderBase& collider, RaycastHit& hit)
+		{
+			switch (collider.id.shapeType)
+			{
+			case enShapeType_Sphere:  return RaycastSphere(start, direction, maxDistance, ToWorld(static_cast<const SphereCollider&>(collider)), hit);
+			case enShapeType_Capsule: return RaycastCapsule(start, direction, maxDistance, ToWorld(static_cast<const CapsuleCollider&>(collider)), hit);
+			case enShapeType_Box:     return RaycastBox(start, direction, maxDistance, ToWorld(static_cast<const BoxCollider&>(collider)), hit);
+			case enShapeType_Mesh:    return RaycastMesh(start, direction, maxDistance, rayBounds, ToWorld(static_cast<const MeshCollider&>(collider)), hit);
+			default:
+				core::LogError(L"形の種類が正しくありません");
+				return false;
 			}
 		}
 	}
@@ -220,6 +252,40 @@ namespace fangEngine::physics
 		m_boxes.ForEach(visit);
 		m_meshes.ForEach(visit);
 		return isHit;
+	}
+
+
+	bool PhysicsWorld::Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, RaycastResult& result) const
+	{
+		const Bounds rayBounds = ComputeSweepBounds(Bounds{ start, start }, direction * maxDistance);
+
+		bool isHit = false;
+		const auto visit = [&](const ColliderBase& other) {
+			if (other.isEnabled == false) return;
+			if (GetLayersCollide(layer, other.layer) == false) return;
+			if (Intersects(rayBounds, ComputeColliderBounds(other)) == false) return;
+
+			RaycastHit hit;
+			if (RaycastCollider(start, direction, maxDistance, rayBounds, other, hit) == false) return;
+			if (isHit && result.hit.distance <= hit.distance) return;
+
+			result = RaycastResult{ other.id, hit };
+			isHit = true;
+		};
+		m_spheres.ForEach(visit);
+		m_capsules.ForEach(visit);
+		m_boxes.ForEach(visit);
+		m_meshes.ForEach(visit);
+		return isHit;
+	}
+
+
+	bool PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, RaycastResult& result) const
+	{
+		const float distance = core::Distance(start, end);
+		if (distance < core::NEARLY_EQUAL_TOLERANCE) return false;
+
+		return Raycast(start, (end - start) / distance, distance, layer, result);
 	}
 
 

@@ -209,4 +209,78 @@ namespace fangEngine::test
 		SweepResult result;
 		CHECK_FALSE(world.Sweep(ColliderId{}, core::Vector3{ 1.0f, 0.0f, 0.0f }, result));
 	}
+
+	TEST_CASE("Raycast: いちばん近い相手を返し、無効な相手と層の表で当たらない相手は飛ばす")
+	{
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		// 原点から+Xへ撃つ。手前から、無効な箱、敵の層の箱、球(面はx = 5)、箱の形のメッシュ(面はx = 7)
+		const core::Vector3 boxSize{ 2.0f, 2.0f, 2.0f };
+		const ColliderId disabled = world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 2.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, boxSize, core::Vector3::ONE);
+		const ColliderId enemy = world.CreateBox(LAYER_ENEMY, nullptr, core::Vector3{ 4.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, boxSize, core::Vector3::ONE);
+		const ColliderId sphere = world.CreateSphere(LAYER_STAGE, nullptr, core::Vector3{ 6.0f, 0.0f, 0.0f }, 1.0f, 1.0f);
+		const ColliderId mesh = world.CreateMesh(LAYER_STAGE, nullptr, core::Vector3{ 8.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, BOX_MESH_VERTICES, BOX_MESH_INDICES, core::Vector3::ONE);
+		world.SetEnabled(disabled, false);
+		REQUIRE(world.IsValid(enemy));
+
+		RaycastResult result;
+		REQUIRE(world.Raycast(core::Vector3::ZERO, core::Vector3::RIGHT, 20.0f, LAYER_PLAYER, result));
+		CHECK(result.collider.shapeType == sphere.shapeType);
+		CHECK(result.collider.index == sphere.index);
+		CHECK(result.hit.distance == doctest::Approx(5.0f).epsilon(1.0e-4f));
+
+		// 球を外すと、奥のメッシュの−Xの面に当たる
+		world.SetEnabled(sphere, false);
+		REQUIRE(world.Raycast(core::Vector3::ZERO, core::Vector3::RIGHT, 20.0f, LAYER_PLAYER, result));
+		CHECK(result.collider.shapeType == mesh.shapeType);
+		CHECK(result.collider.index == mesh.index);
+		CHECK(result.hit.distance == doctest::Approx(7.0f).epsilon(1.0e-4f));
+		CHECK(IsNear(result.hit.normal, core::Vector3{ -1.0f, 0.0f, 0.0f }));
+	}
+
+
+	TEST_CASE("Raycast: メッシュは、当たる三角形のうちいちばん近いものを返す")
+	{
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		// 表が−Xを向く三角形を、手前(x = 3)、奥(x = 5)の順に並べる。あとから当たった奥で上書きしないかを見る
+		const std::array<core::Vector3, 6> vertices = {
+			core::Vector3{ 3.0f, -2.0f, -2.0f },
+			core::Vector3{ 3.0f, 0.0f, 3.0f },
+			core::Vector3{ 3.0f, 2.0f, -2.0f },
+			core::Vector3{ 5.0f, -2.0f, -2.0f },
+			core::Vector3{ 5.0f, 0.0f, 3.0f },
+			core::Vector3{ 5.0f, 2.0f, -2.0f },
+		};
+		const std::array<std::uint32_t, 6> indices = { 0, 1, 2, 3, 4, 5 };
+		world.CreateMesh(LAYER_STAGE, nullptr, core::Vector3::ZERO, core::Quaternion::IDENTITY, vertices, indices, core::Vector3::ONE);
+
+		RaycastResult result;
+		REQUIRE(world.Raycast(core::Vector3::ZERO, core::Vector3::RIGHT, 10.0f, LAYER_PLAYER, result));
+		CHECK(result.hit.distance == doctest::Approx(3.0f).epsilon(1.0e-4f));
+	}
+
+
+	TEST_CASE("RaycastBetween: endの1mm手前の形に当たり、1mm先の形には当たらない")
+	{
+		const ScopedPhysicsWorld scopedWorld;
+		PhysicsWorld& world = PhysicsWorld::GetInstance();
+		REQUIRE(world.Initialize());
+		world.SetLayersCollide(LAYER_STAGE, LAYER_PLAYER, true);
+
+		// 箱の面はx = 5
+		world.CreateBox(LAYER_STAGE, nullptr, core::Vector3{ 6.0f, 0.0f, 0.0f }, core::Quaternion::IDENTITY, core::Vector3{ 2.0f, 2.0f, 2.0f }, core::Vector3::ONE);
+
+		RaycastResult result;
+		REQUIRE(world.RaycastBetween(core::Vector3::ZERO, core::Vector3{ 5.001f, 0.0f, 0.0f }, LAYER_PLAYER, result));
+		CHECK(result.hit.distance == doctest::Approx(5.0f).epsilon(1.0e-4f));
+		CHECK_FALSE(world.RaycastBetween(core::Vector3::ZERO, core::Vector3{ 4.999f, 0.0f, 0.0f }, LAYER_PLAYER, result));
+		CHECK_FALSE(world.RaycastBetween(core::Vector3{ 5.0f, 0.0f, 0.0f }, core::Vector3{ 5.0f, 0.0f, 0.0f }, LAYER_PLAYER, result));
+	}
 } // namespace fangEngine::test
