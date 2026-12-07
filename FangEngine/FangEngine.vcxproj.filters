@@ -37,6 +37,9 @@
     <ClCompile Include="Physics\Collision\Overlap.cpp">
       <Filter>Physics\Collision</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\PhysicsDebugDraw.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\PhysicsWorld.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -47,6 +50,9 @@
       <Filter>Physics\Shape</Filter>
     </ClCompile>
     <ClCompile Include="Render\RenderContext.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\DebugLineRenderer.cpp">
       <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\DebugOverlay.cpp">
@@ -258,6 +264,9 @@
     <ClInclude Include="Render\RenderContext.h">
       <Filter>Render</Filter>
     </ClInclude>
+    <ClInclude Include="Render\DebugLineRenderer.h">
+      <Filter>Render</Filter>
+    </ClInclude>
     <ClInclude Include="Render\DebugOverlay.h">
       <Filter>Render</Filter>
     </ClInclude>
@@ -348,6 +357,12 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\DebugLineVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
     <FxCompile Include="Shaders\ModelPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>

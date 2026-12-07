@@ -75,6 +75,9 @@ namespace fangEngine
 		// ModelPassを作る
 		if (m_modelPass.Initialize(m_renderContext.GetDevice()) == false) return false;
 
+		// 当たりの形を描く線を作る
+		if (m_debugLineRenderer.Initialize(m_renderContext.GetDevice()) == false) return false;
+
 		// 画面の縦横比をカメラに伝える
 		m_mainView.SetAspectRatio(static_cast<float>(WINDOW_WIDTH) / WINDOW_HEIGHT);
 
@@ -153,6 +156,13 @@ namespace fangEngine
 				render::RenderScene::GetInstance(),
 				m_mainView.GetViewProjection(),
 				m_sceneLight
+			);
+			// 当たりの形の描画
+			m_physicsWorld.DrawDebug(m_debugLineRenderer);
+			m_debugLineRenderer.Render(
+				m_renderContext.GetCommandList(),
+				m_renderContext.GetBackBufferIndex(),
+				m_mainView.GetViewProjection()
 			);
 			// デバッグ情報の描画
 			m_debugOverlay.Render(

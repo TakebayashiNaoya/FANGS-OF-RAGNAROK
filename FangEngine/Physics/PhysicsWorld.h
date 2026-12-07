@@ -14,6 +14,12 @@
 #include "Physics/Collision/CollisionDispatch.h"
 
 
+namespace fangEngine::render
+{
+	class DebugLineRenderer;
+}
+
+
 namespace fangEngine::physics
 {
 	struct SweepResult
@@ -81,6 +87,12 @@ namespace fangEngine::physics
 			m_boxes.ForEach(visit);
 			m_meshes.ForEach(visit);
 		}
+
+		/**
+		 * @brief 球・カプセル・箱を線で積む
+		 * @details Debug/Profileだけ。無効な当たりは灰色で積む。
+		 */
+		void DrawDebug(render::DebugLineRenderer& lines) const;
 
 
 	private:

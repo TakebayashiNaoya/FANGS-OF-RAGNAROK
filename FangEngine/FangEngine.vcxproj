@@ -30,11 +30,13 @@
     <ClCompile Include="Physics\ColliderOwner.cpp" />
     <ClCompile Include="Physics\Collision\CollisionDispatch.cpp" />
     <ClCompile Include="Physics\Collision\Overlap.cpp" />
+    <ClCompile Include="Physics\PhysicsDebugDraw.cpp" />
     <ClCompile Include="Physics\PhysicsWorld.cpp" />
     <ClCompile Include="Physics\Collision\Sweep.cpp" />
     <ClCompile Include="Physics\Shape\WorldShape.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
     <ClCompile Include="Render\CpuProfiler.cpp" />
+    <ClCompile Include="Render\DebugLineRenderer.cpp" />
     <ClCompile Include="Render\DebugOverlay.cpp" />
     <ClCompile Include="Render\GpuProfiler.cpp" />
     <ClCompile Include="Render\IndexBuffer.cpp" />
@@ -96,6 +98,7 @@
     <ClInclude Include="GameObject\GameObjectManager.h" />
     <ClInclude Include="Render\ConstantBuffer.h" />
     <ClInclude Include="Render\CpuProfiler.h" />
+    <ClInclude Include="Render\DebugLineRenderer.h" />
     <ClInclude Include="Render\DebugOverlay.h" />
     <ClInclude Include="Render\GpuProfiler.h" />
     <ClInclude Include="Render\IndexBuffer.h" />
@@ -120,6 +123,14 @@
     <ClInclude Include="Render\VertexBuffer.h" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\DebugLineVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Shaders\ModelPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
