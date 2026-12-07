@@ -43,7 +43,25 @@ namespace fangEngine::physics
 	};
 
 
-	ConvexBox MakeConvexBox(const WorldBox& box);
+	/**
+	 * @brief 三角形をConvexShapeで渡すための、頂点と向きの置き場
+	 * @details ToConvexShapeで作ったConvexShapeを使い終わるまで、これを残しておく。
+	 */
+	struct ConvexTriangle
+	{
+		std::array<core::Vector3, 3> points{};
+		std::array<core::Vector3, 4> normals{}; // 面の法線と、面の中で3辺に垂直な向き
+		std::array<core::Vector3, 3> edges{};
+
+		ConvexShape ToConvexShape() const { return ConvexShape{ points, std::span(normals).first(1), edges }; }
+
+		// 三角形どうしの重なりで使う。同じ平面の2枚は、面の中の向きでしか離れていると言えないため
+		ConvexShape ToConvexShapeWithSideNormals() const { return ConvexShape{ points, normals, edges }; }
+	};
+
+
+	ConvexBox      MakeConvexBox(const WorldBox& box);
+	ConvexTriangle MakeConvexTriangle(const WorldTriangle& triangle);
 
 	// 表面がちょうど触れている配置も重なりとする
 	bool OverlapConvex(const ConvexShape& shapeA, const ConvexShape& shapeB);
@@ -51,6 +69,7 @@ namespace fangEngine::physics
 	/**
 	 * @details 頂点はMAX_CONVEX_POINTS個まで。
 	 * 当たりの決まりはSweep.hの関数と同じ。
+	 * 同じ平面の三角形どうしは当てない。
 	 */
 	bool SweepConvex(const ConvexShape& moving, const core::Vector3& displacement, const ConvexShape& target, SweepHit& hit);
 } // namespace fangEngine::physics

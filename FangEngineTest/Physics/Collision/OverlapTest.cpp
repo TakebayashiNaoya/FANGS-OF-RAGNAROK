@@ -1,10 +1,12 @@
 ﻿/**
  * @file OverlapTest.cpp
- * @brief 重なりの6本のテスト
+ * @brief 重なりの10本のテスト
  * @details どの組も、当たる配置、1mm離した配置、回すと初めて届く配置を見る。
  * 球どうしは回しても形が変わらないため、回す配置を見ない。
  */
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Physics/Collision/Overlap.h"
@@ -239,5 +241,69 @@ namespace fangEngine::test
 		const float touching = 2.0f * std::sqrt(2.0f);
 		CHECK(OverlapBoxBox(MakeBoxAt(core::Vector3{ touching - 0.001f, 0.0f, 0.0f }, turned), box));
 		CHECK_FALSE(OverlapBoxBox(MakeBoxAt(core::Vector3{ touching + 0.001f, 0.0f, 0.0f }, turned), box));
+	}
+
+
+	TEST_CASE("箱とメッシュ: 三角形2枚の床に届けば当たり、1mm離すと当たらない。床の下からも同じ")
+	{
+		const MeshCollider floor = MakeFloorMesh(core::Vector3::ZERO, 1.0f);
+		const WorldMesh mesh = ToWorld(floor);
+		CHECK(OverlapBoxMesh(MakeBoxAt(core::Vector3{ 0.3f, 0.999f, -0.5f }), mesh));
+		CHECK_FALSE(OverlapBoxMesh(MakeBoxAt(core::Vector3{ 0.3f, 1.001f, -0.5f }), mesh));
+		CHECK(OverlapBoxMesh(MakeBoxAt(core::Vector3{ 0.3f, -0.999f, -0.5f }), mesh));
+	}
+
+
+	TEST_CASE("箱とメッシュ: 箱の形のメッシュには面で当たり、中に入りきると当たらない。回さない箱には届かず、Z軸で45度回すと角が届く")
+	{
+		const MeshCollider boxMesh = MakeBoxMesh(core::Vector3::ZERO);
+		const WorldMesh mesh = ToWorld(boxMesh);
+		CHECK(OverlapBoxMesh(MakeBoxAt(core::Vector3{ 1.999f, 0.0f, 0.0f }), mesh));
+		CHECK_FALSE(OverlapBoxMesh(MakeBoxAt(core::Vector3{ 2.001f, 0.0f, 0.0f }), mesh));
+
+		const MeshCollider large = MakeBoxMesh(core::Vector3::ZERO, core::Vector3{ 2.0f, 2.0f, 2.0f });
+		CHECK_FALSE(OverlapBoxMesh(MakeBox(), ToWorld(large)));
+
+		CHECK_FALSE(OverlapBoxMesh(MakeBoxAt(core::Vector3{ 2.4f, 0.0f, 0.0f }), mesh));
+		CHECK(OverlapBoxMesh(MakeBoxAt(core::Vector3{ 2.4f, 0.0f, 0.0f }, Turn(core::Vector3::FORWARD, 45.0f)), mesh));
+	}
+
+
+	TEST_CASE("メッシュとメッシュ: 床に箱の形が届けば当たり、1mm離すと当たらない。同じ平面の三角形は、面の中で重なれば当たり、離れると当たらない")
+	{
+		const MeshCollider floor = MakeFloorMesh(core::Vector3::ZERO, 1.0f);
+		const WorldMesh mesh = ToWorld(floor);
+		const MeshCollider nearBox = MakeBoxMesh(core::Vector3{ 0.3f, 0.999f, -0.5f });
+		const MeshCollider farBox = MakeBoxMesh(core::Vector3{ 0.3f, 1.001f, -0.5f });
+		CHECK(OverlapMeshMesh(ToWorld(nearBox), mesh));
+		CHECK_FALSE(OverlapMeshMesh(ToWorld(farBox), mesh));
+
+		// 範囲(AABB)は重なるので、分離軸まで調べる配置
+		const std::array<std::uint32_t, 3> indices = { 0, 1, 2 };
+		const std::array<core::Vector3, 3> triangle = { core::Vector3{ 0.0f, 0.0f, 0.0f }, core::Vector3{ 1.0f, 0.0f, 0.0f }, core::Vector3{ 0.0f, 0.0f, 1.0f } };
+		const std::array<core::Vector3, 3> overlapping = { core::Vector3{ 0.499f, 0.0f, 0.499f }, core::Vector3{ 1.5f, 0.0f, 0.5f }, core::Vector3{ 0.5f, 0.0f, 1.5f } };
+		const std::array<core::Vector3, 3> separated = { core::Vector3{ 0.501f, 0.0f, 0.501f }, core::Vector3{ 1.5f, 0.0f, 0.5f }, core::Vector3{ 0.5f, 0.0f, 1.5f } };
+		const auto makeMesh = [&](const std::array<core::Vector3, 3>& vertices) {
+			return MakeMesh(vertices, indices, core::Vector3::ZERO, core::Quaternion::IDENTITY, core::Vector3::ONE);
+		};
+		const MeshCollider triangleMesh = makeMesh(triangle);
+		const MeshCollider overlappingMesh = makeMesh(overlapping);
+		const MeshCollider separatedMesh = makeMesh(separated);
+		CHECK(OverlapMeshMesh(ToWorld(overlappingMesh), ToWorld(triangleMesh)));
+		CHECK_FALSE(OverlapMeshMesh(ToWorld(separatedMesh), ToWorld(triangleMesh)));
+	}
+
+
+	TEST_CASE("メッシュとメッシュ: 箱の形どうしは、回さなければ届かず、Z軸で45度回すと角が届く。中に入りきると当たらない")
+	{
+		const MeshCollider boxMesh = MakeBoxMesh(core::Vector3::ZERO);
+		const WorldMesh mesh = ToWorld(boxMesh);
+		const MeshCollider straight = MakeBoxMesh(core::Vector3{ 2.4f, 0.0f, 0.0f });
+		const MeshCollider turned = MakeBoxMesh(core::Vector3{ 2.4f, 0.0f, 0.0f }, core::Vector3::ONE, Turn(core::Vector3::FORWARD, 45.0f));
+		CHECK_FALSE(OverlapMeshMesh(ToWorld(straight), mesh));
+		CHECK(OverlapMeshMesh(ToWorld(turned), mesh));
+
+		const MeshCollider large = MakeBoxMesh(core::Vector3::ZERO, core::Vector3{ 2.0f, 2.0f, 2.0f });
+		CHECK_FALSE(OverlapMeshMesh(mesh, ToWorld(large)));
 	}
 } // namespace fangEngine::test

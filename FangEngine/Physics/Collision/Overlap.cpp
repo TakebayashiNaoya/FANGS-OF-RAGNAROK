@@ -1,7 +1,7 @@
 ﻿/**
  * @file Overlap.cpp
  * @brief 重なりを調べる関数の実装
- * @details 箱どうしは分離軸で調べる。
+ * @details 箱とメッシュの組は分離軸で調べる。
  * ほかは芯どうしの最近点を出し、その距離を半径の和と比べる。
  */
 #include "Overlap.h"
@@ -83,5 +83,36 @@ namespace fangEngine::physics
 		const ConvexBox convexA = MakeConvexBox(boxA);
 		const ConvexBox convexB = MakeConvexBox(boxB);
 		return OverlapConvex(convexA.ToConvexShape(), convexB.ToConvexShape());
+	}
+
+
+	bool OverlapBoxMesh(const WorldBox& box, const WorldMesh& mesh)
+	{
+		const ConvexBox convexBox = MakeConvexBox(box);
+		const Bounds boxBounds = ComputeBounds(box);
+		for (const WorldTriangle& triangle : mesh.triangles) {
+			if (Intersects(boxBounds, ComputeBounds(triangle)) == false) continue;
+			const ConvexTriangle convexTriangle = MakeConvexTriangle(triangle);
+			if (OverlapConvex(convexBox.ToConvexShape(), convexTriangle.ToConvexShape())) return true;
+		}
+		return false;
+	}
+
+
+	bool OverlapMeshMesh(const WorldMesh& meshA, const WorldMesh& meshB)
+	{
+		const Bounds boundsB = ComputeBounds(meshB);
+		for (const WorldTriangle& triangleA : meshA.triangles) {
+			const Bounds boundsA = ComputeBounds(triangleA);
+			if (Intersects(boundsA, boundsB) == false) continue;
+
+			const ConvexTriangle convexA = MakeConvexTriangle(triangleA);
+			for (const WorldTriangle& triangleB : meshB.triangles) {
+				if (Intersects(boundsA, ComputeBounds(triangleB)) == false) continue;
+				const ConvexTriangle convexB = MakeConvexTriangle(triangleB);
+				if (OverlapConvex(convexA.ToConvexShapeWithSideNormals(), convexB.ToConvexShapeWithSideNormals())) return true;
+			}
+		}
+		return false;
 	}
 } // namespace fangEngine::physics

@@ -45,8 +45,12 @@ namespace fangEngine::physics
 			return OverlapCapsuleMesh(ToWorld(static_cast<const CapsuleCollider&>(first)), ToWorld(static_cast<const MeshCollider&>(second)));
 		case MakePairKey(enShapeType_Box, enShapeType_Box):
 			return OverlapBoxBox(ToWorld(static_cast<const BoxCollider&>(first)), ToWorld(static_cast<const BoxCollider&>(second)));
+		case MakePairKey(enShapeType_Box, enShapeType_Mesh):
+			return OverlapBoxMesh(ToWorld(static_cast<const BoxCollider&>(first)), ToWorld(static_cast<const MeshCollider&>(second)));
+		case MakePairKey(enShapeType_Mesh, enShapeType_Mesh):
+			return OverlapMeshMesh(ToWorld(static_cast<const MeshCollider&>(first)), ToWorld(static_cast<const MeshCollider&>(second)));
 		default:
-			core::LogError(L"この形の組の重なりは、まだ調べられません");
+			core::LogError(L"形の種類が正しくありません");
 			return false;
 		}
 	}
@@ -87,8 +91,14 @@ namespace fangEngine::physics
 		case MakePairKey(enShapeType_Box, enShapeType_Box):
 			isHit = SweepBoxBox(ToWorld(static_cast<const BoxCollider&>(first)), firstDisplacement, ToWorld(static_cast<const BoxCollider&>(second)), hit);
 			break;
+		case MakePairKey(enShapeType_Box, enShapeType_Mesh):
+			isHit = SweepBoxMesh(ToWorld(static_cast<const BoxCollider&>(first)), firstDisplacement, ToWorld(static_cast<const MeshCollider&>(second)), hit);
+			break;
+		case MakePairKey(enShapeType_Mesh, enShapeType_Mesh):
+			isHit = SweepMeshMesh(ToWorld(static_cast<const MeshCollider&>(first)), firstDisplacement, ToWorld(static_cast<const MeshCollider&>(second)), hit);
+			break;
 		default:
-			core::LogError(L"この形の組のスイープは、まだ調べられません");
+			core::LogError(L"形の種類が正しくありません");
 			return false;
 		}
 

@@ -1,8 +1,9 @@
 ﻿/**
  * @file CollisionDispatchTest.cpp
  * @brief 形の組で計算を選ぶ入口のテスト
- * @details まだ計算のない組はLogErrorを通るため、ここでは呼ばない。
  */
+#include "Core/Math/Math.h"
+#include "Core/Math/Quaternion.h"
 #include "Physics/Collision/CollisionDispatch.h"
 #include "Physics/Shape/WorldShape.h"
 #include "Physics/TestMesh.h"
@@ -34,19 +35,20 @@ namespace fangEngine::test
 			return collider;
 		}
 
-		BoxCollider MakeBox(const core::Vector3& position)
+		BoxCollider MakeBox(const core::Vector3& position, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
 		{
 			BoxCollider collider;
 			collider.id.shapeType = enShapeType_Box;
 			collider.position = position;
+			collider.rotation = rotation;
 			collider.halfSize = core::Vector3::ONE;
 			return collider;
 		}
 
 		// 1辺2mの箱の形
-		MeshCollider MakeMesh(const core::Vector3& position)
+		MeshCollider MakeMesh(const core::Vector3& position, const core::Quaternion& rotation = core::Quaternion::IDENTITY)
 		{
-			MeshCollider collider = MakeBoxMesh(position);
+			MeshCollider collider = MakeBoxMesh(position, core::Vector3::ONE, rotation);
 			collider.id.shapeType = enShapeType_Mesh;
 			return collider;
 		}
@@ -120,6 +122,21 @@ namespace fangEngine::test
 	}
 
 
+	TEST_CASE("重なりの入口: 箱とメッシュは引数の順を入れ替えても同じ答えになり、メッシュどうしも選べる")
+	{
+		const MeshCollider mesh = MakeMesh(core::Vector3::ZERO);
+		const BoxCollider nearBox = MakeBox(core::Vector3{ 1.999f, 0.0f, 0.0f });
+		const BoxCollider farBox = MakeBox(core::Vector3{ 2.001f, 0.0f, 0.0f });
+		CHECK(OverlapColliders(nearBox, mesh));
+		CHECK(OverlapColliders(mesh, nearBox));
+		CHECK_FALSE(OverlapColliders(farBox, mesh));
+		CHECK_FALSE(OverlapColliders(mesh, farBox));
+
+		CHECK(OverlapColliders(MakeMesh(core::Vector3{ 1.999f, 0.0f, 0.0f }), mesh));
+		CHECK_FALSE(OverlapColliders(MakeMesh(core::Vector3{ 2.001f, 0.0f, 0.0f }), mesh));
+	}
+
+
 	TEST_CASE("スイープの入口: 並べ替えのいらない組は、計算の関数を直接呼んだ答えと同じになる")
 	{
 		const SphereCollider sphere = MakeSphere(core::Vector3{ -3.0f, 0.0f, 0.0f });
@@ -148,6 +165,19 @@ namespace fangEngine::test
 		CHECK(throughDispatch.moveRatio == direct.moveRatio);
 		CHECK(IsNear(throughDispatch.normal, direct.normal));
 		CHECK(IsNear(throughDispatch.position, direct.position));
+
+		REQUIRE(SweepColliders(movingBox, displacement, mesh, throughDispatch));
+		REQUIRE(SweepBoxMesh(ToWorld(movingBox), displacement, ToWorld(mesh), direct));
+		CHECK(throughDispatch.moveRatio == direct.moveRatio);
+		CHECK(IsNear(throughDispatch.normal, direct.normal));
+		CHECK(IsNear(throughDispatch.position, direct.position));
+
+		const MeshCollider movingMesh = MakeMesh(core::Vector3{ -3.0f, 0.5f, 0.0f });
+		REQUIRE(SweepColliders(movingMesh, displacement, mesh, throughDispatch));
+		REQUIRE(SweepMeshMesh(ToWorld(movingMesh), displacement, ToWorld(mesh), direct));
+		CHECK(throughDispatch.moveRatio == direct.moveRatio);
+		CHECK(IsNear(throughDispatch.normal, direct.normal));
+		CHECK(IsNear(throughDispatch.position, direct.position));
 	}
 
 
@@ -172,5 +202,16 @@ namespace fangEngine::test
 		checkSwapped(MakeBox(core::Vector3::ZERO), MakeSphere(core::Vector3{ 0.5f, 0.0f, 3.0f }), core::Vector3{ 0.0f, 0.0f, 2.0f });
 		checkSwapped(MakeSphere(core::Vector3{ 0.3f, 3.0f, 0.0f }), MakeMesh(core::Vector3::ZERO), core::Vector3{ 0.0f, -2.0f, 0.2f });
 		checkSwapped(MakeMesh(core::Vector3::ZERO), MakeCapsule(core::Vector3{ 3.0f, 0.3f, 0.0f }), core::Vector3{ 2.0f, 0.0f, 0.2f });
+
+		// メッシュの面どうしが触れると、三角形ごとに接点が違い、入れ替えると別の三角形の接点になる。
+		// 縦の辺と横の辺が交わる1点で触れる配置にする。
+		const core::Quaternion standing = core::Quaternion::AngleAxis(core::Vector3::UP, core::DegreesToRadians(45.0f));
+		const core::Quaternion lying = core::Quaternion::AngleAxis(core::Vector3::RIGHT, core::DegreesToRadians(45.0f));
+		const core::Vector3 movingPosition{ 0.2f, 0.0f, 3.0f };
+		const core::Vector3 targetPosition{ 0.0f, 0.3f, 0.0f };
+		const core::Vector3 displacement{ 0.0f, 0.0f, -2.0f };
+		checkSwapped(MakeBox(movingPosition, standing), MakeMesh(targetPosition, lying), displacement);
+		checkSwapped(MakeMesh(movingPosition, standing), MakeBox(targetPosition, lying), displacement);
+		checkSwapped(MakeMesh(movingPosition, standing), MakeMesh(targetPosition, lying), displacement);
 	}
 } // namespace fangEngine::test

@@ -77,6 +77,26 @@ namespace fangEngine::physics
 			}
 			return isHit;
 		}
+
+		// 三角形ごとに分離軸で解き、いちばん早く当たる三角形を取る
+		bool SweepConvexAgainstTriangles(const ConvexShape& moving, const Bounds& movingBounds, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit)
+		{
+			const Bounds searchBounds = ComputeSweepBounds(movingBounds, displacement);
+
+			bool isHit = false;
+			for (const WorldTriangle& triangle : target.triangles) {
+				if (Intersects(searchBounds, ComputeBounds(triangle)) == false) continue;
+
+				const ConvexTriangle convex = MakeConvexTriangle(triangle);
+				SweepHit triangleHit;
+				if (SweepConvex(moving, displacement, convex.ToConvexShape(), triangleHit) == false) continue;
+				if (isHit && hit.moveRatio <= triangleHit.moveRatio) continue;
+
+				hit = triangleHit;
+				isHit = true;
+			}
+			return isHit;
+		}
 	}
 
 
@@ -208,5 +228,29 @@ namespace fangEngine::physics
 		const ConvexBox convexMoving = MakeConvexBox(moving);
 		const ConvexBox convexTarget = MakeConvexBox(target);
 		return SweepConvex(convexMoving.ToConvexShape(), displacement, convexTarget.ToConvexShape(), hit);
+	}
+
+
+	bool SweepBoxMesh(const WorldBox& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit)
+	{
+		const ConvexBox convexMoving = MakeConvexBox(moving);
+		return SweepConvexAgainstTriangles(convexMoving.ToConvexShape(), ComputeBounds(moving), displacement, target, hit);
+	}
+
+
+	bool SweepMeshMesh(const WorldMesh& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit)
+	{
+		// 面の中の辺の法線は足さない。それが要る同じ平面の組は、当てないため
+		bool isHit = false;
+		for (const WorldTriangle& triangle : moving.triangles) {
+			const ConvexTriangle convexMoving = MakeConvexTriangle(triangle);
+			SweepHit triangleHit;
+			if (SweepConvexAgainstTriangles(convexMoving.ToConvexShape(), ComputeBounds(triangle), displacement, target, triangleHit) == false) continue;
+			if (isHit && hit.moveRatio <= triangleHit.moveRatio) continue;
+
+			hit = triangleHit;
+			isHit = true;
+		}
+		return isHit;
 	}
 } // namespace fangEngine::physics

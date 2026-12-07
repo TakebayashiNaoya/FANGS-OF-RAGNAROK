@@ -14,8 +14,8 @@ namespace fangEngine::physics
 {
 	namespace
 	{
-		// 面の法線3+3と、辺の外積3×3
-		constexpr int MAX_AXES           = 15;
+		// 三角形どうしの、面の法線1+1、面の中の辺の法線3+3、辺の外積3×3
+		constexpr int MAX_AXES           = 17;
 		constexpr int MAX_CLIPPED_POINTS = MAX_CONVEX_POINTS * 2;
 
 		// 外積の長さの2乗が、2本の長さの2乗の積のこの倍以下なら平行とみなす(約0.06度)
@@ -243,34 +243,6 @@ namespace fangEngine::physics
 		}
 
 
-		// 辺と辺。平行なら、辺の向きで見た2本の区間が重なる所の中点
-		bool FindEdgesContact(const Feature& edgeA, const Feature& edgeB, core::Vector3& contact)
-		{
-			const core::Vector3 directionA = edgeA.points[1] - edgeA.points[0];
-			const core::Vector3 directionB = edgeB.points[1] - edgeB.points[0];
-			if (IsParallel(directionA, directionB) == false) {
-				const NearestPoints nearest = FindNearestPointsBetweenSegments(edgeA.points[0], edgeA.points[1], edgeB.points[0], edgeB.points[1]);
-				contact = (nearest.pointA + nearest.pointB) * 0.5f;
-				return true;
-			}
-
-			const core::Vector3 along = core::Normalize(directionA);
-			const float startA = core::Dot(edgeA.points[0], along);
-			const float endA = core::Dot(edgeA.points[1], along);
-			const float startB = core::Dot(edgeB.points[0], along);
-			const float endB = core::Dot(edgeB.points[1], along);
-			const float lower = std::max(std::min(startA, endA), std::min(startB, endB));
-			const float upper = std::min(std::max(startA, endA), std::max(startB, endB));
-			if (lower > upper) return false;
-
-			const float middle = (lower + upper) * 0.5f;
-			const core::Vector3 onA = edgeA.points[0] + along * (middle - startA);
-			const core::Vector3 onB = edgeB.points[0] + along * (middle - startB);
-			contact = (onA + onB) * 0.5f;
-			return true;
-		}
-
-
 		// 切り抜きが誤差で空になったときに使う。
 		// 面の頂点は周回の順に並んでいないので、頂点の全部の組を線分として調べる。
 		core::Vector3 FindNearestMiddle(const Feature& featureA, const Feature& featureB)
@@ -303,10 +275,10 @@ namespace fangEngine::physics
 			const Feature movingFeature = FindSupportFeature(moving.points, offset, -normal);
 			const Feature targetFeature = FindSupportFeature(target.points, core::Vector3::ZERO, normal);
 
+			// 平行な2辺は、同じ平面の三角形どうしでしか来ない。その組は当てないので分けない
 			if (movingFeature.count == 2 && targetFeature.count == 2) {
-				core::Vector3 contact;
-				if (FindEdgesContact(movingFeature, targetFeature, contact)) return contact;
-				return FindNearestMiddle(movingFeature, targetFeature);
+				const NearestPoints nearest = FindNearestPointsBetweenSegments(movingFeature.points[0], movingFeature.points[1], targetFeature.points[0], targetFeature.points[1]);
+				return (nearest.pointA + nearest.pointB) * 0.5f;
 			}
 
 			// 法線に垂直な平面に落として重なる所を出す
@@ -364,6 +336,17 @@ namespace fangEngine::physics
 	}
 
 
+	ConvexTriangle MakeConvexTriangle(const WorldTriangle& triangle)
+	{
+		ConvexTriangle convex;
+		convex.points = { triangle.pointA, triangle.pointB, triangle.pointC };
+		convex.edges = { triangle.pointB - triangle.pointA, triangle.pointC - triangle.pointB, triangle.pointA - triangle.pointC };
+		const core::Vector3 normal = core::Normalize(core::Cross(convex.edges[0], convex.edges[1]));
+		convex.normals = { normal, core::Cross(normal, convex.edges[0]), core::Cross(normal, convex.edges[1]), core::Cross(normal, convex.edges[2]) };
+		return convex;
+	}
+
+
 	bool OverlapConvex(const ConvexShape& shapeA, const ConvexShape& shapeB)
 	{
 		const AxisList list = CollectAxes(shapeA, shapeB);
@@ -398,7 +381,10 @@ namespace fangEngine::physics
 			const core::Vector3& axis = list.axes[index];
 			const Interval movingInterval = Project(moving.points, axis);
 			const Interval targetInterval = Project(target.points, axis);
-			if (IsSamePoint(movingInterval, targetInterval)) continue;
+
+			// 同じ平面の三角形どうしは当てない。
+			// 1枚ずつでは、床の上を滑る底の面と、面の中でぶつかる2枚の区別がつかず、床の継ぎ目で止まるため。
+			if (IsSamePoint(movingInterval, targetInterval)) return false;
 
 			// 動く側が軸の+側から重なるときと、−側から重なるときの深さ。浅いほうへ押し出せばよい。
 			// 共通部分の長さで出すと、薄い形が相手の内側にあるとき深さが薄さと同じになり、当たりを外す。

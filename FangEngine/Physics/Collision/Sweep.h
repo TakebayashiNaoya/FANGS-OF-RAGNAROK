@@ -41,4 +41,8 @@ namespace fangEngine::physics
 	bool SweepCapsuleBox(const WorldCapsule& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
 	bool SweepCapsuleMesh(const WorldCapsule& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit);
 	bool SweepBoxBox(const WorldBox& moving, const core::Vector3& displacement, const WorldBox& target, SweepHit& hit);
+	bool SweepBoxMesh(const WorldBox& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit);
+
+	// 三角形の組の数だけ分離軸で解くので重い。100枚どうしで1万組になる
+	bool SweepMeshMesh(const WorldMesh& moving, const core::Vector3& displacement, const WorldMesh& target, SweepHit& hit);
 } // namespace fangEngine::physics

@@ -19,4 +19,6 @@ namespace fangEngine::physics
 	bool OverlapCapsuleBox(const WorldCapsule& capsule, const WorldBox& box);
 	bool OverlapCapsuleMesh(const WorldCapsule& capsule, const WorldMesh& mesh);
 	bool OverlapBoxBox(const WorldBox& boxA, const WorldBox& boxB);
+	bool OverlapBoxMesh(const WorldBox& box, const WorldMesh& mesh);
+	bool OverlapMeshMesh(const WorldMesh& meshA, const WorldMesh& meshB);
 } // namespace fangEngine::physics
