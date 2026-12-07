@@ -19,6 +19,9 @@
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp">
       <Filter>Input</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\CharacterMover.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\PhysicsWorld.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -176,6 +179,9 @@
     </ClInclude>
     <ClInclude Include="Input\Win32KeyboardMouseReader.h">
       <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\CharacterMover.h">
+      <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Physics\PhysicsWorld.h">
       <Filter>Physics</Filter>

@@ -13,6 +13,9 @@
 
 namespace fangEngine::physics
 {
+	class CharacterMover;
+
+
 	// 層はエンジンでは番号だけ。名前はゲームが決める
 	constexpr size_t MAX_COLLISION_LAYERS = 32;
 
@@ -40,6 +43,9 @@ namespace fangEngine::physics
 	 */
 	class PhysicsWorld : private core::Noncopyable
 	{
+		friend class CharacterMover;
+
+
 	public:
 		PhysicsWorld();
 		~PhysicsWorld();
@@ -53,6 +59,9 @@ namespace fangEngine::physics
 		// 無効なIDは何もしない
 		void Destroy(BodyId body);
 		bool IsValid(BodyId body) const;
+
+		// heightは半球を含めた全高、positionは足元
+		std::unique_ptr<CharacterMover> CreateCharacterMover(std::uint8_t layer, float radius, float height, const core::Vector3& position);
 
 		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, RaycastResult& result) const;
 		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, RaycastResult& result) const;

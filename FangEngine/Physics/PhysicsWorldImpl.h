@@ -10,9 +10,17 @@
 #include <Jolt/Physics/Collision/ObjectLayerPairFilterTable.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
+#include <vector>
+#include "Core/Log.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
+
+
+namespace JPH
+{
+	class CharacterVirtual;
+}
 
 
 namespace fangEngine::physics
@@ -31,7 +39,20 @@ namespace fangEngine::physics
 		JPH::TempAllocatorImpl              temporaryAllocator{ TEMPORARY_MEMORY_BYTES };
 		JPH::JobSystemSingleThreaded        jobSystem{ JPH::cMaxPhysicsJobs };
 		JPH::PhysicsSystem                  physicsSystem;
+
+		// CharacterVirtualは世界に登録されないため、線を描くときのために自分で覚えておく
+		std::vector<const JPH::CharacterVirtual*> characters;
 	};
+
+
+	inline bool IsValidLayer(std::uint8_t layer)
+	{
+		if (layer >= MAX_COLLISION_LAYERS) {
+			core::LogError(L"当たりの層の番号は0〜31にしてください。");
+			return false;
+		}
+		return true;
+	}
 
 
 	// エンジンは左手系、Joltは右手系だが、当たりの結果は変わらないため、数はそのまま渡す

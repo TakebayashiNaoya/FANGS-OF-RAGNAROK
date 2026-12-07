@@ -60,16 +60,6 @@ namespace fangEngine::physics
 			return IsDebuggerPresent() != FALSE;
 		}
 #endif
-
-
-		bool IsValidLayer(std::uint8_t layer)
-		{
-			if (layer >= MAX_COLLISION_LAYERS) {
-				core::LogError(L"当たりの層の番号は0〜31にしてください。");
-				return false;
-			}
-			return true;
-		}
 	} // namespace
 
 
