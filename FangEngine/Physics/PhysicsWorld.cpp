@@ -50,7 +50,7 @@ namespace fangEngine::physics
 			char text[1024]{};
 			std::snprintf(text, sizeof(text), "%s:%u: (%s) %s", file, line, expression, message != nullptr ? message : "");
 			LogJoltError(text);
-			// テストのexeは誰も見ていないため、デバッガーがあるときだけ止める
+			// デバッガーがないと止めても誰も気づかないため、あるときだけ止める
 			return IsDebuggerPresent() != FALSE;
 		}
 #endif

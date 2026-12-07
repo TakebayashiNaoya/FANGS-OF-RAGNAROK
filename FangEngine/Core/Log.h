@@ -10,7 +10,7 @@ namespace fangEngine::core
 {
 	/**
 	 * @brief LogErrorでウィンドウを出すかを切り替える
-	 * @param enabled 出すならtrue。テストの実行中はfalseにする
+	 * @param enabled 出すならtrue。OKを押す人がいない実行ではfalseにする
 	 */
 	void SetErrorDialogEnabled(bool enabled);
 
