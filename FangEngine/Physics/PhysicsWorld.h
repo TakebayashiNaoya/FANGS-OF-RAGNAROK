@@ -6,6 +6,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include "Core/Math/Quaternion.h"
+#include "Core/Math/Vector.h"
 #include "Core/Noncopyable.h"
 
 
@@ -13,6 +15,15 @@ namespace fangEngine::physics
 {
 	// 層はエンジンでは番号だけ。名前はゲームが決める
 	constexpr size_t MAX_COLLISION_LAYERS = 32;
+
+
+	// 世界の中の本体を指す番号。消したあとの番号は、同じ枠に作り直しても無効のまま
+	struct BodyId
+	{
+		static constexpr std::uint32_t INVALID_VALUE = 0xffffffff;
+
+		std::uint32_t value = INVALID_VALUE;
+	};
 
 
 	/**
@@ -27,6 +38,12 @@ namespace fangEngine::physics
 		// 書かなかった組は当たらない
 		void SetLayersCollide(std::uint8_t layerA, std::uint8_t layerB, bool collide);
 		bool GetLayersCollide(std::uint8_t layerA, std::uint8_t layerB) const;
+
+		// positionは中心、sizeは全幅。動かない本体を作る
+		BodyId CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size);
+		// 無効なIDは何もしない
+		void Destroy(BodyId body);
+		bool IsValid(BodyId body) const;
 
 		// 進めた回数(0〜2)を返す
 		int StepFixed(float deltaTime);

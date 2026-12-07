@@ -7,6 +7,8 @@
 #include <Jolt/Core/Factory.h>
 #include <Jolt/Core/IssueReporting.h>
 #include <Jolt/Core/Memory.h>
+#include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/RegisterTypes.h>
 #include <cstdarg>
 #include <cstdio>
@@ -125,6 +127,54 @@ namespace fangEngine::physics
 		if (IsValidLayer(layerA) == false || IsValidLayer(layerB) == false) return false;
 
 		return m_impl->objectLayerPairFilter.ShouldCollide(layerA, layerB);
+	}
+
+
+	BodyId PhysicsWorld::CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size)
+	{
+		if (IsValidLayer(layer) == false) return BodyId{};
+		if (size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f) {
+			core::LogError(L"箱の大きさは0より大きくしてください。");
+			return BodyId{};
+		}
+
+		// Joltの箱は中心から面までの長さで作るため、全幅を半分にする
+		const JPH::BoxShapeSettings shape(ToJoltVector(size * 0.5f));
+		// 参照の数が0になったときにdeleteされないよう、ローカル変数だと印を付ける
+		shape.SetEmbedded();
+		const JPH::BodyCreationSettings settings(
+			&shape,
+			ToJoltVector(position),
+			ToJoltQuaternion(rotation),
+			JPH::EMotionType::Static,
+			layer
+		);
+
+		const JPH::BodyID body = m_impl->physicsSystem.GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::DontActivate);
+		if (body.IsInvalid()) {
+			core::LogError(L"本体の数が上限に達したため、箱を作れませんでした。");
+			return BodyId{};
+		}
+		return BodyId{ body.GetIndexAndSequenceNumber() };
+	}
+
+
+	void PhysicsWorld::Destroy(BodyId body)
+	{
+		// Joltは消したIDを消し直すと止まるため、世界にある本体だけ消す
+		if (IsValid(body) == false) return;
+
+		JPH::BodyInterface& bodyInterface = m_impl->physicsSystem.GetBodyInterface();
+		bodyInterface.RemoveBody(ToJoltBodyId(body));
+		bodyInterface.DestroyBody(ToJoltBodyId(body));
+	}
+
+
+	bool PhysicsWorld::IsValid(BodyId body) const
+	{
+		if (body.value == BodyId::INVALID_VALUE) return false;
+
+		return m_impl->physicsSystem.GetBodyInterface().IsAdded(ToJoltBodyId(body));
 	}
 
 

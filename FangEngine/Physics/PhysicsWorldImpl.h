@@ -10,6 +10,7 @@
 #include <Jolt/Physics/Collision/ObjectLayerPairFilterTable.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
+#include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
 
@@ -37,4 +38,8 @@ namespace fangEngine::physics
 	inline JPH::Vec3 ToJoltVector(const core::Vector3& vector) { return JPH::Vec3(vector.x, vector.y, vector.z); }
 
 	inline core::Vector3 ToVector3(JPH::Vec3Arg vector) { return core::Vector3(vector.GetX(), vector.GetY(), vector.GetZ()); }
+
+	inline JPH::Quat ToJoltQuaternion(const core::Quaternion& rotation) { return JPH::Quat(rotation.x, rotation.y, rotation.z, rotation.w); }
+
+	inline JPH::BodyID ToJoltBodyId(BodyId body) { return JPH::BodyID(body.value); }
 } // namespace fangEngine::physics
