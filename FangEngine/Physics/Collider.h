@@ -1,6 +1,6 @@
 ﻿/**
  * @file Collider.h
- * @brief 世界に置いた当たり判定を1つ持つクラス
+ * @brief PhysicsWorldに置いた当たり判定を1つ持つクラス。
  */
 #pragma once
 #include <memory>
@@ -11,7 +11,7 @@
 namespace fangEngine::physics
 {
 	/**
-	 * @brief 世界に置いた当たり判定を1つ持つクラス。作れるのはPhysicsWorldだけで、消えると世界から抜ける
+	 * @brief 当たり判定を1つ持つクラス。作れるのはPhysicsWorldだけ。
 	 */
 	class Collider : private core::Noncopyable
 	{
@@ -21,15 +21,14 @@ namespace fangEngine::physics
 	public:
 		~Collider();
 
-		/** @brief レイの結果のbodyと比べたり、レイで飛ばしたりするときに使うID */
 		BodyId GetBody() const;
-
-		/**
-		 * @brief 位置を設定・取得。
-		 * 置き直しても動かない本体のままで、次の問い合わせから新しい位置で当たる
-		 */
 		void SetPosition(const core::Vector3& position);
 		core::Vector3 GetPosition() const;
+
+		// Joltではメッシュをスイープする側に使えないので、メッシュの当たり判定から呼ばれたら調べずに「当たりなし」を返す。
+		std::optional<HitResult> SweepDistance(const core::Vector3& direction, float maxDistance) const;
+		std::optional<HitResult> SweepInfinite(const core::Vector3& direction) const;
+		std::optional<HitResult> SweepBetween(const core::Vector3& end) const;
 
 
 	private:

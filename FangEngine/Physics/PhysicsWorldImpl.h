@@ -1,6 +1,6 @@
 ﻿/**
  * @file PhysicsWorldImpl.h
- * @brief PhysicsWorldの中身。Joltの型を持つため、Physics/の.cppだけが読む
+ * @brief PhysicsWorldの中身。Joltの型を持つため、Physics/の.cppだけが読む。
  */
 #pragma once
 #include <Jolt/Jolt.h>
@@ -13,13 +13,15 @@
 #ifdef JPH_DEBUG_RENDERER
 #include <Jolt/Renderer/DebugRendererSimple.h>
 #endif
+#include <optional>
 #include "Core/Log.h"
+#include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
 
 
-// 線はDebug/Profileだけで描く。片方だけ定義されると、線が出ないかリンクで止まるため、ここで気づく
+// 線はDebug/Profileだけで描く。
 #if defined(FANG_DEBUG_OR_PROFILE) != defined(JPH_DEBUG_RENDERER)
 #error FANG_DEBUG_OR_PROFILE and JPH_DEBUG_RENDERER must be defined in the same configurations.
 #endif
@@ -46,7 +48,7 @@ namespace fangEngine::physics
 		std::unique_ptr<JPH::DebugRenderer> debugRenderer; // DrawDebugを初めて呼んだときに作る
 #endif
 
-		/** @brief 動かない本体を足し、Colliderに持たせる。足せなければnullptr */
+		/** @brief 静的なボディを足し、Colliderに持たせる。 */
 		std::unique_ptr<Collider> AddStaticBody(const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation);
 	};
 
@@ -70,8 +72,17 @@ namespace fangEngine::physics
 
 	inline JPH::BodyID ToJoltBodyId(BodyId body) { return JPH::BodyID(body.value); }
 
-	// 本体のUserDataに持ち主の番地を入れておき、当たった結果で返す
+	// ボディのUserDataに持ち主の番地を入れておき、当たった結果で返す。
 	inline JPH::uint64 ToUserData(gameObject::IGameObject* owner) { return reinterpret_cast<JPH::uint64>(owner); }
 
 	inline gameObject::IGameObject* ToOwner(JPH::uint64 userData) { return reinterpret_cast<gameObject::IGameObject*>(userData); }
+
+
+	inline std::optional<JPH::Vec3> ToMovement(const core::Vector3& direction, float maxDistance)
+	{
+		const float directionLength = core::Length(direction);
+		if (directionLength < core::NEARLY_EQUAL_TOLERANCE) return std::nullopt;
+
+		return ToJoltVector(direction / directionLength * maxDistance);
+	}
 } // namespace fangEngine::physics

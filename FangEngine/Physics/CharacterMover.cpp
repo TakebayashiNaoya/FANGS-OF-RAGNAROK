@@ -1,6 +1,6 @@
 ﻿/**
  * @file CharacterMover.cpp
- * @brief カプセルを動かす処理と、PhysicsWorld::CreateCharacterMoverの実装
+ * @brief カプセルを動かす処理と、PhysicsWorld::CreateCharacterMoverの実装。
  */
 #include "CharacterMover.h"
 #include "Physics/JoltQuery.h"
@@ -21,7 +21,7 @@ namespace fangEngine::physics
 		}
 
 
-		// 接地中は地面に合わせ、空中は落ちる速さを引き継ぐ
+		// 接地中は地面（動く床など）に合わせ、空中は重力で加速する。
 		JPH::Vec3 GetStartVelocity(const JPH::CharacterVirtual& character)
 		{
 			if (IsOnGround(character)) return character.GetGroundVelocity();
@@ -29,7 +29,7 @@ namespace fangEngine::physics
 		}
 
 
-		// 今の速度で動かし、ぶつかった壁や床に沿って滑らせる
+		// ぶつかった壁や床に沿って滑らせる。
 		void MoveAndSlide(JPH::CharacterVirtual& character, JPH::PhysicsSystem& physicsSystem, JPH::TempAllocator& temporaryAllocator, std::uint8_t layer, float deltaTime)
 		{
 			const QueryFilter filter(physicsSystem, layer);
@@ -70,7 +70,7 @@ namespace fangEngine::physics
 		settings.mShape = CreateCapsuleShapeAtFeet(radius, height);
 		// 下の半球の中心より下で触れた物だけを床として扱う
 		settings.mSupportingVolume = JPH::Plane(JPH::Vec3::sAxisY(), -radius);
-		// CharacterVirtualはレイに当たらないため、同じ形の本体を持たせる
+		// CharacterVirtualはレイに当たらないため、同じ形のボディを持たせる。
 		settings.mInnerBodyShape = settings.mShape;
 		settings.mInnerBodyLayer = layer;
 

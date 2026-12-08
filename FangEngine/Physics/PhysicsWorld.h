@@ -1,6 +1,6 @@
 ﻿/**
  * @file PhysicsWorld.h
- * @brief 物理の世界を持ち、固定ステップで進めるクラス
+ * @brief 物理の世界を持ち、固定ステップで進めるクラス。
  */
 #pragma once
 #include <cstddef>
@@ -31,15 +31,14 @@ namespace fangEngine::physics
 	class Collider;
 
 
-	// 当たり判定のレイヤーはエンジンでは番号だけ。名前はゲームが決める
+	// 当たり判定のレイヤーはエンジンでは番号だけ。名前はゲーム側で決める。
 	constexpr size_t MAX_COLLISION_LAYERS = 32;
 
 	// Infiniteの問い合わせで撃つ長さ。
-	// 近い当たりは長さによらず正確に出るため、長さの2乗がfloatからあふれる1.8e19mより4桁小さくした
+	// 長さの2乗がfloatからあふれる1.8e19mより4桁小さくした。
 	constexpr float INFINITE_QUERY_DISTANCE = 1.0e15f;
 
-
-	// 世界の中の本体を指す番号。消したあとの番号は、同じ枠に作り直しても無効のまま
+	// コライダーやMoverのボディを指す番号。
 	struct BodyId
 	{
 		static constexpr std::uint32_t INVALID_VALUE = 0xffffffff;
@@ -53,14 +52,14 @@ namespace fangEngine::physics
 	{
 		float                    distance = 0.0f;		// 始点から当たった所までの距離
 		core::Vector3            position{};			// 当たった座標
-		core::Vector3            normal{};				// 当たった面の法線
+		core::Vector3            normal{};				// レイは面の法線、スイープで角や辺に当たると角からコライダーの中心への向き。
 		BodyId                   body{};				// 当たったコライダーのID
 		gameObject::IGameObject* owner    = nullptr;	// CharacterMoverに渡した持ち主。壁や箱はnullptr。
 	};
 
 
 	/**
-	 * @brief Joltの物理の世界を持ち、60Hzの固定ステップで進めるクラス
+	 * @brief JoltのPhysicsWorldを持ち、60Hzの固定ステップで進めるクラス。
 	 */
 	class PhysicsWorld : private core::Noncopyable
 	{
@@ -79,19 +78,22 @@ namespace fangEngine::physics
 		bool GetLayersCollide(std::uint8_t layerA, std::uint8_t layerB) const;
 
 		/**
-		 * @brief 動かない当たり判定を作る。作れなければnullptr
+		 * @brief 静的な当たり判定を作る。
+		 * @return 作られたらstd::unique_ptr<Collider>、作れなければnullptr。
 		 */
 		std::unique_ptr<Collider> CreateStaticBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size);
 		std::unique_ptr<Collider> CreateStaticSphere(std::uint8_t layer, const core::Vector3& position, float radius);
 		std::unique_ptr<Collider> CreateStaticMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices);
 
-		/** @brief 当たり判定がまだ世界にあるかどうか */
+		/**
+		 * @brief 当たり判定がまだ存在するかどうか。消したあとの番号は、同じ枠に作り直されてもfalseを返す。
+		 */
 		bool IsValid(BodyId body) const;
 
 		/**
 		 * @brief レイキャスト
 		 * @param layer			レイのレイヤー
-		 * @param ignoredBody	当たっても飛ばす本体(自分の体の中から撃つときに渡す。既定は何も飛ばさない)
+		 * @param ignoredBody	当たってもすり抜けるコライダーのID（自分の体の中から撃つときに渡す。既定は何もすり抜けない）。
 		 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨
 		 */
 		std::optional<HitResult> RaycastDistance(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, BodyId ignoredBody = BodyId{}) const;
@@ -104,8 +106,7 @@ namespace fangEngine::physics
 		int StepFixed(float deltaTime);
 
 		/**
-		 * @brief 本体の形を線で積む(Debug/Profileだけ)
-		 * @param cameraPosition	遠い形ほど粗い線にするために使う
+		 * @brief コライダーの形を線で積む。
 		 */
 		void DrawDebug(render::DebugLineRenderer& lines, const core::Vector3& cameraPosition) const;
 

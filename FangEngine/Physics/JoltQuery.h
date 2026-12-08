@@ -1,10 +1,11 @@
 ﻿/**
  * @file JoltQuery.h
- * @brief Joltのレイ・スイープ・重なりを呼ぶ関数。Joltの型を持つため、Physics/の.cppだけが読む
+ * @brief Joltのレイ・スイープ・重なりを呼ぶ関数。Joltの型を持つため、Physics/の.cppだけが読む。
  */
 #pragma once
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Body/BodyFilter.h>
+#include <Jolt/Physics/Collision/Shape/Shape.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <cstdint>
 #include <optional>
@@ -13,7 +14,7 @@
 
 namespace fangEngine::physics
 {
-	// レイヤーの表と無視する本体から、Joltの問い合わせに渡すフィルターを作る
+	// レイヤーの表と無視するボディから、Joltの問い合わせに渡すフィルターを作る。
 	struct QueryFilter
 	{
 		QueryFilter(const JPH::PhysicsSystem& physicsSystem, std::uint8_t layer, BodyId ignoredBody = BodyId{});
@@ -29,4 +30,6 @@ namespace fangEngine::physics
 	 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨
 	 */
 	std::optional<HitResult> RaycastNearest(const JPH::PhysicsSystem& physicsSystem, JPH::Vec3Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
+
+	std::optional<HitResult> SweepNearest(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
 } // namespace fangEngine::physics

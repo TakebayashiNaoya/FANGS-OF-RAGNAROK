@@ -1,6 +1,6 @@
 ﻿/**
  * @file Application.h
- * @brief アプリケーションクラス
+ * @brief アプリケーションクラス。
  */
 #pragma once
 #include <Windows.h>
@@ -46,11 +46,11 @@ namespace fangEngine
 		render::ModelPass         m_modelPass;
 		render::RenderView        m_mainView;
 		render::DebugLineRenderer m_debugLineRenderer;
+
 		render::DebugOverlay      m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		input::InputManager m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
-
-		physics::PhysicsWorld m_physicsWorld; // GameObjectが世界に本体を置くため、GameObjectより後に壊れるように上に置く
+		physics::PhysicsWorld m_physicsWorld; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。
 
 		gameObject::GameObjectManager m_gameObjectManager{ m_physicsWorld }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
 

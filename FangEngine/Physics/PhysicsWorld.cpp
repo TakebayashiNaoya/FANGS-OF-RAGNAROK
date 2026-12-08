@@ -1,6 +1,6 @@
 ﻿/**
  * @file PhysicsWorld.cpp
- * @brief 物理の世界の実装
+ * @brief 物理の世界の実装。
  */
 #include "PhysicsWorld.h"
 #include "Physics/Collider.h"
@@ -24,7 +24,6 @@ namespace fangEngine::physics
 	{
 		constexpr float FIXED_STEP_SECONDS   = 1.0f / 60.0f;
 		constexpr int   MAX_STEPS_PER_FRAME  = 2;
-		constexpr float MIN_DIRECTION_LENGTH = 1e-5f;
 
 		// Joltの型の登録はプロセスに1つしかないため、世界の数を数えて最初と最後だけ行う
 		int g_worldCount = 0;
@@ -59,18 +58,6 @@ namespace fangEngine::physics
 			return IsDebuggerPresent() != FALSE;
 		}
 #endif
-
-
-		// 向きを長さ1に直してから距離を掛け、Joltに渡す動きにする。
-		// 長さ0では向きが決まらないため、falseを返して調べずに外れにする。
-		bool ToMovement(const core::Vector3& direction, float maxDistance, JPH::Vec3& movement)
-		{
-			const float directionLength = core::Length(direction);
-			if (directionLength < MIN_DIRECTION_LENGTH) return false;
-
-			movement = ToJoltVector(direction / directionLength * maxDistance);
-			return true;
-		}
 	} // namespace
 
 
@@ -86,7 +73,7 @@ namespace fangEngine::physics
 
 		const JPH::BodyID body = physicsSystem.GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::DontActivate);
 		if (body.IsInvalid()) {
-			core::LogError(L"本体の数が上限に達したため、作れませんでした。");
+			core::LogError(L"ボディの数が上限に達したため、作れませんでした。");
 			return nullptr;
 		}
 		return std::unique_ptr<Collider>(new Collider(*this, BodyId{ body.GetIndexAndSequenceNumber() }));
@@ -109,7 +96,7 @@ namespace fangEngine::physics
 		m_impl = std::make_unique<Impl>();
 		m_impl->physicsSystem.Init(
 			Impl::MAX_BODIES,
-			0, // 本体のミューテックスの数。0はJoltが決める
+			0, // ボディのミューテックスの数。0はJoltが決める。
 			Impl::MAX_BODY_PAIRS,
 			Impl::MAX_CONTACT_CONSTRAINTS,
 			m_impl->broadPhaseLayerInterface,
@@ -231,17 +218,16 @@ namespace fangEngine::physics
 	{
 		if (IsValidLayer(layer) == false) return std::nullopt;
 
-		JPH::Vec3 movement;
-		if (ToMovement(direction, maxDistance, movement) == false) return std::nullopt;
+		const std::optional<JPH::Vec3> movement = ToMovement(direction, maxDistance);
+		if (movement.has_value() == false) return std::nullopt;
 
 		const QueryFilter filter(m_impl->physicsSystem, layer, ignoredBody);
-		return RaycastNearest(m_impl->physicsSystem, ToJoltVector(start), movement, filter);
+		return RaycastNearest(m_impl->physicsSystem, ToJoltVector(start), *movement, filter);
 	}
 
 
 	std::optional<HitResult> PhysicsWorld::RaycastInfinite(const core::Vector3& start, const core::Vector3& direction, std::uint8_t layer, BodyId ignoredBody) const
 	{
-		// Joltは長さのないレイを受け付けないため、決めた長さで撃つ
 		return RaycastDistance(start, direction, INFINITE_QUERY_DISTANCE, layer, ignoredBody);
 	}
 
@@ -264,8 +250,7 @@ namespace fangEngine::physics
 			++stepCount;
 		}
 
-		// 上限で進めきれなかったぶんは捨てる。
-		// 持ち越すと次のフレームも上限まで進み、重いフレームが続いてしまうため。
+		// 持ち越すと次のフレームも上限まで進み、重いフレームが続いてしまうため、上限で進めきれなかったぶんは捨てる。
 		if (m_accumulator >= FIXED_STEP_SECONDS) {
 			m_accumulator = 0.0f;
 		}
