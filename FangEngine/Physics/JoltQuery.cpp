@@ -33,7 +33,7 @@ namespace fangEngine::physics
 
 			void OnBody(const JPH::Body& body) override
 			{
-				// 1つのボディの中では一番近い結果だけを残すため打ち切りの値を縮めていき、次のボディの前に元へ戻す。
+				// 1つのボディの中では一番よい結果（スイープは一番手前、重なりは一番深い）だけを残すため打ち切りの値を縮めていき、次のボディの前に元へ戻す。
 				m_previousEarlyOutFraction = CollectorType::GetEarlyOutFraction();
 				m_owner = ToOwner(body.GetUserData());
 			}
@@ -77,6 +77,19 @@ namespace fangEngine::physics
 			size_t                   m_count                    = 0;
 			bool                     m_hadHit                   = false;
 		};
+
+
+		// Joltはスイープで当たった位置を渡した基準点との差で返すため、スイープの開始位置を基準にして足し戻す。
+		HitResult ToHitResult(const JPH::ShapeCastResult& hit, JPH::RVec3Arg baseOffset, float movementLength)
+		{
+			HitResult result;
+			result.distance = hit.mFraction * movementLength;
+			result.position = ToVector3(baseOffset + hit.mContactPointOn2);
+			// Joltのめり込みの向きはスイープしたコライダーから相手へ向くので、裏返して相手から離れる向きにする（面なら面の法線と同じ、角や辺では違う）。
+			result.normal = ToVector3(-hit.mPenetrationAxis.Normalized());
+			result.body = BodyId{ hit.mBodyID2.GetIndexAndSequenceNumber() };
+			return result;
+		}
 	} // namespace
 
 
@@ -112,22 +125,29 @@ namespace fangEngine::physics
 	std::optional<HitResult> SweepNearest(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg start, JPH::Vec3Arg movement, const QueryFilter& filter)
 	{
 		const JPH::RShapeCast shapeCast = JPH::RShapeCast::sFromWorldTransform(&shape, JPH::Vec3::sOne(), start, movement);
-		// Joltはスイープで当たった位置を渡した基準点との差で返すので、コライダーのスイープ開始位置を基準にする。
 		const JPH::RVec3 baseOffset = start.GetTranslation();
 		JPH::ClosestHitCollisionCollector<JPH::CastShapeCollector> collector;
 		physicsSystem.GetNarrowPhaseQuery().CastShape(shapeCast, JPH::ShapeCastSettings(), baseOffset, collector, filter.broadPhaseLayerFilter, filter.objectLayerFilter, filter.bodyFilter);
 		if (collector.HadHit() == false) return std::nullopt;
 
-		const JPH::ShapeCastResult& hit = collector.mHit;
-		const JPH::BodyLockRead lock(physicsSystem.GetBodyLockInterface(), hit.mBodyID2);
-		HitResult result;
-		result.distance = hit.mFraction * movement.Length();
-		result.position = ToVector3(baseOffset + hit.mContactPointOn2);
-		// Joltのめり込みの向きはスイープしたコライダーから相手へ向くので、裏返して相手から離れる向きにする（面なら面の法線と同じ、角や辺では違う）。
-		result.normal = ToVector3(-hit.mPenetrationAxis.Normalized());
-		result.body = BodyId{ hit.mBodyID2.GetIndexAndSequenceNumber() };
+		const JPH::BodyLockRead lock(physicsSystem.GetBodyLockInterface(), collector.mHit.mBodyID2);
+		HitResult result = ToHitResult(collector.mHit, baseOffset, movement.Length());
 		result.owner = ToOwner(lock.GetBody().GetUserData());
 		return result;
+	}
+
+
+	int SweepAll(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg start, JPH::Vec3Arg movement, const QueryFilter& filter, std::span<HitResult> results)
+	{
+		if (results.empty()) return 0;
+
+		const JPH::RShapeCast shapeCast = JPH::RShapeCast::sFromWorldTransform(&shape, JPH::Vec3::sOne(), start, movement);
+		const JPH::RVec3 baseOffset = start.GetTranslation();
+		const float movementLength = movement.Length();
+		const auto toHitResult = [baseOffset, movementLength](const JPH::ShapeCastResult& hit) { return ToHitResult(hit, baseOffset, movementLength); };
+		PerBodyCollector<JPH::CastShapeCollector, decltype(toHitResult)> collector(results, toHitResult);
+		physicsSystem.GetNarrowPhaseQuery().CastShape(shapeCast, JPH::ShapeCastSettings(), baseOffset, collector, filter.broadPhaseLayerFilter, filter.objectLayerFilter, filter.bodyFilter);
+		return collector.GetCount();
 	}
 
 

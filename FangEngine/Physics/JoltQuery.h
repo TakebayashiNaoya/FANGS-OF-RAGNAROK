@@ -34,5 +34,7 @@ namespace fangEngine::physics
 
 	std::optional<HitResult> SweepNearest(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
 
+	int SweepAll(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg start, JPH::Vec3Arg movement, const QueryFilter& filter, std::span<HitResult> results);
+
 	int OverlapAll(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg transform, const QueryFilter& filter, std::span<HitResult> results);
 } // namespace fangEngine::physics

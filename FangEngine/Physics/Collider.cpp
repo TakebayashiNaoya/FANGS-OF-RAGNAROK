@@ -12,6 +12,20 @@
 
 namespace fangEngine::physics
 {
+	namespace
+	{
+		// Joltではメッシュをスイープする側に使えないため、凸の形だけを通す。
+		bool IsSweepable(const JPH::Shape& shape)
+		{
+			if (shape.GetType() != JPH::EShapeType::Convex) {
+				core::LogError(L"メッシュの当たり判定はスイープできません。");
+				return false;
+			}
+			return true;
+		}
+	} // namespace
+
+
 	struct Collider::Impl
 	{
 		JPH::PhysicsSystem&	physicsSystem;
@@ -78,10 +92,7 @@ namespace fangEngine::physics
 	{
 		const JPH::BodyInterface& bodyInterface = m_impl->physicsSystem.GetBodyInterface();
 		const JPH::RefConst<JPH::Shape> shape = bodyInterface.GetShape(m_impl->body);
-		if (shape->GetType() != JPH::EShapeType::Convex) {
-			core::LogError(L"メッシュの当たり判定はスイープできません。");
-			return std::nullopt;
-		}
+		if (IsSweepable(*shape) == false) return std::nullopt;
 
 		const std::optional<JPH::Vec3> movement = ToMovement(direction, maxDistance);
 		if (movement.has_value() == false) return std::nullopt;
@@ -102,6 +113,21 @@ namespace fangEngine::physics
 	{
 		const core::Vector3 offset = end - GetPosition();
 		return SweepDistance(offset, core::Length(offset));
+	}
+
+
+	int Collider::SweepAll(const core::Vector3& direction, float maxDistance, std::span<HitResult> results) const
+	{
+		const JPH::BodyInterface& bodyInterface = m_impl->physicsSystem.GetBodyInterface();
+		const JPH::RefConst<JPH::Shape> shape = bodyInterface.GetShape(m_impl->body);
+		if (IsSweepable(*shape) == false) return 0;
+
+		const std::optional<JPH::Vec3> movement = ToMovement(direction, maxDistance);
+		if (movement.has_value() == false) return 0;
+
+		const std::uint8_t layer = static_cast<std::uint8_t>(bodyInterface.GetObjectLayer(m_impl->body));
+		const QueryFilter filter(m_impl->physicsSystem, layer, GetBody());
+		return physics::SweepAll(m_impl->physicsSystem, *shape, bodyInterface.GetCenterOfMassTransform(m_impl->body), *movement, filter, results);
 	}
 
 

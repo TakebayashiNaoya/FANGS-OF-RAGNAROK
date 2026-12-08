@@ -31,6 +31,8 @@ namespace fangEngine::physics
 		std::optional<HitResult> SweepDistance(const core::Vector3& direction, float maxDistance) const;
 		std::optional<HitResult> SweepInfinite(const core::Vector3& direction) const;
 		std::optional<HitResult> SweepBetween(const core::Vector3& end) const;
+		// 当たったボディごとに一番手前の当たりを1つずつ書き、書いた数を返す。書ききれない分は捨て、順番は決まっていない。
+		int SweepAll(const core::Vector3& direction, float maxDistance, std::span<HitResult> results) const;
 
 		// 重なったボディごとに1つずつ書き、書いた数を返す。書ききれない分は捨て、順番は決まっていない。
 		int Overlap(std::span<HitResult> results) const;
