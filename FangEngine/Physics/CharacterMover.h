@@ -29,6 +29,8 @@ namespace fangEngine::physics
 		 * @brief 移動
 		 */
 		void Move(const core::Vector3& desiredVelocity, float deltaTime);
+		// 途中の当たりを調べずに置き、落ちる速さを0に戻す。
+		void Teleport(const core::Vector3& position);
 
 		/**
 		 * @brief 状態の取得

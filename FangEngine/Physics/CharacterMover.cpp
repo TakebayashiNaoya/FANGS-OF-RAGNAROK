@@ -108,6 +108,21 @@ namespace fangEngine::physics
 	}
 
 
+	void CharacterMover::Teleport(const core::Vector3& position)
+	{
+		JPH::CharacterVirtual& character = *m_impl->character;
+		PhysicsWorld::Impl& world = m_impl->world;
+
+		character.SetPosition(ToJoltVector(position));
+		// 落ちていた速さを残すと、置いた先ですぐに速く落ちるため。
+		character.SetLinearVelocity(JPH::Vec3::sZero());
+		// 置いた先で接地を取り直す。
+		const QueryFilter filter(world.physicsSystem, m_impl->layer);
+		character.RefreshContacts(filter.broadPhaseLayerFilter, filter.objectLayerFilter, filter.bodyFilter, JPH::ShapeFilter{}, world.temporaryAllocator);
+		m_position = position;
+	}
+
+
 	bool CharacterMover::IsOnGround() const
 	{
 		return physics::IsOnGround(*m_impl->character);
