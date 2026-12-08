@@ -8,6 +8,9 @@
 
 namespace fangEngine::core
 {
+	/** @brief LogErrorでウィンドウを出すかを切り替える */
+	void SetErrorDialogEnabled(bool enabled);
+
 	/** @brief 出力とウィンドウにエラーを出す */
 	void LogError(const wchar_t* message);
 

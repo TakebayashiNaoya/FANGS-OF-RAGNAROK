@@ -28,7 +28,7 @@ namespace fangEngine::render
 		 */
 		void Start();
 
-		void SetTransform(const core::Vector3& position, const core::Quaternion& rotation);
+		void SetTransform(const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale = core::Vector3::ONE);
 
 
 	private:

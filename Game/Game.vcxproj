@@ -19,6 +19,7 @@
     <ClCompile Include="Character\Character.cpp" />
     <ClCompile Include="Character\PlayerController.cpp" />
     <ClCompile Include="Character\Wolf.cpp" />
+    <ClCompile Include="Stage\Room.cpp" />
     <ClCompile Include="Main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -28,10 +29,15 @@
     <ClInclude Include="Character\ICharacterController.h" />
     <ClInclude Include="Character\PlayerController.h" />
     <ClInclude Include="Character\Wolf.h" />
+    <ClInclude Include="CollisionLayer.h" />
+    <ClInclude Include="Stage\Room.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FangEngine\FangEngine.vcxproj">
       <Project>{c60aa4ec-5d36-4659-b21c-6b91aec3cc6a}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\ThirdParty\JoltPhysics\Jolt.vcxproj">
+      <Project>{957f59b5-3f47-47a3-bb30-f8ee1141f6d0}</Project>
     </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">

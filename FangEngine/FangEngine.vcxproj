@@ -23,10 +23,17 @@
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Input\SdlGamepadReader.cpp" />
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp" />
+    <ClCompile Include="Physics\CharacterMover.cpp" />
+    <ClCompile Include="Physics\Collider.cpp" />
+    <ClCompile Include="Physics\JoltQuery.cpp" />
+    <ClCompile Include="Physics\JoltShape.cpp" />
+    <ClCompile Include="Physics\PhysicsDebugDraw.cpp" />
+    <ClCompile Include="Physics\PhysicsWorld.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
     <ClCompile Include="Render\CpuProfiler.cpp" />
+    <ClCompile Include="Render\DebugLineRenderer.cpp" />
     <ClCompile Include="Render\DebugOverlay.cpp" />
     <ClCompile Include="Render\GpuProfiler.cpp" />
     <ClCompile Include="Render\IndexBuffer.cpp" />
@@ -63,6 +70,12 @@
     <ClInclude Include="Input\KeyboardMouseState.h" />
     <ClInclude Include="Input\SdlGamepadReader.h" />
     <ClInclude Include="Input\Win32KeyboardMouseReader.h" />
+    <ClInclude Include="Physics\CharacterMover.h" />
+    <ClInclude Include="Physics\Collider.h" />
+    <ClInclude Include="Physics\JoltQuery.h" />
+    <ClInclude Include="Physics\JoltShape.h" />
+    <ClInclude Include="Physics\PhysicsWorld.h" />
+    <ClInclude Include="Physics\PhysicsWorldImpl.h" />
     <ClInclude Include="Core\Log.h" />
     <ClInclude Include="Core\Math\Math.h" />
     <ClInclude Include="Core\Math\Matrix.h" />
@@ -76,6 +89,7 @@
     <ClInclude Include="GameObject\GameObjectManager.h" />
     <ClInclude Include="Render\ConstantBuffer.h" />
     <ClInclude Include="Render\CpuProfiler.h" />
+    <ClInclude Include="Render\DebugLineRenderer.h" />
     <ClInclude Include="Render\DebugOverlay.h" />
     <ClInclude Include="Render\GpuProfiler.h" />
     <ClInclude Include="Render\IndexBuffer.h" />
@@ -100,6 +114,14 @@
     <ClInclude Include="Render\VertexBuffer.h" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\DebugLineVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Shaders\ModelPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
@@ -145,14 +167,17 @@
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Import Project="..\Common.props" />
+    <Import Project="..\ThirdParty\JoltPhysics\Jolt.props" />
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="..\Common.props" />
+    <Import Project="..\ThirdParty\JoltPhysics\Jolt.props" />
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Profile|x64'" Label="PropertySheets">
     <Import Project="..\Common.props" />
+    <Import Project="..\ThirdParty\JoltPhysics\Jolt.props" />
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />

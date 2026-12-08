@@ -12,6 +12,12 @@
 #include "IGameObject.h"
 
 
+namespace fangEngine::physics
+{
+	class PhysicsWorld;
+} // namespace fangEngine::physics
+
+
 namespace fangEngine::gameObject
 {
 	/**
@@ -20,6 +26,8 @@ namespace fangEngine::gameObject
 	class GameObjectManager : private core::Noncopyable
 	{
 	public:
+		// 作ったオブジェクトはこの世界に所属する
+		explicit GameObjectManager(physics::PhysicsWorld& physicsWorld) : m_physicsWorld(physicsWorld) {}
 		~GameObjectManager();
 		void Update(EnUpdateGroup group);
 
@@ -37,6 +45,8 @@ namespace fangEngine::gameObject
 
 
 	private:
+		physics::PhysicsWorld& m_physicsWorld;
+
 		std::vector<std::unique_ptr<IGameObject>> m_pendingObjects; // 待機中のゲームオブジェクト
 
 		std::array<std::vector<std::unique_ptr<IGameObject>>, enUpdateGroup_Num> m_objects; // 更新グループごとのゲームオブジェクト
@@ -48,6 +58,7 @@ namespace fangEngine::gameObject
 		static_assert(std::is_base_of_v<IGameObject, T>, "IGameObjectの派生クラスを指定してください");
 		std::unique_ptr<IGameObject> object = std::make_unique<T>(std::forward<Args>(args)...);
 		T* ptr = static_cast<T*>(object.get());
+		object->m_physicsWorld = &m_physicsWorld;
 		object->Awake();
 		m_pendingObjects.push_back(std::move(object));
 		return ptr;

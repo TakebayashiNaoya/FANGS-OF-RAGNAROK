@@ -7,11 +7,25 @@
 
 namespace fangEngine::core
 {
+	namespace
+	{
+		bool g_isErrorDialogEnabled = true;
+	} // namespace
+
+
+	void SetErrorDialogEnabled(bool enabled)
+	{
+		g_isErrorDialogEnabled = enabled;
+	}
+
+
 	void LogError(const wchar_t* message)
 	{
 		OutputDebugStringW(message);
 		OutputDebugStringW(L"\n");
-		MessageBoxW(nullptr, message, L"FangEngine", MB_OK | MB_ICONERROR);
+		if (g_isErrorDialogEnabled) {
+			MessageBoxW(nullptr, message, L"FangEngine", MB_OK | MB_ICONERROR);
+		}
 	}
 
 

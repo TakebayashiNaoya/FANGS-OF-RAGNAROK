@@ -19,10 +19,31 @@
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp">
       <Filter>Input</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\CharacterMover.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\Collider.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\JoltQuery.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\JoltShape.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\PhysicsDebugDraw.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\PhysicsWorld.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
     <ClCompile Include="Render\RenderContext.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\DebugLineRenderer.cpp">
       <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\DebugOverlay.cpp">
@@ -109,6 +130,9 @@
     <Filter Include="Input">
       <UniqueIdentifier>{47970746-9390-4d18-b115-3e774ac1e928}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Physics">
+      <UniqueIdentifier>{33a3638e-0e1e-4497-9e2e-8f3a5e40c7bb}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resource">
       <UniqueIdentifier>{214aed79-5302-4fd3-b4b1-ac3777503f53}</UniqueIdentifier>
     </Filter>
@@ -171,6 +195,24 @@
     <ClInclude Include="Input\Win32KeyboardMouseReader.h">
       <Filter>Input</Filter>
     </ClInclude>
+    <ClInclude Include="Physics\CharacterMover.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\Collider.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\JoltQuery.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\JoltShape.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\PhysicsWorld.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\PhysicsWorldImpl.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Math\Math.h">
       <Filter>Core\Math</Filter>
     </ClInclude>
@@ -187,6 +229,9 @@
       <Filter>Core\Memory</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderContext.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\DebugLineRenderer.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\DebugOverlay.h">
@@ -279,6 +324,12 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\DebugLineVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
     <FxCompile Include="Shaders\ModelPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
