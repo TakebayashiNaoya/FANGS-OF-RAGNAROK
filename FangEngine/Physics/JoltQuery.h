@@ -9,6 +9,7 @@
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include "Physics/PhysicsWorld.h"
 
 
@@ -32,4 +33,6 @@ namespace fangEngine::physics
 	std::optional<HitResult> RaycastNearest(const JPH::PhysicsSystem& physicsSystem, JPH::Vec3Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
 
 	std::optional<HitResult> SweepNearest(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
+
+	int OverlapAll(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg transform, const QueryFilter& filter, std::span<HitResult> results);
 } // namespace fangEngine::physics

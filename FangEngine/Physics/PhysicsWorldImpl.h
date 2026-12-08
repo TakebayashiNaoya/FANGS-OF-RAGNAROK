@@ -70,6 +70,8 @@ namespace fangEngine::physics
 
 	inline JPH::Quat ToJoltQuaternion(const core::Quaternion& rotation) { return JPH::Quat(rotation.x, rotation.y, rotation.z, rotation.w); }
 
+	inline core::Quaternion ToQuaternion(JPH::QuatArg rotation) { return core::Quaternion{ rotation.GetX(), rotation.GetY(), rotation.GetZ(), rotation.GetW() }; }
+
 	inline JPH::BodyID ToJoltBodyId(BodyId body) { return JPH::BodyID(body.value); }
 
 	// ボディのUserDataに持ち主の番地を入れておき、当たった結果で返す。

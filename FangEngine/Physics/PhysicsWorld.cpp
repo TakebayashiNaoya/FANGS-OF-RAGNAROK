@@ -175,6 +175,41 @@ namespace fangEngine::physics
 	}
 
 
+	std::unique_ptr<Collider> PhysicsWorld::CreateStaticCapsule(std::uint8_t layer, const core::Vector3& pointA, const core::Vector3& pointB, float radius)
+	{
+		if (IsValidLayer(layer) == false) return nullptr;
+		if (radius <= 0.0f) {
+			core::LogError(L"カプセルの半径は0より大きくしてください。");
+			return nullptr;
+		}
+		if (core::Distance(pointA, pointB) < core::NEARLY_EQUAL_TOLERANCE) {
+			core::LogError(L"カプセルの両端の点は離してください。");
+			return nullptr;
+		}
+
+		const JPH::RefConst<JPH::Shape> shape = CreateCapsuleShape(radius, pointA, pointB);
+		if (shape == nullptr) {
+			core::LogError(L"カプセルの形を作れませんでした。");
+			return nullptr;
+		}
+		const JPH::RMat44 transform = GetCapsuleTransform(pointA, pointB);
+		return m_impl->AddStaticBody(shape, layer, ToVector3(transform.GetTranslation()), ToQuaternion(transform.GetQuaternion()));
+	}
+
+
+	std::unique_ptr<Collider> PhysicsWorld::CreateStaticCapsule(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, float radius, float height)
+	{
+		if (height <= radius * 2.0f) {
+			core::LogError(L"カプセルの全高は半径の2倍より大きくしてください。");
+			return nullptr;
+		}
+
+		// 両端の半球の中心は、中心から全高の半分より半径だけ内側にある。
+		const core::Vector3 halfAxis = core::Rotate(rotation, core::Vector3{ 0.0f, height * 0.5f - radius, 0.0f });
+		return CreateStaticCapsule(layer, position - halfAxis, position + halfAxis, radius);
+	}
+
+
 	std::unique_ptr<Collider> PhysicsWorld::CreateStaticMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;

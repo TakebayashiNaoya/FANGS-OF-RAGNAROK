@@ -4,7 +4,10 @@
  */
 #include "Collider.h"
 #include "Physics/JoltQuery.h"
+#include "Physics/JoltShape.h"
 #include "Physics/PhysicsWorldImpl.h"
+#include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
+#include <cmath>
 
 
 namespace fangEngine::physics
@@ -49,6 +52,28 @@ namespace fangEngine::physics
 	}
 
 
+	void Collider::SetPoints(const core::Vector3& pointA, const core::Vector3& pointB)
+	{
+		JPH::BodyInterface& bodyInterface = m_impl->physicsSystem.GetBodyInterface();
+		const JPH::RefConst<JPH::Shape> shape = bodyInterface.GetShape(m_impl->body);
+		if (shape->GetSubType() != JPH::EShapeSubType::Capsule) {
+			core::LogError(L"両端の点で置き直せるのはカプセルだけです。");
+			return;
+		}
+
+		// アニメーションの骨から出した2点は計算の誤差で少し伸び縮みするため、1mmまでは同じ長さとみなす。
+		constexpr float LENGTH_TOLERANCE = 1.0e-3f;
+		const float halfHeight = static_cast<const JPH::CapsuleShape*>(shape.GetPtr())->GetHalfHeightOfCylinder();
+		if (std::abs(core::Distance(pointA, pointB) * 0.5f - halfHeight) > LENGTH_TOLERANCE) {
+			core::LogError(L"カプセルの両端の点の間は、作ったときと同じ長さにしてください。");
+			return;
+		}
+
+		const JPH::RMat44 transform = GetCapsuleTransform(pointA, pointB);
+		bodyInterface.SetPositionAndRotation(m_impl->body, transform.GetTranslation(), transform.GetQuaternion(), JPH::EActivation::DontActivate);
+	}
+
+
 	std::optional<HitResult> Collider::SweepDistance(const core::Vector3& direction, float maxDistance) const
 	{
 		const JPH::BodyInterface& bodyInterface = m_impl->physicsSystem.GetBodyInterface();
@@ -77,5 +102,14 @@ namespace fangEngine::physics
 	{
 		const core::Vector3 offset = end - GetPosition();
 		return SweepDistance(offset, core::Length(offset));
+	}
+
+
+	int Collider::Overlap(std::span<HitResult> results) const
+	{
+		const JPH::BodyInterface& bodyInterface = m_impl->physicsSystem.GetBodyInterface();
+		const std::uint8_t layer = static_cast<std::uint8_t>(bodyInterface.GetObjectLayer(m_impl->body));
+		const QueryFilter filter(m_impl->physicsSystem, layer, GetBody());
+		return OverlapAll(m_impl->physicsSystem, *bodyInterface.GetShape(m_impl->body), bodyInterface.GetCenterOfMassTransform(m_impl->body), filter, results);
 	}
 } // namespace fangEngine::physics

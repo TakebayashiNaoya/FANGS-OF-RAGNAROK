@@ -56,6 +56,24 @@ namespace fangEngine::physics
 	}
 
 
+	JPH::RefConst<JPH::Shape> CreateCapsuleShape(float radius, const core::Vector3& pointA, const core::Vector3& pointB)
+	{
+		// Joltのカプセルは、半球を除いた円柱の長さの半分で作る。
+		const JPH::CapsuleShapeSettings shape(core::Distance(pointA, pointB) * 0.5f, radius);
+		shape.SetEmbedded();
+		return GetShapeOrNull(shape.Create());
+	}
+
+
+	JPH::RMat44 GetCapsuleTransform(const core::Vector3& pointA, const core::Vector3& pointB)
+	{
+		const JPH::Vec3 a = ToJoltVector(pointA);
+		const JPH::Vec3 b = ToJoltVector(pointB);
+		const JPH::Quat rotation = JPH::Quat::sFromTo(JPH::Vec3::sAxisY(), (b - a).Normalized());
+		return JPH::RMat44::sRotationTranslation(rotation, (a + b) * 0.5f);
+	}
+
+
 	JPH::RefConst<JPH::Shape> CreateMeshShape(std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
 	{
 		JPH::VertexList joltVertices;

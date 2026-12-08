@@ -4,8 +4,10 @@
  */
 #include "JoltQuery.h"
 #include "Physics/PhysicsWorldImpl.h"
+#include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Body/BodyLock.h>
 #include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/CollideShape.h>
 #include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/ShapeCast.h>
@@ -13,6 +15,71 @@
 
 namespace fangEngine::physics
 {
+	namespace
+	{
+		// ボディごとに結果を1つに絞り、呼ぶ側の配列へ書くコレクター。
+		// 手順はJoltのボディごとに一番近い結果を集めるコレクターと同じで、Joltの配列に溜めずに直接書く。
+		template <class CollectorType, class ToHitResultType>
+		class PerBodyCollector : public CollectorType
+		{
+		public:
+			using ResultType = typename CollectorType::ResultType;
+
+			PerBodyCollector(std::span<HitResult> results, ToHitResultType toHitResult)
+				: m_results(results)
+				, m_toHitResult(toHitResult)
+			{
+			}
+
+			void OnBody(const JPH::Body& body) override
+			{
+				// 1つのボディの中では一番近い結果だけを残すため打ち切りの値を縮めていき、次のボディの前に元へ戻す。
+				m_previousEarlyOutFraction = CollectorType::GetEarlyOutFraction();
+				m_owner = ToOwner(body.GetUserData());
+			}
+
+			void AddHit(const ResultType& result) override
+			{
+				const float earlyOutFraction = result.GetEarlyOutFraction();
+				if (m_hadHit && earlyOutFraction >= CollectorType::GetEarlyOutFraction()) return;
+
+				CollectorType::UpdateEarlyOutFraction(earlyOutFraction);
+				m_hit = result;
+				m_hadHit = true;
+			}
+
+			void OnBodyEnd() override
+			{
+				if (m_hadHit == false) return;
+				m_hadHit = false;
+
+				HitResult& hitResult = m_results[m_count];
+				hitResult = m_toHitResult(m_hit);
+				hitResult.owner = m_owner;
+				++m_count;
+
+				if (m_count == m_results.size()) {
+					CollectorType::ForceEarlyOut();
+					return;
+				}
+				CollectorType::ResetEarlyOutFraction(m_previousEarlyOutFraction);
+			}
+
+			int GetCount() const { return static_cast<int>(m_count); }
+
+
+		private:
+			std::span<HitResult>     m_results;
+			ToHitResultType          m_toHitResult;
+			ResultType               m_hit;
+			gameObject::IGameObject* m_owner                    = nullptr;
+			float                    m_previousEarlyOutFraction = 0.0f;
+			size_t                   m_count                    = 0;
+			bool                     m_hadHit                   = false;
+		};
+	} // namespace
+
+
 	QueryFilter::QueryFilter(const JPH::PhysicsSystem& physicsSystem, std::uint8_t layer, BodyId ignoredBody)
 		: broadPhaseLayerFilter(physicsSystem.GetDefaultBroadPhaseLayerFilter(layer))
 		, objectLayerFilter(physicsSystem.GetDefaultLayerFilter(layer))
@@ -61,5 +128,23 @@ namespace fangEngine::physics
 		result.body = BodyId{ hit.mBodyID2.GetIndexAndSequenceNumber() };
 		result.owner = ToOwner(lock.GetBody().GetUserData());
 		return result;
+	}
+
+
+	int OverlapAll(const JPH::PhysicsSystem& physicsSystem, const JPH::Shape& shape, JPH::RMat44Arg transform, const QueryFilter& filter, std::span<HitResult> results)
+	{
+		if (results.empty()) return 0;
+
+		const JPH::RVec3 baseOffset = transform.GetTranslation();
+		const auto toHitResult = [baseOffset](const JPH::CollideShapeResult& hit) {
+			HitResult result;
+			result.position = ToVector3(baseOffset + hit.mContactPointOn2);
+			result.normal = ToVector3(-hit.mPenetrationAxis.Normalized());
+			result.body = BodyId{ hit.mBodyID2.GetIndexAndSequenceNumber() };
+			return result;
+		};
+		PerBodyCollector<JPH::CollideShapeCollector, decltype(toHitResult)> collector(results, toHitResult);
+		physicsSystem.GetNarrowPhaseQuery().CollideShape(&shape, JPH::Vec3::sOne(), transform, JPH::CollideShapeSettings(), baseOffset, collector, filter.broadPhaseLayerFilter, filter.objectLayerFilter, filter.bodyFilter);
+		return collector.GetCount();
 	}
 } // namespace fangEngine::physics

@@ -18,5 +18,9 @@ namespace fangEngine::physics
 	JPH::RefConst<JPH::Shape> CreateBoxShape(const core::Vector3& size);
 	JPH::RefConst<JPH::Shape> CreateSphereShape(float radius);
 	JPH::RefConst<JPH::Shape> CreateCapsuleShapeAtFeet(float radius, float height);
+	JPH::RefConst<JPH::Shape> CreateCapsuleShape(float radius, const core::Vector3& pointA, const core::Vector3& pointB);
 	JPH::RefConst<JPH::Shape> CreateMeshShape(std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices);
+
+	// Joltのカプセルはy軸に沿って立つため、両端の半球の中心から、カプセルの中心と回転を出す。
+	JPH::RMat44 GetCapsuleTransform(const core::Vector3& pointA, const core::Vector3& pointB);
 } // namespace fangEngine::physics
