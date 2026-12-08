@@ -28,6 +28,7 @@ namespace fangEngine::render
 namespace fangEngine::physics
 {
 	class CharacterMover;
+	class Collider;
 
 
 	// 当たり判定のレイヤーはエンジンでは番号だけ。名前はゲームが決める
@@ -64,6 +65,7 @@ namespace fangEngine::physics
 	class PhysicsWorld : private core::Noncopyable
 	{
 		friend class CharacterMover;
+		friend class Collider;
 
 
 	public:
@@ -77,14 +79,12 @@ namespace fangEngine::physics
 		bool GetLayersCollide(std::uint8_t layerA, std::uint8_t layerB) const;
 
 		/**
-		 * @brief 静的な当たり判定を作る
+		 * @brief 動かない当たり判定を作る。作れなければnullptr
 		 */
-		BodyId CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size);
-		BodyId CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices);
+		std::unique_ptr<Collider> CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size);
+		std::unique_ptr<Collider> CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices);
 
-		/** @brief 当たり判定を消す */
-		void Destroy(BodyId body);
-		/** @brief 当たり判定がまだあるかどうか */
+		/** @brief 当たり判定がまだ世界にあるかどうか */
 		bool IsValid(BodyId body) const;
 
 		/**

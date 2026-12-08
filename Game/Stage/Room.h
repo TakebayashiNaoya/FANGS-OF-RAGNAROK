@@ -5,8 +5,9 @@
 #pragma once
 #include <array>
 #include <cstddef>
+#include <memory>
 #include "GameObject/IGameObject.h"
-#include "Physics/PhysicsWorld.h"
+#include "Physics/Collider.h"
 #include "Render/ModelRender.h"
 
 
@@ -17,10 +18,6 @@ namespace game
 	 */
 	class Room : public fangEngine::gameObject::IGameObject
 	{
-	public:
-		~Room() override;
-
-
 	protected:
 		void Awake() override final;
 		void Start() override final;
@@ -31,7 +28,7 @@ namespace game
 
 
 	private:
-		std::array<fangEngine::physics::BodyId, BOX_COUNT>		m_bodies;
+		std::array<std::unique_ptr<fangEngine::physics::Collider>, BOX_COUNT>	m_colliders;
 		std::array<fangEngine::render::ModelRender, BOX_COUNT>	m_modelRenders;
 	};
 } // namespace game

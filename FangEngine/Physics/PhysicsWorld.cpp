@@ -3,6 +3,7 @@
  * @brief 物理の世界の実装
  */
 #include "PhysicsWorld.h"
+#include "Physics/Collider.h"
 #include "Physics/JoltQuery.h"
 #include "Physics/JoltShape.h"
 #include "Physics/PhysicsWorldImpl.h"
@@ -70,26 +71,26 @@ namespace fangEngine::physics
 			movement = ToJoltVector(direction / directionLength * maxDistance);
 			return true;
 		}
-
-
-		BodyId AddStaticBody(JPH::PhysicsSystem& physicsSystem, const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation)
-		{
-			const JPH::BodyCreationSettings settings(
-				shape,
-				ToJoltVector(position),
-				ToJoltQuaternion(rotation),
-				JPH::EMotionType::Static,
-				layer
-			);
-
-			const JPH::BodyID body = physicsSystem.GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::DontActivate);
-			if (body.IsInvalid()) {
-				core::LogError(L"本体の数が上限に達したため、作れませんでした。");
-				return BodyId{};
-			}
-			return BodyId{ body.GetIndexAndSequenceNumber() };
-		}
 	} // namespace
+
+
+	std::unique_ptr<Collider> PhysicsWorld::Impl::AddStaticBody(const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation)
+	{
+		const JPH::BodyCreationSettings settings(
+			shape,
+			ToJoltVector(position),
+			ToJoltQuaternion(rotation),
+			JPH::EMotionType::Static,
+			layer
+		);
+
+		const JPH::BodyID body = physicsSystem.GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::DontActivate);
+		if (body.IsInvalid()) {
+			core::LogError(L"本体の数が上限に達したため、作れませんでした。");
+			return nullptr;
+		}
+		return std::unique_ptr<Collider>(new Collider(*this, BodyId{ body.GetIndexAndSequenceNumber() }));
+	}
 
 
 	PhysicsWorld::PhysicsWorld()
@@ -153,62 +154,51 @@ namespace fangEngine::physics
 	}
 
 
-	BodyId PhysicsWorld::CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size)
+	std::unique_ptr<Collider> PhysicsWorld::CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size)
 	{
-		if (IsValidLayer(layer) == false) return BodyId{};
+		if (IsValidLayer(layer) == false) return nullptr;
 		if (size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f) {
 			core::LogError(L"箱の大きさは0より大きくしてください。");
-			return BodyId{};
+			return nullptr;
 		}
 
 		const JPH::RefConst<JPH::Shape> shape = CreateBoxShape(size);
 		if (shape == nullptr) {
 			core::LogError(L"箱の形を作れませんでした。");
-			return BodyId{};
+			return nullptr;
 		}
-		return AddStaticBody(m_impl->physicsSystem, shape, layer, position, rotation);
+		return m_impl->AddStaticBody(shape, layer, position, rotation);
 	}
 
 
-	BodyId PhysicsWorld::CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
+	std::unique_ptr<Collider> PhysicsWorld::CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
 	{
-		if (IsValidLayer(layer) == false) return BodyId{};
+		if (IsValidLayer(layer) == false) return nullptr;
 
 		if (vertices.empty()) {
 			core::LogError(L"メッシュの頂点が空です。");
-			return BodyId{};
+			return nullptr;
 		}
 
 		if (indices.size() % 3 != 0) {
 			core::LogError(L"メッシュの添字の数は3の倍数にしてください。");
-			return BodyId{};
+			return nullptr;
 		}
 
 		// Joltは作る前に添字で頂点を読み、範囲外でも確かめないため、ここで断る
 		for (const std::uint32_t index : indices) {
 			if (index >= vertices.size()) {
 				core::LogError(L"メッシュの添字が頂点の数を超えています。");
-				return BodyId{};
+				return nullptr;
 			}
 		}
 
 		const JPH::RefConst<JPH::Shape> shape = CreateMeshShape(vertices, indices);
 		if (shape == nullptr) {
 			core::LogError(L"メッシュの形を作れませんでした。");
-			return BodyId{};
+			return nullptr;
 		}
-		return AddStaticBody(m_impl->physicsSystem, shape, layer, position, rotation);
-	}
-
-
-	void PhysicsWorld::Destroy(BodyId body)
-	{
-		// Joltは消したIDを消し直すと止まるため、世界にある本体だけ消す
-		if (IsValid(body) == false) return;
-
-		JPH::BodyInterface& bodyInterface = m_impl->physicsSystem.GetBodyInterface();
-		bodyInterface.RemoveBody(ToJoltBodyId(body));
-		bodyInterface.DestroyBody(ToJoltBodyId(body));
+		return m_impl->AddStaticBody(shape, layer, position, rotation);
 	}
 
 

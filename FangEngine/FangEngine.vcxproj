@@ -24,6 +24,7 @@
     <ClCompile Include="Input\SdlGamepadReader.cpp" />
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp" />
     <ClCompile Include="Physics\CharacterMover.cpp" />
+    <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\JoltQuery.cpp" />
     <ClCompile Include="Physics\JoltShape.cpp" />
     <ClCompile Include="Physics\PhysicsDebugDraw.cpp" />
@@ -70,6 +71,7 @@
     <ClInclude Include="Input\SdlGamepadReader.h" />
     <ClInclude Include="Input\Win32KeyboardMouseReader.h" />
     <ClInclude Include="Physics\CharacterMover.h" />
+    <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\JoltQuery.h" />
     <ClInclude Include="Physics\JoltShape.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />

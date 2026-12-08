@@ -26,6 +26,7 @@ namespace fangEngine::physics
 
 	/**
 	 * @brief レイキャスト
+	 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨
 	 */
 	std::optional<HitResult> RaycastNearest(const JPH::PhysicsSystem& physicsSystem, JPH::Vec3Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
 } // namespace fangEngine::physics

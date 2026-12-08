@@ -22,6 +22,9 @@
     <ClCompile Include="Physics\CharacterMover.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\Collider.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\JoltQuery.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -193,6 +196,9 @@
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="Physics\CharacterMover.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\Collider.h">
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Physics\JoltQuery.h">

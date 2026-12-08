@@ -41,15 +41,6 @@ namespace game
 	}
 
 
-	Room::~Room()
-	{
-		physics::PhysicsWorld& physicsWorld = GetPhysicsWorld();
-		for (const physics::BodyId body : m_bodies) {
-			physicsWorld.Destroy(body);
-		}
-	}
-
-
 	void Room::Awake()
 	{
 		for (render::ModelRender& modelRender : m_modelRenders) {
@@ -65,7 +56,7 @@ namespace game
 		physics::PhysicsWorld& physicsWorld = GetPhysicsWorld();
 		for (std::size_t i = 0; i < BOX_COUNT; ++i) {
 			const BoxPlacement& placement = BOX_PLACEMENTS[i];
-			m_bodies[i] = physicsWorld.CreateBox(enCollisionLayer_Stage, placement.center, core::Quaternion::IDENTITY, placement.size);
+			m_colliders[i] = physicsWorld.CreateBox(enCollisionLayer_Stage, placement.center, core::Quaternion::IDENTITY, placement.size);
 
 			// 1mの箱のモデルを、当たりと同じ大きさに引き伸ばす
 			m_modelRenders[i].SetTransform(placement.center, core::Quaternion::IDENTITY, placement.size);

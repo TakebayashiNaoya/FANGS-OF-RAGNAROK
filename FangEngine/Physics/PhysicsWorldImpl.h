@@ -45,6 +45,9 @@ namespace fangEngine::physics
 #ifdef JPH_DEBUG_RENDERER
 		std::unique_ptr<JPH::DebugRenderer> debugRenderer; // DrawDebugを初めて呼んだときに作る
 #endif
+
+		/** @brief 動かない本体を足し、Colliderに持たせる。足せなければnullptr */
+		std::unique_ptr<Collider> AddStaticBody(const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation);
 	};
 
 
