@@ -19,6 +19,7 @@
     <ClCompile Include="Character\Character.cpp" />
     <ClCompile Include="Character\PlayerController.cpp" />
     <ClCompile Include="Character\Wolf.cpp" />
+    <ClCompile Include="Stage\Room.cpp" />
     <ClCompile Include="Main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -28,6 +29,8 @@
     <ClInclude Include="Character\ICharacterController.h" />
     <ClInclude Include="Character\PlayerController.h" />
     <ClInclude Include="Character\Wolf.h" />
+    <ClInclude Include="CollisionLayer.h" />
+    <ClInclude Include="Stage\Room.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FangEngine\FangEngine.vcxproj">

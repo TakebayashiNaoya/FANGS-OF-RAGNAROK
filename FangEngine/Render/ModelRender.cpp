@@ -28,9 +28,9 @@ namespace fangEngine::render
 	}
 
 
-	void ModelRender::SetTransform(const core::Vector3& position, const core::Quaternion& rotation)
+	void ModelRender::SetTransform(const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
 	{
-		m_world = core::Matrix::Rotation(rotation) * core::Matrix::Translation(position);
+		m_world = core::Matrix::Scaling(scale) * core::Matrix::Rotation(rotation) * core::Matrix::Translation(position);
 		RenderScene::GetInstance().UpdateTransform(m_proxyId, m_world);
 	}
 } // namespace fangEngine::render

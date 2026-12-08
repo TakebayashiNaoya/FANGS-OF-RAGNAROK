@@ -3,6 +3,7 @@
  * @brief 狼のキャラクター
  */
 #pragma once
+#include <cstdint>
 #include <memory>
 #include "Character.h"
 
@@ -15,6 +16,6 @@ namespace game
 	class Wolf : public Character
 	{
 	public:
-		explicit Wolf(std::unique_ptr<ICharacterController> controller);
+		Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer);
 	};
 } // namespace game
