@@ -11,9 +11,10 @@
 
 namespace fangEngine::physics
 {
-	QueryFilter::QueryFilter(const JPH::PhysicsSystem& physicsSystem, std::uint8_t layer)
+	QueryFilter::QueryFilter(const JPH::PhysicsSystem& physicsSystem, std::uint8_t layer, BodyId ignoredBody)
 		: broadPhaseLayerFilter(physicsSystem.GetDefaultBroadPhaseLayerFilter(layer))
 		, objectLayerFilter(physicsSystem.GetDefaultLayerFilter(layer))
+		, bodyFilter(ToJoltBodyId(ignoredBody))
 	{
 	}
 
@@ -22,7 +23,7 @@ namespace fangEngine::physics
 	{
 		const JPH::RRayCast ray(start, movement);
 		JPH::RayCastResult hit;
-		const bool isHit = physicsSystem.GetNarrowPhaseQuery().CastRay(ray, hit, filter.broadPhaseLayerFilter, filter.objectLayerFilter);
+		const bool isHit = physicsSystem.GetNarrowPhaseQuery().CastRay(ray, hit, filter.broadPhaseLayerFilter, filter.objectLayerFilter, filter.bodyFilter);
 		if (isHit == false) return false;
 
 		const JPH::RVec3 position = ray.GetPointOnRay(hit.mFraction);

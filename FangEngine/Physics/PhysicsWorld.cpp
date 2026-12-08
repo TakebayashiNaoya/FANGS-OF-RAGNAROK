@@ -220,22 +220,22 @@ namespace fangEngine::physics
 	}
 
 
-	bool PhysicsWorld::Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result) const
+	bool PhysicsWorld::Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result, BodyId ignoredBody) const
 	{
 		if (IsValidLayer(layer) == false) return false;
 
 		JPH::Vec3 movement;
 		if (ToMovement(direction, maxDistance, movement) == false) return false;
 
-		const QueryFilter filter(m_impl->physicsSystem, layer);
+		const QueryFilter filter(m_impl->physicsSystem, layer, ignoredBody);
 		return RaycastNearest(m_impl->physicsSystem, ToJoltVector(start), movement, filter, result);
 	}
 
 
-	bool PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result) const
+	bool PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result, BodyId ignoredBody) const
 	{
 		const core::Vector3 offset = end - start;
-		return Raycast(start, offset, core::Length(offset), layer, result);
+		return Raycast(start, offset, core::Length(offset), layer, result, ignoredBody);
 	}
 
 

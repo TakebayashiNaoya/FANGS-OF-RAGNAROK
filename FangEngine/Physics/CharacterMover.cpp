@@ -39,7 +39,7 @@ namespace fangEngine::physics
 				JPH::CharacterVirtual::ExtendedUpdateSettings{},
 				filter.broadPhaseLayerFilter,
 				filter.objectLayerFilter,
-				JPH::BodyFilter{},
+				filter.bodyFilter,
 				JPH::ShapeFilter{},
 				temporaryAllocator
 			);

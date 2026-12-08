@@ -39,11 +39,11 @@ namespace fangEngine::physics
 	// レイ・スイープ・重なりの結果
 	struct HitResult
 	{
-		float                    distance = 0.0f;    // 始点から当たった位置まで(m)
-		core::Vector3            position{};
-		core::Vector3            normal{};           // 当たった面の外向き。長さ1
-		BodyId                   body{};
-		gameObject::IGameObject* owner    = nullptr; // CharacterMoverに渡した持ち主。壁や箱はnullptr
+		float                    distance = 0.0f;		// 始点から当たった所までの距離
+		core::Vector3            position{};			// 当たった座標
+		core::Vector3            normal{};				// 当たった面の法線
+		BodyId                   body{};				// 当たったコライダーのID
+		gameObject::IGameObject* owner    = nullptr;	// CharacterMoverに渡した持ち主。壁や箱はnullptr。
 	};
 
 
@@ -78,9 +78,12 @@ namespace fangEngine::physics
 
 		/**
 		 * @brief レイキャスト
+		 * @param layer			レイのレイヤー
+		 * @param result		レイが当たった結果（レイの飛距離、当たった座標、当たった面の法線、当たったコライダーのID、当たったコライダーの所有者）
+		 * @param ignoredBody	当たっても飛ばす本体(自分の体の中から撃つときに渡す。既定は何も飛ばさない)
 		 */
-		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result) const;
-		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result) const;
+		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result, BodyId ignoredBody = BodyId{}) const;
+		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result, BodyId ignoredBody = BodyId{}) const;
 
 		/**
 		 * @brief 固定ステップで進める

@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <Jolt/Jolt.h>
+#include <Jolt/Physics/Body/BodyFilter.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <cstdint>
 #include "Physics/PhysicsWorld.h"
@@ -11,13 +12,14 @@
 
 namespace fangEngine::physics
 {
-	// 層の表から、Joltの問い合わせに渡すフィルターを作る
+	// 層の表と無視する本体から、Joltの問い合わせに渡すフィルターを作る
 	struct QueryFilter
 	{
-		QueryFilter(const JPH::PhysicsSystem& physicsSystem, std::uint8_t layer);
+		QueryFilter(const JPH::PhysicsSystem& physicsSystem, std::uint8_t layer, BodyId ignoredBody = BodyId{});
 
-		JPH::DefaultBroadPhaseLayerFilter broadPhaseLayerFilter;
-		JPH::DefaultObjectLayerFilter     objectLayerFilter;
+		JPH::DefaultBroadPhaseLayerFilter	broadPhaseLayerFilter;
+		JPH::DefaultObjectLayerFilter		objectLayerFilter;
+		JPH::IgnoreSingleBodyFilter			bodyFilter;	// 無効なIDならどの本体とも一致せず、何も無視しない
 	};
 
 
