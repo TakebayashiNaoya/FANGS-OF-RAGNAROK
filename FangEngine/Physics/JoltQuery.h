@@ -22,13 +22,13 @@ namespace fangEngine::physics
 
 		JPH::DefaultBroadPhaseLayerFilter	broadPhaseLayerFilter;
 		JPH::DefaultObjectLayerFilter		objectLayerFilter;
-		JPH::IgnoreSingleBodyFilter			bodyFilter;	// 無効なIDならどの本体とも一致せず、何も無視しない
+		JPH::IgnoreSingleBodyFilter			bodyFilter;	// 無効なIDならどの本体とも一致せず、何も無視しない。
 	};
 
 
 	/**
-	 * @brief レイキャスト
-	 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨
+	 * @brief レイキャスト。
+	 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨。
 	 */
 	std::optional<HitResult> RaycastNearest(const JPH::PhysicsSystem& physicsSystem, JPH::Vec3Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
 

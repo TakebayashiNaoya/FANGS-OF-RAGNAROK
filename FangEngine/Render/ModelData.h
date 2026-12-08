@@ -1,6 +1,6 @@
 ﻿/**
  * @file ModelData.h
- * @brief モデルのデータをまとめた構造体を定義するヘッダーファイル
+ * @brief モデルのデータをまとめた構造体を定義するヘッダーファイル。
  */
 #pragma once
 #include <vector>
@@ -11,8 +11,8 @@
 namespace fangEngine::render
 {
 	/**
-	 * @brief モデルの頂点情報をまとめた構造体
-	 * .fmodelの1頂点をそのまま写すため、並びは.fmodelと同じにする
+	 * @brief モデルの頂点情報をまとめた構造体。
+	 * @details .fmodelの1頂点をそのまま写すため、並びは.fmodelと同じにする。
 	 */
 	struct ModelVertex
 	{
@@ -25,8 +25,8 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief アルファモードの種類を表す列挙型
-	 * .fmodelの値をそのまま写すため、番号は.fmodelと同じにする
+	 * @brief アルファモードの種類を表す列挙型。
+	 * @details .fmodelの値をそのまま写すため、番号は.fmodelと同じにする。
 	 */
 	enum class AlphaMode : std::uint32_t
 	{
@@ -37,7 +37,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief メッシュのデータをまとめた構造体
+	 * @brief メッシュのデータをまとめた構造体。
 	 */
 	struct MeshData
 	{
@@ -54,7 +54,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief モデルのデータをまとめた構造体
+	 * @brief モデルのデータをまとめた構造体。
 	 */
 	struct ModelData
 	{
@@ -62,6 +62,6 @@ namespace fangEngine::render
 	};
 
 
-	/** @brief .fmodelを読み込む */
+	/** @brief .fmodelを読み込む。 */
 	bool LoadModel(const std::filesystem::path& path, ModelData& modelData);
 } // namespace fangEngine::render

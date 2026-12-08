@@ -1,6 +1,6 @@
 ﻿/**
  * @file CharacterMover.h
- * @brief カプセルを床と壁に沿って動かすクラス
+ * @brief カプセルを床と壁に沿って動かすクラス。
  */
 #pragma once
 #include <memory>
@@ -16,7 +16,7 @@ namespace fangEngine::physics
 
 
 	/**
-	 * @brief カプセルを床と壁に沿って動かすクラス。作れるのはPhysicsWorldだけ
+	 * @brief カプセルを床と壁に沿って動かすクラス。作れるのはPhysicsWorldだけ。
 	 */
 	class CharacterMover : private core::Noncopyable
 	{
@@ -27,18 +27,19 @@ namespace fangEngine::physics
 		~CharacterMover();
 
 		/**
-		 * @brief 移動
+		 * @brief 移動。
 		 */
 		void Move(const core::Vector3& desiredVelocity, float deltaTime);
 		// 途中の当たりを調べずに置き、落ちる速さを0に戻す。
 		void Teleport(const core::Vector3& position);
 
 		/**
-		 * @brief 状態の取得
+		 * @brief 状態の取得。
 		 */
 		const core::Vector3& GetPosition() const { return m_position; }
 		bool IsOnGround() const;
-		// 足元の真下の地面。真下の近くに地面がなければ空。
+		// 足元の真下にある地面を調べる。
+		// 足元から半径ぶん下までに地面がなければ、何も返さない。
 		std::optional<HitResult> FindGround() const;
 		BodyId GetBody() const;
 

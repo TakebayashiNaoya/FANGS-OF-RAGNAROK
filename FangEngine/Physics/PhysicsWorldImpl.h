@@ -36,7 +36,7 @@ namespace fangEngine::physics
 		static constexpr JPH::uint MAX_CONTACT_CONSTRAINTS = 1024;
 		static constexpr size_t    TEMPORARY_MEMORY_BYTES  = 10 * 1024 * 1024;
 
-		// エンジンはレイヤーの意味を知らないため、ブロードフェーズのレイヤーは1つにまとめる
+		// エンジンはレイヤーの意味を知らないため、ブロードフェーズのレイヤーは1つにまとめる。
 		JPH::BroadPhaseLayerInterfaceTable  broadPhaseLayerInterface{ MAX_COLLISION_LAYERS, 1 };
 		JPH::ObjectVsBroadPhaseLayerFilter  objectVsBroadPhaseLayerFilter;
 		JPH::ObjectLayerPairFilterTable     objectLayerPairFilter{ MAX_COLLISION_LAYERS };
@@ -45,7 +45,7 @@ namespace fangEngine::physics
 		JPH::PhysicsSystem                  physicsSystem;
 
 #ifdef JPH_DEBUG_RENDERER
-		std::unique_ptr<JPH::DebugRenderer> debugRenderer; // DrawDebugを初めて呼んだときに作る
+		std::unique_ptr<JPH::DebugRenderer> debugRenderer; // DrawDebugを初めて呼んだときに作る。
 #endif
 
 		/** @brief 静的なボディを足し、Colliderに持たせる。 */
@@ -63,7 +63,7 @@ namespace fangEngine::physics
 	}
 
 
-	// エンジンは左手系、Joltは右手系だが、当たりの結果は変わらないため、数はそのまま渡す
+	// エンジンは左手系、Joltは右手系だが、当たりの結果は変わらないため、数はそのまま渡す。
 	inline JPH::Vec3 ToJoltVector(const core::Vector3& vector) { return JPH::Vec3(vector.x, vector.y, vector.z); }
 
 	inline core::Vector3 ToVector3(JPH::Vec3Arg vector) { return core::Vector3(vector.GetX(), vector.GetY(), vector.GetZ()); }

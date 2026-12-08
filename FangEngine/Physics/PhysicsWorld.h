@@ -1,6 +1,6 @@
 ﻿/**
  * @file PhysicsWorld.h
- * @brief 物理の世界を持ち、固定ステップで進めるクラス。
+ * @brief PhysicsWorldを持ち、固定ステップで進めるクラス。
  */
 #pragma once
 #include <cstddef>
@@ -47,7 +47,7 @@ namespace fangEngine::physics
 	};
 
 
-	// レイ・スイープ・重なりの結果
+	// レイ・スイープ・重なりの結果。
 	struct HitResult
 	{
 		float                    distance = 0.0f;		// 始点から当たった所までの距離
@@ -72,7 +72,7 @@ namespace fangEngine::physics
 		~PhysicsWorld();
 
 		/**
-		 * @brief 2つのレイヤーが衝突するかどうか設定・取得
+		 * @brief 2つのレイヤーが衝突するかどうか設定・取得。
 		 */
 		void SetLayersCollide(std::uint8_t layerA, std::uint8_t layerB, bool collide);
 		bool GetLayersCollide(std::uint8_t layerA, std::uint8_t layerB) const;
@@ -95,17 +95,17 @@ namespace fangEngine::physics
 		bool IsValid(BodyId body) const;
 
 		/**
-		 * @brief レイキャスト
+		 * @brief レイキャスト。
 		 * @param layer			レイのレイヤー
 		 * @param ignoredBody	当たってもすり抜けるコライダーのID（自分の体の中から撃つときに渡す。既定は何もすり抜けない）。
-		 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨
+		 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨。
 		 */
 		std::optional<HitResult> RaycastDistance(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, BodyId ignoredBody = BodyId{}) const;
 		std::optional<HitResult> RaycastInfinite(const core::Vector3& start, const core::Vector3& direction, std::uint8_t layer, BodyId ignoredBody = BodyId{}) const;
 		std::optional<HitResult> RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, BodyId ignoredBody = BodyId{}) const;
 
 		/**
-		 * @brief 固定ステップで進める
+		 * @brief 固定ステップで進める。
 		 */
 		int StepFixed(float deltaTime);
 
@@ -115,7 +115,7 @@ namespace fangEngine::physics
 		void DrawDebug(render::DebugLineRenderer& lines, const core::Vector3& cameraPosition) const;
 
 		/**
-		 * @brief キャラクタームーバー
+		 * @brief キャラクタームーバー。
 		 */
 		std::unique_ptr<CharacterMover> CreateCharacterMover(std::uint8_t layer, gameObject::IGameObject* owner, float radius, float height, const core::Vector3& position);
 

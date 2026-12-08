@@ -1,6 +1,6 @@
 ﻿/**
  * @file PhysicsWorld.cpp
- * @brief 物理の世界の実装。
+ * @brief PhysicsWorldの実装。
  */
 #include "PhysicsWorld.h"
 #include "Physics/Collider.h"
@@ -25,7 +25,7 @@ namespace fangEngine::physics
 		constexpr float FIXED_STEP_SECONDS   = 1.0f / 60.0f;
 		constexpr int   MAX_STEPS_PER_FRAME  = 2;
 
-		// Joltの型の登録はプロセスに1つしかないため、世界の数を数えて最初と最後だけ行う
+		// Joltの型の登録はプロセスに1つしかないため、PhysicsWorldの数を数えて最初と最後だけ行う。
 		int g_worldCount = 0;
 
 
@@ -54,7 +54,7 @@ namespace fangEngine::physics
 			char text[1024]{};
 			std::snprintf(text, sizeof(text), "%s:%u: (%s) %s", file, line, expression, message != nullptr ? message : "");
 			LogJoltError(text);
-			// デバッガーがないと止めても誰も気づかないため、あるときだけ止める
+			// デバッガーがないと止めても誰も気づかないため、あるときだけ止める。
 			return IsDebuggerPresent() != FALSE;
 		}
 #endif
@@ -83,7 +83,7 @@ namespace fangEngine::physics
 	PhysicsWorld::PhysicsWorld()
 	{
 		if (g_worldCount == 0) {
-			// RegisterTypesは定義の食い違いをTraceで知らせてから止まるため、先に差し替える
+			// RegisterTypesは定義の食い違いをTraceで知らせてから止まるため、先に差し替える。
 			JPH::RegisterDefaultAllocator();
 			JPH::Trace = TraceToLog;
 			JPH_IF_ENABLE_ASSERTS(JPH::AssertFailed = AssertFailedToLog;)
@@ -108,7 +108,7 @@ namespace fangEngine::physics
 
 	PhysicsWorld::~PhysicsWorld()
 	{
-		// 型の登録を消す前に、世界の中身を片付ける
+		// 型の登録を消す前に、PhysicsWorldの中身を片付ける。
 		m_impl.reset();
 
 		--g_worldCount;
@@ -224,7 +224,7 @@ namespace fangEngine::physics
 			return nullptr;
 		}
 
-		// Joltは作る前に添字で頂点を読み、範囲外でも確かめないため、ここで断る
+		// Joltは作る前に添字で頂点を読み、範囲外でも確かめないため、ここで断る。
 		for (const std::uint32_t index : indices) {
 			if (index >= vertices.size()) {
 				core::LogError(L"メッシュの添字が頂点の数を超えています。");

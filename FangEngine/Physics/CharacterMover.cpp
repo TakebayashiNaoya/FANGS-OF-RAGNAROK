@@ -59,8 +59,8 @@ namespace fangEngine::physics
 	std::unique_ptr<CharacterMover> PhysicsWorld::CreateCharacterMover(std::uint8_t layer, gameObject::IGameObject* owner, float radius, float height, const core::Vector3& position)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;
-		// heightは半球を含めた全高、positionは足元
-		// Joltのカプセルは円柱の部分が0だと作れないため、全高は直径より大きくする
+		// heightは半球を含めた全高、positionは足元。
+		// Joltのカプセルは円柱の部分が0だと作れないため、全高は直径より大きくする。
 		if (radius <= 0.0f || height <= radius * 2.0f) {
 			core::LogError(L"カプセルの半径は0より大きく、全高は直径より大きくしてください。");
 			return nullptr;
@@ -69,7 +69,7 @@ namespace fangEngine::physics
 		JPH::CharacterVirtualSettings settings;
 		settings.SetEmbedded();
 		settings.mShape = CreateCapsuleShapeAtFeet(radius, height);
-		// 下の半球の中心より下で触れた物だけを床として扱う
+		// 下の半球の中心より下で触れた物だけを床として扱う。
 		settings.mSupportingVolume = JPH::Plane(JPH::Vec3::sAxisY(), -radius);
 		// CharacterVirtualはレイに当たらないため、同じ形のボディを持たせる。
 		settings.mInnerBodyShape = settings.mShape;

@@ -1,6 +1,6 @@
 ﻿/**
  * @file JoltShape.cpp
- * @brief Joltの形を作る関数の実装
+ * @brief Joltの形を作る関数の実装。
  */
 #include "JoltShape.h"
 #include "Physics/PhysicsWorldImpl.h"
@@ -16,7 +16,7 @@ namespace fangEngine::physics
 {
 	namespace
 	{
-		// 失敗した結果のGetは、エラーの文字列を形として読んで落ちるため、先に確かめる
+		// 失敗した結果から形を取り出すと、エラーの文字列を形として読んで落ちるため、先に確かめる。
 		JPH::RefConst<JPH::Shape> GetShapeOrNull(const JPH::ShapeSettings::ShapeResult& result)
 		{
 			if (result.HasError()) return nullptr;
@@ -27,9 +27,9 @@ namespace fangEngine::physics
 
 	JPH::RefConst<JPH::Shape> CreateBoxShape(const core::Vector3& size)
 	{
-		// Joltの箱は中心から面までの長さで作るため、全幅を半分にする
+		// Joltの箱は中心から面までの長さで作るため、全幅を半分にする。
 		const JPH::BoxShapeSettings shape(ToJoltVector(size * 0.5f));
-		// 参照の数が0になったときにdeleteされないよう、ローカル変数だと印を付ける
+		// 参照の数が0になったときにdeleteされないよう、ローカル変数だと印を付ける。
 		shape.SetEmbedded();
 		return GetShapeOrNull(shape.Create());
 	}
@@ -45,7 +45,7 @@ namespace fangEngine::physics
 
 	JPH::RefConst<JPH::Shape> CreateCapsuleShapeAtFeet(float radius, float height)
 	{
-		// Joltのカプセルは中心が原点のため、全高の半分だけ上げる
+		// Joltのカプセルは中心が原点で、円柱の長さの半分と半径で作るため、全高の半分だけ上げ、全高の半分から半径を引いて渡す。
 		const JPH::RotatedTranslatedShapeSettings shape(
 			JPH::Vec3(0.0f, height * 0.5f, 0.0f),
 			JPH::Quat::sIdentity(),

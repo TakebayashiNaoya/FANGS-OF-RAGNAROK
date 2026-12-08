@@ -1,6 +1,6 @@
 ﻿/**
  * @file JoltShape.h
- * @brief Joltの形を作る関数。Joltの型を持つため、Physics/の.cppだけが読む
+ * @brief Joltの形を作る関数。Joltの型を持つため、Physics/の.cppだけが読む。
  */
 #pragma once
 #include <Jolt/Jolt.h>
@@ -13,7 +13,7 @@
 namespace fangEngine::physics
 {
 	/**
-	 * @brief Joltの形を作る
+	 * @brief Joltの形を作る。
 	 */
 	JPH::RefConst<JPH::Shape> CreateBoxShape(const core::Vector3& size);
 	JPH::RefConst<JPH::Shape> CreateSphereShape(float radius);
