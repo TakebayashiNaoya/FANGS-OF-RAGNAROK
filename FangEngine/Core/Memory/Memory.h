@@ -11,7 +11,7 @@ namespace fangEngine::core
 {
 	/**
 	 * @brief メモリ管理クラス
-	 * @details 解放し忘れが見えなくなるため、破棄しても残っているメモリブロックは解放しない。
+	 * 解放し忘れが見えなくなるため、破棄しても残ったブロックは解放しない
 	 */
 	class Memory
 	{
@@ -25,36 +25,14 @@ namespace fangEngine::core
 
 
 	public:
-		/**
-		 * @brief 確保されたメモリブロックの情報を取得する
-		 * @return 確保されたメモリブロックの情報
-		 */
-		std::vector<BlockInformation> GetRemainingBlocks() const;
-
-		/**
-		 * @brief メモリを確保する
-		 * @param size 確保するメモリのサイズ
-		 * @param tag 文字列リテラルを渡す
-		 * @return 確保したメモリのポインタ
-		 */
+		/** @brief メモリを確保する */
 		void* MallocMemory(size_t size, const char* tag);
 
-		/**
-		 * @brief メモリを解放する
-		 * @param data 解放するメモリのポインタ
-		 */
+		/** @brief メモリを解放する */
 		void FreeMemory(void* data);
 
-		/**
-		 * @brief 合計メモリサイズを取得する
-		 * @return 合計メモリサイズ
-		 */
+		std::vector<BlockInformation> GetRemainingBlocks() const;
 		inline size_t GetTotalMemorySize() const { return m_size; }
-
-		/**
-		 * @brief 確保したメモリの数を取得する
-		 * @return 確保したメモリの数
-		 */
 		inline size_t GetMemoryCount() const { return m_count; }
 
 

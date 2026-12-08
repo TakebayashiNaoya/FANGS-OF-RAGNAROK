@@ -14,17 +14,11 @@ namespace game
 
 	/**
 	 * @brief キャラクターを操作する役のインターフェース
-	 * @details プレイヤーは入力を読み、敵はAIで決める。どちらもCharacterCommandを書くだけにする。
 	 */
 	class ICharacterController
 	{
 	public:
 		virtual ~ICharacterController() = default;
-
-		/**
-		 * @param character 操作するキャラクター。AIが自分の位置を読むために渡す
-		 * @param command 書き込む先。毎フレーム初期値から始まる
-		 */
 		virtual void Update(const Character& character, CharacterCommand& command) = 0;
 	};
 } // namespace game

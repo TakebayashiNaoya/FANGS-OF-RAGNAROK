@@ -11,22 +11,13 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief シェーダーを読み込むクラス
-	 * @details ビルドで作った.csoの中身を持ち、実行中にコンパイルしないため.hlslは読まない。
 	 */
 	class Shader
 	{
 	public:
-		/**
-		 * @brief シェーダーを読み込む
-		 * @param fileName 読み込むシェーダーのファイル名
-		 * @return 読めたらtrue、読めなかったらfalse
-		 */
+		/** @brief .csoを読み込む */
 		bool Load(const wchar_t* fileName);
 
-		/**
-		 * @brief 読み込んだシェーダーのバイトコードを返す
-		 * @return 読み込んだシェーダーのバイトコード
-		 */
 		D3D12_SHADER_BYTECODE GetByteCode() const;
 
 

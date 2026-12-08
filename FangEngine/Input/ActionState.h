@@ -10,7 +10,6 @@ namespace fangEngine::input
 {
 	/**
 	 * @brief 1つのアクションの、今のフレームの状態
-	 * @details 押した瞬間と離した瞬間は、前のフレームとの差で決める。
 	 */
 	class ActionState
 	{
@@ -22,7 +21,7 @@ namespace fangEngine::input
 
 		/**
 		 * @brief 今のフレームの値に入れ替える
-		 * @details 前のフレームとの差が壊れないよう、1フレームに1回だけ呼ぶ。
+		 * 前のフレームとの差が壊れないため、1フレームに1回だけ呼ぶ
 		 */
 		void Update(bool isDown, const core::Vector2& vector2)
 		{

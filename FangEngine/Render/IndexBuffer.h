@@ -12,25 +12,12 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief インデックスバッファを管理するクラス
-	 * @details GPUのオブジェクトを持つためコピー禁止。
 	 */
 	class IndexBuffer : private core::Noncopyable
 	{
 	public:
-		/**
-		 * @brief インデックスバッファを作る
-		 * @param device インデックスバッファを作るためのID3D12Device
-		 * @param indices インデックスデータ
-		 * @param size インデックス全部のバイト数
-		 * @param format インデックスのフォーマット
-		 * @return インデックスバッファを作れたらtrue、作れなかったらfalse
-		 */
 		bool Initialize(ID3D12Device* device, const void* indices, UINT size, DXGI_FORMAT format);
 
-		/**
-		 * @brief インデックスバッファのビューを返す
-		 * @return インデックスバッファのビュー
-		 */
 		inline const D3D12_INDEX_BUFFER_VIEW& GetView() const { return m_view; }
 
 

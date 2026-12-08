@@ -12,8 +12,7 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief モデルの頂点情報をまとめた構造体
-	 * @details LoadModel()は.fmodelの1頂点56バイトをこの構造体へそのまま写すため、
-	 *          メンバの並びは.fmodelの並び（位置、法線、UV、2つ目のUV、接線）と同じにする。
+	 * .fmodelの1頂点をそのまま写すため、並びは.fmodelと同じにする
 	 */
 	struct ModelVertex
 	{
@@ -27,8 +26,7 @@ namespace fangEngine::render
 
 	/**
 	 * @brief アルファモードの種類を表す列挙型
-	 * @details Opaqueは不透明、Maskは透明度が半分より下の所を抜き、Blendは後ろの色と混ぜる。
-	 *          .fmodelの値をそのまま写すため、.fmodelと同じ番号にした。
+	 * .fmodelの値をそのまま写すため、番号は.fmodelと同じにする
 	 */
 	enum class AlphaMode : std::uint32_t
 	{
@@ -40,7 +38,6 @@ namespace fangEngine::render
 
 	/**
 	 * @brief メッシュのデータをまとめた構造体
-	 * @details 頂点の配列、インデックスの配列、アルファモード、テクスチャのパスなどを持つ。
 	 */
 	struct MeshData
 	{
@@ -58,7 +55,6 @@ namespace fangEngine::render
 
 	/**
 	 * @brief モデルのデータをまとめた構造体
-	 * @details メッシュの配列を持つ。
 	 */
 	struct ModelData
 	{
@@ -66,11 +62,6 @@ namespace fangEngine::render
 	};
 
 
-	/**
-	 * @brief モデルを読み込む
-	 * @param path モデルのファイルパス
-	 * @param modelData 読み込んだモデルのデータを格納する構造体
-	 * @return モデルを読み込めたらtrue、読み込めなかったらfalse。
-	 */
+	/** @brief .fmodelを読み込む */
 	bool LoadModel(const std::filesystem::path& path, ModelData& modelData);
 } // namespace fangEngine::render

@@ -17,27 +17,13 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief モデルを描くパス
-	 * @details シェーダー、ルートシグネチャ、パイプラインステート、定数バッファを持ち、モデルを描く。
 	 */
 	class ModelPass
 	{
 	public:
-		/**
-		 * @brief モデルを描くパスを作る
-		 * @param device GPUのオブジェクトを作るためのID3D12Device
-		 * @return 作成に成功したらtrue、失敗したらfalse
-		 */
 		bool Initialize(ID3D12Device* device);
 
-		/**
-		 * @brief RenderSceneに登録されたモデルを全部描く
-		 * @param commandList 描画の命令を積むコマンドリスト
-		 * @param shaderResourceViewDescriptorHeap モデルのテクスチャのSRVを持つディスクリプタヒープ
-		 * @param frameIndex 書き込む定数バッファを決めるフレームの番号
-		 * @param renderScene 描く物の一覧
-		 * @param viewProjection カメラの見え方を決めるビュー行列とプロジェクション行列の積
-		 * @param sceneLight シーンの光
-		 */
+		/** @brief RenderSceneに登録されたモデルを全部描く */
 		void Render(
 			ID3D12GraphicsCommandList* commandList,
 			ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,

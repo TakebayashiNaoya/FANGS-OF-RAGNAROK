@@ -23,21 +23,10 @@ namespace fangEngine
 	class Application
 	{
 	public:
-		/**
-		 * @brief GPUの処理が終わるのを待ってから破棄する
-		 */
 		~Application();
-
-		/**
-		 * @brief ウィンドウと各サブシステムを作る
-		 * @return 全部作成できた場合はtrue、1つでも失敗した場合はfalse
-		 */
 		bool Initialize();
 
-		/**
-		 * @brief ウィンドウが閉じられるまでフレームループを回す
-		 * @return 閉じられて抜けた場合はtrue、描画に失敗した場合はfalse
-		 */
+		/** @brief ウィンドウが閉じられるまでフレームループを回す */
 		bool Run();
 
 		gameObject::GameObjectManager& GetGameObjectManager() { return m_gameObjectManager; }
@@ -47,10 +36,7 @@ namespace fangEngine
 
 
 	private:
-		/**
-		 * @brief ウィンドウクラスを登録し、ウィンドウを作って表示する
-		 * @return 作ったウィンドウ、失敗したらnullptr
-		 */
+		/** @brief メインウィンドウを作って表示する */
 		HWND CreateMainWindow();
 
 

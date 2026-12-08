@@ -29,36 +29,18 @@ namespace fangEngine::gameObject
 		// 作ったオブジェクトはこの世界に所属する
 		explicit GameObjectManager(physics::PhysicsWorld& physicsWorld) : m_physicsWorld(physicsWorld) {}
 		~GameObjectManager();
-
-		/**
-		 * @brief ゲームオブジェクトを作成する
-		 * @tparam T 作成するゲームオブジェクトの型
-		 * @tparam Args コンストラクタの引数の型
-		 * @param args コンストラクタの引数
-		 * @return 作成されたゲームオブジェクトのポインタ
-		 */
-		template <typename T, typename... Args> T* CreateObject(Args&&... args);
-
-		/**
-		 * @brief 待ち列にあるゲームオブジェクトをStart()を呼んでグループの列に移す
-		 */
-		void StartPendingObjects();
-
-		/**
-		 * @brief ゲームオブジェクトを更新する
-		 * @param group 更新グループ
-		 */
 		void Update(EnUpdateGroup group);
 
-		/**
-		 * @brief ゲームオブジェクトを破棄依頼を出す
-		 * @param object 破棄するゲームオブジェクト
-		 */
+		/** @brief ゲームオブジェクトを作る */
+		template <typename T, typename... Args> T* CreateObject(Args&&... args);
+
+		/** @brief 待ち列のオブジェクトのStartを呼び、グループの列に移す */
+		void StartPendingObjects();
+
+		/** @brief 破棄を頼む */
 		void RequestDestroy(IGameObject* object) { object->m_isDestroyRequested = true; }
 
-		/**
-		 * @brief 破棄依頼が出ているゲームオブジェクトを破棄する
-		 */
+		/** @brief 破棄を頼まれたオブジェクトを消す */
 		void DestroyRequestedObjects();
 
 

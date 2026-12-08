@@ -11,7 +11,6 @@ namespace game
 {
 	/**
 	 * @brief 狼のキャラクター
-	 * @details プレイヤーの狼も敵の狼もこのクラスで作り、渡すControllerだけを替える。
 	 */
 	class Wolf : public Character
 	{
