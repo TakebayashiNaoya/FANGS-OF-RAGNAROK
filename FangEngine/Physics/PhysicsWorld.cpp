@@ -154,7 +154,7 @@ namespace fangEngine::physics
 	}
 
 
-	std::unique_ptr<Collider> PhysicsWorld::CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size)
+	std::unique_ptr<Collider> PhysicsWorld::CreateStaticBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;
 		if (size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f) {
@@ -171,7 +171,7 @@ namespace fangEngine::physics
 	}
 
 
-	std::unique_ptr<Collider> PhysicsWorld::CreateSphere(std::uint8_t layer, const core::Vector3& position, float radius)
+	std::unique_ptr<Collider> PhysicsWorld::CreateStaticSphere(std::uint8_t layer, const core::Vector3& position, float radius)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;
 		if (radius <= 0.0f) {
@@ -188,7 +188,7 @@ namespace fangEngine::physics
 	}
 
 
-	std::unique_ptr<Collider> PhysicsWorld::CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
+	std::unique_ptr<Collider> PhysicsWorld::CreateStaticMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;
 
