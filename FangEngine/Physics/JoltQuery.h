@@ -12,7 +12,7 @@
 
 namespace fangEngine::physics
 {
-	// 層の表と無視する本体から、Joltの問い合わせに渡すフィルターを作る
+	// レイヤーの表と無視する本体から、Joltの問い合わせに渡すフィルターを作る
 	struct QueryFilter
 	{
 		QueryFilter(const JPH::PhysicsSystem& physicsSystem, std::uint8_t layer, BodyId ignoredBody = BodyId{});

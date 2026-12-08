@@ -25,7 +25,7 @@ namespace fangEngine::physics
 		static constexpr JPH::uint MAX_CONTACT_CONSTRAINTS = 1024;
 		static constexpr size_t    TEMPORARY_MEMORY_BYTES  = 10 * 1024 * 1024;
 
-		// エンジンは層の意味を知らないため、ブロードフェーズの層は1つにまとめる
+		// エンジンはレイヤーの意味を知らないため、ブロードフェーズのレイヤーは1つにまとめる
 		JPH::BroadPhaseLayerInterfaceTable  broadPhaseLayerInterface{ MAX_COLLISION_LAYERS, 1 };
 		JPH::ObjectVsBroadPhaseLayerFilter  objectVsBroadPhaseLayerFilter;
 		JPH::ObjectLayerPairFilterTable     objectLayerPairFilter{ MAX_COLLISION_LAYERS };
@@ -38,7 +38,7 @@ namespace fangEngine::physics
 	inline bool IsValidLayer(std::uint8_t layer)
 	{
 		if (layer >= MAX_COLLISION_LAYERS) {
-			core::LogError(L"当たりの層の番号は0〜31にしてください。");
+			core::LogError(L"当たり判定のレイヤーの番号は0〜31にしてください。");
 			return false;
 		}
 		return true;

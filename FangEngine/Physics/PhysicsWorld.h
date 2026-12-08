@@ -23,7 +23,7 @@ namespace fangEngine::physics
 	class CharacterMover;
 
 
-	// 層はエンジンでは番号だけ。名前はゲームが決める
+	// 当たり判定のレイヤーはエンジンでは番号だけ。名前はゲームが決める
 	constexpr size_t MAX_COLLISION_LAYERS = 32;
 
 
