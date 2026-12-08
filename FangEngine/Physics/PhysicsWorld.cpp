@@ -220,22 +220,29 @@ namespace fangEngine::physics
 	}
 
 
-	bool PhysicsWorld::Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result, BodyId ignoredBody) const
+	std::optional<HitResult> PhysicsWorld::RaycastDistance(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, BodyId ignoredBody) const
 	{
-		if (IsValidLayer(layer) == false) return false;
+		if (IsValidLayer(layer) == false) return std::nullopt;
 
 		JPH::Vec3 movement;
-		if (ToMovement(direction, maxDistance, movement) == false) return false;
+		if (ToMovement(direction, maxDistance, movement) == false) return std::nullopt;
 
 		const QueryFilter filter(m_impl->physicsSystem, layer, ignoredBody);
-		return RaycastNearest(m_impl->physicsSystem, ToJoltVector(start), movement, filter, result);
+		return RaycastNearest(m_impl->physicsSystem, ToJoltVector(start), movement, filter);
 	}
 
 
-	bool PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result, BodyId ignoredBody) const
+	std::optional<HitResult> PhysicsWorld::RaycastInfinite(const core::Vector3& start, const core::Vector3& direction, std::uint8_t layer, BodyId ignoredBody) const
+	{
+		// Joltは長さのないレイを受け付けないため、決めた長さで撃つ
+		return RaycastDistance(start, direction, INFINITE_QUERY_DISTANCE, layer, ignoredBody);
+	}
+
+
+	std::optional<HitResult> PhysicsWorld::RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, BodyId ignoredBody) const
 	{
 		const core::Vector3 offset = end - start;
-		return Raycast(start, offset, core::Length(offset), layer, result, ignoredBody);
+		return RaycastDistance(start, offset, core::Length(offset), layer, ignoredBody);
 	}
 
 

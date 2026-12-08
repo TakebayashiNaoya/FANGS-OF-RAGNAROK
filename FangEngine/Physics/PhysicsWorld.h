@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
@@ -31,6 +32,10 @@ namespace fangEngine::physics
 
 	// 当たり判定のレイヤーはエンジンでは番号だけ。名前はゲームが決める
 	constexpr size_t MAX_COLLISION_LAYERS = 32;
+
+	// Infiniteの問い合わせで撃つ長さ。
+	// 近い当たりは長さによらず正確に出るため、長さの2乗がfloatからあふれる1.8e19mより4桁小さくした
+	constexpr float INFINITE_QUERY_DISTANCE = 1.0e15f;
 
 
 	// 世界の中の本体を指す番号。消したあとの番号は、同じ枠に作り直しても無効のまま
@@ -85,11 +90,12 @@ namespace fangEngine::physics
 		/**
 		 * @brief レイキャスト
 		 * @param layer			レイのレイヤー
-		 * @param result		レイが当たった結果（レイの飛距離、当たった座標、当たった面の法線、当たったコライダーのID、当たったコライダーの所有者）
 		 * @param ignoredBody	当たっても飛ばす本体(自分の体の中から撃つときに渡す。既定は何も飛ばさない)
+		 * @details 返り値は「std::optional<HitResult>」のため「const auto」で受け取るのを推奨
 		 */
-		bool Raycast(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, HitResult& result, BodyId ignoredBody = BodyId{}) const;
-		bool RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, HitResult& result, BodyId ignoredBody = BodyId{}) const;
+		std::optional<HitResult> RaycastDistance(const core::Vector3& start, const core::Vector3& direction, float maxDistance, std::uint8_t layer, BodyId ignoredBody = BodyId{}) const;
+		std::optional<HitResult> RaycastInfinite(const core::Vector3& start, const core::Vector3& direction, std::uint8_t layer, BodyId ignoredBody = BodyId{}) const;
+		std::optional<HitResult> RaycastBetween(const core::Vector3& start, const core::Vector3& end, std::uint8_t layer, BodyId ignoredBody = BodyId{}) const;
 
 		/**
 		 * @brief 固定ステップで進める

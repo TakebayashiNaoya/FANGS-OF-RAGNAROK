@@ -7,6 +7,7 @@
 #include <Jolt/Physics/Body/BodyFilter.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <cstdint>
+#include <optional>
 #include "Physics/PhysicsWorld.h"
 
 
@@ -26,5 +27,5 @@ namespace fangEngine::physics
 	/**
 	 * @brief レイキャスト
 	 */
-	bool RaycastNearest(const JPH::PhysicsSystem& physicsSystem, JPH::Vec3Arg start, JPH::Vec3Arg movement, const QueryFilter& filter, HitResult& result);
+	std::optional<HitResult> RaycastNearest(const JPH::PhysicsSystem& physicsSystem, JPH::Vec3Arg start, JPH::Vec3Arg movement, const QueryFilter& filter);
 } // namespace fangEngine::physics
