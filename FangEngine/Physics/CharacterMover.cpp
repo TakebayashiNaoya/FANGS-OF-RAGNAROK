@@ -52,6 +52,7 @@ namespace fangEngine::physics
 		PhysicsWorld::Impl&                world;
 		JPH::Ref<JPH::CharacterVirtual>    character;
 		std::uint8_t                       layer = 0;
+		float                              radius = 0.0f;
 	};
 
 
@@ -77,7 +78,8 @@ namespace fangEngine::physics
 		auto impl = std::make_unique<CharacterMover::Impl>(CharacterMover::Impl{
 			*m_impl,
 			new JPH::CharacterVirtual(&settings, ToJoltVector(position), JPH::Quat::sIdentity(), ToUserData(owner), &m_impl->physicsSystem),
-			layer
+			layer,
+			radius
 		});
 		return std::unique_ptr<CharacterMover>(new CharacterMover(std::move(impl), position));
 	}
@@ -126,6 +128,17 @@ namespace fangEngine::physics
 	bool CharacterMover::IsOnGround() const
 	{
 		return physics::IsOnGround(*m_impl->character);
+	}
+
+
+	std::optional<HitResult> CharacterMover::FindGround() const
+	{
+		const float radius = m_impl->radius;
+		// 坂では足元より下に地面があるため、下の半球の中心から足元のさらに半径ぶん下まで調べる。
+		const JPH::Vec3 start = ToJoltVector(m_position) + JPH::Vec3(0.0f, radius, 0.0f);
+		const JPH::Vec3 movement(0.0f, -radius * 2.0f, 0.0f);
+		const QueryFilter filter(m_impl->world.physicsSystem, m_impl->layer, GetBody());
+		return RaycastNearest(m_impl->world.physicsSystem, start, movement, filter);
 	}
 
 

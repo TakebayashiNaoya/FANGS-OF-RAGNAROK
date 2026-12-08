@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <memory>
+#include <optional>
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
 #include "Core/Noncopyable.h"
@@ -37,6 +38,8 @@ namespace fangEngine::physics
 		 */
 		const core::Vector3& GetPosition() const { return m_position; }
 		bool IsOnGround() const;
+		// 足元の真下の地面。真下の近くに地面がなければ空。
+		std::optional<HitResult> FindGround() const;
 		BodyId GetBody() const;
 
 
