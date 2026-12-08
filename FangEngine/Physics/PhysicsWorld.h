@@ -18,6 +18,12 @@ namespace fangEngine::gameObject
 } // namespace fangEngine::gameObject
 
 
+namespace fangEngine::render
+{
+	class DebugLineRenderer;
+} // namespace fangEngine::render
+
+
 namespace fangEngine::physics
 {
 	class CharacterMover;
@@ -89,6 +95,12 @@ namespace fangEngine::physics
 		 * @brief 固定ステップで進める
 		 */
 		int StepFixed(float deltaTime);
+
+		/**
+		 * @brief 本体の形を線で積む(Debug/Profileだけ)
+		 * @param cameraPosition	遠い形ほど粗い線にするために使う
+		 */
+		void DrawDebug(render::DebugLineRenderer& lines, const core::Vector3& cameraPosition) const;
 
 		/**
 		 * @brief キャラクタームーバー

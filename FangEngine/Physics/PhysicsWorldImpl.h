@@ -10,10 +10,19 @@
 #include <Jolt/Physics/Collision/ObjectLayerPairFilterTable.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
+#ifdef JPH_DEBUG_RENDERER
+#include <Jolt/Renderer/DebugRendererSimple.h>
+#endif
 #include "Core/Log.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
+
+
+// 線はDebug/Profileだけで描く。片方だけ定義されると、線が出ないかリンクで止まるため、ここで気づく
+#if defined(FANG_DEBUG_OR_PROFILE) != defined(JPH_DEBUG_RENDERER)
+#error FANG_DEBUG_OR_PROFILE and JPH_DEBUG_RENDERER must be defined in the same configurations.
+#endif
 
 
 namespace fangEngine::physics
@@ -32,6 +41,10 @@ namespace fangEngine::physics
 		JPH::TempAllocatorImpl              temporaryAllocator{ TEMPORARY_MEMORY_BYTES };
 		JPH::JobSystemSingleThreaded        jobSystem{ JPH::cMaxPhysicsJobs };
 		JPH::PhysicsSystem                  physicsSystem;
+
+#ifdef JPH_DEBUG_RENDERER
+		std::unique_ptr<JPH::DebugRenderer> debugRenderer; // DrawDebugを初めて呼んだときに作る
+#endif
 	};
 
 

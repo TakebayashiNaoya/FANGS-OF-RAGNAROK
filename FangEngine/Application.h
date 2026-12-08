@@ -5,6 +5,7 @@
 #pragma once
 #include <Windows.h>
 #include "Render/RenderContext.h"
+#include "Render/DebugLineRenderer.h"
 #include "Render/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
 #include "Input/ActionSet.h"
@@ -41,10 +42,11 @@ namespace fangEngine
 
 
 	private:
-		render::RenderContext m_renderContext;
-		render::ModelPass     m_modelPass;
-		render::RenderView    m_mainView;
-		render::DebugOverlay  m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
+		render::RenderContext     m_renderContext;
+		render::ModelPass         m_modelPass;
+		render::RenderView        m_mainView;
+		render::DebugLineRenderer m_debugLineRenderer;
+		render::DebugOverlay      m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		input::InputManager m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
 
