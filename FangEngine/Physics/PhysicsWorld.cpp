@@ -171,6 +171,23 @@ namespace fangEngine::physics
 	}
 
 
+	std::unique_ptr<Collider> PhysicsWorld::CreateSphere(std::uint8_t layer, const core::Vector3& position, float radius)
+	{
+		if (IsValidLayer(layer) == false) return nullptr;
+		if (radius <= 0.0f) {
+			core::LogError(L"球の半径は0より大きくしてください。");
+			return nullptr;
+		}
+
+		const JPH::RefConst<JPH::Shape> shape = CreateSphereShape(radius);
+		if (shape == nullptr) {
+			core::LogError(L"球の形を作れませんでした。");
+			return nullptr;
+		}
+		return m_impl->AddStaticBody(shape, layer, position, core::Quaternion::IDENTITY);
+	}
+
+
 	std::unique_ptr<Collider> PhysicsWorld::CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;

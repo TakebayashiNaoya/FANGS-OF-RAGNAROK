@@ -8,6 +8,7 @@
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
+#include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include <utility>
 
 
@@ -29,6 +30,14 @@ namespace fangEngine::physics
 		// Joltの箱は中心から面までの長さで作るため、全幅を半分にする
 		const JPH::BoxShapeSettings shape(ToJoltVector(size * 0.5f));
 		// 参照の数が0になったときにdeleteされないよう、ローカル変数だと印を付ける
+		shape.SetEmbedded();
+		return GetShapeOrNull(shape.Create());
+	}
+
+
+	JPH::RefConst<JPH::Shape> CreateSphereShape(float radius)
+	{
+		const JPH::SphereShapeSettings shape(radius);
 		shape.SetEmbedded();
 		return GetShapeOrNull(shape.Create());
 	}

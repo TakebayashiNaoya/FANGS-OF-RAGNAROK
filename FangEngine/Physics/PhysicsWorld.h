@@ -82,6 +82,7 @@ namespace fangEngine::physics
 		 * @brief 動かない当たり判定を作る。作れなければnullptr
 		 */
 		std::unique_ptr<Collider> CreateBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size);
+		std::unique_ptr<Collider> CreateSphere(std::uint8_t layer, const core::Vector3& position, float radius);
 		std::unique_ptr<Collider> CreateMesh(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, std::span<const core::Vector3> vertices, std::span<const std::uint32_t> indices);
 
 		/** @brief 当たり判定がまだ世界にあるかどうか */

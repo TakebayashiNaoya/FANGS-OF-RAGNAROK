@@ -24,6 +24,13 @@ namespace fangEngine::physics
 		/** @brief レイの結果のbodyと比べたり、レイで飛ばしたりするときに使うID */
 		BodyId GetBody() const;
 
+		/**
+		 * @brief 位置を設定・取得。
+		 * 置き直しても動かない本体のままで、次の問い合わせから新しい位置で当たる
+		 */
+		void SetPosition(const core::Vector3& position);
+		core::Vector3 GetPosition() const;
+
 
 	private:
 		struct Impl;

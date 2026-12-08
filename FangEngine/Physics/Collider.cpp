@@ -33,4 +33,17 @@ namespace fangEngine::physics
 	{
 		return BodyId{ m_impl->body.GetIndexAndSequenceNumber() };
 	}
+
+
+	void Collider::SetPosition(const core::Vector3& position)
+	{
+		// 動かない本体は起こしても動かないため、起こさずに置き直す
+		m_impl->physicsSystem.GetBodyInterface().SetPosition(m_impl->body, ToJoltVector(position), JPH::EActivation::DontActivate);
+	}
+
+
+	core::Vector3 Collider::GetPosition() const
+	{
+		return ToVector3(m_impl->physicsSystem.GetBodyInterface().GetPosition(m_impl->body));
+	}
 } // namespace fangEngine::physics
