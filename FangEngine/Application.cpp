@@ -53,11 +53,15 @@ namespace fangEngine
 		// メモリを解放する
 		m_memory.FreeMemory(m_firstBlock);
 		m_memory.FreeMemory(m_secondBlock);
+
+		core::GameTime::DeleteInstance();
 	}
 
 
 	bool Application::Initialize()
 	{
+		core::GameTime::CreateInstance();
+
 		// Memoryの一覧を確認するためにメモリを確保する
 		m_firstBlock  = m_memory.MallocMemory(64, "Application");
 		m_secondBlock = m_memory.MallocMemory(32, "Application");
