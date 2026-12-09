@@ -72,6 +72,11 @@ namespace fangEngine::input
 
 	void Win32KeyboardMouseReader::HandleMessage(const MSG& message)
 	{
+		// 枠やタイトルバーのクリックはWM_NCLBUTTONDOWNで届くため、ここに来るのは描く領域の中だけ
+		if (message.message == WM_LBUTTONDOWN && message.hwnd == m_window) {
+			m_isClickedInWindow = true;
+			return;
+		}
 		if (message.message != WM_INPUT) return;
 
 		RAWINPUT rawInput{};
@@ -88,12 +93,33 @@ namespace fangEngine::input
 	}
 
 
+	void Win32KeyboardMouseReader::SetRelativeMouseMode(bool enabled)
+	{
+		if (enabled && m_isRelativeMouseModeRequested == false) {
+			m_isCaptured = true;
+		}
+		m_isRelativeMouseModeRequested = enabled;
+	}
+
+
 	KeyboardMouseState Win32KeyboardMouseReader::Read()
 	{
 		KeyboardMouseState state{};
 
+		// 一般のゲームと同じく、ほかのウィンドウへ移ったら外し、戻っただけでは固定しない
+		// 起動したときに裏にいた場合は、前面に来たらそのまま固定するため、前面から外れた瞬間だけを見る
 		const bool isForeground = GetForegroundWindow() == m_window;
-		const bool isRelative   = isForeground && m_isRelativeMouseModeRequested;
+		if (m_wasForeground && isForeground == false) {
+			m_isCaptured = false;
+		}
+		m_wasForeground = isForeground;
+		if (isForeground && m_isRelativeMouseModeRequested && m_isCaptured == false && m_isClickedInWindow) {
+			m_isCaptured             = true;
+			m_isIgnoringMouseButtons = true;
+		}
+		m_isClickedInWindow = false;
+
+		const bool isRelative = isForeground && m_isRelativeMouseModeRequested && m_isCaptured;
 		UpdateCursor(isRelative);
 
 		// 固定していない間に動かした分を、固定した瞬間に回さないため、毎フレーム0に戻す
@@ -108,8 +134,18 @@ namespace fangEngine::input
 		}
 
 		if (isRelative) {
+			bool isAnyButtonDown = false;
 			for (int button = 0; button < enMouseButton_Num; button++) {
 				state.mouseButtons[button] = IsKeyDown(MOUSE_BUTTON_TABLE[button]);
+				isAnyButtonDown            = isAnyButtonDown || state.mouseButtons[button];
+			}
+			if (m_isIgnoringMouseButtons) {
+				if (isAnyButtonDown) {
+					state.mouseButtons.fill(false);
+				}
+				else {
+					m_isIgnoringMouseButtons = false;
+				}
 			}
 			state.mouseDelta = mouseDelta;
 		}
