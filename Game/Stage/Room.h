@@ -19,7 +19,6 @@ namespace game
 	class Room : public fangEngine::gameObject::IGameObject
 	{
 	protected:
-		void Awake() override final;
 		void Start() override final;
 
 
@@ -29,6 +28,6 @@ namespace game
 
 	private:
 		std::array<std::unique_ptr<fangEngine::physics::Collider>, BOX_COUNT>	m_colliders;
-		std::array<fangEngine::render::ModelRender, BOX_COUNT>	m_modelRenders;
+		std::array<std::unique_ptr<fangEngine::render::ModelRender>, BOX_COUNT>	m_modelRenders;
 	};
 } // namespace game

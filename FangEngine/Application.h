@@ -13,6 +13,7 @@
 #include "Physics/PhysicsWorld.h"
 #include "Core/Memory/Memory.h"
 #include "Render/ModelPass.h"
+#include "Render/RenderScene.h"
 #include "Render/RenderView.h"
 
 
@@ -43,6 +44,7 @@ namespace fangEngine
 
 	private:
 		render::RenderContext     m_renderContext;
+		render::RenderScene       m_renderScene; // GameObjectのModelRenderが枠を返すため、GameObjectより後に壊れるように上に置く
 		render::ModelPass         m_modelPass;
 		render::RenderView        m_mainView;
 		render::DebugLineRenderer m_debugLineRenderer;
@@ -52,7 +54,7 @@ namespace fangEngine
 		input::InputManager m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
 		physics::PhysicsWorld m_physicsWorld; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。
 
-		gameObject::GameObjectManager m_gameObjectManager{ m_physicsWorld }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
+		gameObject::GameObjectManager m_gameObjectManager{ m_physicsWorld, m_renderScene }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
 
 		core::Memory m_memory;
 		void*        m_firstBlock  = nullptr; // 確認用に確保した64バイトのブロック

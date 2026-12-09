@@ -7,6 +7,8 @@
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
+#include "Render/RenderScene.h"
+#include "Resource/ResourceManager.h"
 #include "CharacterCommand.h"
 
 
@@ -32,18 +34,12 @@ namespace game
 	}
 
 
-	void Character::Awake()
-	{
-		m_modelRender.Initialize(m_modelFilePath);
-	}
-
-
 	void Character::Start()
 	{
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, core::Vector3::ZERO);
 
-		m_modelRender.SetTransform(m_mover->GetPosition(), m_rotation);
-		m_modelRender.Start();
+		const render::Model* model = resource::ResourceManager::GetInstance().LoadModel(m_modelFilePath);
+		m_modelRender = GetRenderScene().CreateModelRender(*model, m_mover->GetPosition(), m_rotation);
 	}
 
 
@@ -63,6 +59,6 @@ namespace game
 			m_rotation = core::RotateTowards(m_rotation, targetRotation, TURN_SPEED * deltaTime);
 		}
 
-		m_modelRender.SetTransform(m_mover->GetPosition(), m_rotation);
+		m_modelRender->SetTransform(m_mover->GetPosition(), m_rotation);
 	}
 } // namespace game

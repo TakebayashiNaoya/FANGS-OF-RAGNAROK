@@ -18,6 +18,12 @@ namespace fangEngine::physics
 } // namespace fangEngine::physics
 
 
+namespace fangEngine::render
+{
+	class RenderScene;
+} // namespace fangEngine::render
+
+
 namespace fangEngine::gameObject
 {
 	/**
@@ -26,8 +32,8 @@ namespace fangEngine::gameObject
 	class GameObjectManager : private core::Noncopyable
 	{
 	public:
-		// 作ったオブジェクトはこの世界に所属する
-		explicit GameObjectManager(physics::PhysicsWorld& physicsWorld) : m_physicsWorld(physicsWorld) {}
+		// 作ったオブジェクトは、ここで受け取った物に所属する
+		GameObjectManager(physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene) : m_physicsWorld(physicsWorld), m_renderScene(renderScene) {}
 		~GameObjectManager();
 		void Update(EnUpdateGroup group);
 
@@ -46,6 +52,7 @@ namespace fangEngine::gameObject
 
 	private:
 		physics::PhysicsWorld& m_physicsWorld;
+		render::RenderScene&   m_renderScene;
 
 		std::vector<std::unique_ptr<IGameObject>> m_pendingObjects; // 待機中のゲームオブジェクト
 
@@ -59,6 +66,7 @@ namespace fangEngine::gameObject
 		std::unique_ptr<IGameObject> object = std::make_unique<T>(std::forward<Args>(args)...);
 		T* ptr = static_cast<T*>(object.get());
 		object->m_physicsWorld = &m_physicsWorld;
+		object->m_renderScene  = &m_renderScene;
 		object->Awake();
 		m_pendingObjects.push_back(std::move(object));
 		return ptr;

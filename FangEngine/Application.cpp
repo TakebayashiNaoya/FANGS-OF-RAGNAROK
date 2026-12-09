@@ -6,7 +6,6 @@
 #include <chrono>
 #include "Core/Log.h"
 #include "Core/GameTime.h"
-#include "Render/RenderScene.h"
 #include "Resource/ResourceManager.h"
 
 
@@ -155,7 +154,7 @@ namespace fangEngine
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetShaderResourceViewDescriptorHeap(),
 				m_renderContext.GetBackBufferIndex(),
-				render::RenderScene::GetInstance(),
+				m_renderScene,
 				m_mainView.GetViewProjection(),
 				m_sceneLight
 			);

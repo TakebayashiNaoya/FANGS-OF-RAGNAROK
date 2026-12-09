@@ -13,6 +13,12 @@ namespace fangEngine::physics
 } // namespace fangEngine::physics
 
 
+namespace fangEngine::render
+{
+	class RenderScene;
+} // namespace fangEngine::render
+
+
 namespace fangEngine::gameObject
 {
 	// 前方宣言
@@ -39,10 +45,13 @@ namespace fangEngine::gameObject
 
 		// Awakeより前に入るが、他のオブジェクトに触るのはStartから
 		physics::PhysicsWorld& GetPhysicsWorld() const { return *m_physicsWorld; }
+		render::RenderScene& GetRenderScene() const { return *m_renderScene; }
 
 
 	private:
-		physics::PhysicsWorld* m_physicsWorld = nullptr; // GameObjectManagerがAwakeの前に入れる
+		// GameObjectManagerがAwakeの前に入れる
+		physics::PhysicsWorld* m_physicsWorld = nullptr;
+		render::RenderScene*   m_renderScene  = nullptr;
 
 		bool m_isDestroyRequested = false; // 破棄要求が出ているかどうか
 
