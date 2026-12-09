@@ -123,6 +123,7 @@ namespace fangEngine::render
 			ImGui::Text(ToImGuiText(u8"1フレーム: %.2f ms"), frameTimeMilliseconds);
 			ImGui::Text(ToImGuiText(u8"CPU処理: %.2f ms"), cpuFrameMilliseconds);
 			ImGui::Text(ToImGuiText(u8"GPU処理: %.2f ms"), gpuFrameMilliseconds);
+			ImGui::TextDisabled(m_isUsingMouse ? ToImGuiText(u8"F1: カーソルを固定") : ToImGuiText(u8"F1: カーソルを出す"));
 
 			if (ImGui::BeginMenu(ToImGuiText(u8"メモリ")))
 			{
