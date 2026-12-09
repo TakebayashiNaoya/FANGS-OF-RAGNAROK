@@ -9,6 +9,8 @@
 #include <dxgi1_6.h>
 #include <vector>
 #include "Core/Noncopyable.h"
+#include "Core/Memory/MemoryCounter.h"
+#include "Core/Memory/VideoMemory.h"
 #include "CpuProfiler.h"
 #include "GpuProfiler.h"
 
@@ -61,6 +63,13 @@ namespace fangEngine::render
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
+		/** @brief GPUの物を作る所と壊す所が、種類ごとの量を足し引きする */
+		inline core::MemoryCounter& GetGpuMemoryCounter() { return m_gpuMemoryCounter; }
+		inline const core::MemoryCounter& GetGpuMemoryCounter() const { return m_gpuMemoryCounter; }
+
+		/** @brief GPUのメモリの使用量と予算をDXGIに聞く */
+		core::VideoMemory QueryVideoMemory() const;
+
 
 	private:
 		/** @brief デバイスを作る */
@@ -101,6 +110,7 @@ namespace fangEngine::render
 		Microsoft::WRL::ComPtr<ID3D12Device>       m_device;
 		Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_commandQueue;
 		Microsoft::WRL::ComPtr<IDXGISwapChain3>    m_swapChain;
+		Microsoft::WRL::ComPtr<IDXGIAdapter3>      m_adapter; // GPUのメモリの量を聞くため、デバイスと同じGPUを持つ
 
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_renderTargetViewDescriptorHeap;
 		Microsoft::WRL::ComPtr<ID3D12Resource>       m_swapChainBufferResources[RENDER_TARGET_COUNT];
@@ -121,6 +131,8 @@ namespace fangEngine::render
 		UINT64                              m_frameFenceValues[RENDER_TARGET_COUNT] = {}; // Allocatorごとの最後のSignalの値。Resetの前にここまで待つ。
 		UINT64                              m_fenceValue = 0;                             // CPUが最後に発行した番号
 		HANDLE                              m_fenceEvent = nullptr;                       // 番号に届いたときにCPUを起こす合図
+
+		core::MemoryCounter m_gpuMemoryCounter;
 
 		CpuProfiler m_cpuProfiler; // 待ちを除いたCPUの処理時間を測る
 		GpuProfiler m_gpuProfiler; // GPUの処理時間を測る

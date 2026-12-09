@@ -23,6 +23,7 @@ namespace fangEngine::render
 		bool Initialize(RenderContext& renderContext, const TextureData& textureData);
 
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetGpuHandle() const { return m_gpuHandle; }
+		inline size_t GetGpuMemorySize() const { return m_gpuMemorySize; }
 
 
 	private:
@@ -47,5 +48,6 @@ namespace fangEngine::render
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> m_resource; // 色のデータを入れるテクスチャ
 		D3D12_GPU_DESCRIPTOR_HANDLE            m_gpuHandle{}; // シェーダーがSRVを探す場所
+		size_t                                 m_gpuMemorySize = 0;
 	};
 } // namespace fangEngine::render

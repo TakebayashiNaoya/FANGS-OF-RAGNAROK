@@ -49,6 +49,9 @@ namespace fangEngine::render
 
 		inline const std::vector<Mesh>& GetMeshes() const { return m_meshes; }
 
+		/** @brief メッシュのバッファとテクスチャが取っているGPUのメモリの合計 */
+		size_t GetGpuMemorySize() const;
+
 
 	private:
 		const Texture* GetOrCreateTexture(RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture);

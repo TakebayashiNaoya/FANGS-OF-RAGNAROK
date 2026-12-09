@@ -15,6 +15,21 @@ namespace fangEngine::render
 	}
 
 
+	size_t Model::GetGpuMemorySize() const
+	{
+		size_t size = 0;
+		for (const Mesh& mesh : m_meshes)
+		{
+			size += mesh.vertexBuffer.GetGpuMemorySize() + mesh.indexBuffer.GetGpuMemorySize();
+		}
+		for (const auto& texture : m_textures)
+		{
+			size += texture.second.GetGpuMemorySize();
+		}
+		return size;
+	}
+
+
 	bool Model::Initialize(RenderContext& renderContext, const ModelData& modelData)
 	{
 		ID3D12Device* device = renderContext.GetDevice();

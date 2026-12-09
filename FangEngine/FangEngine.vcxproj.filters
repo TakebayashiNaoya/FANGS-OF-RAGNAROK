@@ -28,6 +28,9 @@
     <ClCompile Include="Physics\JoltQuery.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\JoltMemory.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\JoltShape.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -38,6 +41,15 @@
       <Filter>Physics</Filter>
     </ClCompile>
     <ClCompile Include="Core\Memory\Memory.cpp">
+      <Filter>Core\Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Memory\MemoryCounter.cpp">
+      <Filter>Core\Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Memory\MemoryGraph.cpp">
+      <Filter>Core\Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
     <ClCompile Include="Render\RenderContext.cpp">
@@ -75,6 +87,9 @@
       <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\CpuProfiler.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\GpuMemory.cpp">
       <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\GpuProfiler.cpp">
@@ -204,6 +219,9 @@
     <ClInclude Include="Physics\JoltQuery.h">
       <Filter>Physics</Filter>
     </ClInclude>
+    <ClInclude Include="Physics\JoltMemory.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Physics\JoltShape.h">
       <Filter>Physics</Filter>
     </ClInclude>
@@ -226,6 +244,18 @@
       <Filter>Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Core\Memory\Memory.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\MemoryCounter.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\MemoryGraph.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\ProcessMemory.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\VideoMemory.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderContext.h">
@@ -281,6 +311,9 @@
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\CpuProfiler.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\GpuMemory.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\GpuProfiler.h">

@@ -32,8 +32,8 @@ namespace fangEngine::render
 		~DebugOverlay();
 		bool Initialize(HWND window, RenderContext& renderContext);
 
-		/** @brief メニューバーを組み立ててコマンドリストに積む */
-		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory);
+		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
+		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);
 
 		/** @brief WindowsのメッセージをImGuiへ渡す */
 		static bool HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);

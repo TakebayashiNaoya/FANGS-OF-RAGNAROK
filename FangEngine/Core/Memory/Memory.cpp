@@ -12,7 +12,7 @@ namespace fangEngine::core
 	namespace
 	{
 #ifdef FANG_DEBUG_OR_PROFILE
-		constexpr size_t HEADER_SIZE = 32;
+		constexpr size_t HEADER_SIZE = 48;
 #else
 		constexpr size_t HEADER_SIZE = 16;
 #endif // FANG_DEBUG_OR_PROFILE
@@ -21,7 +21,8 @@ namespace fangEngine::core
 
 	struct Memory::Header
 	{
-		size_t size; // メモリブロックのサイズ
+		size_t           size;     // メモリブロックのサイズ
+		EnMemoryCategory category; // 返すときに同じ種類から引くため、Releaseでも持つ
 
 #ifdef FANG_DEBUG_OR_PROFILE
 		// A→B→C順に確保した場合、BのnextはA、previousはCを指す
@@ -52,8 +53,12 @@ namespace fangEngine::core
 
 
 
-	void* Memory::MallocMemory(size_t size, const char* tag)
+	void* Memory::MallocMemory(size_t size, EnMemoryCategory category, const char* tag)
 	{
+		// Joltは16バイト境界の番地を求めるため、ヘッダーの後ろも16バイト境界にそろえる
+		static_assert(sizeof(Header) <= HEADER_SIZE);
+		static_assert(HEADER_SIZE % 16 == 0);
+
 		// ヘッダーを含めた合計サイズがsize_t型の最大値を超える場合nullptrを返す
 		if (size > SIZE_MAX - HEADER_SIZE) return nullptr;
 
@@ -64,11 +69,12 @@ namespace fangEngine::core
 
 		// ヘッダーにサイズ情報を格納する
 		Header* header = static_cast<Header*>(block);
-		header->size = size;
+		header->size     = size;
+		header->category = category;
 		// ヘッダーの後ろのメモリ領域を返す
 		void* data = static_cast<std::byte*>(block) + HEADER_SIZE;
-		// 合計メモリサイズを更新する
-		m_size += size;
+		// 種類ごとの量を更新する
+		m_counter.Add(category, size);
 		// 確保したメモリの数を更新する
 		m_count++;
 
@@ -100,9 +106,9 @@ namespace fangEngine::core
 		// ヘッダーの前のメモリ領域を取得する
 		void* block = static_cast<std::byte*>(data) - HEADER_SIZE;
 		// ヘッダーに格納されたサイズ情報を取得する
-		size_t size = static_cast<Header*>(block)->size;
-		// 合計メモリサイズを更新する
-		m_size -= size;
+		const Header* blockHeader = static_cast<Header*>(block);
+		// 種類ごとの量を更新する
+		m_counter.Subtract(blockHeader->category, blockHeader->size);
 		// 確保したメモリの数を更新する
 		m_count--;
 

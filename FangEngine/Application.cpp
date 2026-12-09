@@ -58,8 +58,8 @@ namespace fangEngine
 		core::GameTime::CreateInstance();
 
 		// Memoryの一覧を確認するためにメモリを確保する
-		m_firstBlock  = m_memory.MallocMemory(64, "Application");
-		m_secondBlock = m_memory.MallocMemory(32, "Application");
+		m_firstBlock  = m_memory.MallocMemory(64, core::enMemoryCategory_Other, "Application");
+		m_secondBlock = m_memory.MallocMemory(32, core::enMemoryCategory_Other, "Application");
 
 		// ウィンドウを作る
 		HWND window = CreateMainWindow();
@@ -69,10 +69,10 @@ namespace fangEngine
 		if (m_renderContext.Initialize(window) == false) return false;
 
 		// ModelPassを作る
-		if (m_modelPass.Initialize(m_renderContext.GetDevice()) == false) return false;
+		if (m_modelPass.Initialize(m_renderContext.GetDevice(), m_renderContext.GetGpuMemoryCounter()) == false) return false;
 
 		// 当たり判定の形を描く線を作る
-		if (m_debugLineRenderer.Initialize(m_renderContext.GetDevice()) == false) return false;
+		if (m_debugLineRenderer.Initialize(m_renderContext.GetDevice(), m_renderContext.GetGpuMemoryCounter()) == false) return false;
 
 		// 画面の縦横比をカメラに伝える
 		m_mainView.SetAspectRatio(static_cast<float>(WINDOW_WIDTH) / WINDOW_HEIGHT);
@@ -163,7 +163,8 @@ namespace fangEngine
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetCpuFrameMilliseconds(),
 				m_renderContext.GetGpuFrameMilliseconds(),
-				m_memory
+				m_memory,
+				m_renderContext
 			);
 			// 描画の終了
 			if (m_renderContext.EndFrame() == false) return false;

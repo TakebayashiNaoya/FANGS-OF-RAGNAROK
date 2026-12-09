@@ -5,10 +5,19 @@
 #include "DebugLineRenderer.h"
 #include <cstring>
 #include "Core/Log.h"
+#include "GpuMemory.h"
 
 
 namespace fangEngine::render
 {
+	DebugLineRenderer::~DebugLineRenderer()
+	{
+		if (m_gpuMemoryCounter == nullptr) return;
+
+		m_gpuMemoryCounter->Subtract(core::enMemoryCategory_Other, m_gpuMemorySize);
+	}
+
+
 #ifdef FANG_DEBUG_OR_PROFILE
 
 	namespace
@@ -26,7 +35,7 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugLineRenderer::Initialize(ID3D12Device* device)
+	bool DebugLineRenderer::Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter)
 	{
 		D3D12_ROOT_PARAMETER rootParameter{};
 		rootParameter.ParameterType            = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
@@ -85,11 +94,15 @@ namespace fangEngine::render
 				IID_PPV_ARGS(&m_vertexBuffers[frameIndex])
 			);
 			if (core::LogIfFailed(result, L"デバッグの線の頂点バッファの作成に失敗しました。")) return false;
+			m_gpuMemorySize += QueryGpuMemorySize(m_vertexBuffers[frameIndex].Get());
 
 			// Mapしたまま持ち、毎フレーム書く
 			D3D12_RANGE readRange{};
 			m_vertexBuffers[frameIndex]->Map(0, &readRange, reinterpret_cast<void**>(&m_mappedVertices[frameIndex]));
 		}
+
+		m_gpuMemoryCounter = &gpuMemoryCounter;
+		m_gpuMemoryCounter->Add(core::enMemoryCategory_Other, m_gpuMemorySize);
 
 		m_pendingVertices.reserve(MAX_VERTEX_COUNT);
 		return true;
@@ -129,7 +142,7 @@ namespace fangEngine::render
 
 #else
 
-	bool DebugLineRenderer::Initialize(ID3D12Device*) { return true; }
+	bool DebugLineRenderer::Initialize(ID3D12Device*, core::MemoryCounter&) { return true; }
 	void DebugLineRenderer::AddLine(const core::Vector3&, const core::Vector3&, const core::Vector3&) {}
 	void DebugLineRenderer::Render(ID3D12GraphicsCommandList*, UINT, const core::Matrix&) {}
 

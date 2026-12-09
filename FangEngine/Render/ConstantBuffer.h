@@ -25,6 +25,9 @@ namespace fangEngine::render
 
 		D3D12_GPU_VIRTUAL_ADDRESS GetGpuVirtualAddress(UINT frameIndex, UINT elementIndex = 0) const;
 
+		/** @brief フレームの数だけ持つバッファの合計 */
+		inline size_t GetGpuMemorySize() const { return m_gpuMemorySize; }
+
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> m_resources[RenderContext::RENDER_TARGET_COUNT]; // バッファ本体
@@ -33,5 +36,7 @@ namespace fangEngine::render
 
 		UINT m_size        = 0; // 呼ぶ側が頼んだ大きさ(写すバイト数)
 		UINT m_alignedSize = 0; // 要素1つの大きさ。256バイト単位に切り上げてある
+
+		size_t m_gpuMemorySize = 0;
 	};
 } // namespace fangEngine::render
