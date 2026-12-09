@@ -23,13 +23,14 @@ namespace fangEngine::input
 		~Win32KeyboardMouseReader();
 		bool Initialize(HWND window);
 
-		/** @brief WM_INPUTならマウスの移動量を溜める */
+		/** @brief WM_INPUTならマウスの移動量を溜め、ウィンドウの中のクリックを覚える */
 		void HandleMessage(const MSG& message);
 
 		/** @brief 今の値を読み、溜めた移動量を0に戻す */
 		KeyboardMouseState Read();
 
-		void SetRelativeMouseMode(bool enabled) { m_isRelativeMouseModeRequested = enabled; }
+		/** @brief 頼まれていない状態から頼まれたときは、クリックを待たずにすぐ固定する */
+		void SetRelativeMouseMode(bool enabled);
 
 
 	private:
@@ -41,6 +42,10 @@ namespace fangEngine::input
 		HWND          m_window = nullptr;
 		core::Vector2 m_accumulatedMouseDelta{};
 		bool          m_isRelativeMouseModeRequested = false;
+		bool          m_isCaptured                   = false; // ほかのウィンドウへ移ると外れ、ウィンドウの中をクリックすると戻る
+		bool          m_isClickedInWindow            = false; // 前のReadのあとに、ウィンドウの中で左クリックされたか
+		bool          m_wasForeground                = false;
+		bool          m_isIgnoringMouseButtons       = false; // 固定に使ったクリックを、離すまで攻撃にしないため
 		bool          m_isCursorHidden               = false;
 	};
 } // namespace fangEngine::input

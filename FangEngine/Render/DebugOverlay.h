@@ -59,6 +59,10 @@ namespace fangEngine::render
 		UINT              m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
 
 		bool m_initialized  = false; // Initializeが最後まで終わったらtrue
+#ifdef FANG_DEBUG_OR_PROFILE
+		bool m_isUsingMouse = true; // ImGuiや別のウィンドウを触れるよう、カーソルを出した状態で起動する
+#else
 		bool m_isUsingMouse = false;
+#endif // FANG_DEBUG_OR_PROFILE
 	};
 } // namespace fangEngine::render
