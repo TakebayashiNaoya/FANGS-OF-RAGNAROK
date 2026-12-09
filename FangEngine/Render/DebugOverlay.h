@@ -14,7 +14,6 @@
 namespace fangEngine::core
 {
 	class Memory;
-	class MemoryCounter;
 } // namespace fangEngine::core
 
 
@@ -34,7 +33,7 @@ namespace fangEngine::render
 		bool Initialize(HWND window, RenderContext& renderContext);
 
 		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
-		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const core::MemoryCounter& gpuMemoryCounter);
+		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);
 
 		/** @brief WindowsのメッセージをImGuiへ渡す */
 		static bool HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);

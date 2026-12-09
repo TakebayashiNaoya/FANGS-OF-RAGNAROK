@@ -164,7 +164,7 @@ namespace fangEngine
 				m_renderContext.GetCpuFrameMilliseconds(),
 				m_renderContext.GetGpuFrameMilliseconds(),
 				m_memory,
-				m_renderContext.GetGpuMemoryCounter()
+				m_renderContext
 			);
 			// 描画の終了
 			if (m_renderContext.EndFrame() == false) return false;

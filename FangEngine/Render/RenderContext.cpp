@@ -197,6 +197,18 @@ namespace fangEngine::render
 	}
 
 
+	core::VideoMemory RenderContext::QueryVideoMemory() const
+	{
+		DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo{};
+		m_adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &videoMemoryInfo);
+
+		core::VideoMemory videoMemory;
+		videoMemory.usedSize  = static_cast<size_t>(videoMemoryInfo.CurrentUsage);
+		videoMemory.limitSize = static_cast<size_t>(videoMemoryInfo.Budget);
+		return videoMemory;
+	}
+
+
 	bool RenderContext::CreateCommandQueue()
 	{
 		D3D12_COMMAND_QUEUE_DESC commandQueueDesc{};
@@ -219,6 +231,10 @@ namespace fangEngine::render
 			IID_PPV_ARGS(&factory)
 		);
 		if (core::LogIfFailed(createFactoryResult, L"DXGIファクトリの作成に失敗しました。")) return false;
+
+		// デバイスを作ったGPUを、LUIDで探す
+		HRESULT enumAdapterResult = factory->EnumAdapterByLuid(m_device->GetAdapterLuid(), IID_PPV_ARGS(&m_adapter));
+		if (core::LogIfFailed(enumAdapterResult, L"DXGIアダプターの取得に失敗しました。")) return false;
 
 		// DXGIスワップチェーンの作成
 		// ウィンドウ全体ではなくクライアント領域の大きさで作るため、GetClientRectで取得する

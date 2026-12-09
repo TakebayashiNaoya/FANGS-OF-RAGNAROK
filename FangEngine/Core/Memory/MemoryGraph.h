@@ -8,6 +8,7 @@
 #include "Memory.h"
 #include "MemoryCounter.h"
 #include "ProcessMemory.h"
+#include "VideoMemory.h"
 
 
 namespace fangEngine::core
@@ -23,6 +24,10 @@ namespace fangEngine::core
 		size_t untrackedSize = 0; // OSの使用量のうち、札を付けていない残り
 		size_t usedSize      = 0; // OSに聞いた使用量
 		size_t limitSize     = 0; // OSに聞いた上限
+
+		size_t gpuUntrackedSize = 0; // GPUの使用量のうち、数えていない残り
+		size_t gpuUsedSize      = 0; // DXGIに聞いた使用量
+		size_t gpuLimitSize     = 0; // DXGIに聞いた予算
 	};
 
 
@@ -41,8 +46,9 @@ namespace fangEngine::core
 	 * @brief OSに聞いた量と、CPUとGPUで数えた量から、横棒に描く量を出す
 	 * @details 残りはOSの使用量からCPUで数えた量だけを引く。
 	 * GPUの物がOSの使用量に入るかは、PCのGPUとXboxで違うため引かない。
+	 * GPUの残りは、DXGIの使用量からGPUで数えた量を引く。
 	 */
-	MemoryGraph BuildMemoryGraph(const ProcessMemory& processMemory, const MemoryCounter& cpuCounter, const MemoryCounter& gpuCounter);
+	MemoryGraph BuildMemoryGraph(const ProcessMemory& processMemory, const VideoMemory& videoMemory, const MemoryCounter& cpuCounter, const MemoryCounter& gpuCounter);
 
 	/** @brief 全体に対する割合を0から1で返す。全体が0なら0 */
 	float GetRatio(size_t size, size_t wholeSize);

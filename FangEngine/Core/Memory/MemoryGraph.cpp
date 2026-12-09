@@ -9,7 +9,7 @@
 
 namespace fangEngine::core
 {
-	MemoryGraph BuildMemoryGraph(const ProcessMemory& processMemory, const MemoryCounter& cpuCounter, const MemoryCounter& gpuCounter)
+	MemoryGraph BuildMemoryGraph(const ProcessMemory& processMemory, const VideoMemory& videoMemory, const MemoryCounter& cpuCounter, const MemoryCounter& gpuCounter)
 	{
 		MemoryGraph graph;
 		for (int category = 0; category < enMemoryCategory_Num; category++) {
@@ -19,11 +19,16 @@ namespace fangEngine::core
 		graph.gpuTotalSize = gpuCounter.GetTotalSize();
 		graph.usedSize     = processMemory.usedSize;
 		graph.limitSize    = processMemory.limitSize;
+		graph.gpuUsedSize  = videoMemory.usedSize;
+		graph.gpuLimitSize = videoMemory.limitSize;
 
 		// 数えた量のほうが大きいときは、残りを0にする
 		const size_t cpuTotalSize = cpuCounter.GetTotalSize();
 		if (processMemory.usedSize > cpuTotalSize) {
 			graph.untrackedSize = processMemory.usedSize - cpuTotalSize;
+		}
+		if (videoMemory.usedSize > graph.gpuTotalSize) {
+			graph.gpuUntrackedSize = videoMemory.usedSize - graph.gpuTotalSize;
 		}
 		return graph;
 	}

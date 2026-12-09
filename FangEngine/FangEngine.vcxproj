@@ -91,6 +91,7 @@
     <ClInclude Include="Core\Memory\MemoryCounter.h" />
     <ClInclude Include="Core\Memory\MemoryGraph.h" />
     <ClInclude Include="Core\Memory\ProcessMemory.h" />
+    <ClInclude Include="Core\Memory\VideoMemory.h" />
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />
     <ClInclude Include="GameObject\UpdateGroup.h" />

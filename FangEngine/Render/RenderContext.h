@@ -10,6 +10,7 @@
 #include <vector>
 #include "Core/Noncopyable.h"
 #include "Core/Memory/MemoryCounter.h"
+#include "Core/Memory/VideoMemory.h"
 #include "CpuProfiler.h"
 #include "GpuProfiler.h"
 
@@ -66,6 +67,9 @@ namespace fangEngine::render
 		inline core::MemoryCounter& GetGpuMemoryCounter() { return m_gpuMemoryCounter; }
 		inline const core::MemoryCounter& GetGpuMemoryCounter() const { return m_gpuMemoryCounter; }
 
+		/** @brief GPUのメモリの使用量と予算をDXGIに聞く */
+		core::VideoMemory QueryVideoMemory() const;
+
 
 	private:
 		/** @brief デバイスを作る */
@@ -106,6 +110,7 @@ namespace fangEngine::render
 		Microsoft::WRL::ComPtr<ID3D12Device>       m_device;
 		Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_commandQueue;
 		Microsoft::WRL::ComPtr<IDXGISwapChain3>    m_swapChain;
+		Microsoft::WRL::ComPtr<IDXGIAdapter3>      m_adapter; // GPUのメモリの量を聞くため、デバイスと同じGPUを持つ
 
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_renderTargetViewDescriptorHeap;
 		Microsoft::WRL::ComPtr<ID3D12Resource>       m_swapChainBufferResources[RENDER_TARGET_COUNT];
