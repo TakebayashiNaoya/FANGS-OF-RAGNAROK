@@ -26,6 +26,7 @@
     <ClCompile Include="Physics\CharacterMover.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\JoltQuery.cpp" />
+    <ClCompile Include="Physics\JoltMemory.cpp" />
     <ClCompile Include="Physics\JoltShape.cpp" />
     <ClCompile Include="Physics\PhysicsDebugDraw.cpp" />
     <ClCompile Include="Physics\PhysicsWorld.cpp" />
@@ -38,6 +39,7 @@
     <ClCompile Include="Render\CpuProfiler.cpp" />
     <ClCompile Include="Render\DebugLineRenderer.cpp" />
     <ClCompile Include="Render\DebugOverlay.cpp" />
+    <ClCompile Include="Render\GpuMemory.cpp" />
     <ClCompile Include="Render\GpuProfiler.cpp" />
     <ClCompile Include="Render\IndexBuffer.cpp" />
     <ClCompile Include="Render\Model.cpp" />
@@ -76,6 +78,7 @@
     <ClInclude Include="Physics\CharacterMover.h" />
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\JoltQuery.h" />
+    <ClInclude Include="Physics\JoltMemory.h" />
     <ClInclude Include="Physics\JoltShape.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
     <ClInclude Include="Physics\PhysicsWorldImpl.h" />
@@ -97,6 +100,7 @@
     <ClInclude Include="Render\CpuProfiler.h" />
     <ClInclude Include="Render\DebugLineRenderer.h" />
     <ClInclude Include="Render\DebugOverlay.h" />
+    <ClInclude Include="Render\GpuMemory.h" />
     <ClInclude Include="Render\GpuProfiler.h" />
     <ClInclude Include="Render\IndexBuffer.h" />
     <ClInclude Include="Render\Model.h" />

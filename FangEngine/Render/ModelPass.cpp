@@ -55,7 +55,15 @@ namespace fangEngine::render
 	}
 
 
-	bool ModelPass::Initialize(ID3D12Device* device)
+	ModelPass::~ModelPass()
+	{
+		if (m_gpuMemoryCounter == nullptr) return;
+
+		m_gpuMemoryCounter->Subtract(core::enMemoryCategory_Render, m_constantBuffer.GetGpuMemorySize() + m_lightConstantBuffer.GetGpuMemorySize());
+	}
+
+
+	bool ModelPass::Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter)
 	{
 		// ベースカラーのテクスチャを使うための設定を作る
 		D3D12_DESCRIPTOR_RANGE baseColorTextureDescriptorRange{};
@@ -144,6 +152,8 @@ namespace fangEngine::render
 		if (m_rootSignature.Initialize(device, rootSignatureDesc) == false)            return false;
 		if (m_constantBuffer.Initialize(device, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT) == false) return false;
 		if (m_lightConstantBuffer.Initialize(device, sizeof(LightConstants)) == false) return false;
+		m_gpuMemoryCounter = &gpuMemoryCounter;
+		m_gpuMemoryCounter->Add(core::enMemoryCategory_Render, m_constantBuffer.GetGpuMemorySize() + m_lightConstantBuffer.GetGpuMemorySize());
 
 		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};

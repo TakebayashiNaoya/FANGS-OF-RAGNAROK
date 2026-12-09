@@ -4,12 +4,12 @@
  */
 #include "PhysicsWorld.h"
 #include "Physics/Collider.h"
+#include "Physics/JoltMemory.h"
 #include "Physics/JoltQuery.h"
 #include "Physics/JoltShape.h"
 #include "Physics/PhysicsWorldImpl.h"
 #include <Jolt/Core/Factory.h>
 #include <Jolt/Core/IssueReporting.h>
-#include <Jolt/Core/Memory.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/RegisterTypes.h>
 #include <cstdarg>
@@ -80,11 +80,13 @@ namespace fangEngine::physics
 	}
 
 
-	PhysicsWorld::PhysicsWorld()
+	PhysicsWorld::PhysicsWorld(core::Memory& memory)
 	{
+		// 2つ目の世界が別のmemoryを渡したら止めるため、毎回呼ぶ。
+		RegisterJoltAllocator(memory);
+
 		if (g_worldCount == 0) {
 			// RegisterTypesは定義の食い違いをTraceで知らせてから止まるため、先に差し替える。
-			JPH::RegisterDefaultAllocator();
 			JPH::Trace = TraceToLog;
 			JPH_IF_ENABLE_ASSERTS(JPH::AssertFailed = AssertFailedToLog;)
 
@@ -116,6 +118,7 @@ namespace fangEngine::physics
 			JPH::UnregisterTypes();
 			delete JPH::Factory::sInstance;
 			JPH::Factory::sInstance = nullptr;
+			UnregisterJoltAllocator();
 		}
 	}
 

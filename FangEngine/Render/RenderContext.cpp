@@ -4,6 +4,7 @@
  */
 #include "RenderContext.h"
 #include "Core/Log.h"
+#include "GpuMemory.h"
 
 
 namespace fangEngine::render
@@ -282,6 +283,7 @@ namespace fangEngine::render
 		{
 			HRESULT getBufferResult = m_swapChain->GetBuffer(renderTargetIndex, IID_PPV_ARGS(&m_swapChainBufferResources[renderTargetIndex]));
 			if (core::LogIfFailed(getBufferResult, L"スワップチェーンのバッファの取得に失敗しました。")) return false;
+			m_gpuMemoryCounter.Add(core::enMemoryCategory_Render, QueryGpuMemorySize(m_swapChainBufferResources[renderTargetIndex].Get()));
 			m_device->CreateRenderTargetView(
 				m_swapChainBufferResources[renderTargetIndex].Get(),
 				nullptr,
@@ -339,6 +341,7 @@ namespace fangEngine::render
 			IID_PPV_ARGS(&m_depthStencilBufferResource)
 		);
 		if (core::LogIfFailed(createCommittedResourceResult, L"デプスステンシルバッファの作成に失敗しました。")) return false;
+		m_gpuMemoryCounter.Add(core::enMemoryCategory_Render, QueryGpuMemorySize(m_depthStencilBufferResource.Get()));
 
 		// デプスステンシルビューの作成
 		m_device->CreateDepthStencilView(

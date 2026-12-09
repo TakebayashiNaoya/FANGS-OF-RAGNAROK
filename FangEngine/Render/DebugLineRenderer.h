@@ -9,6 +9,7 @@
 #include "Core/Noncopyable.h"
 #include "Core/Math/Matrix.h"
 #include "Core/Math/Vector.h"
+#include "Core/Memory/MemoryCounter.h"
 #include "RenderContext.h"
 #include "RootSignature.h"
 #include "PipelineState.h"
@@ -28,7 +29,8 @@ namespace fangEngine::render
 
 
 	public:
-		bool Initialize(ID3D12Device* device);
+		~DebugLineRenderer();
+		bool Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter);
 
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);
 
@@ -56,5 +58,8 @@ namespace fangEngine::render
 
 		// AddLineはBeginFrameの前に呼ばれ、書いてよいバッファがまだ決まらないため、いったんここへ積む
 		std::vector<LineVertex> m_pendingVertices;
+
+		core::MemoryCounter* m_gpuMemoryCounter = nullptr; // 頂点バッファの量を足した先。壊すときに同じ量を引く
+		size_t               m_gpuMemorySize    = 0;
 	};
 } // namespace fangEngine::render

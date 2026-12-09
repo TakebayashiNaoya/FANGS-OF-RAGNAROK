@@ -6,6 +6,7 @@
 #include <vector>
 #include <cstring>
 #include "Core/Log.h"
+#include "GpuMemory.h"
 #include "RenderContext.h"
 
 
@@ -61,6 +62,7 @@ namespace fangEngine::render
 			IID_PPV_ARGS(&m_resource)
 		);
 		if (core::LogIfFailed(createTextureResult, L"テクスチャバッファの作成に失敗しました。")) return false;
+		m_gpuMemorySize = QueryGpuMemorySize(m_resource.Get());
 
 		return true;
 	}

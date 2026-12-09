@@ -9,6 +9,7 @@
 #include "PipelineState.h"
 #include "ConstantBuffer.h"
 #include "Core/Math/Matrix.h"
+#include "Core/Memory/MemoryCounter.h"
 #include "RenderScene.h"
 #include "SceneLight.h"
 
@@ -21,7 +22,8 @@ namespace fangEngine::render
 	class ModelPass
 	{
 	public:
-		bool Initialize(ID3D12Device* device);
+		~ModelPass();
+		bool Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter);
 
 		/** @brief RenderSceneに登録されたモデルを全部描く */
 		void Render(
@@ -42,5 +44,7 @@ namespace fangEngine::render
 		PipelineState  m_doubleSidedPipelineState; // MASKのメッシュ（毛など）を描くパイプラインステート
 		ConstantBuffer m_constantBuffer;           // 毎フレームの物ごとの行列をGPUへ渡す定数バッファ。RenderSceneの枠と同じ数だけ並べる
 		ConstantBuffer m_lightConstantBuffer;      // 毎フレームの光の情報をGPUへ渡す定数バッファ
+
+		core::MemoryCounter* m_gpuMemoryCounter = nullptr; // 定数バッファの量を足した先。壊すときに同じ量を引く
 	};
 } // namespace fangEngine::render

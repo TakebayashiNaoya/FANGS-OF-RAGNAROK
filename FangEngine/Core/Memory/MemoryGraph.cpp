@@ -4,6 +4,7 @@
  */
 #include "MemoryGraph.h"
 #include <algorithm>
+#include <cstring>
 
 
 namespace fangEngine::core
@@ -34,5 +35,23 @@ namespace fangEngine::core
 
 		const double ratio = static_cast<double>(size) / static_cast<double>(wholeSize);
 		return static_cast<float>(std::min(ratio, 1.0));
+	}
+
+
+	std::vector<TagSummary> SummarizeByTag(const std::vector<Memory::BlockInformation>& blocks)
+	{
+		std::vector<TagSummary> summaries;
+		for (const Memory::BlockInformation& block : blocks) {
+			auto found = std::find_if(summaries.begin(), summaries.end(), [&block](const TagSummary& summary) {
+				return std::strcmp(summary.tag, block.tag) == 0;
+			});
+			if (found == summaries.end()) {
+				summaries.push_back({ block.tag, 0, 0 });
+				found = summaries.end() - 1;
+			}
+			found->count++;
+			found->size += block.size;
+		}
+		return summaries;
 	}
 } // namespace fangEngine::core

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstring>
 #include "Core/Log.h"
+#include "GpuMemory.h"
 
 
 namespace fangEngine::render
@@ -41,6 +42,7 @@ namespace fangEngine::render
 				IID_PPV_ARGS(&m_resources[bufferIndex])
 			);
 			if (core::LogIfFailed(createCommittedResourceResult, L"定数バッファの作成に失敗しました。")) return false;
+			m_gpuMemorySize += QueryGpuMemorySize(m_resources[bufferIndex].Get());
 
 			// Mapしたまま持ち、CPUから書ける番地を覚える
 			D3D12_RANGE readRange{};

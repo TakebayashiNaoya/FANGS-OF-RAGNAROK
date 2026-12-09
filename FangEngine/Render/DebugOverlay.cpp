@@ -249,8 +249,22 @@ namespace fangEngine::render
 				ImGui::Text(ToImGuiText(u8"メモリ数: %zu"), memory.GetMemoryCount());
 				ImGui::Text(ToImGuiText(u8"メモリサイズ: %zu bytes"), memory.GetTotalMemorySize());
 				ImGui::Separator();
-				for (const core::Memory::BlockInformation& block : memory.GetRemainingBlocks()) {
-					ImGui::Text(ToImGuiText(u8"%p: %zu bytes (%s)"), block.data, block.size, block.tag);
+				if (ImGui::BeginTable("MemoryTags", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit))
+				{
+					ImGui::TableSetupColumn(ToImGuiText(u8"札"));
+					ImGui::TableSetupColumn(ToImGuiText(u8"個数"));
+					ImGui::TableSetupColumn(ToImGuiText(u8"バイト"));
+					ImGui::TableHeadersRow();
+					for (const core::TagSummary& summary : core::SummarizeByTag(memory.GetRemainingBlocks())) {
+						ImGui::TableNextRow();
+						ImGui::TableNextColumn();
+						ImGui::TextUnformatted(summary.tag);
+						ImGui::TableNextColumn();
+						ImGui::Text("%zu", summary.count);
+						ImGui::TableNextColumn();
+						ImGui::Text("%zu", summary.size);
+					}
+					ImGui::EndTable();
 				}
 				ImGui::EndMenu();
 			}
