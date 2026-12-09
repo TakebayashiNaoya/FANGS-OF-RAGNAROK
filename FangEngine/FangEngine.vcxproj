@@ -31,6 +31,7 @@
     <ClCompile Include="Physics\PhysicsWorld.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\Memory\Memory.cpp" />
+    <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
     <ClCompile Include="Render\CpuProfiler.cpp" />
     <ClCompile Include="Render\DebugLineRenderer.cpp" />
@@ -82,6 +83,7 @@
     <ClInclude Include="Core\Math\Quaternion.h" />
     <ClInclude Include="Core\Math\Vector.h" />
     <ClInclude Include="Core\Memory\Memory.h" />
+    <ClInclude Include="Core\Memory\ProcessMemory.h" />
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />
     <ClInclude Include="GameObject\UpdateGroup.h" />

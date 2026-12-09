@@ -3,12 +3,14 @@
  * @brief デバッグ用オーバーレイ描画クラスの実装
  */
 #include "DebugOverlay.h"
+#include <algorithm>
 #include "RenderContext.h"
 #include "imgui.h"
 #include "backends/imgui_impl_win32.h"
 #include "backends/imgui_impl_dx12.h"
 #include "Core/Log.h"
 #include "Core/Memory/Memory.h"
+#include "Core/Memory/ProcessMemory.h"
 
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -27,6 +29,15 @@ namespace fangEngine::render
 
 		constexpr float MILLISECONDS_PER_SECOND = 1000.0f;
 
+		constexpr double BYTES_PER_MEBIBYTE = 1024.0 * 1024.0;
+		constexpr double BYTES_PER_GIBIBYTE = 1024.0 * 1024.0 * 1024.0;
+
+		constexpr ImVec2 MEMORY_WINDOW_POSITION = ImVec2(10.0f, 40.0f);
+		constexpr float  MEMORY_BAR_WIDTH       = 360.0f;
+		constexpr float  MEMORY_BAR_HEIGHT      = 20.0f;
+		constexpr ImU32  MEMORY_BAR_BACKGROUND  = IM_COL32(60, 60, 60, 255);
+		constexpr ImU32  MEMORY_BAR_USED        = IM_COL32(80, 160, 230, 255);
+
 		/**
 		 * @brief UTF-8の文字列をImGuiが受け取る型に変える
 		 * @param text UTF-8の文字列
@@ -35,6 +46,43 @@ namespace fangEngine::render
 		const char* ToImGuiText(const char8_t* text)
 		{
 			return reinterpret_cast<const char*>(text);
+		}
+
+
+		/**
+		 * @brief OSに聞いたメモリの使用量を、上限を全長にした横棒で描く
+		 */
+		void DrawMemoryWindow()
+		{
+			const core::ProcessMemory processMemory = core::QueryProcessMemory();
+
+			float usedRatio = 0.0f;
+			if (processMemory.limitSize > 0) {
+				usedRatio = static_cast<float>(static_cast<double>(processMemory.usedSize) / static_cast<double>(processMemory.limitSize));
+				usedRatio = std::min(usedRatio, 1.0f);
+			}
+
+			ImGui::SetNextWindowPos(MEMORY_WINDOW_POSITION, ImGuiCond_FirstUseEver);
+			if (ImGui::Begin(ToImGuiText(u8"メモリ"), nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+			{
+				ImGui::Text(
+					ToImGuiText(u8"使用量 %.1f MiB / 上限 %.1f GiB (%.1f%%)"),
+					static_cast<double>(processMemory.usedSize) / BYTES_PER_MEBIBYTE,
+					static_cast<double>(processMemory.limitSize) / BYTES_PER_GIBIBYTE,
+					usedRatio * 100.0f
+				);
+
+				// 横棒は背景を全長で塗り、その上に使用量の割合だけ重ねる
+				const ImVec2 barStart = ImGui::GetCursorScreenPos();
+				const ImVec2 barEnd   = ImVec2(barStart.x + MEMORY_BAR_WIDTH, barStart.y + MEMORY_BAR_HEIGHT);
+				const ImVec2 usedEnd  = ImVec2(barStart.x + MEMORY_BAR_WIDTH * usedRatio, barEnd.y);
+				ImDrawList* drawList = ImGui::GetWindowDrawList();
+				drawList->AddRectFilled(barStart, barEnd, MEMORY_BAR_BACKGROUND);
+				drawList->AddRectFilled(barStart, usedEnd, MEMORY_BAR_USED);
+				// 描いた分だけ次の行を下げる
+				ImGui::Dummy(ImVec2(MEMORY_BAR_WIDTH, MEMORY_BAR_HEIGHT));
+			}
+			ImGui::End();
 		}
 	}
 
@@ -137,6 +185,8 @@ namespace fangEngine::render
 
 			ImGui::EndMainMenuBar();
 		}
+
+		DrawMemoryWindow();
 
 		// 組み立てた内容を描画データにする
 		ImGui::Render();
