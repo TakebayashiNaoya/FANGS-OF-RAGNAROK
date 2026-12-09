@@ -58,8 +58,8 @@ namespace fangEngine
 		core::GameTime::CreateInstance();
 
 		// Memoryの一覧を確認するためにメモリを確保する
-		m_firstBlock  = m_memory.MallocMemory(64, "Application");
-		m_secondBlock = m_memory.MallocMemory(32, "Application");
+		m_firstBlock  = m_memory.MallocMemory(64, core::enMemoryCategory_Other, "Application");
+		m_secondBlock = m_memory.MallocMemory(32, core::enMemoryCategory_Other, "Application");
 
 		// ウィンドウを作る
 		HWND window = CreateMainWindow();
@@ -163,7 +163,8 @@ namespace fangEngine
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetCpuFrameMilliseconds(),
 				m_renderContext.GetGpuFrameMilliseconds(),
-				m_memory
+				m_memory,
+				m_renderContext.GetGpuMemoryCounter()
 			);
 			// 描画の終了
 			if (m_renderContext.EndFrame() == false) return false;

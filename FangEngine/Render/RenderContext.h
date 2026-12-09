@@ -9,6 +9,7 @@
 #include <dxgi1_6.h>
 #include <vector>
 #include "Core/Noncopyable.h"
+#include "Core/Memory/MemoryCounter.h"
 #include "CpuProfiler.h"
 #include "GpuProfiler.h"
 
@@ -60,6 +61,10 @@ namespace fangEngine::render
 		 * BeginFrameの前だと前のフレームの番号が返るため、あとで呼ぶ
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
+
+		/** @brief GPUの物を作る所と壊す所が、種類ごとの量を足し引きする */
+		inline core::MemoryCounter& GetGpuMemoryCounter() { return m_gpuMemoryCounter; }
+		inline const core::MemoryCounter& GetGpuMemoryCounter() const { return m_gpuMemoryCounter; }
 
 
 	private:
@@ -121,6 +126,8 @@ namespace fangEngine::render
 		UINT64                              m_frameFenceValues[RENDER_TARGET_COUNT] = {}; // Allocatorごとの最後のSignalの値。Resetの前にここまで待つ。
 		UINT64                              m_fenceValue = 0;                             // CPUが最後に発行した番号
 		HANDLE                              m_fenceEvent = nullptr;                       // 番号に届いたときにCPUを起こす合図
+
+		core::MemoryCounter m_gpuMemoryCounter;
 
 		CpuProfiler m_cpuProfiler; // 待ちを除いたCPUの処理時間を測る
 		GpuProfiler m_gpuProfiler; // GPUの処理時間を測る

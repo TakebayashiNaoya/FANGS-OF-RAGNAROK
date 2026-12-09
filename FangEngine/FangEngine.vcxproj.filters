@@ -40,6 +40,12 @@
     <ClCompile Include="Core\Memory\Memory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
+    <ClCompile Include="Core\Memory\MemoryCounter.cpp">
+      <Filter>Core\Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Memory\MemoryGraph.cpp">
+      <Filter>Core\Memory</Filter>
+    </ClCompile>
     <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
@@ -229,6 +235,12 @@
       <Filter>Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Core\Memory\Memory.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\MemoryCounter.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\MemoryGraph.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
     <ClInclude Include="Core\Memory\ProcessMemory.h">

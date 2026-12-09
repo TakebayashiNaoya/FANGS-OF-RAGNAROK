@@ -5,6 +5,7 @@
 #pragma once
 #include <cstddef>
 #include <vector>
+#include "MemoryCounter.h"
 
 
 namespace fangEngine::core
@@ -25,15 +26,20 @@ namespace fangEngine::core
 
 
 	public:
-		/** @brief メモリを確保する */
-		void* MallocMemory(size_t size, const char* tag);
+		/**
+		 * @brief メモリを確保する
+		 * @param category 量を数える種類
+		 * @param tag 誰が取ったかを一覧で見るための札
+		 */
+		void* MallocMemory(size_t size, EnMemoryCategory category, const char* tag);
 
 		/** @brief メモリを解放する */
 		void FreeMemory(void* data);
 
 		std::vector<BlockInformation> GetRemainingBlocks() const;
-		inline size_t GetTotalMemorySize() const { return m_size; }
+		inline size_t GetTotalMemorySize() const { return m_counter.GetTotalSize(); }
 		inline size_t GetMemoryCount() const { return m_count; }
+		inline const MemoryCounter& GetCounter() const { return m_counter; }
 
 
 	private:
@@ -44,7 +50,7 @@ namespace fangEngine::core
 
 
 	private:
-		size_t m_size  = 0; // 合計メモリサイズ
-		size_t m_count = 0; // 確保したメモリの数
+		MemoryCounter m_counter;   // 種類ごとの確保した量
+		size_t        m_count = 0; // 確保したメモリの数
 	};
 } // namespace fangEngine::core

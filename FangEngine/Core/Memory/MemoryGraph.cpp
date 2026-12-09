@@ -1,0 +1,38 @@
+﻿/**
+ * @file MemoryGraph.cpp
+ * @brief メモリの横棒に描く量をまとめる処理の実装
+ */
+#include "MemoryGraph.h"
+#include <algorithm>
+
+
+namespace fangEngine::core
+{
+	MemoryGraph BuildMemoryGraph(const ProcessMemory& processMemory, const MemoryCounter& cpuCounter, const MemoryCounter& gpuCounter)
+	{
+		MemoryGraph graph;
+		for (int category = 0; category < enMemoryCategory_Num; category++) {
+			graph.cpuSizes[category] = cpuCounter.GetSize(static_cast<EnMemoryCategory>(category));
+			graph.gpuSizes[category] = gpuCounter.GetSize(static_cast<EnMemoryCategory>(category));
+		}
+		graph.gpuTotalSize = gpuCounter.GetTotalSize();
+		graph.usedSize     = processMemory.usedSize;
+		graph.limitSize    = processMemory.limitSize;
+
+		// 数えた量のほうが大きいときは、残りを0にする
+		const size_t cpuTotalSize = cpuCounter.GetTotalSize();
+		if (processMemory.usedSize > cpuTotalSize) {
+			graph.untrackedSize = processMemory.usedSize - cpuTotalSize;
+		}
+		return graph;
+	}
+
+
+	float GetRatio(size_t size, size_t wholeSize)
+	{
+		if (wholeSize == 0) return 0.0f;
+
+		const double ratio = static_cast<double>(size) / static_cast<double>(wholeSize);
+		return static_cast<float>(std::min(ratio, 1.0));
+	}
+} // namespace fangEngine::core
