@@ -49,7 +49,7 @@ namespace game
 		static_assert(std::size(BOX_PLACEMENTS) == BOX_COUNT);
 
 		physics::PhysicsWorld& physicsWorld = GetPhysicsWorld();
-		const render::Model* boxModel = resource::ResourceManager::GetInstance().LoadModel(BOX_MODEL_FILE_PATH);
+		const render::Model* boxModel = GetResourceManager().GetModel(BOX_MODEL_FILE_PATH);
 		for (std::size_t i = 0; i < BOX_COUNT; ++i) {
 			const BoxPlacement& placement = BOX_PLACEMENTS[i];
 			m_colliders[i] = physicsWorld.CreateStaticBox(enCollisionLayer_Stage, placement.center, core::Quaternion::IDENTITY, placement.size);

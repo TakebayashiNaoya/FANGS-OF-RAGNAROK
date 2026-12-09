@@ -3,6 +3,7 @@
  * @brief ファイルから読んだ物を持ち、同じパスなら使い回すクラスの実装
  */
 #include "ResourceManager.h"
+#include <system_error>
 #include "Core/Log.h"
 #include "Render/Model.h"
 #include "Render/ModelData.h"
@@ -11,49 +12,65 @@
 
 namespace fangEngine::resource
 {
-	// unique_ptr<Model>を壊すにはModelの定義が要るため、ここで作って壊す
-	ResourceManager& ResourceManager::GetInstance()
+	namespace
 	{
-		static ResourceManager instance;
-		return instance;
+		// 「Assets/Models」と「Assets\Models」を同じキーにする
+		std::wstring ToKey(const std::filesystem::path& path)
+		{
+			return path.lexically_normal().make_preferred().native();
+		}
+	} // namespace
+
+
+	ResourceManager::ResourceManager(render::RenderContext& renderContext)
+		: m_renderContext(renderContext)
+	{
 	}
 
 
+	// unique_ptr<Model>を壊すにはModelの定義が要るため、ここで壊す
 	ResourceManager::~ResourceManager() = default;
 
 
-	void ResourceManager::Finalize()
+	void ResourceManager::LoadAll(const std::filesystem::path& folder)
 	{
-		m_models.clear();
-		m_renderContext = nullptr;
+		std::error_code errorCode;
+		for (std::filesystem::recursive_directory_iterator iterator(folder, errorCode), end; iterator != end; iterator.increment(errorCode))
+		{
+			if (iterator->path().extension() == L".fmodel") {
+				LoadModel(iterator->path());
+			}
+		}
+
+		if (errorCode) {
+			core::LogError((L"アセットのフォルダを読めませんでした: " + folder.native()).c_str());
+		}
 	}
 
 
-	const render::Model* ResourceManager::LoadModel(const std::filesystem::path& path)
+	const render::Model* ResourceManager::GetModel(const std::filesystem::path& path) const
 	{
-		// すでに持っていたら返す
-		const auto found = m_models.find(path.native());
-		if (found != m_models.end()) {
-			return found->second.get();
-		}
-
-		if (m_renderContext == nullptr) {
-			core::LogError(L"ResourceManagerが初期化されていません。");
+		const auto found = m_models.find(ToKey(path));
+		if (found == m_models.end()) {
+			core::LogError((L"読んでいないモデルです: " + path.native()).c_str());
 			return nullptr;
 		}
+		return found->second.get();
+	}
 
+
+	void ResourceManager::LoadModel(const std::filesystem::path& path)
+	{
 		render::ModelData modelData{};
-		if (render::LoadModel(path, modelData) == false) return nullptr;
+		if (render::LoadModel(path, modelData) == false) return;
 
 		// テクスチャのコピーを1回でGPUに流す
 		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
 		auto model = std::make_unique<render::Model>();
-		if (m_renderContext->BeginUpload() == false)                 return nullptr;
-		if (model->Initialize(*m_renderContext, modelData) == false) return nullptr;
-		if (m_renderContext->EndUpload() == false)                   return nullptr;
+		if (m_renderContext.BeginUpload() == false)                 return;
+		if (model->Initialize(m_renderContext, modelData) == false) return;
+		if (m_renderContext.EndUpload() == false)                   return;
 
-		const render::Model* loadedModel = model.get();
-		m_models.emplace(path.native(), std::move(model));
-		return loadedModel;
+		m_models.emplace(ToKey(path), std::move(model));
 	}
 } // namespace fangEngine::resource
