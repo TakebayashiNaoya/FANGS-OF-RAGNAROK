@@ -34,6 +34,12 @@ namespace fangEngine::core
 	};
 
 
+	size_t Memory::GetOverheadSize() const
+	{
+		return m_count * HEADER_SIZE;
+	}
+
+
 	std::vector<Memory::BlockInformation> Memory::GetRemainingBlocks() const
 	{
 		std::vector<BlockInformation> blocks;

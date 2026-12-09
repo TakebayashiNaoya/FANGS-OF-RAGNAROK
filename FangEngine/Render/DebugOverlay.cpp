@@ -15,6 +15,7 @@
 #include "Core/Memory/Memory.h"
 #include "Core/Memory/MemoryGraph.h"
 #include "Core/Memory/ProcessMemory.h"
+#include "Core/Memory/RuntimeHeap.h"
 
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -58,6 +59,7 @@ namespace fangEngine::render
 		static_assert(std::size(CATEGORY_NAMES) == fangEngine::core::enMemoryCategory_Num);
 		static_assert(std::size(CATEGORY_COLORS) == fangEngine::core::enMemoryCategory_Num);
 		static_assert(std::size(CATEGORY_GPU_COLORS) == fangEngine::core::enMemoryCategory_Num);
+		constexpr ImU32 STARTUP_COLOR   = IM_COL32(105, 105, 105, 255);
 		constexpr ImU32 UNTRACKED_COLOR = IM_COL32(150, 150, 150, 255);
 
 		/**
@@ -79,15 +81,16 @@ namespace fangEngine::render
 		};
 
 
-		// 1本目と2本目: 種類ごとのCPUとGPUの量、最後にCPUの残り
-		std::array<BarSegment, core::enMemoryCategory_Num * 2 + 1> MakeProcessBarSegments(const core::MemoryGraph& graph)
+		// 1本目と2本目: 種類ごとのCPUとGPUの量、最後にCPUの起動時と残り
+		std::array<BarSegment, core::enMemoryCategory_Num * 2 + 2> MakeProcessBarSegments(const core::MemoryGraph& graph)
 		{
-			std::array<BarSegment, core::enMemoryCategory_Num * 2 + 1> segments;
+			std::array<BarSegment, core::enMemoryCategory_Num * 2 + 2> segments;
 			for (int category = 0; category < core::enMemoryCategory_Num; category++) {
 				segments[category * 2]     = { graph.cpuSizes[category], CATEGORY_COLORS[category] };
 				segments[category * 2 + 1] = { graph.gpuSizes[category], CATEGORY_GPU_COLORS[category] };
 			}
-			segments.back() = { graph.untrackedSize, UNTRACKED_COLOR };
+			segments[segments.size() - 2] = { graph.startupSize, STARTUP_COLOR };
+			segments.back()               = { graph.untrackedSize, UNTRACKED_COLOR };
 			return segments;
 		}
 
@@ -153,6 +156,13 @@ namespace fangEngine::render
 			}
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
+			ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(STARTUP_COLOR), "%s", ToImGuiText(u8"起動時"));
+			ImGui::TableNextColumn();
+			ImGui::Text("%.2f", static_cast<double>(graph.startupSize) / BYTES_PER_MEBIBYTE);
+			ImGui::TableNextColumn();
+			ImGui::TextUnformatted("-");
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
 			ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(UNTRACKED_COLOR), "%s", ToImGuiText(u8"残り"));
 			ImGui::TableNextColumn();
 			ImGui::Text("%.2f", static_cast<double>(graph.untrackedSize) / BYTES_PER_MEBIBYTE);
@@ -168,9 +178,9 @@ namespace fangEngine::render
 		 * 上限に比べて使用量が小さく内訳が見えないため、2本目は使用量とGPUの合計を全長にする。
 		 * 3本目はGPUだけを、DXGIが返す予算を全長にして描く。
 		 */
-		void DrawMemoryWindow(const core::Memory& memory, const RenderContext& renderContext)
+		void DrawMemoryWindow(const core::Memory& memory, const RenderContext& renderContext, size_t startupMemorySize)
 		{
-			const core::MemoryGraph graph = core::BuildMemoryGraph(core::QueryProcessMemory(), renderContext.QueryVideoMemory(), memory.GetCounter(), renderContext.GetGpuMemoryCounter());
+			const core::MemoryGraph graph = core::BuildMemoryGraph(core::QueryProcessMemory(), renderContext.QueryVideoMemory(), memory.GetCounter(), renderContext.GetGpuMemoryCounter(), startupMemorySize);
 			const auto processBarSegments = MakeProcessBarSegments(graph);
 
 			ImGui::SetNextWindowPos(MEMORY_WINDOW_POSITION, ImGuiCond_FirstUseEver);
@@ -214,8 +224,13 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugOverlay::Initialize(HWND window, RenderContext& renderContext)
+	bool DebugOverlay::Initialize(HWND window, RenderContext& renderContext, const core::Memory& memory)
 	{
+		// ImGuiが取る前に、OSやドライバが起動で使った量を覚える
+		const size_t usedSize    = core::QueryProcessMemory().usedSize;
+		const size_t countedSize = memory.GetTotalMemorySize();
+		m_startupMemorySize = usedSize > countedSize ? usedSize - countedSize : 0;
+
 		// ディスクリプタヒープの作成
 		if (CreateShaderResourceViewDescriptorHeap(renderContext.GetDevice()) == false) return false;
 
@@ -292,10 +307,14 @@ namespace fangEngine::render
 			{
 				ImGui::Text(ToImGuiText(u8"メモリ数: %zu"), memory.GetMemoryCount());
 				ImGui::Text(ToImGuiText(u8"メモリサイズ: %zu bytes"), memory.GetTotalMemorySize());
+#ifdef _DEBUG
+				const size_t bypassSize = core::CalculateBypassSize(core::QueryRuntimeHeapSize(), memory.GetTotalMemorySize(), memory.GetOverheadSize());
+				ImGui::Text(ToImGuiText(u8"素通り: %.2f MiB"), static_cast<double>(bypassSize) / BYTES_PER_MEBIBYTE);
+#endif // _DEBUG
 				ImGui::Separator();
 				if (ImGui::BeginTable("MemoryTags", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit))
 				{
-					ImGui::TableSetupColumn(ToImGuiText(u8"札"));
+					ImGui::TableSetupColumn(ToImGuiText(u8"タグ"));
 					ImGui::TableSetupColumn(ToImGuiText(u8"個数"));
 					ImGui::TableSetupColumn(ToImGuiText(u8"バイト"));
 					ImGui::TableHeadersRow();
@@ -316,7 +335,7 @@ namespace fangEngine::render
 			ImGui::EndMainMenuBar();
 		}
 
-		DrawMemoryWindow(memory, renderContext);
+		DrawMemoryWindow(memory, renderContext, m_startupMemorySize);
 
 		// 組み立てた内容を描画データにする
 		ImGui::Render();
@@ -383,7 +402,7 @@ namespace fangEngine::render
 
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
-	bool DebugOverlay::Initialize(HWND, RenderContext&) { return true; }
+	bool DebugOverlay::Initialize(HWND, RenderContext&, const core::Memory&) { return true; }
 	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 

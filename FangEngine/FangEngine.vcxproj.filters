@@ -49,6 +49,9 @@
     <ClCompile Include="Core\Memory\MemoryGraph.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
+    <ClCompile Include="Core\Memory\RuntimeHeap.cpp">
+      <Filter>Core\Memory</Filter>
+    </ClCompile>
     <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
@@ -253,6 +256,9 @@
       <Filter>Core\Memory</Filter>
     </ClInclude>
     <ClInclude Include="Core\Memory\ProcessMemory.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\RuntimeHeap.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
     <ClInclude Include="Core\Memory\VideoMemory.h">

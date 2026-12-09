@@ -30,7 +30,8 @@ namespace fangEngine::render
 	{
 	public:
 		~DebugOverlay();
-		bool Initialize(HWND window, RenderContext& renderContext);
+		/** @param memory 起動したときの、タグを付けていない量を覚えるために使う */
+		bool Initialize(HWND window, RenderContext& renderContext, const core::Memory& memory);
 
 		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
 		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);
@@ -57,6 +58,8 @@ namespace fangEngine::render
 
 		std::vector<UINT> m_freeDescriptorIndices;             // 空いている番号の一覧
 		UINT              m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
+
+		size_t m_startupMemorySize = 0; // ImGuiを作る前の、タグを付けていない量
 
 		bool m_initialized  = false; // Initializeが最後まで終わったらtrue
 #ifdef FANG_DEBUG_OR_PROFILE

@@ -29,7 +29,7 @@ namespace fangEngine::core
 		/**
 		 * @brief メモリを確保する
 		 * @param category 量を数える種類
-		 * @param tag 誰が取ったかを一覧で見るための札
+		 * @param tag 誰が取ったかを一覧で見るためのタグ
 		 */
 		void* MallocMemory(size_t size, EnMemoryCategory category, const char* tag);
 
@@ -39,6 +39,10 @@ namespace fangEngine::core
 		std::vector<BlockInformation> GetRemainingBlocks() const;
 		inline size_t GetTotalMemorySize() const { return m_counter.GetTotalSize(); }
 		inline size_t GetMemoryCount() const { return m_count; }
+
+		/** @brief 残っているブロックのヘッダーの合計。数えた量には入らない */
+		size_t GetOverheadSize() const;
+
 		inline const MemoryCounter& GetCounter() const { return m_counter; }
 
 

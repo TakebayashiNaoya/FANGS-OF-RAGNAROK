@@ -83,7 +83,7 @@ namespace fangEngine
 		m_sceneLight.ambientColor             = core::Vector3(0.2f, 0.2f, 0.2f);
 
 		// DebugOverlayを作る
-		if (m_debugOverlay.Initialize(window, m_renderContext) == false) return false;
+		if (m_debugOverlay.Initialize(window, m_renderContext, m_memory) == false) return false;
 
 		// InputManagerを作る
 		if (m_inputManager.Initialize(window) == false) return false;
