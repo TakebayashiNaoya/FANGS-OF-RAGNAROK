@@ -6,8 +6,6 @@
 #include <chrono>
 #include "Core/Log.h"
 #include "Core/GameTime.h"
-#include "Render/RenderScene.h"
-#include "Resource/ResourceManager.h"
 
 
 namespace fangEngine
@@ -44,20 +42,21 @@ namespace fangEngine
 
 	Application::~Application()
 	{
-		// DebugOverlayが捨てるものをGPUが読み終えるのを待つ
+		// DebugOverlayとモデルが捨てるものを、GPUが読み終えるのを待つ
 		m_renderContext.WaitForGpu();
-
-		// モデルのGPUの物を、RenderContextより先に捨てる
-		resource::ResourceManager::GetInstance().Finalize();
 
 		// メモリを解放する
 		m_memory.FreeMemory(m_firstBlock);
 		m_memory.FreeMemory(m_secondBlock);
+
+		core::GameTime::DeleteInstance();
 	}
 
 
 	bool Application::Initialize()
 	{
+		core::GameTime::CreateInstance();
+
 		// Memoryの一覧を確認するためにメモリを確保する
 		m_firstBlock  = m_memory.MallocMemory(64, "Application");
 		m_secondBlock = m_memory.MallocMemory(32, "Application");
@@ -68,9 +67,6 @@ namespace fangEngine
 
 		// RenderContextを作る
 		if (m_renderContext.Initialize(window) == false) return false;
-
-		// ResourceManagerにRenderContextを渡す
-		resource::ResourceManager::GetInstance().Initialize(m_renderContext);
 
 		// ModelPassを作る
 		if (m_modelPass.Initialize(m_renderContext.GetDevice()) == false) return false;
@@ -151,7 +147,7 @@ namespace fangEngine
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetShaderResourceViewDescriptorHeap(),
 				m_renderContext.GetBackBufferIndex(),
-				render::RenderScene::GetInstance(),
+				m_renderScene,
 				m_mainView.GetViewProjection(),
 				m_sceneLight
 			);

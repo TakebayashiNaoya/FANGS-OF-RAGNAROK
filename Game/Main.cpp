@@ -19,6 +19,9 @@ int main()
 
 	game::SetUpCollisionLayers(application.GetPhysicsWorld());
 
+	// ゲーム中に読まないよう、アセットを起動のときに全部読む
+	application.GetResourceManager().LoadAll(L"Assets");
+
 	// 部屋と、プレイヤーの狼と、それを追うカメラを作る
 	fangEngine::gameObject::GameObjectManager& gameObjectManager = application.GetGameObjectManager();
 	gameObjectManager.CreateObject<game::Room>();

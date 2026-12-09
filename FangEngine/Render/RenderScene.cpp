@@ -4,10 +4,22 @@
  */
 #include "RenderScene.h"
 #include "Core/Log.h"
+#include "ModelRender.h"
 
 
 namespace fangEngine::render
 {
+	std::unique_ptr<ModelRender> RenderScene::CreateModelRender(const Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
+	{
+		const ProxyId proxyId = AddProxy(model, core::Matrix{});
+		if (proxyId == INVALID_PROXY_ID) return nullptr;
+
+		auto modelRender = std::unique_ptr<ModelRender>(new ModelRender(*this, proxyId));
+		modelRender->SetTransform(position, rotation, scale);
+		return modelRender;
+	}
+
+
 	ProxyId RenderScene::AddProxy(const Model& model, const core::Matrix& world)
 	{
 		for (ProxyId proxyId = 0; proxyId < MAX_PROXY_COUNT; ++proxyId)

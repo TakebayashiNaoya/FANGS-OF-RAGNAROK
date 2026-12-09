@@ -31,7 +31,6 @@ namespace game
 		 */
 		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight);
 
-		void Awake() override;
 		void Start() override;
 		void Update() override final;
 
@@ -43,7 +42,7 @@ namespace game
 		float													m_capsuleRadius;
 		float													m_capsuleHeight;
 		std::unique_ptr<fangEngine::physics::CharacterMover>	m_mover;
-		fangEngine::render::ModelRender							m_modelRender;
+		std::unique_ptr<fangEngine::render::ModelRender>		m_modelRender;
 		fangEngine::core::Quaternion							m_rotation{};
 	};
 } // namespace game
