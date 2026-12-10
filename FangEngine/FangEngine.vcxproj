@@ -22,6 +22,7 @@
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Input\SdlGamepadReader.cpp" />
+    <ClCompile Include="Input\SdlMemory.cpp" />
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp" />
     <ClCompile Include="Physics\CharacterMover.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
@@ -77,6 +78,7 @@
     <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Input\KeyboardMouseState.h" />
     <ClInclude Include="Input\SdlGamepadReader.h" />
+    <ClInclude Include="Input\SdlMemory.h" />
     <ClInclude Include="Input\Win32KeyboardMouseReader.h" />
     <ClInclude Include="Physics\CharacterMover.h" />
     <ClInclude Include="Physics\Collider.h" />

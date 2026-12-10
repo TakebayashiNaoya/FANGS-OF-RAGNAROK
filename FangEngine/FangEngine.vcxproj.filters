@@ -16,6 +16,9 @@
     <ClCompile Include="Input\SdlGamepadReader.cpp">
       <Filter>Input</Filter>
     </ClCompile>
+    <ClCompile Include="Input\SdlMemory.cpp">
+      <Filter>Input</Filter>
+    </ClCompile>
     <ClCompile Include="Input\Win32KeyboardMouseReader.cpp">
       <Filter>Input</Filter>
     </ClCompile>
@@ -214,6 +217,9 @@
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="Input\SdlGamepadReader.h">
+      <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\SdlMemory.h">
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="Input\Win32KeyboardMouseReader.h">

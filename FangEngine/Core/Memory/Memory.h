@@ -4,8 +4,10 @@
  */
 #pragma once
 #include <cstddef>
+#include <mutex>
 #include <vector>
 #include "MemoryCounter.h"
+#include "Core/Noncopyable.h"
 
 
 namespace fangEngine::core
@@ -13,8 +15,9 @@ namespace fangEngine::core
 	/**
 	 * @brief メモリ管理クラス
 	 * 解放し忘れが見えなくなるため、破棄しても残ったブロックは解放しない
+	 * SDLは別のスレッドからも確保するため、数と一覧は鍵を取ってから書き換える
 	 */
-	class Memory
+	class Memory : private Noncopyable
 	{
 	public:
 		struct BlockInformation
@@ -33,17 +36,24 @@ namespace fangEngine::core
 		 */
 		void* MallocMemory(size_t size, EnMemoryCategory category, const char* tag);
 
+		/**
+		 * @brief 大きさを変えて取り直す。中身は短いほうに合わせて写す
+		 * @details 古い大きさはヘッダーから読む。失敗したらnullptrを返し、dataはそのまま残す
+		 */
+		void* ReallocMemory(void* data, size_t size, EnMemoryCategory category, const char* tag);
+
 		/** @brief メモリを解放する。確保したMemoryへ返す */
 		static void FreeMemory(void* data);
 
 		std::vector<BlockInformation> GetRemainingBlocks() const;
-		inline size_t GetTotalMemorySize() const { return m_counter.GetTotalSize(); }
-		inline size_t GetMemoryCount() const { return m_count; }
+		size_t GetTotalMemorySize() const;
+		size_t GetMemoryCount() const;
 
 		/** @brief 残っているブロックのヘッダーの合計。数えた量には入らない */
 		size_t GetOverheadSize() const;
 
-		inline const MemoryCounter& GetCounter() const { return m_counter; }
+		/** @brief 返したあとに別のスレッドが書き換えても崩れないよう、写しを返す */
+		MemoryCounter GetCounter() const;
 
 
 	private:
@@ -54,7 +64,8 @@ namespace fangEngine::core
 
 
 	private:
-		MemoryCounter m_counter;   // 種類ごとの確保した量
-		size_t        m_count = 0; // 確保したメモリの数
+		mutable std::mutex m_mutex;
+		MemoryCounter      m_counter;   // 種類ごとの確保した量
+		size_t             m_count = 0; // 確保したメモリの数
 	};
 } // namespace fangEngine::core

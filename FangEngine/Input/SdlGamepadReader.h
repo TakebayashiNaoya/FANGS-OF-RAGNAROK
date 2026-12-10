@@ -10,6 +10,13 @@
 struct SDL_Gamepad;
 
 
+namespace fangEngine::core
+{
+	// 前方宣言
+	class Memory;
+} // namespace fangEngine::core
+
+
 namespace fangEngine::input
 {
 	// 前方宣言
@@ -24,7 +31,7 @@ namespace fangEngine::input
 	{
 	public:
 		~SdlGamepadReader();
-		bool Initialize();
+		bool Initialize(core::Memory& memory);
 
 		/** @brief 抜き差しを反映し、今の値を読む */
 		GamepadState Read();
