@@ -4,17 +4,17 @@
  */
 #pragma once
 #include <Windows.h>
-#include "Render/RenderContext.h"
-#include "Render/DebugLineRenderer.h"
-#include "Render/DebugOverlay.h"
+#include "Render/Device/RenderContext.h"
+#include "Render/Debug/DebugLineRenderer.h"
+#include "Render/Debug/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
 #include "Input/ActionSet.h"
 #include "Input/InputManager.h"
 #include "Physics/PhysicsWorld.h"
 #include "Core/Memory/Memory.h"
-#include "Render/ModelPass.h"
-#include "Render/RenderScene.h"
-#include "Render/RenderView.h"
+#include "Render/Scene/ModelPass.h"
+#include "Render/Scene/RenderScene.h"
+#include "Render/Scene/RenderView.h"
 #include "Resource/ResourceManager.h"
 
 

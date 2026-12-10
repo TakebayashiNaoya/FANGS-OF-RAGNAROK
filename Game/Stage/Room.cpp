@@ -7,7 +7,7 @@
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
-#include "Render/RenderScene.h"
+#include "Render/Scene/RenderScene.h"
 #include "Resource/ResourceManager.h"
 #include "CollisionLayer.h"
 

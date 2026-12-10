@@ -7,7 +7,7 @@
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
-#include "Render/RenderScene.h"
+#include "Render/Scene/RenderScene.h"
 #include "Resource/ResourceManager.h"
 #include "CharacterCommand.h"
 

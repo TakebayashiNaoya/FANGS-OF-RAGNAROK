@@ -5,7 +5,7 @@
  */
 #include "PhysicsWorld.h"
 #include "Physics/PhysicsWorldImpl.h"
-#include "Render/DebugLineRenderer.h"
+#include "Render/Debug/DebugLineRenderer.h"
 
 
 namespace fangEngine::physics

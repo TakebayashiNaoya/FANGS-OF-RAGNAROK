@@ -8,7 +8,7 @@
 #include <memory>
 #include "GameObject/IGameObject.h"
 #include "Physics/Collider.h"
-#include "Render/ModelRender.h"
+#include "Render/Scene/ModelRender.h"
 
 
 namespace game

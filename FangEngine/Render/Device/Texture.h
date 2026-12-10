@@ -5,7 +5,7 @@
 #pragma once
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
-#include "Render/TextureData.h"
+#include "Render/Device/TextureData.h"
 #include "GpuResource.h"
 
 

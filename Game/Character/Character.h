@@ -10,7 +10,7 @@
 #include "Core/Math/Vector.h"
 #include "GameObject/IGameObject.h"
 #include "Physics/CharacterMover.h"
-#include "Render/ModelRender.h"
+#include "Render/Scene/ModelRender.h"
 #include "ICharacterController.h"
 
 

@@ -5,9 +5,9 @@
 #include "ResourceManager.h"
 #include <system_error>
 #include "Core/Log.h"
-#include "Render/Model.h"
-#include "Render/ModelData.h"
-#include "Render/RenderContext.h"
+#include "Render/Model/Model.h"
+#include "Render/Model/ModelData.h"
+#include "Render/Device/RenderContext.h"
 
 
 namespace fangEngine::resource
