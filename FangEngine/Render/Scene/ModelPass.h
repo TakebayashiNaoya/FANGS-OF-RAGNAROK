@@ -4,10 +4,10 @@
  */
 #pragma once
 #include <d3d12.h>
-#include "Render/Device/Shader.h"
-#include "Render/Device/RootSignature.h"
-#include "Render/Device/PipelineState.h"
-#include "Render/Device/ConstantBuffer.h"
+#include "Render/Pipeline/Shader.h"
+#include "Render/Pipeline/RootSignature.h"
+#include "Render/Pipeline/PipelineState.h"
+#include "Render/Buffer/ConstantBuffer.h"
 #include "Core/Math/Matrix.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "RenderScene.h"

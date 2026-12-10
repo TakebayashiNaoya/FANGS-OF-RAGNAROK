@@ -5,8 +5,8 @@
 #pragma once
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
-#include "Render/Device/TextureData.h"
-#include "GpuResource.h"
+#include "Render/Texture/TextureData.h"
+#include "Render/GpuResource.h"
 
 
 namespace fangEngine::render

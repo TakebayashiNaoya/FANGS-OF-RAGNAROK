@@ -6,10 +6,10 @@
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
-#include "Render/Device/VertexBuffer.h"
-#include "Render/Device/IndexBuffer.h"
+#include "Render/Buffer/VertexBuffer.h"
+#include "Render/Buffer/IndexBuffer.h"
 #include "ModelData.h"
-#include "Render/Device/Texture.h"
+#include "Render/Texture/Texture.h"
 
 
 namespace fangEngine::render

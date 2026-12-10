@@ -58,8 +58,8 @@
     <ClCompile Include="Core\Memory\Stats\Win32ProcessMemory.cpp">
       <Filter>Core\Memory\Stats</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\RenderContext.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\RenderContext.cpp">
+      <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\Debug\DebugLineRenderer.cpp">
       <Filter>Render\Debug</Filter>
@@ -92,44 +92,44 @@
     <ClCompile Include="..\ThirdParty\imgui\backends\imgui_impl_win32.cpp">
       <Filter>ThirdParty\imgui</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\ConstantBuffer.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Buffer\ConstantBuffer.cpp">
+      <Filter>Render\Buffer</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\CpuProfiler.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Debug\CpuProfiler.cpp">
+      <Filter>Render\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\GpuMemory.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\GpuMemory.cpp">
+      <Filter>Render</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\GpuProfiler.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Debug\GpuProfiler.cpp">
+      <Filter>Render\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\GpuResource.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\GpuResource.cpp">
+      <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Core\Log.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\Shader.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Pipeline\Shader.cpp">
+      <Filter>Render\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\RootSignature.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Pipeline\RootSignature.cpp">
+      <Filter>Render\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\PipelineState.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Pipeline\PipelineState.cpp">
+      <Filter>Render\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\Texture.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Texture\Texture.cpp">
+      <Filter>Render\Texture</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\TextureData.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Texture\TextureData.cpp">
+      <Filter>Render\Texture</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\VertexBuffer.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Buffer\VertexBuffer.cpp">
+      <Filter>Render\Buffer</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Device\IndexBuffer.cpp">
-      <Filter>Render\Device</Filter>
+    <ClCompile Include="Render\Buffer\IndexBuffer.cpp">
+      <Filter>Render\Buffer</Filter>
     </ClCompile>
     <ClCompile Include="Render\Model\Model.cpp">
       <Filter>Render\Model</Filter>
@@ -178,8 +178,14 @@
     <Filter Include="Render">
       <UniqueIdentifier>{dfb629e9-1142-4859-a992-2dceb4e47427}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Render\Device">
-      <UniqueIdentifier>{b8f285f8-9ac5-49df-84e2-1253bb8ec0e6}</UniqueIdentifier>
+    <Filter Include="Render\Texture">
+      <UniqueIdentifier>{c74320e6-6a48-4f18-a6c4-1044fd8d91d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Pipeline">
+      <UniqueIdentifier>{46d6a05a-f361-4075-8987-62a36cc1bbc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Buffer">
+      <UniqueIdentifier>{6a0d147f-b448-461f-90f0-5706f2a88e2a}</UniqueIdentifier>
     </Filter>
     <Filter Include="Render\Model">
       <UniqueIdentifier>{a18f5798-f95d-4e16-995e-67d48f84d31b}</UniqueIdentifier>
@@ -306,8 +312,8 @@
     <ClInclude Include="Core\Memory\Stats\VideoMemory.h">
       <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\RenderContext.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\RenderContext.h">
+      <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\Debug\DebugLineRenderer.h">
       <Filter>Render\Debug</Filter>
@@ -358,44 +364,44 @@
     <ClInclude Include="..\ThirdParty\imgui\backends\imgui_impl_win32.h">
       <Filter>ThirdParty\imgui</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\ConstantBuffer.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Buffer\ConstantBuffer.h">
+      <Filter>Render\Buffer</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\CpuProfiler.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Debug\CpuProfiler.h">
+      <Filter>Render\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\GpuMemory.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\GpuMemory.h">
+      <Filter>Render</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\GpuProfiler.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Debug\GpuProfiler.h">
+      <Filter>Render\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\GpuResource.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\GpuResource.h">
+      <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Core\Log.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\Shader.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Pipeline\Shader.h">
+      <Filter>Render\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\RootSignature.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Pipeline\RootSignature.h">
+      <Filter>Render\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\PipelineState.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Pipeline\PipelineState.h">
+      <Filter>Render\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\Texture.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Texture\Texture.h">
+      <Filter>Render\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\TextureData.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Texture\TextureData.h">
+      <Filter>Render\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\VertexBuffer.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Buffer\VertexBuffer.h">
+      <Filter>Render\Buffer</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Device\IndexBuffer.h">
-      <Filter>Render\Device</Filter>
+    <ClInclude Include="Render\Buffer\IndexBuffer.h">
+      <Filter>Render\Buffer</Filter>
     </ClInclude>
     <ClInclude Include="Render\Model\Model.h">
       <Filter>Render\Model</Filter>

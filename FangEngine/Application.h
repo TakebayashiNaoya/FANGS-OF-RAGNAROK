@@ -4,7 +4,7 @@
  */
 #pragma once
 #include <Windows.h>
-#include "Render/Device/RenderContext.h"
+#include "Render/RenderContext.h"
 #include "Render/Debug/DebugLineRenderer.h"
 #include "Render/Debug/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
