@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 #include "Input/GamepadState.h"
 #include "Input/DeadZone.h"
+#include "Input/SdlMemory.h"
 #include "Core/Log.h"
 #include "Core/Math/Math.h"
 
@@ -67,11 +68,14 @@ namespace fangEngine::input
 			SDL_CloseGamepad(m_gamepad);
 		}
 		SDL_Quit();
+		UnregisterSdlAllocator();
 	}
 
 
-	bool SdlGamepadReader::Initialize()
+	bool SdlGamepadReader::Initialize(core::Memory& memory)
 	{
+		RegisterSdlAllocator(memory);
+
 		// ウィンドウの機能も入れると、SDLがWindowsのメッセージを汲み始め、PeekMessageWと取り合うため、パッドだけにする
 		if (SDL_Init(SDL_INIT_GAMEPAD) == false) {
 			core::LogError(L"SDLのパッドの機能の初期化に失敗しました。");

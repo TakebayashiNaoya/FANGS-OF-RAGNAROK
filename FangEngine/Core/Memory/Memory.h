@@ -36,6 +36,12 @@ namespace fangEngine::core
 		 */
 		void* MallocMemory(size_t size, EnMemoryCategory category, const char* tag);
 
+		/**
+		 * @brief 大きさを変えて取り直す。中身は短いほうに合わせて写す
+		 * @details 古い大きさはヘッダーから読む。失敗したらnullptrを返し、dataはそのまま残す
+		 */
+		void* ReallocMemory(void* data, size_t size, EnMemoryCategory category, const char* tag);
+
 		/** @brief メモリを解放する。確保したMemoryへ返す */
 		static void FreeMemory(void* data);
 

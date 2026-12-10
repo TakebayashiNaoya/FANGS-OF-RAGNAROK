@@ -3,8 +3,10 @@
  * @brief メモリ管理クラスの実装
  */
 #include "Memory.h"
+#include <algorithm>
 #include <cstdlib>
 #include <cstdint>
+#include <cstring>
 
 
 namespace fangEngine::core
@@ -131,6 +133,21 @@ namespace fangEngine::core
 #endif // FANG_DEBUG_OR_PROFILE
 
 		return data;
+	}
+
+
+	void* Memory::ReallocMemory(void* data, size_t size, EnMemoryCategory category, const char* tag)
+	{
+		if (data == nullptr) return MallocMemory(size, category, tag);
+
+		void* newData = MallocMemory(size, category, tag);
+		if (newData == nullptr) return nullptr;
+
+		void* block = static_cast<std::byte*>(data) - HEADER_SIZE;
+		const size_t oldSize = static_cast<Header*>(block)->size;
+		std::memcpy(newData, data, std::min(oldSize, size));
+		FreeMemory(data);
+		return newData;
 	}
 
 
