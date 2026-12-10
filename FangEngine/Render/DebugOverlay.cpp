@@ -7,6 +7,7 @@
 #include <array>
 #include <iterator>
 #include <span>
+#include "ImGuiMemory.h"
 #include "RenderContext.h"
 #include "imgui.h"
 #include "backends/imgui_impl_win32.h"
@@ -43,17 +44,19 @@ namespace fangEngine::render
 		constexpr ImU32  MEMORY_BAR_BACKGROUND  = IM_COL32(60, 60, 60, 255);
 
 		// EnMemoryCategoryの順に並べた、種類の名前と色。GPUの分は同じ色の暗いほうで塗る
-		constexpr const char8_t* CATEGORY_NAMES[] = { u8"アセット", u8"物理", u8"描画", u8"その他" };
+		constexpr const char8_t* CATEGORY_NAMES[] = { u8"アセット", u8"物理", u8"描画", u8"開発用", u8"その他" };
 		constexpr ImU32 CATEGORY_COLORS[] = {
 			IM_COL32(80, 160, 230, 255),
 			IM_COL32(230, 160, 60, 255),
 			IM_COL32(110, 200, 110, 255),
+			IM_COL32(220, 200, 70, 255),
 			IM_COL32(200, 110, 200, 255),
 		};
 		constexpr ImU32 CATEGORY_GPU_COLORS[] = {
 			IM_COL32(40, 80, 115, 255),
 			IM_COL32(115, 80, 30, 255),
 			IM_COL32(55, 100, 55, 255),
+			IM_COL32(110, 100, 35, 255),
 			IM_COL32(100, 55, 100, 255),
 		};
 		static_assert(std::size(CATEGORY_NAMES) == fangEngine::core::enMemoryCategory_Num);
@@ -224,7 +227,7 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugOverlay::Initialize(HWND window, RenderContext& renderContext, const core::Memory& memory)
+	bool DebugOverlay::Initialize(HWND window, RenderContext& renderContext, core::Memory& memory)
 	{
 		// ImGuiが取る前に、OSやドライバが起動で使った量を覚える
 		const size_t usedSize    = core::QueryProcessMemory().usedSize;
@@ -235,6 +238,7 @@ namespace fangEngine::render
 		if (CreateShaderResourceViewDescriptorHeap(renderContext.GetDevice()) == false) return false;
 
 		// ImGui本体の初期化
+		RegisterImGuiAllocator(memory);
 		ImGui::CreateContext();
 		ImGui::StyleColorsDark();
 
@@ -402,7 +406,7 @@ namespace fangEngine::render
 
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
-	bool DebugOverlay::Initialize(HWND, RenderContext&, const core::Memory&) { return true; }
+	bool DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) { return true; }
 	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 

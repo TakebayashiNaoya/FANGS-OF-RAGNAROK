@@ -14,7 +14,7 @@ namespace fangEngine::render
 	{
 		if (m_gpuMemoryCounter == nullptr) return;
 
-		m_gpuMemoryCounter->Subtract(core::enMemoryCategory_Other, m_gpuMemorySize);
+		m_gpuMemoryCounter->Subtract(core::enMemoryCategory_Debug, m_gpuMemorySize);
 	}
 
 
@@ -102,7 +102,7 @@ namespace fangEngine::render
 		}
 
 		m_gpuMemoryCounter = &gpuMemoryCounter;
-		m_gpuMemoryCounter->Add(core::enMemoryCategory_Other, m_gpuMemorySize);
+		m_gpuMemoryCounter->Add(core::enMemoryCategory_Debug, m_gpuMemorySize);
 
 		m_pendingVertices.reserve(MAX_VERTEX_COUNT);
 		return true;

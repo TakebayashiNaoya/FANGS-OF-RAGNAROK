@@ -45,10 +45,6 @@ namespace fangEngine
 		// DebugOverlayとモデルが捨てるものを、GPUが読み終えるのを待つ
 		m_renderContext.WaitForGpu();
 
-		// メモリを解放する
-		m_memory.FreeMemory(m_firstBlock);
-		m_memory.FreeMemory(m_secondBlock);
-
 		core::GameTime::DeleteInstance();
 	}
 
@@ -56,10 +52,6 @@ namespace fangEngine
 	bool Application::Initialize()
 	{
 		core::GameTime::CreateInstance();
-
-		// Memoryの一覧を確認するためにメモリを確保する
-		m_firstBlock  = m_memory.MallocMemory(64, core::enMemoryCategory_Other, "Application");
-		m_secondBlock = m_memory.MallocMemory(32, core::enMemoryCategory_Other, "Application");
 
 		// ウィンドウを作る
 		HWND window = CreateMainWindow();

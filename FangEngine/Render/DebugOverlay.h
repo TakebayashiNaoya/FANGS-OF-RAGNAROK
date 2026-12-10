@@ -30,8 +30,8 @@ namespace fangEngine::render
 	{
 	public:
 		~DebugOverlay();
-		/** @param memory 起動したときの、タグを付けていない量を覚えるために使う */
-		bool Initialize(HWND window, RenderContext& renderContext, const core::Memory& memory);
+		/** @param memory 起動したときの、タグを付けていない量を覚え、ImGuiの確保の届け先にする */
+		bool Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
 
 		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
 		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);

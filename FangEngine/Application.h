@@ -45,9 +45,7 @@ namespace fangEngine
 
 
 	private:
-		core::Memory m_memory; // Joltが確保した物を全部返してから壊れるように、いちばん上に置く
-		void*        m_firstBlock  = nullptr; // 確認用に確保した64バイトのブロック
-		void*        m_secondBlock = nullptr; // 確認用に確保した32バイトのブロック
+		core::Memory m_memory; // JoltとImGuiが確保した物を全部返してから壊れるように、いちばん上に置く
 
 		render::RenderContext     m_renderContext;
 		resource::ResourceManager m_resourceManager{ m_renderContext }; // モデルのGPUの物をRenderContextより先に捨てるため、すぐ下に置く

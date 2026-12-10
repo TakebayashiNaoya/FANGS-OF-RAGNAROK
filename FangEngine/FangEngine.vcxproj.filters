@@ -61,6 +61,9 @@
     <ClCompile Include="Render\DebugLineRenderer.cpp">
       <Filter>Render</Filter>
     </ClCompile>
+    <ClCompile Include="Render\ImGuiMemory.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Render\DebugOverlay.cpp">
       <Filter>Render</Filter>
     </ClCompile>
@@ -268,6 +271,9 @@
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\DebugLineRenderer.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\ImGuiMemory.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\DebugOverlay.h">
