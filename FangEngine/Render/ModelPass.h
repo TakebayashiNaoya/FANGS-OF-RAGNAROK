@@ -22,6 +22,8 @@ namespace fangEngine::render
 	class ModelPass
 	{
 	public:
+		explicit ModelPass(core::Memory& memory)
+			: m_vertexShader(memory, core::enMemoryCategory_Render), m_pixelShader(memory, core::enMemoryCategory_Render) {}
 		~ModelPass();
 		bool Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter);
 

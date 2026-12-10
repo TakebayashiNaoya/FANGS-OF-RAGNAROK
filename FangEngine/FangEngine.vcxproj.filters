@@ -261,6 +261,9 @@
     <ClInclude Include="Core\Memory\MemoryObject.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Memory\StlAllocator.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Memory\ProcessMemory.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>

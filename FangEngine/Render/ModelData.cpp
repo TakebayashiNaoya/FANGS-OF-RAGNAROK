@@ -70,9 +70,11 @@ namespace fangEngine::render
 		const std::filesystem::path modelFolder = path.parent_path();
 
 		// メッシュの数だけデータを読み込む
-		modelData.meshes.resize(header.meshCount);
-		for (MeshData& mesh : modelData.meshes)
+		modelData.meshes.reserve(header.meshCount);
+		for (std::uint32_t meshIndex = 0; meshIndex < header.meshCount; ++meshIndex)
 		{
+			MeshData& mesh = modelData.meshes.emplace_back(modelData.meshes.get_allocator());
+
 			// メッシュのヘッダを読み込む
 			MeshHeader meshHeader{};
 			file.read(reinterpret_cast<char*>(&meshHeader), sizeof(meshHeader));

@@ -25,6 +25,7 @@ namespace fangEngine::resource
 	ResourceManager::ResourceManager(render::RenderContext& renderContext, core::Memory& memory)
 		: m_renderContext(renderContext)
 		, m_memory(memory)
+		, m_models(memory, core::enMemoryCategory_Asset, "ResourceManager")
 	{
 	}
 
@@ -68,12 +69,12 @@ namespace fangEngine::resource
 
 	void ResourceManager::LoadModel(const std::filesystem::path& path)
 	{
-		render::ModelData modelData{};
+		render::ModelData modelData(m_memory);
 		if (render::LoadModel(path, modelData) == false) return;
 
 		// テクスチャのコピーを1回でGPUに流す
 		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
-		std::unique_ptr<render::Model> model(new (m_memory, core::enMemoryCategory_Asset, "Model") render::Model());
+		std::unique_ptr<render::Model> model(new (m_memory, core::enMemoryCategory_Asset, "Model") render::Model(m_memory));
 		if (m_renderContext.BeginUpload() == false)                 return;
 		if (model->Initialize(m_renderContext, modelData) == false) return;
 		if (m_renderContext.EndUpload() == false)                   return;

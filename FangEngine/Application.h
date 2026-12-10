@@ -50,11 +50,11 @@ namespace fangEngine
 		render::RenderContext     m_renderContext;
 		resource::ResourceManager m_resourceManager{ m_renderContext, m_memory }; // モデルのGPUの物をRenderContextより先に捨てるため、すぐ下に置く
 		render::RenderScene       m_renderScene{ m_memory }; // GameObjectのModelRenderが枠を返すため、GameObjectより後に壊れるように上に置く
-		render::ModelPass         m_modelPass;
+		render::ModelPass         m_modelPass{ m_memory };
 		render::RenderView        m_mainView;
-		render::DebugLineRenderer m_debugLineRenderer;
+		render::DebugLineRenderer m_debugLineRenderer{ m_memory };
 
-		render::DebugOverlay      m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
+		render::DebugOverlay      m_debugOverlay{ m_memory }; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		input::InputManager m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
 		physics::PhysicsWorld m_physicsWorld{ m_memory }; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。

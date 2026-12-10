@@ -6,14 +6,8 @@
 #include <filesystem>
 #include <memory>
 #include <string>
-#include <unordered_map>
+#include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
-
-
-namespace fangEngine::core
-{
-	class Memory;
-}
 
 
 namespace fangEngine::render
@@ -50,6 +44,6 @@ namespace fangEngine::resource
 		render::RenderContext& m_renderContext;
 		core::Memory&          m_memory;
 
-		std::unordered_map<std::wstring, std::unique_ptr<render::Model>> m_models; // キーはパスの文字列
+		core::UnorderedMap<std::wstring, std::unique_ptr<render::Model>> m_models; // キーはパスの文字列
 	};
 } // namespace fangEngine::resource

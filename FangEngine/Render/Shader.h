@@ -4,7 +4,7 @@
  */
 #pragma once
 #include <d3d12.h>
-#include <vector>
+#include "Core/Memory/StlAllocator.h"
 
 
 namespace fangEngine::render
@@ -15,6 +15,10 @@ namespace fangEngine::render
 	class Shader
 	{
 	public:
+		Shader(core::Memory& memory, core::EnMemoryCategory category)
+			: m_byteCode(memory, category, "Shader")
+		{}
+
 		/** @brief .csoを読み込む */
 		bool Load(const wchar_t* fileName);
 
@@ -22,6 +26,6 @@ namespace fangEngine::render
 
 
 	private:
-		std::vector<char> m_byteCode; // 読んだ.csoの中身
+		core::Vector<char> m_byteCode; // 読んだ.csoの中身
 	};
 } // namespace fangEngine::render

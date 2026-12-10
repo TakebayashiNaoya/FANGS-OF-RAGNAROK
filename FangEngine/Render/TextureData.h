@@ -4,8 +4,8 @@
  */
 #pragma once
 #include <d3d12.h>
-#include <vector>
 #include <filesystem>
+#include "Core/Memory/StlAllocator.h"
 
 
 namespace fangEngine::render
@@ -15,11 +15,16 @@ namespace fangEngine::render
 	 */
 	struct TextureData
 	{
-		DXGI_FORMAT format{};             // テクスチャのフォーマット
-		UINT        width{};              // テクスチャの幅
-		UINT        height{};             // テクスチャの高さ
-		UINT        mipCount{};           // ミップマップの数
-		std::vector<std::uint8_t> pixels; // テクスチャのピクセルデータ
+		// 読む間だけ持つため、アセットではなくその他で数える
+		explicit TextureData(core::Memory& memory)
+			: pixels(memory, core::enMemoryCategory_Other, "Load")
+		{}
+
+		DXGI_FORMAT format{};              // テクスチャのフォーマット
+		UINT        width{};               // テクスチャの幅
+		UINT        height{};              // テクスチャの高さ
+		UINT        mipCount{};            // ミップマップの数
+		core::Vector<std::uint8_t> pixels; // テクスチャのピクセルデータ
 	};
 
 

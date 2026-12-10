@@ -37,7 +37,7 @@ namespace fangEngine::render
 		// resizeは配列を広げるときに中身を新しい場所へ移す処理を含むが、
 		// Meshはコピー禁止のVertexBufferを持ち、移せずにコンパイルが通らないため、
 		// サイズを指定して配列を作る。
-		m_meshes = std::vector<Mesh>(modelData.meshes.size());
+		m_meshes = core::Vector<Mesh>(modelData.meshes.size(), m_meshes.get_allocator());
 
 		// CPU側のモデルデータをGPU側のバッファに写す
 		for (size_t i = 0; i < modelData.meshes.size(); ++i)
@@ -112,7 +112,7 @@ namespace fangEngine::render
 		if (created == false) return &textureIterator->second;
 
 		// 今作った場合、テクスチャを作る
-		TextureData textureData{};
+		TextureData textureData(m_memory);
 		// パスが空なら、defaultTextureで選んだ1×1を作る
 		if (path.empty())
 		{
