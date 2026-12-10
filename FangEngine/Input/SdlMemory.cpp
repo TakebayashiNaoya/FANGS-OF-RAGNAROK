@@ -17,13 +17,14 @@ namespace fangEngine::input
 	{
 		constexpr const char* SDL_TAG = "SDL";
 
-		// 忘れたあとに届いた確保はnullptrを返し、解放は捨てる
+		// SDL_Quitのあとの確保は書き間違いのため止める。
+		// 解放はスレッドが終わるときにSDLが片付けで呼ぶため捨てる。
 		core::Memory* g_memory = nullptr;
 
 
 		void* SDLCALL Allocate(size_t size)
 		{
-			if (g_memory == nullptr) return nullptr;
+			assert(g_memory != nullptr);
 
 			return g_memory->MallocMemory(size, core::enMemoryCategory_Other, SDL_TAG);
 		}
@@ -43,7 +44,7 @@ namespace fangEngine::input
 
 		void* SDLCALL Reallocate(void* block, size_t size)
 		{
-			if (g_memory == nullptr) return nullptr;
+			assert(g_memory != nullptr);
 
 			return g_memory->ReallocMemory(block, size, core::enMemoryCategory_Other, SDL_TAG);
 		}
