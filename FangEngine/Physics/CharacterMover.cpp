@@ -49,6 +49,8 @@ namespace fangEngine::physics
 
 	struct CharacterMover::Impl
 	{
+		JPH_OVERRIDE_NEW_DELETE
+
 		PhysicsWorld::Impl&                world;
 		JPH::Ref<JPH::CharacterVirtual>    character;
 		std::uint8_t                       layer = 0;
@@ -81,7 +83,7 @@ namespace fangEngine::physics
 			layer,
 			radius
 		});
-		return std::unique_ptr<CharacterMover>(new CharacterMover(std::move(impl), position));
+		return std::unique_ptr<CharacterMover>(new (m_impl->memory, core::enMemoryCategory_Physics, "CharacterMover") CharacterMover(std::move(impl), position));
 	}
 
 

@@ -42,6 +42,7 @@
     <ClCompile Include="Render\DebugOverlay.cpp" />
     <ClCompile Include="Render\GpuMemory.cpp" />
     <ClCompile Include="Render\GpuProfiler.cpp" />
+    <ClCompile Include="Render\GpuResource.cpp" />
     <ClCompile Include="Render\IndexBuffer.cpp" />
     <ClCompile Include="Render\Model.cpp" />
     <ClCompile Include="Render\ModelData.cpp" />
@@ -92,6 +93,8 @@
     <ClInclude Include="Core\Memory\Memory.h" />
     <ClInclude Include="Core\Memory\MemoryCounter.h" />
     <ClInclude Include="Core\Memory\MemoryGraph.h" />
+    <ClInclude Include="Core\Memory\MemoryObject.h" />
+    <ClInclude Include="Core\Memory\StlAllocator.h" />
     <ClInclude Include="Core\Memory\ProcessMemory.h" />
     <ClInclude Include="Core\Memory\RuntimeHeap.h" />
     <ClInclude Include="Core\Memory\VideoMemory.h" />
@@ -106,6 +109,7 @@
     <ClInclude Include="Render\DebugOverlay.h" />
     <ClInclude Include="Render\GpuMemory.h" />
     <ClInclude Include="Render\GpuProfiler.h" />
+    <ClInclude Include="Render\GpuResource.h" />
     <ClInclude Include="Render\IndexBuffer.h" />
     <ClInclude Include="Render\Model.h" />
     <ClInclude Include="Render\ModelData.h" />

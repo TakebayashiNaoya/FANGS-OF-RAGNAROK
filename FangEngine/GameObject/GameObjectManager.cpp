@@ -26,7 +26,7 @@ namespace fangEngine::gameObject
 		// m_pendingObjectsをそのままループすると、
 		// Start()の中でCreateObject()を呼んだ場合にm_pendingObjectsが書き換わってしまうため、
 		// コピーしてからループする。
-		std::vector<std::unique_ptr<IGameObject>> startingObjects;
+		ObjectList startingObjects(m_pendingObjects.get_allocator());
 		startingObjects.swap(m_pendingObjects);
 
 		for (auto& object : startingObjects) {
@@ -52,7 +52,7 @@ namespace fangEngine::gameObject
 	{
 		// OnDestroy()の中でCreateObjectが呼ばれることがあるため、m_objectsの中身を直接ループせずに、
 		// 破棄するものを別の配列に移してからOnDestroy()を呼ぶ。
-		std::vector<std::unique_ptr<IGameObject>> destroyObjects;
+		ObjectList destroyObjects(m_pendingObjects.get_allocator());
 
 		// m_pendingObjectsの中で破棄要求が出ているものを探す
 		for (auto& object : m_pendingObjects) {

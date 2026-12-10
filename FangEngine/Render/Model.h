@@ -3,7 +3,8 @@
  * @brief モデルを管理するクラスのヘッダ
  */
 #pragma once
-#include <map>
+#include "Core/Memory/MemoryObject.h"
+#include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
@@ -42,15 +43,18 @@ namespace fangEngine::render
 	/**
 	 * @brief モデルを管理するクラス
 	 */
-	class Model : private core::Noncopyable
+	class Model : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
+		/** @param memory テクスチャを読む間の置き場も、ここから取る */
+		explicit Model(core::Memory& memory)
+			: m_memory(memory)
+			, m_textures(memory, core::enMemoryCategory_Asset, "Model")
+			, m_meshes(memory, core::enMemoryCategory_Asset, "Model") {}
+
 		bool Initialize(RenderContext& renderContext, const ModelData& modelData);
 
-		inline const std::vector<Mesh>& GetMeshes() const { return m_meshes; }
-
-		/** @brief メッシュのバッファとテクスチャが取っているGPUのメモリの合計 */
-		size_t GetGpuMemorySize() const;
+		inline const core::Vector<Mesh>& GetMeshes() const { return m_meshes; }
 
 
 	private:
@@ -58,11 +62,13 @@ namespace fangEngine::render
 
 
 	private:
+		core::Memory& m_memory;
+
 		// 同じパスは1枚だけ作る。
 		// m_meshesがm_texturesを指しているため、m_texturesを後に消す必要がある。
 		// メンバ変数は下から消えるため、m_meshesの上に宣言する。
-		std::map<std::filesystem::path, Texture> m_textures;
+		core::Map<std::filesystem::path, Texture> m_textures;
 
-		std::vector<Mesh> m_meshes; // メッシュの配列
+		core::Vector<Mesh> m_meshes; // メッシュの配列
 	};
 } // namespace fangEngine::render

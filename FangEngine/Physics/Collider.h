@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <memory>
+#include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 #include "Physics/PhysicsWorld.h"
 
@@ -13,7 +14,7 @@ namespace fangEngine::physics
 	/**
 	 * @brief 当たり判定を1つ持つクラス。作れるのはPhysicsWorldだけ。
 	 */
-	class Collider : private core::Noncopyable
+	class Collider : public core::MemoryObject, private core::Noncopyable
 	{
 		friend class PhysicsWorld;
 

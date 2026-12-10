@@ -9,6 +9,12 @@
 
 namespace fangEngine::render
 {
+	RenderContext::RenderContext(core::Memory& memory)
+		: m_uploadBuffers(memory, core::enMemoryCategory_Render, "RenderContext")
+	{
+	}
+
+
 	RenderContext::~RenderContext()
 	{
 		// m_fenceEventは最後に作るため、これがなければGPUに渡した処理もない
@@ -30,7 +36,7 @@ namespace fangEngine::render
 		if (CreateFence() == false)                            return false;
 		if (CreateShaderResourceViewDescriptorHeap() == false) return false;
 
-		if (m_gpuProfiler.Initialize(m_device.Get(), m_commandQueue.Get()) == false) return false;
+		if (m_gpuProfiler.Initialize(*this) == false) return false;
 
 		return true;
 	}
@@ -173,6 +179,27 @@ namespace fangEngine::render
 		gpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetGPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_shaderResourceViewDescriptorHandleIncrementSize;
 
 		return true;
+	}
+
+
+	HRESULT RenderContext::CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource)
+	{
+		D3D12_HEAP_PROPERTIES heapProperties{};
+		heapProperties.Type = heapType;
+
+		Microsoft::WRL::ComPtr<ID3D12Resource> createdResource;
+		HRESULT result = m_device->CreateCommittedResource(
+			&heapProperties,
+			D3D12_HEAP_FLAG_NONE,
+			&resourceDesc,
+			initialState,
+			clearValue,
+			IID_PPV_ARGS(&createdResource)
+		);
+		if (FAILED(result)) return result;
+
+		resource = GpuResource(std::move(createdResource), m_gpuMemoryCounter, category);
+		return result;
 	}
 
 
@@ -331,9 +358,6 @@ namespace fangEngine::render
 		if (core::LogIfFailed(createDescriptorHeapResult, L"デプスステンシルビュー用のディスクリプタヒープの作成に失敗しました。")) return false;
 
 		// デプスステンシルバッファの作成
-		D3D12_HEAP_PROPERTIES heapProperties{};
-		heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
-
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
 		resourceDesc.Width            = swapChainDesc.Width;
@@ -348,16 +372,8 @@ namespace fangEngine::render
 		clearValue.Format             = DEPTH_STENCIL_FORMAT;
 		clearValue.DepthStencil.Depth = 1.0f;
 
-		HRESULT createCommittedResourceResult = m_device->CreateCommittedResource(
-			&heapProperties,
-			D3D12_HEAP_FLAG_NONE,
-			&resourceDesc,
-			D3D12_RESOURCE_STATE_DEPTH_WRITE,
-			&clearValue,
-			IID_PPV_ARGS(&m_depthStencilBufferResource)
-		);
-		if (core::LogIfFailed(createCommittedResourceResult, L"デプスステンシルバッファの作成に失敗しました。")) return false;
-		m_gpuMemoryCounter.Add(core::enMemoryCategory_Render, QueryGpuMemorySize(m_depthStencilBufferResource.Get()));
+		HRESULT createResourceResult = CreateResource(core::enMemoryCategory_Render, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &clearValue, m_depthStencilBufferResource);
+		if (core::LogIfFailed(createResourceResult, L"デプスステンシルバッファの作成に失敗しました。")) return false;
 
 		// デプスステンシルビューの作成
 		m_device->CreateDepthStencilView(

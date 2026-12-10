@@ -3,9 +3,9 @@
  * @brief モデルのデータをまとめた構造体を定義するヘッダーファイル。
  */
 #pragma once
-#include <vector>
 #include <d3d12.h>
 #include <filesystem>
+#include "Core/Memory/StlAllocator.h"
 
 
 namespace fangEngine::render
@@ -41,8 +41,13 @@ namespace fangEngine::render
 	 */
 	struct MeshData
 	{
-		std::vector<ModelVertex>  vertices;             // 頂点の配列
-		std::vector<std::uint8_t> indices;              // インデックスの配列
+		// 頂点とインデックスを、メッシュの配列と同じ種類とタグで取る
+		explicit MeshData(const core::Vector<MeshData>::allocator_type& allocator)
+			: vertices(allocator), indices(allocator)
+		{}
+
+		core::Vector<ModelVertex>  vertices;            // 頂点の配列
+		core::Vector<std::uint8_t> indices;             // インデックスの配列
 		DXGI_FORMAT               indexFormat{};        // インデックスのフォーマット
 		UINT                      indexCount{};         // インデックスの数
 		AlphaMode                 alphaMode{};          // アルファモード
@@ -58,7 +63,12 @@ namespace fangEngine::render
 	 */
 	struct ModelData
 	{
-		std::vector<MeshData> meshes; // メッシュの配列
+		// 読む間だけ持つため、アセットではなくその他で数える
+		explicit ModelData(core::Memory& memory) : 
+			meshes(memory, core::enMemoryCategory_Other, "Load")
+		{}
+
+		core::Vector<MeshData> meshes; // メッシュの配列
 	};
 
 

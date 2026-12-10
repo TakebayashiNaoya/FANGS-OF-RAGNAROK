@@ -55,16 +55,10 @@ namespace fangEngine::render
 	}
 
 
-	ModelPass::~ModelPass()
+	bool ModelPass::Initialize(RenderContext& renderContext)
 	{
-		if (m_gpuMemoryCounter == nullptr) return;
+		ID3D12Device* device = renderContext.GetDevice();
 
-		m_gpuMemoryCounter->Subtract(core::enMemoryCategory_Render, m_constantBuffer.GetGpuMemorySize() + m_lightConstantBuffer.GetGpuMemorySize());
-	}
-
-
-	bool ModelPass::Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter)
-	{
 		// ベースカラーのテクスチャを使うための設定を作る
 		D3D12_DESCRIPTOR_RANGE baseColorTextureDescriptorRange{};
 		baseColorTextureDescriptorRange.RangeType                         = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;      // SRVを使う
@@ -150,10 +144,8 @@ namespace fangEngine::render
 		if (m_vertexShader.Load(L"ModelVertexShader.cso") == false)                    return false;
 		if (m_pixelShader.Load(L"ModelPixelShader.cso") == false)                      return false;
 		if (m_rootSignature.Initialize(device, rootSignatureDesc) == false)            return false;
-		if (m_constantBuffer.Initialize(device, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT) == false) return false;
-		if (m_lightConstantBuffer.Initialize(device, sizeof(LightConstants)) == false) return false;
-		m_gpuMemoryCounter = &gpuMemoryCounter;
-		m_gpuMemoryCounter->Add(core::enMemoryCategory_Render, m_constantBuffer.GetGpuMemorySize() + m_lightConstantBuffer.GetGpuMemorySize());
+		if (m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT) == false) return false;
+		if (m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(LightConstants)) == false) return false;
 
 		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};

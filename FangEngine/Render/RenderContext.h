@@ -7,12 +7,14 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 #include <dxgi1_6.h>
-#include <vector>
+#include <utility>
 #include "Core/Noncopyable.h"
 #include "Core/Memory/MemoryCounter.h"
+#include "Core/Memory/StlAllocator.h"
 #include "Core/Memory/VideoMemory.h"
 #include "CpuProfiler.h"
 #include "GpuProfiler.h"
+#include "GpuResource.h"
 
 
 namespace fangEngine::render
@@ -31,6 +33,7 @@ namespace fangEngine::render
 
 
 	public:
+		explicit RenderContext(core::Memory& memory);
 		~RenderContext();
 		bool Initialize(HWND window);
 
@@ -46,10 +49,16 @@ namespace fangEngine::render
 		bool EndUpload();
 
 		/** @brief アップロードが終わるまでバッファを預かる */
-		inline void KeepUntilUploaded(Microsoft::WRL::ComPtr<ID3D12Resource> uploadBuffer) { m_uploadBuffers.push_back(uploadBuffer); }
+		inline void KeepUntilUploaded(GpuResource&& uploadBuffer) { m_uploadBuffers.push_back(std::move(uploadBuffer)); }
 
 		/** @brief SRVを1つ割り当てる */
 		bool AllocateShaderResourceView(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);
+
+		/**
+		 * @brief GPUのリソースを作り、その量をGPUのカウンタの種類へ足す
+		 * 失敗したときはresourceを変えずに、失敗のHRESULTを返す。
+		 */
+		HRESULT CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource);
 
 		inline ID3D12Device* GetDevice() const { return m_device.Get(); }
 		inline ID3D12CommandQueue* GetCommandQueue() const { return m_commandQueue.Get(); }
@@ -63,8 +72,7 @@ namespace fangEngine::render
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
-		/** @brief GPUの物を作る所と壊す所が、種類ごとの量を足し引きする */
-		inline core::MemoryCounter& GetGpuMemoryCounter() { return m_gpuMemoryCounter; }
+		/** @brief GPUのリソースの量を種類ごとに数えたカウンタ */
 		inline const core::MemoryCounter& GetGpuMemoryCounter() const { return m_gpuMemoryCounter; }
 
 		/** @brief GPUのメモリの使用量と予算をDXGIに聞く */
@@ -107,6 +115,8 @@ namespace fangEngine::render
 
 
 	private:
+		core::MemoryCounter m_gpuMemoryCounter; // GpuResourceが壊れるときにここから引くため、メンバの中でいちばん後に壊れるように先頭に置く
+
 		Microsoft::WRL::ComPtr<ID3D12Device>       m_device;
 		Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_commandQueue;
 		Microsoft::WRL::ComPtr<IDXGISwapChain3>    m_swapChain;
@@ -119,7 +129,7 @@ namespace fangEngine::render
 		UINT                                         m_backBufferIndex = 0;                           // 現在描画中のバッファのインデックス
 
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_depthStencilViewDescriptorHeap;
-		Microsoft::WRL::ComPtr<ID3D12Resource>       m_depthStencilBufferResource;
+		GpuResource                                  m_depthStencilBufferResource;
 
 		D3D12_VIEWPORT m_viewport{};         // 描き先のどの範囲に描くか
 		D3D12_RECT     m_scissorRectangle{}; // この四角の外は描かない
@@ -132,12 +142,10 @@ namespace fangEngine::render
 		UINT64                              m_fenceValue = 0;                             // CPUが最後に発行した番号
 		HANDLE                              m_fenceEvent = nullptr;                       // 番号に届いたときにCPUを起こす合図
 
-		core::MemoryCounter m_gpuMemoryCounter;
-
 		CpuProfiler m_cpuProfiler; // 待ちを除いたCPUの処理時間を測る
 		GpuProfiler m_gpuProfiler; // GPUの処理時間を測る
 
-		std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> m_uploadBuffers; // コピーを終えるまで預かるUPLOADのバッファ
+		core::Vector<GpuResource> m_uploadBuffers; // コピーを終えるまで預かるUPLOADのバッファ
 
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_shaderResourceViewDescriptorHeap; // SRV用のディスクリプタヒープ
 		UINT m_shaderResourceViewDescriptorHandleIncrementSize = 0;                      // SRV用のディスクリプタヒープの1つ分のサイズ

@@ -3,6 +3,7 @@
  * @brief ゲームオブジェクトのインターフェース
  */
 #pragma once
+#include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 #include "UpdateGroup.h"
 
@@ -34,7 +35,7 @@ namespace fangEngine::gameObject
 	/**
 	 * @brief ゲームオブジェクトのインターフェース
 	 */
-	class IGameObject : private core::Noncopyable
+	class IGameObject : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		virtual ~IGameObject() = default;

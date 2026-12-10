@@ -22,20 +22,16 @@ namespace fangEngine::resource
 	} // namespace
 
 
-	ResourceManager::ResourceManager(render::RenderContext& renderContext)
+	ResourceManager::ResourceManager(render::RenderContext& renderContext, core::Memory& memory)
 		: m_renderContext(renderContext)
+		, m_memory(memory)
+		, m_models(memory, core::enMemoryCategory_Asset, "ResourceManager")
 	{
 	}
 
 
 	// unique_ptr<Model>を壊すにはModelの定義が要るため、ここで壊す
-	ResourceManager::~ResourceManager()
-	{
-		for (const auto& model : m_models)
-		{
-			m_renderContext.GetGpuMemoryCounter().Subtract(core::enMemoryCategory_Asset, model.second->GetGpuMemorySize());
-		}
-	}
+	ResourceManager::~ResourceManager() = default;
 
 
 	void ResourceManager::LoadAll(const std::filesystem::path& folder)
@@ -67,17 +63,16 @@ namespace fangEngine::resource
 
 	void ResourceManager::LoadModel(const std::filesystem::path& path)
 	{
-		render::ModelData modelData{};
+		render::ModelData modelData(m_memory);
 		if (render::LoadModel(path, modelData) == false) return;
 
 		// テクスチャのコピーを1回でGPUに流す
 		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
-		auto model = std::make_unique<render::Model>();
+		std::unique_ptr<render::Model> model(new (m_memory, core::enMemoryCategory_Asset, "Model") render::Model(m_memory));
 		if (m_renderContext.BeginUpload() == false)                 return;
 		if (model->Initialize(m_renderContext, modelData) == false) return;
 		if (m_renderContext.EndUpload() == false)                   return;
 
-		m_renderContext.GetGpuMemoryCounter().Add(core::enMemoryCategory_Asset, model->GetGpuMemorySize());
 		m_models.emplace(ToKey(path), std::move(model));
 	}
 } // namespace fangEngine::resource

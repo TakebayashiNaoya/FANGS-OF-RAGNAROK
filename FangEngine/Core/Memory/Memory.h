@@ -33,8 +33,8 @@ namespace fangEngine::core
 		 */
 		void* MallocMemory(size_t size, EnMemoryCategory category, const char* tag);
 
-		/** @brief メモリを解放する */
-		void FreeMemory(void* data);
+		/** @brief メモリを解放する。確保したMemoryへ返す */
+		static void FreeMemory(void* data);
 
 		std::vector<BlockInformation> GetRemainingBlocks() const;
 		inline size_t GetTotalMemorySize() const { return m_counter.GetTotalSize(); }

@@ -15,29 +15,12 @@ namespace fangEngine::render
 	}
 
 
-	size_t Model::GetGpuMemorySize() const
-	{
-		size_t size = 0;
-		for (const Mesh& mesh : m_meshes)
-		{
-			size += mesh.vertexBuffer.GetGpuMemorySize() + mesh.indexBuffer.GetGpuMemorySize();
-		}
-		for (const auto& texture : m_textures)
-		{
-			size += texture.second.GetGpuMemorySize();
-		}
-		return size;
-	}
-
-
 	bool Model::Initialize(RenderContext& renderContext, const ModelData& modelData)
 	{
-		ID3D12Device* device = renderContext.GetDevice();
-
 		// resizeは配列を広げるときに中身を新しい場所へ移す処理を含むが、
 		// Meshはコピー禁止のVertexBufferを持ち、移せずにコンパイルが通らないため、
 		// サイズを指定して配列を作る。
-		m_meshes = std::vector<Mesh>(modelData.meshes.size());
+		m_meshes = core::Vector<Mesh>(modelData.meshes.size(), m_meshes.get_allocator());
 
 		// CPU側のモデルデータをGPU側のバッファに写す
 		for (size_t i = 0; i < modelData.meshes.size(); ++i)
@@ -48,7 +31,8 @@ namespace fangEngine::render
 
 			// 頂点バッファを作る
 			bool vbResult = mesh.vertexBuffer.Initialize(
-				device,
+				renderContext,
+				core::enMemoryCategory_Asset,
 				meshData.vertices.data(),
 				static_cast<UINT>(meshData.vertices.size() * sizeof(ModelVertex)),
 				sizeof(ModelVertex)
@@ -57,7 +41,8 @@ namespace fangEngine::render
 
 			// インデックスバッファを作る
 			bool ibResult = mesh.indexBuffer.Initialize(
-				device,
+				renderContext,
+				core::enMemoryCategory_Asset,
 				meshData.indices.data(),
 				static_cast<UINT>(meshData.indices.size()),
 				meshData.indexFormat
@@ -112,7 +97,7 @@ namespace fangEngine::render
 		if (created == false) return &textureIterator->second;
 
 		// 今作った場合、テクスチャを作る
-		TextureData textureData{};
+		TextureData textureData(m_memory);
 		// パスが空なら、defaultTextureで選んだ1×1を作る
 		if (path.empty())
 		{
@@ -137,7 +122,7 @@ namespace fangEngine::render
 		}
 
 		// GPU側のテクスチャを作る
-		if (textureIterator->second.Initialize(renderContext, textureData) == false) {
+		if (textureIterator->second.Initialize(renderContext, core::enMemoryCategory_Asset, textureData) == false) {
 			// 作れなかった場合、作った空のTextureを消す
 			m_textures.erase(textureIterator);
 			return nullptr;

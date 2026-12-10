@@ -12,6 +12,12 @@
 #include "Core/Math/Vector.h"
 
 
+namespace fangEngine::core
+{
+	class Memory;
+} // namespace fangEngine::core
+
+
 namespace fangEngine::render
 {
 	// 前方宣言
@@ -41,6 +47,8 @@ namespace fangEngine::render
 		static constexpr ProxyId MAX_PROXY_COUNT  = 256;
 		static constexpr ProxyId INVALID_PROXY_ID = MAX_PROXY_COUNT;
 
+		explicit RenderScene(core::Memory& memory) : m_memory(memory) {}
+
 		/**
 		 * @brief モデルを一覧に載せ、動かすための部品を返す
 		 * @details 部品が壊れると一覧から外れる。枠が足りなければnullptrを返す。
@@ -62,6 +70,7 @@ namespace fangEngine::render
 
 
 	private:
+		core::Memory&                           m_memory;
 		std::array<ModelProxy, MAX_PROXY_COUNT> m_proxies{};
 
 		friend class ModelRender; // 自分の枠を書き換えて空けるため

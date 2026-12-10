@@ -5,9 +5,9 @@
 #pragma once
 #include <array>
 #include <memory>
-#include <vector>
 #include <type_traits>
 #include <utility>
+#include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
 #include "IGameObject.h"
 
@@ -39,8 +39,10 @@ namespace fangEngine::gameObject
 	{
 	public:
 		// 作ったオブジェクトは、ここで受け取った物に所属する
-		GameObjectManager(physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager)
-			: m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager) {}
+		GameObjectManager(core::Memory& memory, physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager)
+			: m_memory(memory), m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager)
+			, m_pendingObjects(memory, core::enMemoryCategory_Other, "GameObjectManager")
+			, m_objects(MakeObjectGroups(m_pendingObjects.get_allocator(), std::make_index_sequence<enUpdateGroup_Num>())) {}
 		~GameObjectManager();
 		void Update(EnUpdateGroup group);
 
@@ -58,20 +60,32 @@ namespace fangEngine::gameObject
 
 
 	private:
+		using ObjectList = core::Vector<std::unique_ptr<IGameObject>>;
+
+		// アロケーターは既定で作れないため、グループの数だけ同じアロケーターで作る
+		template <size_t... Groups>
+		static std::array<ObjectList, sizeof...(Groups)> MakeObjectGroups(const ObjectList::allocator_type& allocator, std::index_sequence<Groups...>)
+		{
+			return { ((void)Groups, ObjectList(allocator))... };
+		}
+
+
+	private:
+		core::Memory&                    m_memory;
 		physics::PhysicsWorld&           m_physicsWorld;
 		render::RenderScene&             m_renderScene;
 		const resource::ResourceManager& m_resourceManager;
 
-		std::vector<std::unique_ptr<IGameObject>> m_pendingObjects; // 待機中のゲームオブジェクト
+		ObjectList m_pendingObjects; // 待機中のゲームオブジェクト
 
-		std::array<std::vector<std::unique_ptr<IGameObject>>, enUpdateGroup_Num> m_objects; // 更新グループごとのゲームオブジェクト
+		std::array<ObjectList, enUpdateGroup_Num> m_objects; // 更新グループごとのゲームオブジェクト
 	};
 
 
 	template <typename T, typename... Args> T* GameObjectManager::CreateObject(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<IGameObject, T>, "IGameObjectの派生クラスを指定してください");
-		std::unique_ptr<IGameObject> object = std::make_unique<T>(std::forward<Args>(args)...);
+		std::unique_ptr<IGameObject> object(new (m_memory, core::enMemoryCategory_Other, "GameObject") T(std::forward<Args>(args)...));
 		T* ptr = static_cast<T*>(object.get());
 		object->m_physicsWorld = &m_physicsWorld;
 		object->m_renderScene = &m_renderScene;

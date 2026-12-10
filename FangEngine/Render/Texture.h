@@ -3,9 +3,10 @@
  * @brief テクスチャを管理するクラス
  */
 #pragma once
-#include <wrl/client.h>
+#include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
 #include "Render/TextureData.h"
+#include "GpuResource.h"
 
 
 namespace fangEngine::render
@@ -20,20 +21,19 @@ namespace fangEngine::render
 	class Texture : private core::Noncopyable
 	{
 	public:
-		bool Initialize(RenderContext& renderContext, const TextureData& textureData);
+		bool Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
 
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetGpuHandle() const { return m_gpuHandle; }
-		inline size_t GetGpuMemorySize() const { return m_gpuMemorySize; }
 
 
 	private:
 		struct UploadLayout;
 
 		/** @brief DEFAULTのヒープにテクスチャを作る */
-		bool CreateTextureResource(ID3D12Device* device, const TextureData& textureData);
+		bool CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
 
 		/** @brief ミップごとの置き方をGPUに聞き、UPLOADのヒープに一時置き場を作る */
-		bool CreateUploadBuffer(ID3D12Device* device, UploadLayout& uploadLayout, Microsoft::WRL::ComPtr<ID3D12Resource>& uploadBuffer);
+		bool CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer);
 
 		/** @brief 一時置き場にピクセルを1行ずつ写す */
 		bool CopyPixelsToUploadBuffer(ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout, const TextureData& textureData);
@@ -46,8 +46,7 @@ namespace fangEngine::render
 
 
 	private:
-		Microsoft::WRL::ComPtr<ID3D12Resource> m_resource; // 色のデータを入れるテクスチャ
-		D3D12_GPU_DESCRIPTOR_HANDLE            m_gpuHandle{}; // シェーダーがSRVを探す場所
-		size_t                                 m_gpuMemorySize = 0;
+		GpuResource                 m_resource;    // 色のデータを入れるテクスチャ
+		D3D12_GPU_DESCRIPTOR_HANDLE m_gpuHandle{}; // シェーダーがSRVを探す場所
 	};
 } // namespace fangEngine::render
