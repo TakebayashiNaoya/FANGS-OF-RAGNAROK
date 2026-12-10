@@ -35,9 +35,31 @@ namespace fangEngine::core
 	};
 
 
+	size_t Memory::GetTotalMemorySize() const
+	{
+		std::lock_guard lock(m_mutex);
+		return m_counter.GetTotalSize();
+	}
+
+
+	size_t Memory::GetMemoryCount() const
+	{
+		std::lock_guard lock(m_mutex);
+		return m_count;
+	}
+
+
 	size_t Memory::GetOverheadSize() const
 	{
+		std::lock_guard lock(m_mutex);
 		return m_count * HEADER_SIZE;
+	}
+
+
+	MemoryCounter Memory::GetCounter() const
+	{
+		std::lock_guard lock(m_mutex);
+		return m_counter;
 	}
 
 
@@ -46,6 +68,7 @@ namespace fangEngine::core
 		std::vector<BlockInformation> blocks;
 
 #ifdef FANG_DEBUG_OR_PROFILE
+		std::lock_guard lock(m_mutex);
 		Header* current = m_head;
 		while (current != nullptr) {
 			const void* block = current;
@@ -81,6 +104,10 @@ namespace fangEngine::core
 		header->owner    = this;
 		// ヘッダーの後ろのメモリ領域を返す
 		void* data = static_cast<std::byte*>(block) + HEADER_SIZE;
+
+		// mallocとfreeは鍵の外で呼ぶ。
+		// ほかのスレッドを待たせる時間を短くするため
+		std::lock_guard lock(m_mutex);
 		// 種類ごとの量を更新する
 		m_counter.Add(category, size);
 		// 確保したメモリの数を更新する
@@ -116,24 +143,27 @@ namespace fangEngine::core
 		// ヘッダーに格納されたサイズ情報を取得する
 		Header* header = static_cast<Header*>(block);
 		Memory& owner = *header->owner;
-		// 種類ごとの量を更新する
-		owner.m_counter.Subtract(header->category, header->size);
-		// 確保したメモリの数を更新する
-		owner.m_count--;
+		{
+			std::lock_guard lock(owner.m_mutex);
+			// 種類ごとの量を更新する
+			owner.m_counter.Subtract(header->category, header->size);
+			// 確保したメモリの数を更新する
+			owner.m_count--;
 
 #ifdef FANG_DEBUG_OR_PROFILE
-		// メモリブロックの前後のリンクを更新する
-		if (header->next != nullptr) {
-			header->next->previous = header->previous;
-		}
-		if (header->previous != nullptr) {
-			header->previous->next = header->next;
-		}
-		// 今解放しようとしているメモリブロックの先頭がm_headである場合、m_headを一つ前に更新する
-		if (owner.m_head == header) {
-			owner.m_head = header->next;
-		}
+			// メモリブロックの前後のリンクを更新する
+			if (header->next != nullptr) {
+				header->next->previous = header->previous;
+			}
+			if (header->previous != nullptr) {
+				header->previous->next = header->next;
+			}
+			// 今解放しようとしているメモリブロックの先頭がm_headである場合、m_headを一つ前に更新する
+			if (owner.m_head == header) {
+				owner.m_head = header->next;
+			}
 #endif // FANG_DEBUG_OR_PROFILE
+		}
 
 		// メモリを解放する
 		std::free(block);
