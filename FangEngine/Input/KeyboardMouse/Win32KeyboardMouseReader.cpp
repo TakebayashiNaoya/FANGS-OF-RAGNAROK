@@ -5,7 +5,7 @@
 #include "Win32KeyboardMouseReader.h"
 #include <iterator>
 #include "Core/Log.h"
-#include "Input/Device/KeyboardMouseState.h"
+#include "Input/KeyboardMouse/KeyboardMouseState.h"
 
 
 namespace fangEngine::input

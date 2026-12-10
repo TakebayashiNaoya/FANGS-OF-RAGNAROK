@@ -5,8 +5,8 @@
 #pragma once
 #include "Core/Noncopyable.h"
 #include <Windows.h>
-#include "Input/Device/SdlGamepadReader.h"
-#include "Input/Device/Win32KeyboardMouseReader.h"
+#include "Input/Gamepad/SdlGamepadReader.h"
+#include "Input/KeyboardMouse/Win32KeyboardMouseReader.h"
 #include "Input/Action/ActionSet.h"
 
 
