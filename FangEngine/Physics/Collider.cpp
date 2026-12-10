@@ -3,9 +3,9 @@
  * @brief 当たり判定を1つ持つクラスの実装。
  */
 #include "Collider.h"
-#include "Physics/JoltQuery.h"
-#include "Physics/JoltShape.h"
-#include "Physics/PhysicsWorldImpl.h"
+#include "Physics/Jolt/JoltQuery.h"
+#include "Physics/Jolt/JoltShape.h"
+#include "Physics/Jolt/PhysicsWorldImpl.h"
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <cmath>
 

@@ -28,14 +28,14 @@
     <ClCompile Include="Physics\Collider.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\JoltQuery.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Jolt\JoltQuery.cpp">
+      <Filter>Physics\Jolt</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\JoltMemory.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Jolt\JoltMemory.cpp">
+      <Filter>Physics\Jolt</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\JoltShape.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Jolt\JoltShape.cpp">
+      <Filter>Physics\Jolt</Filter>
     </ClCompile>
     <ClCompile Include="Physics\PhysicsDebugDraw.cpp">
       <Filter>Physics</Filter>
@@ -160,6 +160,9 @@
     <Filter Include="Physics">
       <UniqueIdentifier>{33a3638e-0e1e-4497-9e2e-8f3a5e40c7bb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Physics\Jolt">
+      <UniqueIdentifier>{6c1ec3c2-de87-4771-a01c-d9f938482273}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resource">
       <UniqueIdentifier>{214aed79-5302-4fd3-b4b1-ac3777503f53}</UniqueIdentifier>
     </Filter>
@@ -243,20 +246,20 @@
     <ClInclude Include="Physics\Collider.h">
       <Filter>Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\JoltQuery.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\JoltQuery.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\JoltMemory.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\JoltMemory.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\JoltShape.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\JoltShape.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
     <ClInclude Include="Physics\PhysicsWorld.h">
       <Filter>Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\PhysicsWorldImpl.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\PhysicsWorldImpl.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
     <ClInclude Include="Core\Math\Math.h">
       <Filter>Core\Math</Filter>
