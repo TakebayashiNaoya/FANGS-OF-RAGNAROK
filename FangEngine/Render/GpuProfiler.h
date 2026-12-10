@@ -6,17 +6,22 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 #include "Core/Noncopyable.h"
+#include "GpuResource.h"
 
 
 namespace fangEngine::render
 {
+	// 前方宣言
+	class RenderContext;
+
+
 	/**
 	 * @brief GPUの処理時間を計測するクラス
 	 */
 	class GpuProfiler : private core::Noncopyable
 	{
 	public:
-		bool Initialize(ID3D12Device* device, ID3D12CommandQueue* commandQueue);
+		bool Initialize(RenderContext& renderContext);
 
 		/** @brief 1フレームの計測の始めと終わり */
 		void BeginFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex);
@@ -30,7 +35,7 @@ namespace fangEngine::render
 		bool CreateQueryHeap(ID3D12Device* device);
 
 		/** @brief CPUが時刻を読むバッファを作る */
-		bool CreateReadbackBuffer(ID3D12Device* device);
+		bool CreateReadbackBuffer(RenderContext& renderContext);
 
 		/** @brief 測った時間を読み出す */
 		void ReadFrameMilliseconds(UINT frameIndex);
@@ -38,7 +43,7 @@ namespace fangEngine::render
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12QueryHeap> m_queryHeap;      // GPUが時刻を書く入れ物
-		Microsoft::WRL::ComPtr<ID3D12Resource>  m_readbackBuffer; // CPUが時刻を読むバッファ
+		GpuResource                             m_readbackBuffer; // CPUが時刻を読むバッファ
 
 		UINT64 m_timestampFrequency = 0;    // GPUの時計が1秒に進む数
 		float  m_frameMilliseconds  = 0.0f; // 直前に読めたフレームのGPU処理の時間

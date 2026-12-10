@@ -5,8 +5,8 @@
 #include "Texture.h"
 #include <vector>
 #include <cstring>
+#include <utility>
 #include "Core/Log.h"
-#include "GpuMemory.h"
 #include "RenderContext.h"
 
 
@@ -21,30 +21,27 @@ namespace fangEngine::render
 	};
 
 
-	bool Texture::Initialize(RenderContext& renderContext, const TextureData& textureData)
+	bool Texture::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
 	{
-		ID3D12Device* device = renderContext.GetDevice();
-		if (CreateTextureResource(device, textureData) == false) return false;
+		if (CreateTextureResource(renderContext, category, textureData) == false) return false;
 
-		UploadLayout                           uploadLayout;
-		Microsoft::WRL::ComPtr<ID3D12Resource> uploadBuffer;
-		if (CreateUploadBuffer(device, uploadLayout, uploadBuffer) == false)                  return false;
+		UploadLayout uploadLayout;
+		GpuResource uploadBuffer;
+		if (CreateUploadBuffer(renderContext, uploadLayout, uploadBuffer) == false)           return false;
 		if (CopyPixelsToUploadBuffer(uploadBuffer.Get(), uploadLayout, textureData) == false) return false;
 
 		RecordCopy(renderContext.GetCommandList(), uploadBuffer.Get(), uploadLayout);
 
 		// 一時置き場をGPUがコピーしている途中で消すと、消えたメモリを読んでしまうため、GPUの処理が終わるまで保持する
-		renderContext.KeepUntilUploaded(uploadBuffer);
+		renderContext.KeepUntilUploaded(std::move(uploadBuffer));
 
 		return CreateShaderResourceView(renderContext, textureData);
 	}
 
 
-	bool Texture::CreateTextureResource(ID3D12Device* device, const TextureData& textureData)
+	bool Texture::CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
 	{
 		// テクスチャバッファの作成
-		D3D12_HEAP_PROPERTIES heapProperties{};
-		heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
 		resourceDesc.Width            = textureData.width;
@@ -53,35 +50,25 @@ namespace fangEngine::render
 		resourceDesc.MipLevels        = textureData.mipCount;
 		resourceDesc.Format           = textureData.format;
 		resourceDesc.SampleDesc.Count = 1;
-		HRESULT createTextureResult = device->CreateCommittedResource(
-			&heapProperties,
-			D3D12_HEAP_FLAG_NONE,
-			&resourceDesc,
-			D3D12_RESOURCE_STATE_COPY_DEST,
-			nullptr,
-			IID_PPV_ARGS(&m_resource)
-		);
+		HRESULT createTextureResult = renderContext.CreateResource(category, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, m_resource);
 		if (core::LogIfFailed(createTextureResult, L"テクスチャバッファの作成に失敗しました。")) return false;
-		m_gpuMemorySize = QueryGpuMemorySize(m_resource.Get());
 
 		return true;
 	}
 
 
-	bool Texture::CreateUploadBuffer(ID3D12Device* device, UploadLayout& uploadLayout, Microsoft::WRL::ComPtr<ID3D12Resource>& uploadBuffer)
+	bool Texture::CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer)
 	{
 		// テクスチャの一時置き場の大きさと、ミップごとの置き方をGPUに聞く。
 		// GPUは1行の幅を256バイトの倍数でしか読まないため、.ddsのバイト数のままでは置けない。
 		// BC圧縮は4×4ピクセルを16バイトの塊にするため、行と1行のバイト数は塊で数える（4096の段は16,384バイトの行が1,024行）。
-		const D3D12_RESOURCE_DESC resourceDesc = m_resource->GetDesc();
+		const D3D12_RESOURCE_DESC resourceDesc = m_resource.Get()->GetDesc();
 		uploadLayout.footprints.resize(resourceDesc.MipLevels);
 		uploadLayout.rowCounts.resize(resourceDesc.MipLevels);
 		uploadLayout.rowSizes.resize(resourceDesc.MipLevels);
-		device->GetCopyableFootprints(&resourceDesc, 0, resourceDesc.MipLevels, 0, uploadLayout.footprints.data(), uploadLayout.rowCounts.data(), uploadLayout.rowSizes.data(), &uploadLayout.uploadBufferSize);
+		renderContext.GetDevice()->GetCopyableFootprints(&resourceDesc, 0, resourceDesc.MipLevels, 0, uploadLayout.footprints.data(), uploadLayout.rowCounts.data(), uploadLayout.rowSizes.data(), &uploadLayout.uploadBufferSize);
 
-		// テクスチャの一時置き場を作る
-		D3D12_HEAP_PROPERTIES uploadHeapProperties{};
-		uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
+		// テクスチャの一時置き場を作る。読み終えると捨てるため、その他で数える
 		D3D12_RESOURCE_DESC uploadBufferDesc{};
 		uploadBufferDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
 		uploadBufferDesc.Width            = uploadLayout.uploadBufferSize;
@@ -91,14 +78,7 @@ namespace fangEngine::render
 		uploadBufferDesc.Format           = DXGI_FORMAT_UNKNOWN;
 		uploadBufferDesc.SampleDesc.Count = 1;
 		uploadBufferDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-		HRESULT createUploadBufferResult = device->CreateCommittedResource(
-			&uploadHeapProperties,
-			D3D12_HEAP_FLAG_NONE,
-			&uploadBufferDesc,
-			D3D12_RESOURCE_STATE_GENERIC_READ,
-			nullptr,
-			IID_PPV_ARGS(&uploadBuffer)
-		);
+		HRESULT createUploadBufferResult = renderContext.CreateResource(core::enMemoryCategory_Other, D3D12_HEAP_TYPE_UPLOAD, uploadBufferDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, uploadBuffer);
 		if (core::LogIfFailed(createUploadBufferResult, L"テクスチャの一時置き場の作成に失敗しました。")) return false;
 
 		return true;

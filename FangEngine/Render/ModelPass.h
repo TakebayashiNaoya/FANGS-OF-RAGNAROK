@@ -24,8 +24,7 @@ namespace fangEngine::render
 	public:
 		explicit ModelPass(core::Memory& memory)
 			: m_vertexShader(memory, core::enMemoryCategory_Render), m_pixelShader(memory, core::enMemoryCategory_Render) {}
-		~ModelPass();
-		bool Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter);
+		bool Initialize(RenderContext& renderContext);
 
 		/** @brief RenderSceneに登録されたモデルを全部描く */
 		void Render(
@@ -46,7 +45,5 @@ namespace fangEngine::render
 		PipelineState  m_doubleSidedPipelineState; // MASKのメッシュ（毛など）を描くパイプラインステート
 		ConstantBuffer m_constantBuffer;           // 毎フレームの物ごとの行列をGPUへ渡す定数バッファ。RenderSceneの枠と同じ数だけ並べる
 		ConstantBuffer m_lightConstantBuffer;      // 毎フレームの光の情報をGPUへ渡す定数バッファ
-
-		core::MemoryCounter* m_gpuMemoryCounter = nullptr; // 定数バッファの量を足した先。壊すときに同じ量を引く
 	};
 } // namespace fangEngine::render

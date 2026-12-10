@@ -47,7 +47,7 @@ namespace fangEngine
 	private:
 		// 土台
 		core::Memory          m_memory; // JoltとImGuiが確保した物を全部返してから壊れるように、いちばん上に置く
-		render::RenderContext m_renderContext;
+		render::RenderContext m_renderContext{ m_memory };
 
 		// 描画
 		resource::ResourceManager m_resourceManager{ m_renderContext, m_memory }; // モデルのGPUの物をRenderContextより先に捨てるため、下に置く

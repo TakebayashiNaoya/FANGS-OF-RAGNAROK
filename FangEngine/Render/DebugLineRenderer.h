@@ -4,7 +4,6 @@
  */
 #pragma once
 #include <d3d12.h>
-#include <wrl/client.h>
 #include "Core/Noncopyable.h"
 #include "Core/Math/Matrix.h"
 #include "Core/Math/Vector.h"
@@ -34,8 +33,7 @@ namespace fangEngine::render
 			, m_pixelShader(memory, core::enMemoryCategory_Debug)
 			, m_pendingVertices(memory, core::enMemoryCategory_Debug, "DebugLineRenderer")
 		{}
-		~DebugLineRenderer();
-		bool Initialize(ID3D12Device* device, core::MemoryCounter& gpuMemoryCounter);
+		bool Initialize(RenderContext& renderContext);
 
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);
 
@@ -58,13 +56,10 @@ namespace fangEngine::render
 		PipelineState	m_pipelineState;
 
 		// GPUが前のフレームの線を読んでいる間に書き換えないよう、フレームの数だけ持つ
-		Microsoft::WRL::ComPtr<ID3D12Resource>	m_vertexBuffers[RenderContext::RENDER_TARGET_COUNT];
-		LineVertex*								m_mappedVertices[RenderContext::RENDER_TARGET_COUNT]{};
+		GpuResource	m_vertexBuffers[RenderContext::RENDER_TARGET_COUNT];
+		LineVertex*	m_mappedVertices[RenderContext::RENDER_TARGET_COUNT]{};
 
 		// AddLineはBeginFrameの前に呼ばれ、書いてよいバッファがまだ決まらないため、いったんここへ積む
 		core::Vector<LineVertex> m_pendingVertices;
-
-		core::MemoryCounter* m_gpuMemoryCounter = nullptr; // 頂点バッファの量を足した先。壊すときに同じ量を引く
-		size_t               m_gpuMemorySize    = 0;
 	};
 } // namespace fangEngine::render

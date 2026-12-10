@@ -31,13 +31,7 @@ namespace fangEngine::resource
 
 
 	// unique_ptr<Model>を壊すにはModelの定義が要るため、ここで壊す
-	ResourceManager::~ResourceManager()
-	{
-		for (const auto& model : m_models)
-		{
-			m_renderContext.GetGpuMemoryCounter().Subtract(core::enMemoryCategory_Asset, model.second->GetGpuMemorySize());
-		}
-	}
+	ResourceManager::~ResourceManager() = default;
 
 
 	void ResourceManager::LoadAll(const std::filesystem::path& folder)
@@ -79,7 +73,6 @@ namespace fangEngine::resource
 		if (model->Initialize(m_renderContext, modelData) == false) return;
 		if (m_renderContext.EndUpload() == false)                   return;
 
-		m_renderContext.GetGpuMemoryCounter().Add(core::enMemoryCategory_Asset, model->GetGpuMemorySize());
 		m_models.emplace(ToKey(path), std::move(model));
 	}
 } // namespace fangEngine::resource

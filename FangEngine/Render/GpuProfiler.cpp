@@ -20,12 +20,12 @@ namespace fangEngine::render
 	}
 
 
-	bool GpuProfiler::Initialize(ID3D12Device* device, ID3D12CommandQueue* commandQueue)
+	bool GpuProfiler::Initialize(RenderContext& renderContext)
 	{
-		if (CreateQueryHeap(device) == false)      return false;
-		if (CreateReadbackBuffer(device) == false) return false;
+		if (CreateQueryHeap(renderContext.GetDevice()) == false) return false;
+		if (CreateReadbackBuffer(renderContext) == false)        return false;
 
-		HRESULT result = commandQueue->GetTimestampFrequency(&m_timestampFrequency);
+		HRESULT result = renderContext.GetCommandQueue()->GetTimestampFrequency(&m_timestampFrequency);
 		if (core::LogIfFailed(result, L"GPUの時計の速さの取得に失敗しました。")) return false;
 
 		return true;
@@ -72,11 +72,8 @@ namespace fangEngine::render
 	}
 
 
-	bool GpuProfiler::CreateReadbackBuffer(ID3D12Device* device)
+	bool GpuProfiler::CreateReadbackBuffer(RenderContext& renderContext)
 	{
-		D3D12_HEAP_PROPERTIES heapProperties{};
-		heapProperties.Type = D3D12_HEAP_TYPE_READBACK;
-
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
 		resourceDesc.Width            = sizeof(UINT64) * TIMESTAMP_COUNT;
@@ -87,14 +84,7 @@ namespace fangEngine::render
 		resourceDesc.SampleDesc.Count = 1;
 		resourceDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-		HRESULT result = device->CreateCommittedResource(
-			&heapProperties,
-			D3D12_HEAP_FLAG_NONE,
-			&resourceDesc,
-			D3D12_RESOURCE_STATE_COPY_DEST,
-			nullptr,
-			IID_PPV_ARGS(&m_readbackBuffer)
-		);
+		HRESULT result = renderContext.CreateResource(core::enMemoryCategory_Debug, D3D12_HEAP_TYPE_READBACK, resourceDesc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, m_readbackBuffer);
 		if (core::LogIfFailed(result, L"読み出し用バッファの作成に失敗しました。")) return false;
 
 		return true;
@@ -110,7 +100,7 @@ namespace fangEngine::render
 		readRange.End   = readRange.Begin + sizeof(UINT64) * TIMESTAMP_COUNT_PER_FRAME;
 
 		void* mappedData = nullptr;
-		HRESULT result = m_readbackBuffer->Map(0, &readRange, &mappedData);
+		HRESULT result = m_readbackBuffer.Get()->Map(0, &readRange, &mappedData);
 		if (core::LogIfFailed(result, L"読み戻しのバッファを開けませんでした。")) return;
 
 		const UINT64* timestamps = static_cast<const UINT64*>(mappedData);
@@ -119,13 +109,13 @@ namespace fangEngine::render
 		m_frameMilliseconds = static_cast<float>(elapsedSeconds * MILLISECONDS_PER_SECOND); // 秒をミリ秒に変換
 
 		D3D12_RANGE writtenRange{}; // CPUは書いていないため、範囲は空にする
-		m_readbackBuffer->Unmap(0, &writtenRange);
+		m_readbackBuffer.Get()->Unmap(0, &writtenRange);
 	}
 
 #else
 
 	// Releaseでは計測しないため、何もしない関数を用意する
-	bool GpuProfiler::Initialize(ID3D12Device*, ID3D12CommandQueue*) { return true; }
+	bool GpuProfiler::Initialize(RenderContext&) { return true; }
 	void GpuProfiler::BeginFrame(ID3D12GraphicsCommandList*, UINT) {}
 	void GpuProfiler::EndFrame(ID3D12GraphicsCommandList*, UINT) {}
 
