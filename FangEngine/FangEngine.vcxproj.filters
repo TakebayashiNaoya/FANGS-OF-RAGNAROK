@@ -49,6 +49,9 @@
     <ClCompile Include="Core\Memory\MemoryGraph.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
+    <ClCompile Include="Core\Memory\RuntimeHeap.cpp">
+      <Filter>Core\Memory</Filter>
+    </ClCompile>
     <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
@@ -56,6 +59,9 @@
       <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\DebugLineRenderer.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\ImGuiMemory.cpp">
       <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="Render\DebugOverlay.cpp">
@@ -255,6 +261,9 @@
     <ClInclude Include="Core\Memory\ProcessMemory.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Memory\RuntimeHeap.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Memory\VideoMemory.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
@@ -262,6 +271,9 @@
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\DebugLineRenderer.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\ImGuiMemory.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\DebugOverlay.h">

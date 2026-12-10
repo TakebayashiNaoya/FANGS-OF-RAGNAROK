@@ -34,6 +34,7 @@
     <ClCompile Include="Core\Memory\Memory.cpp" />
     <ClCompile Include="Core\Memory\MemoryCounter.cpp" />
     <ClCompile Include="Core\Memory\MemoryGraph.cpp" />
+    <ClCompile Include="Core\Memory\RuntimeHeap.cpp" />
     <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp" />
     <ClCompile Include="Render\ConstantBuffer.cpp" />
     <ClCompile Include="Render\CpuProfiler.cpp" />
@@ -46,6 +47,7 @@
     <ClCompile Include="Render\ModelData.cpp" />
     <ClCompile Include="Render\ModelPass.cpp" />
     <ClCompile Include="Render\PipelineState.cpp" />
+    <ClCompile Include="Render\ImGuiMemory.cpp" />
     <ClCompile Include="Render\RenderContext.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui_draw.cpp" />
@@ -91,6 +93,7 @@
     <ClInclude Include="Core\Memory\MemoryCounter.h" />
     <ClInclude Include="Core\Memory\MemoryGraph.h" />
     <ClInclude Include="Core\Memory\ProcessMemory.h" />
+    <ClInclude Include="Core\Memory\RuntimeHeap.h" />
     <ClInclude Include="Core\Memory\VideoMemory.h" />
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />
@@ -109,6 +112,7 @@
     <ClInclude Include="Render\ModelPass.h" />
     <ClInclude Include="Render\SceneLight.h" />
     <ClInclude Include="Render\PipelineState.h" />
+    <ClInclude Include="Render\ImGuiMemory.h" />
     <ClInclude Include="Render\RenderContext.h" />
     <ClInclude Include="..\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui.h" />

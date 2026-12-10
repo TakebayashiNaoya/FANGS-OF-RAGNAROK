@@ -9,7 +9,7 @@
 
 namespace fangEngine::core
 {
-	MemoryGraph BuildMemoryGraph(const ProcessMemory& processMemory, const VideoMemory& videoMemory, const MemoryCounter& cpuCounter, const MemoryCounter& gpuCounter)
+	MemoryGraph BuildMemoryGraph(const ProcessMemory& processMemory, const VideoMemory& videoMemory, const MemoryCounter& cpuCounter, const MemoryCounter& gpuCounter, size_t startupBaseSize)
 	{
 		MemoryGraph graph;
 		for (int category = 0; category < enMemoryCategory_Num; category++) {
@@ -22,15 +22,27 @@ namespace fangEngine::core
 		graph.gpuUsedSize  = videoMemory.usedSize;
 		graph.gpuLimitSize = videoMemory.limitSize;
 
-		// 数えた量のほうが大きいときは、残りを0にする
+		// 数えた量のほうが大きいときは、タグを付けていない量を0にする
 		const size_t cpuTotalSize = cpuCounter.GetTotalSize();
+		size_t notCountedSize = 0;
 		if (processMemory.usedSize > cpuTotalSize) {
-			graph.untrackedSize = processMemory.usedSize - cpuTotalSize;
+			notCountedSize = processMemory.usedSize - cpuTotalSize;
 		}
+		graph.startupSize   = std::min(notCountedSize, startupBaseSize);
+		graph.untrackedSize = notCountedSize - graph.startupSize;
 		if (videoMemory.usedSize > graph.gpuTotalSize) {
 			graph.gpuUntrackedSize = videoMemory.usedSize - graph.gpuTotalSize;
 		}
 		return graph;
+	}
+
+
+	size_t CalculateBypassSize(size_t runtimeHeapSize, size_t countedSize, size_t overheadSize)
+	{
+		const size_t memorySize = countedSize + overheadSize;
+		if (runtimeHeapSize <= memorySize) return 0;
+
+		return runtimeHeapSize - memorySize;
 	}
 
 
