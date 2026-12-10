@@ -13,14 +13,14 @@
     <ClCompile Include="Input\InputManager.cpp">
       <Filter>Input</Filter>
     </ClCompile>
-    <ClCompile Include="Input\SdlGamepadReader.cpp">
-      <Filter>Input</Filter>
+    <ClCompile Include="Input\Device\SdlGamepadReader.cpp">
+      <Filter>Input\Device</Filter>
     </ClCompile>
-    <ClCompile Include="Input\SdlMemory.cpp">
-      <Filter>Input</Filter>
+    <ClCompile Include="Input\Device\SdlMemory.cpp">
+      <Filter>Input\Device</Filter>
     </ClCompile>
-    <ClCompile Include="Input\Win32KeyboardMouseReader.cpp">
-      <Filter>Input</Filter>
+    <ClCompile Include="Input\Device\Win32KeyboardMouseReader.cpp">
+      <Filter>Input\Device</Filter>
     </ClCompile>
     <ClCompile Include="Physics\CharacterMover.cpp">
       <Filter>Physics</Filter>
@@ -157,6 +157,12 @@
     <Filter Include="Input">
       <UniqueIdentifier>{47970746-9390-4d18-b115-3e774ac1e928}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Input\Device">
+      <UniqueIdentifier>{b0f59ff1-c3ad-458e-8b73-a7c4d9bd904a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input\Action">
+      <UniqueIdentifier>{d158310d-d951-4d10-800a-d63026ec1b03}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Physics">
       <UniqueIdentifier>{33a3638e-0e1e-4497-9e2e-8f3a5e40c7bb}</UniqueIdentifier>
     </Filter>
@@ -210,35 +216,35 @@
     <ClInclude Include="Render\Scene\RenderView.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Input\Action.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Action\Action.h">
+      <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\ActionSet.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Action\ActionSet.h">
+      <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\ActionState.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Action\ActionState.h">
+      <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\DeadZone.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Device\DeadZone.h">
+      <Filter>Input\Device</Filter>
     </ClInclude>
-    <ClInclude Include="Input\GamepadState.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Device\GamepadState.h">
+      <Filter>Input\Device</Filter>
     </ClInclude>
     <ClInclude Include="Input\InputManager.h">
       <Filter>Input</Filter>
     </ClInclude>
-    <ClInclude Include="Input\KeyboardMouseState.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Device\KeyboardMouseState.h">
+      <Filter>Input\Device</Filter>
     </ClInclude>
-    <ClInclude Include="Input\SdlGamepadReader.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Device\SdlGamepadReader.h">
+      <Filter>Input\Device</Filter>
     </ClInclude>
-    <ClInclude Include="Input\SdlMemory.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Device\SdlMemory.h">
+      <Filter>Input\Device</Filter>
     </ClInclude>
-    <ClInclude Include="Input\Win32KeyboardMouseReader.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Device\Win32KeyboardMouseReader.h">
+      <Filter>Input\Device</Filter>
     </ClInclude>
     <ClInclude Include="Physics\CharacterMover.h">
       <Filter>Physics</Filter>

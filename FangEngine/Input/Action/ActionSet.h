@@ -6,8 +6,8 @@
 #include <array>
 #include "Core/Noncopyable.h"
 #include "Core/Math/Vector.h"
-#include "Input/Action.h"
-#include "Input/ActionState.h"
+#include "Input/Action/Action.h"
+#include "Input/Action/ActionState.h"
 
 
 namespace fangEngine::input

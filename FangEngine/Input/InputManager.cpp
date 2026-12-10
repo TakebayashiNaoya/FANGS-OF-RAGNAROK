@@ -6,8 +6,8 @@
 #include <array>
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
-#include "Input/GamepadState.h"
-#include "Input/KeyboardMouseState.h"
+#include "Input/Device/GamepadState.h"
+#include "Input/Device/KeyboardMouseState.h"
 
 
 namespace fangEngine::input

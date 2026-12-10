@@ -5,9 +5,9 @@
 #pragma once
 #include "Core/Noncopyable.h"
 #include <Windows.h>
-#include "Input/SdlGamepadReader.h"
-#include "Input/Win32KeyboardMouseReader.h"
-#include "Input/ActionSet.h"
+#include "Input/Device/SdlGamepadReader.h"
+#include "Input/Device/Win32KeyboardMouseReader.h"
+#include "Input/Action/ActionSet.h"
 
 
 namespace fangEngine::input
