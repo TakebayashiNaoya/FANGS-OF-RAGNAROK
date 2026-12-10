@@ -14,9 +14,9 @@
 #include "backends/imgui_impl_dx12.h"
 #include "Core/Log.h"
 #include "Core/Memory/Memory.h"
-#include "Core/Memory/MemoryGraph.h"
-#include "Core/Memory/ProcessMemory.h"
-#include "Core/Memory/RuntimeHeap.h"
+#include "Core/Memory/Stats/MemoryGraph.h"
+#include "Core/Memory/Stats/ProcessMemory.h"
+#include "Core/Memory/Stats/RuntimeHeap.h"
 
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);

@@ -5,8 +5,8 @@
 #pragma once
 #include <cstddef>
 #include <vector>
-#include "Memory.h"
-#include "MemoryCounter.h"
+#include "Core/Memory/Memory.h"
+#include "Core/Memory/MemoryCounter.h"
 #include "ProcessMemory.h"
 #include "VideoMemory.h"
 

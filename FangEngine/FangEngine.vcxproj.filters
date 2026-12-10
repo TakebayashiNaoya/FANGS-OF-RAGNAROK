@@ -49,14 +49,14 @@
     <ClCompile Include="Core\Memory\MemoryCounter.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Memory\MemoryGraph.cpp">
-      <Filter>Core\Memory</Filter>
+    <ClCompile Include="Core\Memory\Stats\MemoryGraph.cpp">
+      <Filter>Core\Memory\Stats</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Memory\RuntimeHeap.cpp">
-      <Filter>Core\Memory</Filter>
+    <ClCompile Include="Core\Memory\Stats\RuntimeHeap.cpp">
+      <Filter>Core\Memory\Stats</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp">
-      <Filter>Core\Memory</Filter>
+    <ClCompile Include="Core\Memory\Stats\Win32ProcessMemory.cpp">
+      <Filter>Core\Memory\Stats</Filter>
     </ClCompile>
     <ClCompile Include="Render\Device\RenderContext.cpp">
       <Filter>Render\Device</Filter>
@@ -150,6 +150,9 @@
     </Filter>
     <Filter Include="Core\Memory">
       <UniqueIdentifier>{1e129c8a-1865-46e8-b550-22b904951da2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Memory\Stats">
+      <UniqueIdentifier>{7c4b48e3-5077-4876-8687-f71ebd4c4201}</UniqueIdentifier>
     </Filter>
     <Filter Include="GameObject">
       <UniqueIdentifier>{0bf3483d-50d2-4ea7-8a18-647d3a3adbda}</UniqueIdentifier>
@@ -285,8 +288,8 @@
     <ClInclude Include="Core\Memory\MemoryCounter.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\MemoryGraph.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\MemoryGraph.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
     <ClInclude Include="Core\Memory\MemoryObject.h">
       <Filter>Core\Memory</Filter>
@@ -294,14 +297,14 @@
     <ClInclude Include="Core\Memory\StlAllocator.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\ProcessMemory.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\ProcessMemory.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\RuntimeHeap.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\RuntimeHeap.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\VideoMemory.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\VideoMemory.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
     <ClInclude Include="Render\Device\RenderContext.h">
       <Filter>Render\Device</Filter>
