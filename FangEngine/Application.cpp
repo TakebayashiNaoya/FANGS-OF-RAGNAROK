@@ -51,7 +51,7 @@ namespace fangEngine
 
 	bool Application::Initialize()
 	{
-		core::GameTime::CreateInstance();
+		core::GameTime::CreateInstance(m_memory);
 
 		// ウィンドウを作る
 		HWND window = CreateMainWindow();

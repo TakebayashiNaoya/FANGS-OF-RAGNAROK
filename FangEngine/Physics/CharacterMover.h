@@ -6,8 +6,9 @@
 #include <memory>
 #include <optional>
 #include "Core/Math/Vector.h"
-#include "Physics/PhysicsWorld.h"
+#include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
+#include "Physics/PhysicsWorld.h"
 
 
 namespace fangEngine::physics
@@ -18,7 +19,7 @@ namespace fangEngine::physics
 	/**
 	 * @brief カプセルを床と壁に沿って動かすクラス。作れるのはPhysicsWorldだけ。
 	 */
-	class CharacterMover : private core::Noncopyable
+	class CharacterMover : public core::MemoryObject, private core::Noncopyable
 	{
 		friend class PhysicsWorld;
 

@@ -31,6 +31,8 @@ namespace fangEngine::physics
 {
 	struct PhysicsWorld::Impl
 	{
+		JPH_OVERRIDE_NEW_DELETE
+
 		static constexpr JPH::uint MAX_BODIES              = 1024;
 		static constexpr JPH::uint MAX_BODY_PAIRS          = 1024;
 		static constexpr JPH::uint MAX_CONTACT_CONSTRAINTS = 1024;
@@ -43,6 +45,9 @@ namespace fangEngine::physics
 		JPH::TempAllocatorImpl              temporaryAllocator{ TEMPORARY_MEMORY_BYTES };
 		JPH::JobSystemSingleThreaded        jobSystem{ JPH::cMaxPhysicsJobs };
 		JPH::PhysicsSystem                  physicsSystem;
+		core::Memory&                       memory; // ColliderとCharacterMoverを作るため。
+
+		explicit Impl(core::Memory& memory) : memory(memory) {}
 
 #ifdef JPH_DEBUG_RENDERER
 		std::unique_ptr<JPH::DebugRenderer> debugRenderer; // DrawDebugを初めて呼んだときに作る。

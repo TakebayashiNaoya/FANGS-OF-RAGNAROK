@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <cassert>
+#include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 
 
@@ -12,14 +13,14 @@ namespace fangEngine::core
 	/**
 	 * @brief ゲームの時間を管理するクラス
 	 */
-	class GameTime : private core::Noncopyable
+	class GameTime : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		// 作るのと壊すのはApplicationだけ
-		static void CreateInstance()
+		static void CreateInstance(Memory& memory)
 		{
 			assert(s_instance == nullptr);
-			s_instance = new GameTime();
+			s_instance = new (memory, enMemoryCategory_Other, "GameTime") GameTime();
 		}
 		static GameTime& GetInstance()
 		{

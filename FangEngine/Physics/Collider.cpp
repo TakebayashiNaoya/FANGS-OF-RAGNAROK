@@ -28,6 +28,8 @@ namespace fangEngine::physics
 
 	struct Collider::Impl
 	{
+		JPH_OVERRIDE_NEW_DELETE
+
 		JPH::PhysicsSystem&	physicsSystem;
 		JPH::BodyID			body;
 	};

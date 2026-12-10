@@ -39,8 +39,8 @@ namespace fangEngine::gameObject
 	{
 	public:
 		// 作ったオブジェクトは、ここで受け取った物に所属する
-		GameObjectManager(physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager)
-			: m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager) {}
+		GameObjectManager(core::Memory& memory, physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager)
+			: m_memory(memory), m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager) {}
 		~GameObjectManager();
 		void Update(EnUpdateGroup group);
 
@@ -58,6 +58,7 @@ namespace fangEngine::gameObject
 
 
 	private:
+		core::Memory&                    m_memory;
 		physics::PhysicsWorld&           m_physicsWorld;
 		render::RenderScene&             m_renderScene;
 		const resource::ResourceManager& m_resourceManager;
@@ -71,7 +72,7 @@ namespace fangEngine::gameObject
 	template <typename T, typename... Args> T* GameObjectManager::CreateObject(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<IGameObject, T>, "IGameObjectの派生クラスを指定してください");
-		std::unique_ptr<IGameObject> object = std::make_unique<T>(std::forward<Args>(args)...);
+		std::unique_ptr<IGameObject> object(new (m_memory, core::enMemoryCategory_Other, "GameObject") T(std::forward<Args>(args)...));
 		T* ptr = static_cast<T*>(object.get());
 		object->m_physicsWorld = &m_physicsWorld;
 		object->m_renderScene = &m_renderScene;

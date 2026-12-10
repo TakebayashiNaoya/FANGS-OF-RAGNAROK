@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <map>
+#include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
@@ -42,7 +43,7 @@ namespace fangEngine::render
 	/**
 	 * @brief モデルを管理するクラス
 	 */
-	class Model : private core::Noncopyable
+	class Model : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		bool Initialize(RenderContext& renderContext, const ModelData& modelData);

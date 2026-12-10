@@ -48,8 +48,8 @@ namespace fangEngine
 		core::Memory m_memory; // JoltとImGuiが確保した物を全部返してから壊れるように、いちばん上に置く
 
 		render::RenderContext     m_renderContext;
-		resource::ResourceManager m_resourceManager{ m_renderContext }; // モデルのGPUの物をRenderContextより先に捨てるため、すぐ下に置く
-		render::RenderScene       m_renderScene; // GameObjectのModelRenderが枠を返すため、GameObjectより後に壊れるように上に置く
+		resource::ResourceManager m_resourceManager{ m_renderContext, m_memory }; // モデルのGPUの物をRenderContextより先に捨てるため、すぐ下に置く
+		render::RenderScene       m_renderScene{ m_memory }; // GameObjectのModelRenderが枠を返すため、GameObjectより後に壊れるように上に置く
 		render::ModelPass         m_modelPass;
 		render::RenderView        m_mainView;
 		render::DebugLineRenderer m_debugLineRenderer;
@@ -59,7 +59,7 @@ namespace fangEngine
 		input::InputManager m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
 		physics::PhysicsWorld m_physicsWorld{ m_memory }; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。
 
-		gameObject::GameObjectManager m_gameObjectManager{ m_physicsWorld, m_renderScene, m_resourceManager }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
+		gameObject::GameObjectManager m_gameObjectManager{ m_memory, m_physicsWorld, m_renderScene, m_resourceManager }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
 
 		render::SceneLight m_sceneLight{}; // シーンの光。シーンの段まで仮に持つ
 	};

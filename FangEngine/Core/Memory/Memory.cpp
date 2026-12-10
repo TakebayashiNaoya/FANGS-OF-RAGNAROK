@@ -14,7 +14,7 @@ namespace fangEngine::core
 #ifdef FANG_DEBUG_OR_PROFILE
 		constexpr size_t HEADER_SIZE = 48;
 #else
-		constexpr size_t HEADER_SIZE = 16;
+		constexpr size_t HEADER_SIZE = 32;
 #endif // FANG_DEBUG_OR_PROFILE
 	}
 
@@ -23,6 +23,7 @@ namespace fangEngine::core
 	{
 		size_t           size;     // メモリブロックのサイズ
 		EnMemoryCategory category; // 返すときに同じ種類から引くため、Releaseでも持つ
+		Memory*          owner;    // 返すときに、確保したMemoryから引くため
 
 #ifdef FANG_DEBUG_OR_PROFILE
 		// A→B→C順に確保した場合、BのnextはA、previousはCを指す
@@ -77,6 +78,7 @@ namespace fangEngine::core
 		Header* header = static_cast<Header*>(block);
 		header->size     = size;
 		header->category = category;
+		header->owner    = this;
 		// ヘッダーの後ろのメモリ領域を返す
 		void* data = static_cast<std::byte*>(block) + HEADER_SIZE;
 		// 種類ごとの量を更新する
@@ -112,14 +114,14 @@ namespace fangEngine::core
 		// ヘッダーの前のメモリ領域を取得する
 		void* block = static_cast<std::byte*>(data) - HEADER_SIZE;
 		// ヘッダーに格納されたサイズ情報を取得する
-		const Header* blockHeader = static_cast<Header*>(block);
+		Header* header = static_cast<Header*>(block);
+		Memory& owner = *header->owner;
 		// 種類ごとの量を更新する
-		m_counter.Subtract(blockHeader->category, blockHeader->size);
+		owner.m_counter.Subtract(header->category, header->size);
 		// 確保したメモリの数を更新する
-		m_count--;
+		owner.m_count--;
 
 #ifdef FANG_DEBUG_OR_PROFILE
-		Header* header = static_cast<Header*>(block);
 		// メモリブロックの前後のリンクを更新する
 		if (header->next != nullptr) {
 			header->next->previous = header->previous;
@@ -128,8 +130,8 @@ namespace fangEngine::core
 			header->previous->next = header->next;
 		}
 		// 今解放しようとしているメモリブロックの先頭がm_headである場合、m_headを一つ前に更新する
-		if (m_head == header) {
-			m_head = header->next;
+		if (owner.m_head == header) {
+			owner.m_head = header->next;
 		}
 #endif // FANG_DEBUG_OR_PROFILE
 

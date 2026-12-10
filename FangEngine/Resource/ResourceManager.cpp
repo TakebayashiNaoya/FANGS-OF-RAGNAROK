@@ -22,8 +22,9 @@ namespace fangEngine::resource
 	} // namespace
 
 
-	ResourceManager::ResourceManager(render::RenderContext& renderContext)
+	ResourceManager::ResourceManager(render::RenderContext& renderContext, core::Memory& memory)
 		: m_renderContext(renderContext)
+		, m_memory(memory)
 	{
 	}
 
@@ -72,7 +73,7 @@ namespace fangEngine::resource
 
 		// テクスチャのコピーを1回でGPUに流す
 		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
-		auto model = std::make_unique<render::Model>();
+		std::unique_ptr<render::Model> model(new (m_memory, core::enMemoryCategory_Asset, "Model") render::Model());
 		if (m_renderContext.BeginUpload() == false)                 return;
 		if (model->Initialize(m_renderContext, modelData) == false) return;
 		if (m_renderContext.EndUpload() == false)                   return;

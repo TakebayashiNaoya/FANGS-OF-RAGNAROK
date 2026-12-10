@@ -10,6 +10,12 @@
 #include "Core/Noncopyable.h"
 
 
+namespace fangEngine::core
+{
+	class Memory;
+}
+
+
 namespace fangEngine::render
 {
 	class Model;
@@ -25,7 +31,7 @@ namespace fangEngine::resource
 	class ResourceManager : private core::Noncopyable
 	{
 	public:
-		explicit ResourceManager(render::RenderContext& renderContext);
+		ResourceManager(render::RenderContext& renderContext, core::Memory& memory);
 		~ResourceManager();
 
 		/** @brief フォルダの下にあるモデルを全部読む */
@@ -42,6 +48,7 @@ namespace fangEngine::resource
 
 	private:
 		render::RenderContext& m_renderContext;
+		core::Memory&          m_memory;
 
 		std::unordered_map<std::wstring, std::unique_ptr<render::Model>> m_models; // キーはパスの文字列
 	};

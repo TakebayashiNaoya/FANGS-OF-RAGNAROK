@@ -3,6 +3,7 @@
  * @brief GameObjectがモデルを描くための部品
  */
 #pragma once
+#include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
@@ -15,7 +16,7 @@ namespace fangEngine::render
 	 * @brief GameObjectがモデルを描くための部品
 	 * @details RenderSceneのCreateModelRenderで作る。
 	 */
-	class ModelRender : private core::Noncopyable
+	class ModelRender : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		~ModelRender();
