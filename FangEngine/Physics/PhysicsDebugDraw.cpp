@@ -4,8 +4,8 @@
  * テストのexeが描画とD3D12までリンクしないよう、PhysicsWorld.cppと分けてある。
  */
 #include "PhysicsWorld.h"
-#include "Physics/PhysicsWorldImpl.h"
-#include "Render/DebugLineRenderer.h"
+#include "Physics/Jolt/PhysicsWorldImpl.h"
+#include "Render/Debug/DebugLineRenderer.h"
 
 
 namespace fangEngine::physics

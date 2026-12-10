@@ -3,10 +3,10 @@
  * @brief カプセルを動かす処理と、PhysicsWorld::CreateCharacterMoverの実装。
  */
 #include "CharacterMover.h"
-#include "Physics/JoltQuery.h"
-#include "Physics/JoltShape.h"
+#include "Physics/Jolt/JoltQuery.h"
+#include "Physics/Jolt/JoltShape.h"
 #include "Physics/PhysicsWorld.h"
-#include "Physics/PhysicsWorldImpl.h"
+#include "Physics/Jolt/PhysicsWorldImpl.h"
 #include <Jolt/Physics/Character/CharacterVirtual.h>
 #include "Core/Log.h"
 

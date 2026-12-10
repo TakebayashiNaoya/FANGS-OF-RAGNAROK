@@ -3,7 +3,7 @@
  * @brief Joltの形を作る関数の実装。
  */
 #include "JoltShape.h"
-#include "Physics/PhysicsWorldImpl.h"
+#include "Physics/Jolt/PhysicsWorldImpl.h"
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>

@@ -3,7 +3,7 @@
  * @brief Joltのレイ・スイープ・重なりを呼ぶ関数の実装。
  */
 #include "JoltQuery.h"
-#include "Physics/PhysicsWorldImpl.h"
+#include "Physics/Jolt/PhysicsWorldImpl.h"
 #include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Body/BodyLock.h>
 #include <Jolt/Physics/Collision/CastResult.h>

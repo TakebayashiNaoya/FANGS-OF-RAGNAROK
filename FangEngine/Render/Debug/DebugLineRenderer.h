@@ -9,10 +9,10 @@
 #include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
-#include "RenderContext.h"
-#include "RootSignature.h"
-#include "PipelineState.h"
-#include "Shader.h"
+#include "Render/RenderContext.h"
+#include "Render/Pipeline/RootSignature.h"
+#include "Render/Pipeline/PipelineState.h"
+#include "Render/Pipeline/Shader.h"
 
 
 namespace fangEngine::render

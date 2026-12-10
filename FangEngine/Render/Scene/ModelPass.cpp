@@ -5,8 +5,8 @@
 #include "ModelPass.h"
 #include <cstddef>
 #include <cstdint>
-#include "Model.h"
-#include "RenderContext.h"
+#include "Render/Model/Model.h"
+#include "Render/RenderContext.h"
 
 
 namespace fangEngine::render

@@ -11,9 +11,9 @@
 #include "Core/Noncopyable.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
-#include "Core/Memory/VideoMemory.h"
-#include "CpuProfiler.h"
-#include "GpuProfiler.h"
+#include "Core/Memory/Stats/VideoMemory.h"
+#include "Render/Debug/CpuProfiler.h"
+#include "Render/Debug/GpuProfiler.h"
 #include "GpuResource.h"
 
 

@@ -4,23 +4,23 @@
     <ClCompile Include="Resource\ResourceManager.cpp">
       <Filter>Resource</Filter>
     </ClCompile>
-    <ClCompile Include="Render\ModelRender.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Scene\ModelRender.cpp">
+      <Filter>Render\Scene</Filter>
     </ClCompile>
-    <ClCompile Include="Render\RenderScene.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Scene\RenderScene.cpp">
+      <Filter>Render\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Input\InputManager.cpp">
       <Filter>Input</Filter>
     </ClCompile>
-    <ClCompile Include="Input\SdlGamepadReader.cpp">
-      <Filter>Input</Filter>
+    <ClCompile Include="Input\Gamepad\SdlGamepadReader.cpp">
+      <Filter>Input\Gamepad</Filter>
     </ClCompile>
-    <ClCompile Include="Input\SdlMemory.cpp">
-      <Filter>Input</Filter>
+    <ClCompile Include="Input\Gamepad\SdlMemory.cpp">
+      <Filter>Input\Gamepad</Filter>
     </ClCompile>
-    <ClCompile Include="Input\Win32KeyboardMouseReader.cpp">
-      <Filter>Input</Filter>
+    <ClCompile Include="Input\KeyboardMouse\Win32KeyboardMouseReader.cpp">
+      <Filter>Input\KeyboardMouse</Filter>
     </ClCompile>
     <ClCompile Include="Physics\CharacterMover.cpp">
       <Filter>Physics</Filter>
@@ -28,14 +28,14 @@
     <ClCompile Include="Physics\Collider.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\JoltQuery.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Jolt\JoltQuery.cpp">
+      <Filter>Physics\Jolt</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\JoltMemory.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Jolt\JoltMemory.cpp">
+      <Filter>Physics\Jolt</Filter>
     </ClCompile>
-    <ClCompile Include="Physics\JoltShape.cpp">
-      <Filter>Physics</Filter>
+    <ClCompile Include="Physics\Jolt\JoltShape.cpp">
+      <Filter>Physics\Jolt</Filter>
     </ClCompile>
     <ClCompile Include="Physics\PhysicsDebugDraw.cpp">
       <Filter>Physics</Filter>
@@ -49,26 +49,26 @@
     <ClCompile Include="Core\Memory\MemoryCounter.cpp">
       <Filter>Core\Memory</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Memory\MemoryGraph.cpp">
-      <Filter>Core\Memory</Filter>
+    <ClCompile Include="Core\Memory\Stats\MemoryGraph.cpp">
+      <Filter>Core\Memory\Stats</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Memory\RuntimeHeap.cpp">
-      <Filter>Core\Memory</Filter>
+    <ClCompile Include="Core\Memory\Stats\RuntimeHeap.cpp">
+      <Filter>Core\Memory\Stats</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Memory\Win32ProcessMemory.cpp">
-      <Filter>Core\Memory</Filter>
+    <ClCompile Include="Core\Memory\Stats\Win32ProcessMemory.cpp">
+      <Filter>Core\Memory\Stats</Filter>
     </ClCompile>
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
     </ClCompile>
-    <ClCompile Include="Render\DebugLineRenderer.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Debug\DebugLineRenderer.cpp">
+      <Filter>Render\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="Render\ImGuiMemory.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Debug\ImGuiMemory.cpp">
+      <Filter>Render\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="Render\DebugOverlay.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Debug\DebugOverlay.cpp">
+      <Filter>Render\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp">
@@ -92,17 +92,17 @@
     <ClCompile Include="..\ThirdParty\imgui\backends\imgui_impl_win32.cpp">
       <Filter>ThirdParty\imgui</Filter>
     </ClCompile>
-    <ClCompile Include="Render\ConstantBuffer.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Buffer\ConstantBuffer.cpp">
+      <Filter>Render\Buffer</Filter>
     </ClCompile>
-    <ClCompile Include="Render\CpuProfiler.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Debug\CpuProfiler.cpp">
+      <Filter>Render\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Render\GpuMemory.cpp">
       <Filter>Render</Filter>
     </ClCompile>
-    <ClCompile Include="Render\GpuProfiler.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Debug\GpuProfiler.cpp">
+      <Filter>Render\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Render\GpuResource.cpp">
       <Filter>Render</Filter>
@@ -110,35 +110,35 @@
     <ClCompile Include="Core\Log.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Shader.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Pipeline\Shader.cpp">
+      <Filter>Render\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="Render\RootSignature.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Pipeline\RootSignature.cpp">
+      <Filter>Render\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="Render\PipelineState.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Pipeline\PipelineState.cpp">
+      <Filter>Render\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Texture.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Texture\Texture.cpp">
+      <Filter>Render\Texture</Filter>
     </ClCompile>
-    <ClCompile Include="Render\TextureData.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Texture\TextureData.cpp">
+      <Filter>Render\Texture</Filter>
     </ClCompile>
-    <ClCompile Include="Render\VertexBuffer.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Buffer\VertexBuffer.cpp">
+      <Filter>Render\Buffer</Filter>
     </ClCompile>
-    <ClCompile Include="Render\IndexBuffer.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Buffer\IndexBuffer.cpp">
+      <Filter>Render\Buffer</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Model.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Model\Model.cpp">
+      <Filter>Render\Model</Filter>
     </ClCompile>
-    <ClCompile Include="Render\ModelData.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Model\ModelData.cpp">
+      <Filter>Render\Model</Filter>
     </ClCompile>
-    <ClCompile Include="Render\ModelPass.cpp">
-      <Filter>Render</Filter>
+    <ClCompile Include="Render\Scene\ModelPass.cpp">
+      <Filter>Render\Scene</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -151,20 +151,53 @@
     <Filter Include="Core\Memory">
       <UniqueIdentifier>{1e129c8a-1865-46e8-b550-22b904951da2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Core\Memory\Stats">
+      <UniqueIdentifier>{7c4b48e3-5077-4876-8687-f71ebd4c4201}</UniqueIdentifier>
+    </Filter>
     <Filter Include="GameObject">
       <UniqueIdentifier>{0bf3483d-50d2-4ea7-8a18-647d3a3adbda}</UniqueIdentifier>
     </Filter>
     <Filter Include="Input">
       <UniqueIdentifier>{47970746-9390-4d18-b115-3e774ac1e928}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Input\KeyboardMouse">
+      <UniqueIdentifier>{549284c5-413f-475c-a81b-e3bb14fe9517}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input\Gamepad">
+      <UniqueIdentifier>{c288c98b-5f75-454c-bdfb-bf4bf976f5ec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input\Action">
+      <UniqueIdentifier>{d158310d-d951-4d10-800a-d63026ec1b03}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Physics">
       <UniqueIdentifier>{33a3638e-0e1e-4497-9e2e-8f3a5e40c7bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Jolt">
+      <UniqueIdentifier>{6c1ec3c2-de87-4771-a01c-d9f938482273}</UniqueIdentifier>
     </Filter>
     <Filter Include="Resource">
       <UniqueIdentifier>{214aed79-5302-4fd3-b4b1-ac3777503f53}</UniqueIdentifier>
     </Filter>
     <Filter Include="Render">
       <UniqueIdentifier>{dfb629e9-1142-4859-a992-2dceb4e47427}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Texture">
+      <UniqueIdentifier>{c74320e6-6a48-4f18-a6c4-1044fd8d91d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Pipeline">
+      <UniqueIdentifier>{46d6a05a-f361-4075-8987-62a36cc1bbc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Buffer">
+      <UniqueIdentifier>{6a0d147f-b448-461f-90f0-5706f2a88e2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Model">
+      <UniqueIdentifier>{a18f5798-f95d-4e16-995e-67d48f84d31b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Scene">
+      <UniqueIdentifier>{32af1637-9a23-4f89-bf56-cce1065267c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Debug">
+      <UniqueIdentifier>{b7244218-86bb-4a0c-be5b-23b650032bcb}</UniqueIdentifier>
     </Filter>
     <Filter Include="Shaders">
       <UniqueIdentifier>{b3f37a87-2de3-4d30-9acf-897b29f5d464}</UniqueIdentifier>
@@ -183,47 +216,47 @@
     <ClInclude Include="Resource\ResourceManager.h">
       <Filter>Resource</Filter>
     </ClInclude>
-    <ClInclude Include="Render\CameraData.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Scene\CameraData.h">
+      <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Render\ModelRender.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Scene\ModelRender.h">
+      <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Render\RenderScene.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Scene\RenderScene.h">
+      <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Render\RenderView.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Scene\RenderView.h">
+      <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Input\Action.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Action\Action.h">
+      <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\ActionSet.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Action\ActionSet.h">
+      <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\ActionState.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Action\ActionState.h">
+      <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\DeadZone.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Gamepad\DeadZone.h">
+      <Filter>Input\Gamepad</Filter>
     </ClInclude>
-    <ClInclude Include="Input\GamepadState.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Gamepad\GamepadState.h">
+      <Filter>Input\Gamepad</Filter>
     </ClInclude>
     <ClInclude Include="Input\InputManager.h">
       <Filter>Input</Filter>
     </ClInclude>
-    <ClInclude Include="Input\KeyboardMouseState.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\KeyboardMouse\KeyboardMouseState.h">
+      <Filter>Input\KeyboardMouse</Filter>
     </ClInclude>
-    <ClInclude Include="Input\SdlGamepadReader.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Gamepad\SdlGamepadReader.h">
+      <Filter>Input\Gamepad</Filter>
     </ClInclude>
-    <ClInclude Include="Input\SdlMemory.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\Gamepad\SdlMemory.h">
+      <Filter>Input\Gamepad</Filter>
     </ClInclude>
-    <ClInclude Include="Input\Win32KeyboardMouseReader.h">
-      <Filter>Input</Filter>
+    <ClInclude Include="Input\KeyboardMouse\Win32KeyboardMouseReader.h">
+      <Filter>Input\KeyboardMouse</Filter>
     </ClInclude>
     <ClInclude Include="Physics\CharacterMover.h">
       <Filter>Physics</Filter>
@@ -231,20 +264,20 @@
     <ClInclude Include="Physics\Collider.h">
       <Filter>Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\JoltQuery.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\JoltQuery.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\JoltMemory.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\JoltMemory.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\JoltShape.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\JoltShape.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
     <ClInclude Include="Physics\PhysicsWorld.h">
       <Filter>Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Physics\PhysicsWorldImpl.h">
-      <Filter>Physics</Filter>
+    <ClInclude Include="Physics\Jolt\PhysicsWorldImpl.h">
+      <Filter>Physics\Jolt</Filter>
     </ClInclude>
     <ClInclude Include="Core\Math\Math.h">
       <Filter>Core\Math</Filter>
@@ -264,8 +297,8 @@
     <ClInclude Include="Core\Memory\MemoryCounter.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\MemoryGraph.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\MemoryGraph.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
     <ClInclude Include="Core\Memory\MemoryObject.h">
       <Filter>Core\Memory</Filter>
@@ -273,26 +306,26 @@
     <ClInclude Include="Core\Memory\StlAllocator.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\ProcessMemory.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\ProcessMemory.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\RuntimeHeap.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\RuntimeHeap.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Memory\VideoMemory.h">
-      <Filter>Core\Memory</Filter>
+    <ClInclude Include="Core\Memory\Stats\VideoMemory.h">
+      <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderContext.h">
       <Filter>Render</Filter>
     </ClInclude>
-    <ClInclude Include="Render\DebugLineRenderer.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Debug\DebugLineRenderer.h">
+      <Filter>Render\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="Render\ImGuiMemory.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Debug\ImGuiMemory.h">
+      <Filter>Render\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="Render\DebugOverlay.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Debug\DebugOverlay.h">
+      <Filter>Render\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Application.h" />
     <ClInclude Include="Core\GameTime.h">
@@ -334,17 +367,17 @@
     <ClInclude Include="..\ThirdParty\imgui\backends\imgui_impl_win32.h">
       <Filter>ThirdParty\imgui</Filter>
     </ClInclude>
-    <ClInclude Include="Render\ConstantBuffer.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Buffer\ConstantBuffer.h">
+      <Filter>Render\Buffer</Filter>
     </ClInclude>
-    <ClInclude Include="Render\CpuProfiler.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Debug\CpuProfiler.h">
+      <Filter>Render\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Render\GpuMemory.h">
       <Filter>Render</Filter>
     </ClInclude>
-    <ClInclude Include="Render\GpuProfiler.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Debug\GpuProfiler.h">
+      <Filter>Render\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Render\GpuResource.h">
       <Filter>Render</Filter>
@@ -352,38 +385,38 @@
     <ClInclude Include="Core\Log.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Shader.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Pipeline\Shader.h">
+      <Filter>Render\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="Render\RootSignature.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Pipeline\RootSignature.h">
+      <Filter>Render\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="Render\PipelineState.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Pipeline\PipelineState.h">
+      <Filter>Render\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Texture.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Texture\Texture.h">
+      <Filter>Render\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="Render\TextureData.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Texture\TextureData.h">
+      <Filter>Render\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="Render\VertexBuffer.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Buffer\VertexBuffer.h">
+      <Filter>Render\Buffer</Filter>
     </ClInclude>
-    <ClInclude Include="Render\IndexBuffer.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Buffer\IndexBuffer.h">
+      <Filter>Render\Buffer</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Model.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Model\Model.h">
+      <Filter>Render\Model</Filter>
     </ClInclude>
-    <ClInclude Include="Render\ModelData.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Model\ModelData.h">
+      <Filter>Render\Model</Filter>
     </ClInclude>
-    <ClInclude Include="Render\ModelPass.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Scene\ModelPass.h">
+      <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Render\SceneLight.h">
-      <Filter>Render</Filter>
+    <ClInclude Include="Render\Scene\SceneLight.h">
+      <Filter>Render\Scene</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

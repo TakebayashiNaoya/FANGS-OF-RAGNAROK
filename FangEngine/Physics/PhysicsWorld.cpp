@@ -4,10 +4,10 @@
  */
 #include "PhysicsWorld.h"
 #include "Physics/Collider.h"
-#include "Physics/JoltMemory.h"
-#include "Physics/JoltQuery.h"
-#include "Physics/JoltShape.h"
-#include "Physics/PhysicsWorldImpl.h"
+#include "Physics/Jolt/JoltMemory.h"
+#include "Physics/Jolt/JoltQuery.h"
+#include "Physics/Jolt/JoltShape.h"
+#include "Physics/Jolt/PhysicsWorldImpl.h"
 #include <Jolt/Core/Factory.h>
 #include <Jolt/Core/IssueReporting.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>

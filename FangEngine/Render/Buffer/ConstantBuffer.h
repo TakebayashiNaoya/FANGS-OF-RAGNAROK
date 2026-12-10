@@ -6,8 +6,8 @@
 #include <d3d12.h>
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
-#include "GpuResource.h"
-#include "RenderContext.h"
+#include "Render/GpuResource.h"
+#include "Render/RenderContext.h"
 
 
 namespace fangEngine::render

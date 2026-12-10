@@ -6,7 +6,7 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 #include "Core/Noncopyable.h"
-#include "GpuResource.h"
+#include "Render/GpuResource.h"
 
 
 namespace fangEngine::render

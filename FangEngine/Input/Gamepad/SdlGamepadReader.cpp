@@ -5,9 +5,9 @@
 #include "SdlGamepadReader.h"
 #include <iterator>
 #include <SDL3/SDL.h>
-#include "Input/GamepadState.h"
-#include "Input/DeadZone.h"
-#include "Input/SdlMemory.h"
+#include "Input/Gamepad/GamepadState.h"
+#include "Input/Gamepad/DeadZone.h"
+#include "Input/Gamepad/SdlMemory.h"
 #include "Core/Log.h"
 #include "Core/Math/Math.h"
 
