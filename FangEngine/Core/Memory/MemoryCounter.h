@@ -13,11 +13,12 @@ namespace fangEngine::core
 	 */
 	enum EnMemoryCategory
 	{
-		enMemoryCategory_Asset,   // 起動のときに読むモデルやテクスチャ
-		enMemoryCategory_Physics, // Joltの世界や形
-		enMemoryCategory_Render,  // バックバッファや定数バッファなど、描画の仕組みが持つ物
-		enMemoryCategory_Debug,   // ImGuiやデバッグの線など、製品では使わない物
-		enMemoryCategory_Other,   // どれにも入らない物
+		enMemoryCategory_Asset,     // 起動のときに読むモデルやテクスチャ
+		enMemoryCategory_Physics,   // Joltの世界や形
+		enMemoryCategory_Animation, // ozzの骨格とクリップ、キャラクターごとの姿勢
+		enMemoryCategory_Render,    // バックバッファや定数バッファなど、描画の仕組みが持つ物
+		enMemoryCategory_Debug,     // ImGuiやデバッグの線など、製品では使わない物
+		enMemoryCategory_Other,     // どれにも入らない物
 		enMemoryCategory_Num
 	};
 
