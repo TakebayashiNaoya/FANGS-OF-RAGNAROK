@@ -97,6 +97,9 @@
     <ClInclude Include="Core\Memory\Stats\MemoryGraph.h" />
     <ClInclude Include="Core\Memory\MemoryObject.h" />
     <ClInclude Include="Core\Memory\StlAllocator.h" />
+    <ClInclude Include="Core\Memory\IdAllocator.h" />
+    <ClInclude Include="Core\Memory\FixedArray.h" />
+    <ClInclude Include="Core\Memory\SlotPool.h" />
     <ClInclude Include="Core\Memory\Stats\ProcessMemory.h" />
     <ClInclude Include="Core\Memory\Stats\RuntimeHeap.h" />
     <ClInclude Include="Core\Memory\Stats\VideoMemory.h" />

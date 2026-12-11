@@ -21,7 +21,7 @@ namespace fangEngine::input
 	{
 	public:
 		~Win32KeyboardMouseReader();
-		bool Initialize(HWND window);
+		void Initialize(HWND window);
 
 		/** @brief WM_INPUTならマウスの移動量を溜め、ウィンドウの中のクリックを覚える */
 		void HandleMessage(const MSG& message);

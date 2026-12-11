@@ -12,14 +12,13 @@
 
 namespace fangEngine::render
 {
-	bool Shader::Load(const wchar_t* fileName)
+	void Shader::Load(const wchar_t* fileName)
 	{
 		// exeのパスを取得する
 		wchar_t exePath[MAX_PATH]{};
 		DWORD length = GetModuleFileNameW(nullptr, exePath, MAX_PATH);
 		if (length == 0 || length == MAX_PATH) {
-			core::LogError(L"exeの場所の取得に失敗しました。");
-			return false;
+			core::Fatal(L"exeの場所の取得に失敗しました。");
 		}
 
 		// exeのパスからファイル名を消す。
@@ -32,16 +31,13 @@ namespace fangEngine::render
 		std::ifstream file(shaderPath, std::ios::binary);
 		if (file.is_open() == false) {
 			std::wstring message = L"シェーダーのファイルを開けませんでした。" + shaderPath.wstring();
-			core::LogError(message.c_str());
-			return false;
+			core::Fatal(message.c_str());
 		}
 
 		// m_byteCodeをcsoのファイルサイズだけ広げる
 		m_byteCode.resize(std::filesystem::file_size(shaderPath));
 		// data()が指す先頭からsize()バイト分ファイルの中身を読む
 		file.read(m_byteCode.data(), m_byteCode.size());
-
-		return true;
 	}
 
 

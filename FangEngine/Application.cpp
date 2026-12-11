@@ -49,22 +49,21 @@ namespace fangEngine
 	}
 
 
-	bool Application::Initialize()
+	void Application::Initialize()
 	{
 		core::GameTime::CreateInstance(m_memory);
 
 		// ウィンドウを作る
 		HWND window = CreateMainWindow();
-		if (window == nullptr) return false;
 
 		// RenderContextを作る
-		if (m_renderContext.Initialize(window) == false) return false;
+		m_renderContext.Initialize(window);
 
 		// ModelPassを作る
-		if (m_modelPass.Initialize(m_renderContext) == false) return false;
+		m_modelPass.Initialize(m_renderContext);
 
 		// 当たり判定の形を描く線を作る
-		if (m_debugLineRenderer.Initialize(m_renderContext) == false) return false;
+		m_debugLineRenderer.Initialize(m_renderContext);
 
 		// 画面の縦横比をカメラに伝える
 		m_mainView.SetAspectRatio(static_cast<float>(WINDOW_WIDTH) / WINDOW_HEIGHT);
@@ -75,12 +74,11 @@ namespace fangEngine
 		m_sceneLight.ambientColor             = core::Vector3(0.2f, 0.2f, 0.2f);
 
 		// DebugOverlayを作る
-		if (m_debugOverlay.Initialize(window, m_renderContext, m_memory) == false) return false;
+		m_debugOverlay.Initialize(window, m_renderContext, m_memory);
+		m_debugOverlay.AddSlotView("RenderScene", m_renderScene.GetProxies().GetIds());
 
 		// InputManagerを作る
-		if (m_inputManager.Initialize(window, m_memory) == false) return false;
-
-		return true;
+		m_inputManager.Initialize(window, m_memory);
 	}
 
 
@@ -177,8 +175,7 @@ namespace fangEngine
 		ATOM atom = RegisterClassExW(&windowClass);
 
 		if (atom == 0) {
-			core::LogError(L"ウィンドウクラスの登録に失敗しました。");
-			return nullptr;
+			core::Fatal(L"ウィンドウクラスの登録に失敗しました。");
 		}
 
 		HWND window = CreateWindowExW(
@@ -197,8 +194,7 @@ namespace fangEngine
 		);
 
 		if (window == nullptr) {
-			core::LogError(L"ウィンドウの作成に失敗しました。");
-			return nullptr;
+			core::Fatal(L"ウィンドウの作成に失敗しました。");
 		}
 
 		ShowWindow(window, SW_SHOW);

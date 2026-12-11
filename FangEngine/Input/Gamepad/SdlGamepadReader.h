@@ -31,7 +31,7 @@ namespace fangEngine::input
 	{
 	public:
 		~SdlGamepadReader();
-		bool Initialize(core::Memory& memory);
+		void Initialize(core::Memory& memory);
 
 		/** @brief 抜き差しを反映し、今の値を読む */
 		GamepadState Read();

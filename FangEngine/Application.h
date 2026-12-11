@@ -27,7 +27,7 @@ namespace fangEngine
 	{
 	public:
 		~Application();
-		bool Initialize();
+		void Initialize();
 
 		/** @brief ウィンドウが閉じられるまでフレームループを回す */
 		bool Run();
@@ -58,7 +58,7 @@ namespace fangEngine
 
 		// 開発用
 		render::DebugLineRenderer m_debugLineRenderer{ m_memory };
-		render::DebugOverlay      m_debugOverlay{ m_memory }; // RenderContextのDeviceを使うため、先に壊れるように下に置く
+		render::DebugOverlay      m_debugOverlay;             // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		// 入力と物理
 		input::InputManager   m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く

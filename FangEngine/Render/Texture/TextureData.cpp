@@ -57,14 +57,13 @@ namespace fangEngine::render
 	}
 
 
-	bool LoadTexture(const std::filesystem::path& path, TextureData& textureData)
+	void LoadTexture(const std::filesystem::path& path, TextureData& textureData)
 	{
 		// ファイルを開く
 		std::ifstream file(path, std::ios::binary);
 		if (file.is_open() == false) {
 			std::wstring message = L"テクスチャのファイルを開けませんでした。" + path.wstring();
-			core::LogError(message.c_str());
-			return false;
+			core::Fatal(message.c_str());
 		}
 
 		// ヘッダーの148バイトを読む
@@ -72,17 +71,16 @@ namespace fangEngine::render
 		file.read(reinterpret_cast<char*>(&header), sizeof(header));
 
 		// エンジンが読める形か確かめる
-		if (std::memcmp(header.magic, "DDS ", 4) != 0) { core::LogError(L"DDSのヘッダーが「DDS 」ではありません。"); return false; }
-		if (std::memcmp(header.fourCC, "DX10", 4) != 0) { core::LogError(L"DDSのfourCCが「DX10」ではありません。"); return false; }
-		if (header.resourceDimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D) { core::LogError(L"DDSが2Dテクスチャではありません。"); return false; }
-		if (header.arraySize != 1) { core::LogError(L"DDSの配列サイズが1ではありません。"); return false; }
+		if (std::memcmp(header.magic, "DDS ", 4) != 0) { core::Fatal(L"DDSのヘッダーが「DDS 」ではありません。"); }
+		if (std::memcmp(header.fourCC, "DX10", 4) != 0) { core::Fatal(L"DDSのfourCCが「DX10」ではありません。"); }
+		if (header.resourceDimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D) { core::Fatal(L"DDSが2Dテクスチャではありません。"); }
+		if (header.arraySize != 1) { core::Fatal(L"DDSの配列サイズが1ではありません。"); }
 
 		// 解像度が上限を超えていないか確かめる
 		if (header.width > MAX_TEXTURE_SIZE || header.height > MAX_TEXTURE_SIZE) {
 			std::wstring message = L"テクスチャの解像度が上限の" + std::to_wstring(MAX_TEXTURE_SIZE) + L"を超えています。"
 			                     + std::to_wstring(header.width) + L"x" + std::to_wstring(header.height) + L" " + path.wstring();
-			core::LogError(message.c_str());
-			return false;
+			core::Fatal(message.c_str());
 		}
 
 		// 大きさと形式を写す
@@ -96,8 +94,6 @@ namespace fangEngine::render
 		file.read(reinterpret_cast<char*>(textureData.pixels.data()), textureData.pixels.size());
 
 		// 途中で切れていないか確かめる
-		if (file.fail()) { core::LogError(L"DDSのファイルが途中で切れています。"); return false; }
-
-		return true;
+		if (file.fail()) { core::Fatal(L"DDSのファイルが途中で切れています。"); }
 	}
 } // namespace fangEngine::render

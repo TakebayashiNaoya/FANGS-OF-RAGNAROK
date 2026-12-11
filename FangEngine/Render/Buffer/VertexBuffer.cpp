@@ -10,7 +10,7 @@
 
 namespace fangEngine::render
 {
-	bool VertexBuffer::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const void* vertices, UINT size, UINT stride)
+	void VertexBuffer::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const void* vertices, UINT size, UINT stride)
 	{
 		// 頂点バッファを作る
 		D3D12_RESOURCE_DESC resourceDesc{};
@@ -24,13 +24,13 @@ namespace fangEngine::render
 		resourceDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
 		HRESULT createResourceResult = renderContext.CreateResource(category, D3D12_HEAP_TYPE_UPLOAD, resourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, m_resource);
-		if (core::LogIfFailed(createResourceResult, L"頂点バッファの作成に失敗しました。")) return false;
+		core::FatalIfFailed(createResourceResult, L"頂点バッファの作成に失敗しました。");
 
 		// 頂点バッファに頂点のデータを写す
 		void* mappedVertices = nullptr;
 		D3D12_RANGE readRange{};
 		HRESULT mapResult = m_resource.Get()->Map(0, &readRange, &mappedVertices);
-		if (core::LogIfFailed(mapResult, L"頂点バッファのマップに失敗しました。")) return false;
+		core::FatalIfFailed(mapResult, L"頂点バッファのマップに失敗しました。");
 		std::memcpy(mappedVertices, vertices, size);
 		m_resource.Get()->Unmap(0, nullptr);
 
@@ -38,7 +38,5 @@ namespace fangEngine::render
 		m_view.BufferLocation = m_resource.Get()->GetGPUVirtualAddress(); // GPUから見たバッファの場所
 		m_view.SizeInBytes    = size;
 		m_view.StrideInBytes  = stride;
-
-		return true;
 	}
 } // namespace fangEngine::render

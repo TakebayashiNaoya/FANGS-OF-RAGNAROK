@@ -52,7 +52,7 @@ namespace fangEngine::render
 			, m_textures(memory, core::enMemoryCategory_Asset, "Model")
 			, m_meshes(memory, core::enMemoryCategory_Asset, "Model") {}
 
-		bool Initialize(RenderContext& renderContext, const ModelData& modelData);
+		void Initialize(RenderContext& renderContext, const ModelData& modelData);
 
 		inline const core::Vector<Mesh>& GetMeshes() const { return m_meshes; }
 

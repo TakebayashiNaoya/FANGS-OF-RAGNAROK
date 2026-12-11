@@ -21,25 +21,25 @@ namespace fangEngine::render
 	};
 
 
-	bool Texture::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
+	void Texture::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
 	{
-		if (CreateTextureResource(renderContext, category, textureData) == false) return false;
+		CreateTextureResource(renderContext, category, textureData);
 
 		UploadLayout uploadLayout;
 		GpuResource uploadBuffer;
-		if (CreateUploadBuffer(renderContext, uploadLayout, uploadBuffer) == false)           return false;
-		if (CopyPixelsToUploadBuffer(uploadBuffer.Get(), uploadLayout, textureData) == false) return false;
+		CreateUploadBuffer(renderContext, uploadLayout, uploadBuffer);
+		CopyPixelsToUploadBuffer(uploadBuffer.Get(), uploadLayout, textureData);
 
 		RecordCopy(renderContext.GetCommandList(), uploadBuffer.Get(), uploadLayout);
 
 		// 一時置き場をGPUがコピーしている途中で消すと、消えたメモリを読んでしまうため、GPUの処理が終わるまで保持する
 		renderContext.KeepUntilUploaded(std::move(uploadBuffer));
 
-		return CreateShaderResourceView(renderContext, textureData);
+		CreateShaderResourceView(renderContext, textureData);
 	}
 
 
-	bool Texture::CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
+	void Texture::CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
 	{
 		// テクスチャバッファの作成
 		D3D12_RESOURCE_DESC resourceDesc{};
@@ -51,13 +51,11 @@ namespace fangEngine::render
 		resourceDesc.Format           = textureData.format;
 		resourceDesc.SampleDesc.Count = 1;
 		HRESULT createTextureResult = renderContext.CreateResource(category, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, m_resource);
-		if (core::LogIfFailed(createTextureResult, L"テクスチャバッファの作成に失敗しました。")) return false;
-
-		return true;
+		core::FatalIfFailed(createTextureResult, L"テクスチャバッファの作成に失敗しました。");
 	}
 
 
-	bool Texture::CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer)
+	void Texture::CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer)
 	{
 		// テクスチャの一時置き場の大きさと、ミップごとの置き方をGPUに聞く。
 		// GPUは1行の幅を256バイトの倍数でしか読まないため、.ddsのバイト数のままでは置けない。
@@ -79,20 +77,18 @@ namespace fangEngine::render
 		uploadBufferDesc.SampleDesc.Count = 1;
 		uploadBufferDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		HRESULT createUploadBufferResult = renderContext.CreateResource(core::enMemoryCategory_Other, D3D12_HEAP_TYPE_UPLOAD, uploadBufferDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, uploadBuffer);
-		if (core::LogIfFailed(createUploadBufferResult, L"テクスチャの一時置き場の作成に失敗しました。")) return false;
-
-		return true;
+		core::FatalIfFailed(createUploadBufferResult, L"テクスチャの一時置き場の作成に失敗しました。");
 	}
 
 
-	bool Texture::CopyPixelsToUploadBuffer(ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout, const TextureData& textureData)
+	void Texture::CopyPixelsToUploadBuffer(ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout, const TextureData& textureData)
 	{
 		// 一時置き場にピクセルを写す。
 		// CPUから書けるよう、一時置き場をCPUのアドレスに見えるようにする（Map）。
 		std::uint8_t* mappedData = nullptr;
 		D3D12_RANGE readRange{};
 		HRESULT mapResult = uploadBuffer->Map(0, &readRange, reinterpret_cast<void**>(&mappedData));
-		if (core::LogIfFailed(mapResult, L"テクスチャの一時置き場のマップに失敗しました。")) return false;
+		core::FatalIfFailed(mapResult, L"テクスチャの一時置き場のマップに失敗しました。");
 
 		// .ddsでは行がすき間なく並ぶが、一時置き場では1行がRowPitchの幅（256の倍数）を取る。
 		// 並びの幅が違うため、1回のmemcpyでは写せず、1行ずつ置き直す。
@@ -116,8 +112,6 @@ namespace fangEngine::render
 		}
 		// 書き終えたため、CPUのアドレスから外す
 		uploadBuffer->Unmap(0, nullptr);
-
-		return true;
 	}
 
 
@@ -150,11 +144,11 @@ namespace fangEngine::render
 	}
 
 
-	bool Texture::CreateShaderResourceView(RenderContext& renderContext, const TextureData& textureData)
+	void Texture::CreateShaderResourceView(RenderContext& renderContext, const TextureData& textureData)
 	{
 		// シェーダーがテクスチャを読むための窓口（SRV）を作る
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle{};
-		if (renderContext.AllocateShaderResourceView(&cpuHandle, &m_gpuHandle) == false) return false;
+		renderContext.AllocateShaderResourceView(&cpuHandle, &m_gpuHandle);
 
 		D3D12_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc{};
 		shaderResourceViewDesc.Format                  = textureData.format;
@@ -162,8 +156,6 @@ namespace fangEngine::render
 		shaderResourceViewDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		shaderResourceViewDesc.Texture2D.MipLevels     = textureData.mipCount;
 		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &shaderResourceViewDesc, cpuHandle);
-
-		return true;
 	}
 } // namespace fangEngine::render
 

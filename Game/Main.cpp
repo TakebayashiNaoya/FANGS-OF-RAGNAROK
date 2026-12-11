@@ -15,7 +15,7 @@
 int main()
 {
 	fangEngine::Application application;
-	if (application.Initialize() == false) return EXIT_FAILURE;
+	application.Initialize();
 
 	game::SetUpCollisionLayers(application.GetPhysicsWorld());
 

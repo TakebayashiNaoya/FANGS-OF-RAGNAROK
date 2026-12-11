@@ -52,19 +52,18 @@ namespace fangEngine::render
 	}
 
 
-	bool LoadModel(const std::filesystem::path& path, ModelData& modelData)
+	void LoadModel(const std::filesystem::path& path, ModelData& modelData)
 	{
 		// ファイルのヘッダを読み込む
 		FileHeader header{};
 		std::ifstream file(path, std::ios::binary);
 		if (file.is_open() == false) {
 			std::wstring message = L"モデルのファイルを開けませんでした。" + path.wstring();
-			core::LogError(message.c_str());
-			return false;
+			core::Fatal(message.c_str());
 		}
 		file.read(reinterpret_cast<char*>(&header), sizeof(header));
-		if (std::memcmp(header.magic, "FMDL", 4) != 0) { core::LogError(L"モデルの形式ではありません。"); return false; }
-		if (header.version != MODEL_VERSION) { core::LogError(L"サポートされていないモデルバージョンです。"); return false; }
+		if (std::memcmp(header.magic, "FMDL", 4) != 0) { core::Fatal(L"モデルの形式ではありません。"); }
+		if (header.version != MODEL_VERSION) { core::Fatal(L"サポートされていないモデルバージョンです。"); }
 
 		// .fmodelのフォルダを取得する
 		const std::filesystem::path modelFolder = path.parent_path();
@@ -113,8 +112,6 @@ namespace fangEngine::render
 			file.read(reinterpret_cast<char*>(mesh.indices.data()), mesh.indices.size());
 		}
 		// read()で頼まれたバイト数を読み切れなかったときに印(failbit)が立ち、fail()がtrueを返す。
-		if (file.fail()) { core::LogError(L"モデルのファイルが途中で終わっています。"); return false; }
-
-		return true;
+		if (file.fail()) { core::Fatal(L"モデルのファイルが途中で終わっています。"); }
 	}
 } // namespace fangEngine::render

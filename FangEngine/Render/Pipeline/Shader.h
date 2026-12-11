@@ -20,7 +20,7 @@ namespace fangEngine::render
 		{}
 
 		/** @brief .csoを読み込む */
-		bool Load(const wchar_t* fileName);
+		void Load(const wchar_t* fileName);
 
 		D3D12_SHADER_BYTECODE GetByteCode() const;
 

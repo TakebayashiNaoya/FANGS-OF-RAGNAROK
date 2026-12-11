@@ -5,6 +5,7 @@
 #include "DebugOverlay.h"
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <iterator>
 #include <span>
 #include "ImGuiMemory.h"
@@ -28,8 +29,6 @@ namespace fangEngine::render
 
 	namespace
 	{
-		constexpr UINT SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT = 64; // ImGuiのサンプルと同じ数。今使うのはフォントの分だけ。
-
 		constexpr const char* FONT_PATH = "C:/Windows/Fonts/meiryo.ttc";
 		constexpr float       FONT_SIZE = 18.0f;
 
@@ -181,7 +180,32 @@ namespace fangEngine::render
 		 * 上限に比べて使用量が小さく内訳が見えないため、2本目は使用量とGPUの合計を全長にする。
 		 * 3本目はGPUだけを、DXGIが返す予算を全長にして描く。
 		 */
-		void DrawMemoryWindow(const core::Memory& memory, const RenderContext& renderContext, size_t startupMemorySize)
+		/**
+		 * @brief メモリの棒と同じ長さの棒を枠の数で割り、使っている枠を塗る
+		 */
+		void DrawSlotBar(const core::IdUsage& ids)
+		{
+			constexpr ImU32 USED_COLOR = IM_COL32(90, 150, 230, 255);
+
+			const ImVec2 barStart = ImGui::GetCursorScreenPos();
+			ImDrawList*  drawList = ImGui::GetWindowDrawList();
+			drawList->AddRectFilled(barStart, ImVec2(barStart.x + MEMORY_BAR_WIDTH, barStart.y + MEMORY_BAR_HEIGHT), MEMORY_BAR_BACKGROUND);
+
+			const std::uint32_t capacity  = ids.GetCapacity();
+			const float         slotWidth = MEMORY_BAR_WIDTH / static_cast<float>(capacity);
+			for (std::uint32_t id = 0; id < capacity; ++id) {
+				if (ids.IsAllocated(id) == false) continue;
+
+				const float x = barStart.x + slotWidth * static_cast<float>(id);
+				drawList->AddRectFilled(ImVec2(x, barStart.y), ImVec2(x + slotWidth, barStart.y + MEMORY_BAR_HEIGHT), USED_COLOR);
+			}
+
+			// 描いた分だけ次の行を下げる
+			ImGui::Dummy(ImVec2(MEMORY_BAR_WIDTH, MEMORY_BAR_HEIGHT));
+		}
+
+
+		void DrawMemoryWindow(const core::Memory& memory, const RenderContext& renderContext, size_t startupMemorySize, std::span<const DebugOverlay::SlotView> slotViews)
 		{
 			const core::MemoryGraph graph = core::BuildMemoryGraph(core::QueryProcessMemory(), renderContext.QueryVideoMemory(), memory.GetCounter(), renderContext.GetGpuMemoryCounter(), startupMemorySize);
 			const auto processBarSegments = MakeProcessBarSegments(graph);
@@ -209,6 +233,12 @@ namespace fangEngine::render
 				DrawMemoryBar(MakeGpuBarSegments(graph), graph.gpuLimitSize);
 
 				DrawMemoryLegend(graph);
+
+				ImGui::SeparatorText(ToImGuiText(u8"枠"));
+				for (const DebugOverlay::SlotView& slotView : slotViews) {
+					ImGui::Text(ToImGuiText(u8"%s  %u / %u (最大 %u)"), slotView.name, slotView.ids->GetUsedCount(), slotView.ids->GetCapacity(), slotView.ids->GetPeakCount());
+					DrawSlotBar(*slotView.ids);
+				}
 			}
 			ImGui::End();
 		}
@@ -227,7 +257,7 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugOverlay::Initialize(HWND window, RenderContext& renderContext, core::Memory& memory)
+	void DebugOverlay::Initialize(HWND window, RenderContext& renderContext, core::Memory& memory)
 	{
 		// ImGuiが取る前に、OSやドライバが起動で使った量を覚える
 		const size_t usedSize    = core::QueryProcessMemory().usedSize;
@@ -235,7 +265,7 @@ namespace fangEngine::render
 		m_startupMemorySize = usedSize > countedSize ? usedSize - countedSize : 0;
 
 		// ディスクリプタヒープの作成
-		if (CreateShaderResourceViewDescriptorHeap(renderContext.GetDevice()) == false) return false;
+		CreateShaderResourceViewDescriptorHeap(renderContext.GetDevice());
 
 		// ImGui本体の初期化
 		RegisterImGuiAllocator(memory);
@@ -249,8 +279,7 @@ namespace fangEngine::render
 
 		// Win32側の初期化
 		if (ImGui_ImplWin32_Init(window) == false) {
-			core::LogError(L"ImGui_ImplWin32_Initに失敗しました。");
-			return false;
+			core::Fatal(L"ImGui_ImplWin32_Initに失敗しました。");
 		}
 
 		// ImGui_ImplDX12_Initの引数に渡す構造体を作る
@@ -273,14 +302,11 @@ namespace fangEngine::render
 
 		// D3D12側の初期化
 		if (ImGui_ImplDX12_Init(&initInfo) == false) {
-			core::LogError(L"ImGui_ImplDX12_Initに失敗しました。");
-			return false;
+			core::Fatal(L"ImGui_ImplDX12_Initに失敗しました。");
 		}
 
 		// 初期化が最後まで終わったらtrueにする
 		m_initialized = true;
-
-		return true;
 	}
 
 
@@ -339,7 +365,7 @@ namespace fangEngine::render
 			ImGui::EndMainMenuBar();
 		}
 
-		DrawMemoryWindow(memory, renderContext, m_startupMemorySize);
+		DrawMemoryWindow(memory, renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
 
 		// 組み立てた内容を描画データにする
 		ImGui::Render();
@@ -357,7 +383,7 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugOverlay::CreateShaderResourceViewDescriptorHeap(ID3D12Device* device)
+	void DebugOverlay::CreateShaderResourceViewDescriptorHeap(ID3D12Device* device)
 	{
 		// シェーダーリソースビュー用のディスクリプタヒープの作成
 		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
@@ -369,26 +395,30 @@ namespace fangEngine::render
 			&descriptorHeapDesc,
 			IID_PPV_ARGS(&m_shaderResourceViewDescriptorHeap)
 		);
-		if (core::LogIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。")) return false;
+		core::FatalIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。");
 
 		// ディスクリプタの増分サイズを取得
 		m_descriptorHandleIncrementSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
-		// 空いているディスクリプタの番号を初期化
-		m_freeDescriptorIndices.reserve(SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT);
-		for (UINT descriptorIndex = 0; descriptorIndex < SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT; descriptorIndex++) {
-			m_freeDescriptorIndices.push_back(descriptorIndex);
-		}
+		AddSlotView("ImGui SRV", m_descriptorIds);
+	}
 
-		return true;
+
+	void DebugOverlay::AddSlotView(const char* name, const core::IdUsage& ids)
+	{
+		assert(m_slotViewCount < MAX_SLOT_VIEW_COUNT);
+		m_slotViews[m_slotViewCount] = SlotView{ name, &ids };
+		++m_slotViewCount;
 	}
 
 
 	void DebugOverlay::AllocateDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle)
 	{
 		// 空いている番号を1つ取り出す
-		UINT descriptorIndex = m_freeDescriptorIndices.back();
-		m_freeDescriptorIndices.pop_back();
+		const std::uint32_t descriptorIndex = m_descriptorIds.Allocate();
+		if (descriptorIndex == m_descriptorIds.INVALID_ID) {
+			core::Fatal(L"ImGuiのディスクリプタが足りません。");
+		}
 		// 番号をCPUとGPUのアドレスに変える
 		cpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_descriptorHandleIncrementSize;
 		gpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetGPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_descriptorHandleIncrementSize;
@@ -399,15 +429,16 @@ namespace fangEngine::render
 	{
 		// アドレスを番号に戻して一覧へ返す(GPUでも同じ結果(番号)になるためCPUだけでOK)
 		UINT descriptorIndex = static_cast<UINT>((cpuHandle.ptr - m_shaderResourceViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr) / m_descriptorHandleIncrementSize);
-		m_freeDescriptorIndices.push_back(descriptorIndex);
+		m_descriptorIds.Free(descriptorIndex);
 	}
 
 #else
 
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
-	bool DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) { return true; }
+	void DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) {}
 	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&) {}
+	void DebugOverlay::AddSlotView(const char*, const core::IdUsage&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 
 #endif // FANG_DEBUG_OR_PROFILE

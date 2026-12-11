@@ -21,7 +21,7 @@ namespace fangEngine::render
 	class GpuProfiler : private core::Noncopyable
 	{
 	public:
-		bool Initialize(RenderContext& renderContext);
+		void Initialize(RenderContext& renderContext);
 
 		/** @brief 1フレームの計測の始めと終わり */
 		void BeginFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex);
@@ -32,10 +32,10 @@ namespace fangEngine::render
 
 	private:
 		/** @brief GPUが時刻を書くクエリヒープを作る */
-		bool CreateQueryHeap(ID3D12Device* device);
+		void CreateQueryHeap(ID3D12Device* device);
 
 		/** @brief CPUが時刻を読むバッファを作る */
-		bool CreateReadbackBuffer(RenderContext& renderContext);
+		void CreateReadbackBuffer(RenderContext& renderContext);
 
 		/** @brief 測った時間を読み出す */
 		void ReadFrameMilliseconds(UINT frameIndex);

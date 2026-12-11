@@ -4,6 +4,10 @@
  */
 #include "Log.h"
 
+#include <cstdio>
+#include <cstdlib>
+#include <iterator>
+
 
 namespace fangEngine::core
 {
@@ -36,5 +40,29 @@ namespace fangEngine::core
 			return true;
 		}
 		return false;
+	}
+
+
+	void Fatal(const wchar_t* message)
+	{
+		LogError(message);
+
+		// デバッガーで見ているときは、呼んだ所までさかのぼれるようにここで止める
+		if (IsDebuggerPresent()) {
+			__debugbreak();
+		}
+
+		// std::exitだとstaticの物だけが壊れ、中途半端になるため、片付けはOSに任せる
+		std::_Exit(EXIT_FAILURE);
+	}
+
+
+	void FatalIfFailed(HRESULT result, const wchar_t* message)
+	{
+		if (SUCCEEDED(result)) return;
+
+		wchar_t text[512];
+		std::swprintf(text, std::size(text), L"%ls\n(HRESULT 0x%08X)", message, static_cast<unsigned int>(result));
+		Fatal(text);
 	}
 } // namespace fangEngine::core

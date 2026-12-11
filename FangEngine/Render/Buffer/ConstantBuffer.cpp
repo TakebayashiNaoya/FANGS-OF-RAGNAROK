@@ -10,7 +10,7 @@
 
 namespace fangEngine::render
 {
-	bool ConstantBuffer::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, UINT size, UINT elementCount)
+	void ConstantBuffer::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, UINT size, UINT elementCount)
 	{
 		// 定数バッファのサイズは256バイト単位で作られるため、呼ぶ側が頼んだサイズを256バイト単位に切り上げる
 		UINT alignedSize = (size + D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT - 1) / D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT * D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT;
@@ -30,19 +30,17 @@ namespace fangEngine::render
 		for (int bufferIndex = 0; bufferIndex < RenderContext::RENDER_TARGET_COUNT; ++bufferIndex)
 		{
 			HRESULT createResourceResult = renderContext.CreateResource(category, D3D12_HEAP_TYPE_UPLOAD, resourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, m_resources[bufferIndex]);
-			if (core::LogIfFailed(createResourceResult, L"定数バッファの作成に失敗しました。")) return false;
+			core::FatalIfFailed(createResourceResult, L"定数バッファの作成に失敗しました。");
 
 			// Mapしたまま持ち、CPUから書ける番地を覚える
 			D3D12_RANGE readRange{};
 			HRESULT mapResult = m_resources[bufferIndex].Get()->Map(0, &readRange, &m_mappedData[bufferIndex]);
-			if (core::LogIfFailed(mapResult, L"定数バッファのマップに失敗しました。")) return false;
+			core::FatalIfFailed(mapResult, L"定数バッファのマップに失敗しました。");
 		}
 
 		// Copyで写すバイト数に使うため、頼まれた大きさを覚える
 		m_size        = size;
 		m_alignedSize = alignedSize;
-
-		return true;
 	}
 
 

@@ -22,31 +22,22 @@ namespace fangEngine::render
 
 	ProxyId RenderScene::AddProxy(const Model& model, const core::Matrix& world)
 	{
-		for (ProxyId proxyId = 0; proxyId < MAX_PROXY_COUNT; ++proxyId)
-		{
-			ModelProxy& proxy = m_proxies[proxyId];
-			if (proxy.model != nullptr) continue;
-
-			proxy.model = &model;
-			proxy.world = world;
-			return proxyId;
+		const ProxyId proxyId = m_proxies.Add(ModelProxy{ &model, world });
+		if (proxyId == INVALID_PROXY_ID) {
+			core::LogError(L"RenderSceneの枠が足りません。");
 		}
-
-		core::LogError(L"RenderSceneの枠が足りません。");
-		return INVALID_PROXY_ID;
+		return proxyId;
 	}
 
 
 	void RenderScene::RemoveProxy(ProxyId proxyId)
 	{
-		if (proxyId >= MAX_PROXY_COUNT) return;
-		m_proxies[proxyId] = ModelProxy{};
+		m_proxies.Remove(proxyId);
 	}
 
 
 	void RenderScene::UpdateTransform(ProxyId proxyId, const core::Matrix& world)
 	{
-		if (proxyId >= MAX_PROXY_COUNT) return;
 		m_proxies[proxyId].world = world;
 	}
 } // namespace fangEngine::render

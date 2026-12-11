@@ -35,7 +35,7 @@ namespace fangEngine::render
 	public:
 		explicit RenderContext(core::Memory& memory);
 		~RenderContext();
-		bool Initialize(HWND window);
+		void Initialize(HWND window);
 
 		/** @brief 1フレームの描画の始めと終わり */
 		bool BeginFrame();
@@ -52,7 +52,7 @@ namespace fangEngine::render
 		inline void KeepUntilUploaded(GpuResource&& uploadBuffer) { m_uploadBuffers.push_back(std::move(uploadBuffer)); }
 
 		/** @brief SRVを1つ割り当てる */
-		bool AllocateShaderResourceView(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);
+		void AllocateShaderResourceView(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);
 
 		/**
 		 * @brief GPUのリソースを作り、その量をGPUのカウンタの種類へ足す
@@ -81,25 +81,25 @@ namespace fangEngine::render
 
 	private:
 		/** @brief デバイスを作る */
-		bool CreateDevice();
+		void CreateDevice();
 
 		/** @brief コマンドキューを作る */
-		bool CreateCommandQueue();
+		void CreateCommandQueue();
 
 		/** @brief スワップチェーンを作る */
-		bool CreateSwapChain(HWND window);
+		void CreateSwapChain(HWND window);
 
 		/** @brief レンダーターゲットビューを作る */
-		bool CreateRenderTargetViews();
+		void CreateRenderTargetViews();
 
 		/** @brief デプスステンシルビューを作る */
-		bool CreateDepthStencilView();
+		void CreateDepthStencilView();
 
 		/** @brief コマンドアロケータとリストを作る */
-		bool CreateCommandAllocatorAndList();
+		void CreateCommandAllocatorAndList();
 
 		/** @brief フェンスを作る */
-		bool CreateFence();
+		void CreateFence();
 
 		/** @brief 新しい番号を発行してQueueの最後に積む */
 		bool SignalFence();
@@ -111,7 +111,7 @@ namespace fangEngine::render
 		void TransitionBackBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
 
 		/** @brief SRVのディスクリプタヒープを作る */
-		bool CreateShaderResourceViewDescriptorHeap();
+		void CreateShaderResourceViewDescriptorHeap();
 
 
 	private:
