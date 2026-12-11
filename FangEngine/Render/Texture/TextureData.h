@@ -29,5 +29,5 @@ namespace fangEngine::render
 
 
 	/** @brief テクスチャを読み込む */
-	bool LoadTexture(const std::filesystem::path& path, TextureData& textureData);
+	void LoadTexture(const std::filesystem::path& path, TextureData& textureData);
 } // namespace fangEngine::render

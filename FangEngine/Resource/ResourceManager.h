@@ -32,7 +32,7 @@ namespace fangEngine::resource
 		void LoadAll(const std::filesystem::path& folder);
 
 		/** @brief 読んであるモデルを返す */
-		const render::Model* GetModel(const std::filesystem::path& path) const;
+		const render::Model& GetModel(const std::filesystem::path& path) const;
 
 
 	private:

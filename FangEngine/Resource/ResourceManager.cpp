@@ -37,41 +37,39 @@ namespace fangEngine::resource
 	void ResourceManager::LoadAll(const std::filesystem::path& folder)
 	{
 		std::error_code errorCode;
-		for (std::filesystem::recursive_directory_iterator iterator(folder, errorCode), end; iterator != end; iterator.increment(errorCode))
-		{
-			if (iterator->path().extension() == L".fmodel") {
-				LoadModel(iterator->path());
-			}
+		std::filesystem::recursive_directory_iterator files(folder, errorCode);
+		if (errorCode) {
+			core::Fatal((L"アセットのフォルダを読めませんでした: " + folder.native()).c_str());
 		}
 
-		if (errorCode) {
-			core::LogError((L"アセットのフォルダを読めませんでした: " + folder.native()).c_str());
+		for (const std::filesystem::directory_entry& entry : files) {
+			if (entry.path().extension() != L".fmodel") continue;
+			LoadModel(entry.path());
 		}
 	}
 
 
-	const render::Model* ResourceManager::GetModel(const std::filesystem::path& path) const
+	const render::Model& ResourceManager::GetModel(const std::filesystem::path& path) const
 	{
 		const auto found = m_models.find(ToKey(path));
 		if (found == m_models.end()) {
-			core::LogError((L"読んでいないモデルです: " + path.native()).c_str());
-			return nullptr;
+			core::Fatal((L"読んでいないモデルです: " + path.native()).c_str());
 		}
-		return found->second.get();
+		return *found->second;
 	}
 
 
 	void ResourceManager::LoadModel(const std::filesystem::path& path)
 	{
 		render::ModelData modelData(m_memory);
-		if (render::LoadModel(path, modelData) == false) return;
+		render::LoadModel(path, modelData);
 
 		// テクスチャのコピーを1回でGPUに流す
 		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
 		std::unique_ptr<render::Model> model(new (m_memory, core::enMemoryCategory_Asset, "Model") render::Model(m_memory));
-		if (m_renderContext.BeginUpload() == false)                 return;
-		if (model->Initialize(m_renderContext, modelData) == false) return;
-		if (m_renderContext.EndUpload() == false)                   return;
+		if (m_renderContext.BeginUpload() == false) return;
+		model->Initialize(m_renderContext, modelData);
+		if (m_renderContext.EndUpload() == false) return;
 
 		m_models.emplace(ToKey(path), std::move(model));
 	}

@@ -73,5 +73,5 @@ namespace fangEngine::render
 
 
 	/** @brief .fmodelを読み込む。 */
-	bool LoadModel(const std::filesystem::path& path, ModelData& modelData);
+	void LoadModel(const std::filesystem::path& path, ModelData& modelData);
 } // namespace fangEngine::render

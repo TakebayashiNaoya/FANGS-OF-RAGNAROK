@@ -15,7 +15,7 @@ namespace fangEngine::render
 	}
 
 
-	bool Model::Initialize(RenderContext& renderContext, const ModelData& modelData)
+	void Model::Initialize(RenderContext& renderContext, const ModelData& modelData)
 	{
 		// resizeは配列を広げるときに中身を新しい場所へ移す処理を含むが、
 		// Meshはコピー禁止のVertexBufferを持ち、移せずにコンパイルが通らないため、
@@ -59,18 +59,13 @@ namespace fangEngine::render
 
 			// ベースカラーのテクスチャを作るか、すでに作ったテクスチャを返す
 			mesh.baseColorTexture = GetOrCreateTexture(renderContext, meshData.baseColorTexturePath, DefaultTexture::White);
-			if (mesh.baseColorTexture == nullptr) return false;
 
 			// 透明度のテクスチャを作るか、すでに作ったテクスチャを返す
 			mesh.alphaTexture = GetOrCreateTexture(renderContext, meshData.alphaTexturePath, DefaultTexture::White);
-			if (mesh.alphaTexture == nullptr) return false;
 
 			// 法線のテクスチャを作るか、すでに作ったテクスチャを返す
 			mesh.normalTexture = GetOrCreateTexture(renderContext, meshData.normalTexturePath, DefaultTexture::FlatNormal);
-			if (mesh.normalTexture == nullptr) return false;
 		}
-
-		return true;
 	}
 
 
@@ -112,11 +107,7 @@ namespace fangEngine::render
 		}
 		else
 		{
-			if (LoadTexture(path, textureData) == false) {
-				// 読めなかった場合、作った空のTextureを消す
-				m_textures.erase(textureIterator);
-				return nullptr;
-			}
+			LoadTexture(path, textureData);
 		}
 
 		// GPU側のテクスチャを作る
