@@ -6,8 +6,15 @@
 #include <Windows.h>
 #include <d3d12.h>
 #include <wrl/client.h>
-#include "Core/Memory/StlAllocator.h"
+#include "Core/Memory/IdAllocator.h"
 #include "Core/Noncopyable.h"
+
+
+namespace fangEngine::core
+{
+	// 前方宣言
+	class Memory;
+} // namespace fangEngine::core
 
 
 namespace fangEngine::render
@@ -22,8 +29,8 @@ namespace fangEngine::render
 	class DebugOverlay : private core::Noncopyable
 	{
 	public:
-		explicit DebugOverlay(core::Memory& memory)
-			: m_freeDescriptorIndices(memory, core::enMemoryCategory_Debug, "DebugOverlay") {}
+		static constexpr UINT SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT = 64; // ImGuiのサンプルと同じ数。今使うのはフォントの分だけ。
+
 		~DebugOverlay();
 		/** @param memory 起動したときの、タグを付けていない量を覚え、ImGuiの確保の届け先にする */
 		void Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
@@ -51,8 +58,8 @@ namespace fangEngine::render
 	private:
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_shaderResourceViewDescriptorHeap;
 
-		core::Vector<UINT> m_freeDescriptorIndices;             // 空いている番号の一覧
-		UINT               m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
+		core::IdAllocator<SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT> m_descriptorIds;                     // ディスクリプタの番号
+		UINT                                                     m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
 
 		size_t m_startupMemorySize = 0; // ImGuiを作る前の、タグを付けていない量
 
