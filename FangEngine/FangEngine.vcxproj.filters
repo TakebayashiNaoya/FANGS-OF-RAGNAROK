@@ -309,6 +309,12 @@
     <ClInclude Include="Core\Memory\IdAllocator.h">
       <Filter>Core\Memory</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Memory\FixedArray.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Memory\SlotPool.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Memory\Stats\ProcessMemory.h">
       <Filter>Core\Memory\Stats</Filter>
     </ClInclude>

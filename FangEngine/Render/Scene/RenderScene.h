@@ -3,9 +3,9 @@
  * @brief 描く物の一覧
  */
 #pragma once
-#include <array>
 #include <cstdint>
 #include <memory>
+#include "Core/Memory/SlotPool.h"
 #include "Core/Noncopyable.h"
 #include "Core/Math/Matrix.h"
 #include "Core/Math/Quaternion.h"
@@ -33,7 +33,7 @@ namespace fangEngine::render
 	 */
 	struct ModelProxy
 	{
-		const Model* model = nullptr; // nullptrの枠は空き
+		const Model* model = nullptr;
 		core::Matrix world{};
 	};
 
@@ -45,9 +45,13 @@ namespace fangEngine::render
 	{
 	public:
 		static constexpr ProxyId MAX_PROXY_COUNT  = 256;
-		static constexpr ProxyId INVALID_PROXY_ID = MAX_PROXY_COUNT;
+		static constexpr ProxyId INVALID_PROXY_ID = core::IdAllocator<MAX_PROXY_COUNT>::INVALID_ID;
 
-		explicit RenderScene(core::Memory& memory) : m_memory(memory) {}
+		using ProxyPool = core::SlotPool<ModelProxy, MAX_PROXY_COUNT>;
+
+		explicit RenderScene(core::Memory& memory)
+			: m_memory(memory)
+			, m_proxies(memory, core::enMemoryCategory_Render, "RenderScene") {}
 
 		/**
 		 * @brief モデルを一覧に載せ、動かすための部品を返す
@@ -55,7 +59,7 @@ namespace fangEngine::render
 		 */
 		std::unique_ptr<ModelRender> CreateModelRender(const Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale = core::Vector3::ONE);
 
-		const std::array<ModelProxy, MAX_PROXY_COUNT>& GetProxies() const { return m_proxies; }
+		const ProxyPool& GetProxies() const { return m_proxies; }
 
 
 	private:
@@ -70,8 +74,8 @@ namespace fangEngine::render
 
 
 	private:
-		core::Memory&                           m_memory;
-		std::array<ModelProxy, MAX_PROXY_COUNT> m_proxies{};
+		core::Memory& m_memory;
+		ProxyPool     m_proxies;
 
 		friend class ModelRender; // 自分の枠を書き換えて空けるため
 	};

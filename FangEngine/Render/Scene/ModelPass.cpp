@@ -203,8 +203,8 @@ namespace fangEngine::render
 		const auto& proxies = renderScene.GetProxies();
 		for (ProxyId proxyId = 0; proxyId < RenderScene::MAX_PROXY_COUNT; ++proxyId)
 		{
+			if (proxies.IsAllocated(proxyId) == false) continue;
 			const ModelProxy& proxy = proxies[proxyId];
-			if (proxy.model == nullptr) continue;
 
 			// 物ごとの行列を、枠の番号の場所の定数バッファ（b0）に書き込む
 			// GPUが読むのはコマンドリストを実行するときのため、物ごとに別の場所に書く。
