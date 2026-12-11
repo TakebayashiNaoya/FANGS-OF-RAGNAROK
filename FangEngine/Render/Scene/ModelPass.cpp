@@ -163,7 +163,7 @@ namespace fangEngine::render
 		m_skinnedVertexShader.Load(L"SkinnedModelVertexShader.cso");
 		m_pixelShader.Load(L"ModelPixelShader.cso");
 		m_rootSignature.Initialize(device, rootSignatureDesc);
-		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT);
+		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_RENDER_OBJECT_COUNT);
 		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(LightConstants));
 		m_boneMatricesConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(BoneMatrices), RenderScene::MAX_BONE_MATRICES_COUNT);
 
@@ -227,29 +227,29 @@ namespace fangEngine::render
 		// インデックス3つにつき三角形1つを描くことを伝える
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		const auto& proxies = renderScene.GetProxies();
-		for (ProxyId proxyId = 0; proxyId < RenderScene::MAX_PROXY_COUNT; ++proxyId)
+		const auto& renderObjects = renderScene.GetRenderObjects();
+		for (RenderObjectId renderObjectId = 0; renderObjectId < RenderScene::MAX_RENDER_OBJECT_COUNT; ++renderObjectId)
 		{
-			if (proxies.IsAllocated(proxyId) == false) continue;
-			const ModelProxy& proxy = proxies[proxyId];
+			if (renderObjects.IsAllocated(renderObjectId) == false) continue;
+			const RenderObject& renderObject = renderObjects[renderObjectId];
 
 			// 物ごとの行列を、枠の番号の場所の定数バッファ（b0）に書き込む
 			// GPUが読むのはコマンドリストを実行するときのため、物ごとに別の場所に書く。
 			ObjectConstants objectConstants{};
-			objectConstants.worldViewProjection = proxy.world * viewProjection;
-			objectConstants.world               = proxy.world;
-			m_constantBuffer.Copy(frameIndex, &objectConstants, proxyId);
-			commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, proxyId));
+			objectConstants.worldViewProjection = renderObject.world * viewProjection;
+			objectConstants.world               = renderObject.world;
+			m_constantBuffer.Copy(frameIndex, &objectConstants, renderObjectId);
+			commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, renderObjectId));
 
 			// 骨のあるモデルは、骨の行列を骨の枠の番号の場所の定数バッファ（b3）に書き込む
-			const bool skinned = proxy.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
+			const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
 			if (skinned) {
-				m_boneMatricesConstantBuffer.Copy(frameIndex, &renderScene.GetBoneMatrices()[proxy.boneMatricesId], proxy.boneMatricesId);
-				commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, m_boneMatricesConstantBuffer.GetGpuVirtualAddress(frameIndex, proxy.boneMatricesId));
+				m_boneMatricesConstantBuffer.Copy(frameIndex, &renderScene.GetBoneMatrices()[renderObject.boneMatricesId], renderObject.boneMatricesId);
+				commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, m_boneMatricesConstantBuffer.GetGpuVirtualAddress(frameIndex, renderObject.boneMatricesId));
 			}
 
 			// メッシュごとにバッファとテクスチャをセットして描く
-			for (const Mesh& mesh : proxy.model->GetMeshes())
+			for (const Mesh& mesh : renderObject.model->GetMeshes())
 			{
 				// 現状ブレンドの処理がないため、アルファブレンドのメッシュは描かない
 				if (mesh.alphaMode == AlphaMode::Blend) continue;

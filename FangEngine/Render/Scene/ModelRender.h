@@ -29,12 +29,12 @@ namespace fangEngine::render
 
 
 	private:
-		ModelRender(RenderScene& renderScene, ProxyId proxyId) : m_renderScene(renderScene), m_proxyId(proxyId) {}
+		ModelRender(RenderScene& renderScene, RenderObjectId renderObjectId) : m_renderScene(renderScene), m_renderObjectId(renderObjectId) {}
 
 
 	private:
-		RenderScene& m_renderScene;
-		ProxyId      m_proxyId;
+		RenderScene&   m_renderScene;
+		RenderObjectId m_renderObjectId;
 
 		friend class RenderScene; // 枠を取ってから作るため
 	};

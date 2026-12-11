@@ -9,19 +9,19 @@ namespace fangEngine::render
 {
 	ModelRender::~ModelRender()
 	{
-		m_renderScene.RemoveProxy(m_proxyId);
+		m_renderScene.RemoveRenderObject(m_renderObjectId);
 	}
 
 
 	void ModelRender::SetTransform(const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
 	{
 		const core::Matrix world = core::Matrix::Scaling(scale) * core::Matrix::Rotation(rotation) * core::Matrix::Translation(position);
-		m_renderScene.UpdateTransform(m_proxyId, world);
+		m_renderScene.UpdateTransform(m_renderObjectId, world);
 	}
 
 
 	void ModelRender::SetBoneMatrices(std::span<const core::Matrix> matrices)
 	{
-		m_renderScene.UpdateBoneMatrices(m_proxyId, matrices);
+		m_renderScene.UpdateBoneMatrices(m_renderObjectId, matrices);
 	}
 } // namespace fangEngine::render

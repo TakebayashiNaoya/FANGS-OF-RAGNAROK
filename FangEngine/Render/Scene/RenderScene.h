@@ -27,20 +27,20 @@ namespace fangEngine::render
 	class ModelRender;
 
 
-	// 描く物の一覧の何番目の枠かを表す番号。ModelRenderが1つずつ持つ
-	using ProxyId = std::uint32_t;
-	// 骨の行列の一覧の何番目の枠かを表す番号。骨のあるモデルの枠だけが持つ
+	// 描く物の一覧の何番目の枠か
+	using RenderObjectId = std::uint32_t;
+	// 骨の行列の一覧の何番目の枠か
 	using BoneMatricesId = std::uint32_t;
 
 
 	/**
 	 * @brief 一覧の1枠。描くモデルとワールド行列の組
 	 */
-	struct ModelProxy
+	struct RenderObject
 	{
-		const Model*   model = nullptr;  // 描くモデル。持ち主はResourceManager
-		core::Matrix   world{};          // モデルを置く位置・回転・大きさ
-		BoneMatricesId boneMatricesId{}; // 骨の行列の枠の番号。骨のないモデルはINVALID_BONE_MATRICES_ID
+		const Model*   model = nullptr;  // 描くモデル
+		core::Matrix   world{};          // 位置・回転・大きさ
+		BoneMatricesId boneMatricesId{}; // 骨の行列の枠。骨のないモデルはINVALID_BONE_MATRICES_ID
 	};
 
 
@@ -60,21 +60,21 @@ namespace fangEngine::render
 	class RenderScene : private core::Noncopyable
 	{
 	public:
-		// 描く物の一覧。ProxyIdの番号の枠にModelProxyを入れる
-		// 一度に描けるモデルは256で、枠が取れなかったときはINVALID_PROXY_IDを返す
-		static constexpr ProxyId MAX_PROXY_COUNT  = 256;
-		static constexpr ProxyId INVALID_PROXY_ID = core::IdAllocator<MAX_PROXY_COUNT>::INVALID_ID;
-		using ProxyPool = core::SlotPool<ModelProxy, MAX_PROXY_COUNT>;
+		// 描く物の一覧
+		static constexpr RenderObjectId MAX_RENDER_OBJECT_COUNT  = 256;                                                    // 一度に描けるモデルの数
+		static constexpr RenderObjectId INVALID_RENDER_OBJECT_ID = core::IdAllocator<MAX_RENDER_OBJECT_COUNT>::INVALID_ID; // 番号なし（256）
+		using RenderObjectPool = core::SlotPool<RenderObject, MAX_RENDER_OBJECT_COUNT>;                                    // 番号の枠にRenderObjectを入れる
 
-		// 骨の行列の一覧。BoneMatricesIdの番号の枠にBoneMatricesを入れる
-		// 一度に描ける骨のあるモデルは64で、骨のないモデルはINVALID_BONE_MATRICES_IDを持つ
-		static constexpr BoneMatricesId MAX_BONE_MATRICES_COUNT  = 64;
-		static constexpr BoneMatricesId INVALID_BONE_MATRICES_ID = core::IdAllocator<MAX_BONE_MATRICES_COUNT>::INVALID_ID;
-		using BoneMatricesPool = core::SlotPool<BoneMatrices, MAX_BONE_MATRICES_COUNT>;
+		// 骨の行列の一覧
+		static constexpr BoneMatricesId MAX_BONE_MATRICES_COUNT  = 64;                                                     // 一度に描ける骨のあるモデルの数
+		static constexpr BoneMatricesId INVALID_BONE_MATRICES_ID = core::IdAllocator<MAX_BONE_MATRICES_COUNT>::INVALID_ID; // 番号なし（64）
+		using BoneMatricesPool = core::SlotPool<BoneMatrices, MAX_BONE_MATRICES_COUNT>;                                    // 番号の枠にBoneMatricesを入れる
 
+
+	public:
 		explicit RenderScene(core::Memory& memory)
 			: m_memory(memory)
-			, m_proxies(memory, core::enMemoryCategory_Render, "RenderScene")
+			, m_renderObjects(memory, core::enMemoryCategory_Render, "RenderScene")
 			, m_boneMatrices(memory, core::enMemoryCategory_Render, "RenderScene") {}
 
 		/**
@@ -83,28 +83,28 @@ namespace fangEngine::render
 		 */
 		std::unique_ptr<ModelRender> CreateModelRender(const Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale = core::Vector3::ONE);
 
-		const ProxyPool& GetProxies() const { return m_proxies; }
+		const RenderObjectPool& GetRenderObjects() const { return m_renderObjects; }
 		const BoneMatricesPool& GetBoneMatrices() const { return m_boneMatrices; }
 
 
 	private:
 		/** @brief 空いている枠にモデルを登録する */
-		ProxyId AddProxy(const Model& model, const core::Matrix& world);
+		RenderObjectId AddRenderObject(const Model& model, const core::Matrix& world);
 
 		/** @brief 枠を空ける */
-		void RemoveProxy(ProxyId proxyId);
+		void RemoveRenderObject(RenderObjectId renderObjectId);
 
 		/** @brief ワールド行列を書き換える */
-		void UpdateTransform(ProxyId proxyId, const core::Matrix& world);
+		void UpdateTransform(RenderObjectId renderObjectId, const core::Matrix& world);
 
 		/** @brief 骨の行列を書き換える。渡した数より後ろの骨は前の値のまま残る */
-		void UpdateBoneMatrices(ProxyId proxyId, std::span<const core::Matrix> matrices);
+		void UpdateBoneMatrices(RenderObjectId renderObjectId, std::span<const core::Matrix> matrices);
 
 
 	private:
 		core::Memory&    m_memory;
-		ProxyPool        m_proxies;      // 描く物の一覧
-		BoneMatricesPool m_boneMatrices; // 骨の行列の一覧。ModelProxyのboneMatricesIdで引く
+		RenderObjectPool m_renderObjects; // 描く物の一覧
+		BoneMatricesPool m_boneMatrices;  // 骨の行列の一覧
 
 		friend class ModelRender; // 自分の枠を書き換えて空けるため
 	};

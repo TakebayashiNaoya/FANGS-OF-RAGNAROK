@@ -40,6 +40,7 @@ namespace fangEngine::core
 	class IdAllocator final : public IdUsage, private Noncopyable
 	{
 	public:
+		// 番号なしを表す値。配るのは0〜N-1のため、Nはどの枠の番号とも重ならない
 		static constexpr std::uint32_t INVALID_ID = static_cast<std::uint32_t>(N);
 
 		IdAllocator()
