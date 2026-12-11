@@ -55,7 +55,7 @@ namespace fangEngine::render
 	}
 
 
-	bool ModelPass::Initialize(RenderContext& renderContext)
+	void ModelPass::Initialize(RenderContext& renderContext)
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
@@ -141,11 +141,11 @@ namespace fangEngine::render
 		rootSignatureDesc.pStaticSamplers   = &staticSamplerDesc;
 
 		// シェーダー、ルートシグネチャ、定数バッファを作る
-		if (m_vertexShader.Load(L"ModelVertexShader.cso") == false)                    return false;
-		if (m_pixelShader.Load(L"ModelPixelShader.cso") == false)                      return false;
-		if (m_rootSignature.Initialize(device, rootSignatureDesc) == false)            return false;
-		if (m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT) == false) return false;
-		if (m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(LightConstants)) == false) return false;
+		m_vertexShader.Load(L"ModelVertexShader.cso");
+		m_pixelShader.Load(L"ModelPixelShader.cso");
+		m_rootSignature.Initialize(device, rootSignatureDesc);
+		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT);
+		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(LightConstants));
 
 		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
@@ -166,13 +166,11 @@ namespace fangEngine::render
 		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;    // 描き先と同じ形式
 		pipelineStateDesc.DSVFormat                                        = RenderContext::DEPTH_STENCIL_FORMAT;    // 深度バッファと同じ形式
 		pipelineStateDesc.SampleDesc.Count                                 = 1;                                      // マルチサンプリングしない
-		if (m_pipelineState.Initialize(device, pipelineStateDesc) == false) return false;
+		m_pipelineState.Initialize(device, pipelineStateDesc);
 
 		// 毛は裏から見ると透けてしまうため、裏面も描く
 		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
-		if (m_doubleSidedPipelineState.Initialize(device, pipelineStateDesc) == false) return false;
-
-		return true;
+		m_doubleSidedPipelineState.Initialize(device, pipelineStateDesc);
 	}
 
 

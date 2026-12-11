@@ -21,7 +21,7 @@ namespace fangEngine::render
 	class Texture : private core::Noncopyable
 	{
 	public:
-		bool Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
+		void Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
 
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetGpuHandle() const { return m_gpuHandle; }
 
@@ -30,19 +30,19 @@ namespace fangEngine::render
 		struct UploadLayout;
 
 		/** @brief DEFAULTのヒープにテクスチャを作る */
-		bool CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
+		void CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
 
 		/** @brief ミップごとの置き方をGPUに聞き、UPLOADのヒープに一時置き場を作る */
-		bool CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer);
+		void CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer);
 
 		/** @brief 一時置き場にピクセルを1行ずつ写す */
-		bool CopyPixelsToUploadBuffer(ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout, const TextureData& textureData);
+		void CopyPixelsToUploadBuffer(ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout, const TextureData& textureData);
 
 		/** @brief 一時置き場からのコピーと、シェーダーが読む状態への切り替えを積む */
 		void RecordCopy(ID3D12GraphicsCommandList* commandList, ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout);
 
 		/** @brief シェーダーが読むSRVを作る */
-		bool CreateShaderResourceView(RenderContext& renderContext, const TextureData& textureData);
+		void CreateShaderResourceView(RenderContext& renderContext, const TextureData& textureData);
 
 
 	private:

@@ -8,7 +8,7 @@
 
 namespace fangEngine::render
 {
-	bool RootSignature::Initialize(ID3D12Device* device, const D3D12_ROOT_SIGNATURE_DESC& rootSignatureDesc)
+	void RootSignature::Initialize(ID3D12Device* device, const D3D12_ROOT_SIGNATURE_DESC& rootSignatureDesc)
 	{
 		// バイトの並びに変換する
 		Microsoft::WRL::ComPtr<ID3DBlob> serializedRootSignature;
@@ -18,7 +18,7 @@ namespace fangEngine::render
 			&serializedRootSignature,
 			nullptr
 		);
-		if (core::LogIfFailed(serializeRootSignatureResult, L"ルートシグネチャの変換に失敗しました。")) return false;
+		core::FatalIfFailed(serializeRootSignatureResult, L"ルートシグネチャの変換に失敗しました。");
 
 		// ルートシグネチャを作る
 		HRESULT createRootSignatureResult = device->CreateRootSignature(
@@ -27,8 +27,6 @@ namespace fangEngine::render
 			serializedRootSignature->GetBufferSize(),
 			IID_PPV_ARGS(&m_rootSignature)
 		);
-		if (core::LogIfFailed(createRootSignatureResult, L"ルートシグネチャの作成に失敗しました。")) return false;
-
-		return true;
+		core::FatalIfFailed(createRootSignatureResult, L"ルートシグネチャの作成に失敗しました。");
 	}
 } // namespace fangEngine::render

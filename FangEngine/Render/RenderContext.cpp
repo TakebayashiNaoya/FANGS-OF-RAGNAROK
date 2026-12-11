@@ -25,20 +25,18 @@ namespace fangEngine::render
 	}
 
 
-	bool RenderContext::Initialize(HWND window)
+	void RenderContext::Initialize(HWND window)
 	{
-		if (CreateDevice() == false)                           return false;
-		if (CreateCommandQueue() == false)                     return false;
-		if (CreateSwapChain(window) == false)                  return false;
-		if (CreateRenderTargetViews() == false)                return false;
-		if (CreateDepthStencilView() == false)                 return false;
-		if (CreateCommandAllocatorAndList() == false)          return false;
-		if (CreateFence() == false)                            return false;
-		if (CreateShaderResourceViewDescriptorHeap() == false) return false;
+		CreateDevice();
+		CreateCommandQueue();
+		CreateSwapChain(window);
+		CreateRenderTargetViews();
+		CreateDepthStencilView();
+		CreateCommandAllocatorAndList();
+		CreateFence();
+		CreateShaderResourceViewDescriptorHeap();
 
-		if (m_gpuProfiler.Initialize(*this) == false) return false;
-
-		return true;
+		m_gpuProfiler.Initialize(*this);
 	}
 
 
@@ -164,11 +162,10 @@ namespace fangEngine::render
 	}
 
 
-	bool RenderContext::AllocateShaderResourceView(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle)
+	void RenderContext::AllocateShaderResourceView(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle)
 	{
 		if (m_shaderResourceViewCount == SHADER_RESOURCE_VIEW_COUNT) {
-			core::LogError(L"SRV用のディスクリプタヒープの数が足りません。");
-			return false;
+			core::Fatal(L"SRV用のディスクリプタヒープの数が足りません。");
 		}
 
 		// 空いている番号を1つ取り出す
@@ -177,8 +174,6 @@ namespace fangEngine::render
 		// 番号をCPUとGPUのアドレスに変える
 		cpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_shaderResourceViewDescriptorHandleIncrementSize;
 		gpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetGPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_shaderResourceViewDescriptorHandleIncrementSize;
-
-		return true;
 	}
 
 
@@ -203,14 +198,14 @@ namespace fangEngine::render
 	}
 
 
-	bool RenderContext::CreateDevice()
+	void RenderContext::CreateDevice()
 	{
 #ifdef _DEBUG
 		// デバッグレイヤーの有効化
 		// デバイスを作ったあとに呼ぶと、そのデバイスが無効になるため、デバイスより先に有効にする
 		Microsoft::WRL::ComPtr<ID3D12Debug> debugController;
 		HRESULT getDebugInterfaceResult = D3D12GetDebugInterface(IID_PPV_ARGS(&debugController));
-		if (core::LogIfFailed(getDebugInterfaceResult, L"デバッグレイヤーの取得に失敗しました。")) return false;
+		core::FatalIfFailed(getDebugInterfaceResult, L"デバッグレイヤーの取得に失敗しました。");
 		debugController->EnableDebugLayer();
 #endif // _DEBUG
 
@@ -219,8 +214,7 @@ namespace fangEngine::render
 			D3D_FEATURE_LEVEL_11_0,
 			IID_PPV_ARGS(&m_device)
 		);
-		if (core::LogIfFailed(createDeviceResult, L"D3D12デバイスの作成に失敗しました。")) return false;
-		return true;
+		core::FatalIfFailed(createDeviceResult, L"D3D12デバイスの作成に失敗しました。");
 	}
 
 
@@ -236,7 +230,7 @@ namespace fangEngine::render
 	}
 
 
-	bool RenderContext::CreateCommandQueue()
+	void RenderContext::CreateCommandQueue()
 	{
 		D3D12_COMMAND_QUEUE_DESC commandQueueDesc{};
 		commandQueueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
@@ -244,12 +238,11 @@ namespace fangEngine::render
 			&commandQueueDesc,
 			IID_PPV_ARGS(&m_commandQueue)
 		);
-		if (core::LogIfFailed(result, L"D3D12コマンドキューの作成に失敗しました。")) return false;
-		return true;
+		core::FatalIfFailed(result, L"D3D12コマンドキューの作成に失敗しました。");
 	}
 
 
-	bool RenderContext::CreateSwapChain(HWND window)
+	void RenderContext::CreateSwapChain(HWND window)
 	{
 		// DXGIファクトリの作成
 		Microsoft::WRL::ComPtr<IDXGIFactory6> factory;
@@ -257,11 +250,11 @@ namespace fangEngine::render
 			0,
 			IID_PPV_ARGS(&factory)
 		);
-		if (core::LogIfFailed(createFactoryResult, L"DXGIファクトリの作成に失敗しました。")) return false;
+		core::FatalIfFailed(createFactoryResult, L"DXGIファクトリの作成に失敗しました。");
 
 		// デバイスを作ったGPUを、LUIDで探す
 		HRESULT enumAdapterResult = factory->EnumAdapterByLuid(m_device->GetAdapterLuid(), IID_PPV_ARGS(&m_adapter));
-		if (core::LogIfFailed(enumAdapterResult, L"DXGIアダプターの取得に失敗しました。")) return false;
+		core::FatalIfFailed(enumAdapterResult, L"DXGIアダプターの取得に失敗しました。");
 
 		// DXGIスワップチェーンの作成
 		// ウィンドウ全体ではなくクライアント領域の大きさで作るため、GetClientRectで取得する
@@ -286,11 +279,11 @@ namespace fangEngine::render
 			nullptr,
 			&createdSwapChain
 		);
-		if (core::LogIfFailed(createSwapChainResult, L"DXGIスワップチェーンの作成に失敗しました。")) return false;
+		core::FatalIfFailed(createSwapChainResult, L"DXGIスワップチェーンの作成に失敗しました。");
 
 		// CreateSwapChainForHwndの引数はIDXGISwapChain1だが、GetCurrentBackBufferIndexを使うためにIDXGISwapChain3に変換する
 		HRESULT asResult = createdSwapChain.As(&m_swapChain);
-		if (core::LogIfFailed(asResult, L"DXGIスワップチェーンの変換に失敗しました。")) return false;
+		core::FatalIfFailed(asResult, L"DXGIスワップチェーンの変換に失敗しました。");
 
 		// ビューポートとシザー矩形の設定
 		// ビューポート : 頂点の座標(-1〜1)を、描き先のどのピクセルの範囲に広げるか。
@@ -300,12 +293,10 @@ namespace fangEngine::render
 		m_viewport.MaxDepth       = 1.0f;
 		m_scissorRectangle.right  = static_cast<LONG>(swapChainDesc.Width);
 		m_scissorRectangle.bottom = static_cast<LONG>(swapChainDesc.Height);
-
-		return true;
 	}
 
 
-	bool RenderContext::CreateRenderTargetViews()
+	void RenderContext::CreateRenderTargetViews()
 	{
 		// レンダーターゲットビュー用のディスクリプタヒープの作成
 		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
@@ -317,7 +308,7 @@ namespace fangEngine::render
 			&descriptorHeapDesc,
 			IID_PPV_ARGS(&m_renderTargetViewDescriptorHeap)
 		);
-		if (core::LogIfFailed(createDescriptorHeapResult, L"レンダーターゲットビュー用のディスクリプタヒープの作成に失敗しました。")) return false;
+		core::FatalIfFailed(createDescriptorHeapResult, L"レンダーターゲットビュー用のディスクリプタヒープの作成に失敗しました。");
 
 		// レンダーターゲットビューの作成
 		m_renderTargetViewDescriptorHeapHandle = m_renderTargetViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
@@ -325,7 +316,7 @@ namespace fangEngine::render
 		for (int renderTargetIndex = 0; renderTargetIndex < RENDER_TARGET_COUNT; ++renderTargetIndex)
 		{
 			HRESULT getBufferResult = m_swapChain->GetBuffer(renderTargetIndex, IID_PPV_ARGS(&m_swapChainBufferResources[renderTargetIndex]));
-			if (core::LogIfFailed(getBufferResult, L"スワップチェーンのバッファの取得に失敗しました。")) return false;
+			core::FatalIfFailed(getBufferResult, L"スワップチェーンのバッファの取得に失敗しました。");
 			m_gpuMemoryCounter.Add(core::enMemoryCategory_Render, QueryGpuMemorySize(m_swapChainBufferResources[renderTargetIndex].Get()));
 			m_device->CreateRenderTargetView(
 				m_swapChainBufferResources[renderTargetIndex].Get(),
@@ -333,17 +324,15 @@ namespace fangEngine::render
 				D3D12_CPU_DESCRIPTOR_HANDLE{ m_renderTargetViewDescriptorHeapHandle.ptr + renderTargetIndex * m_descriptorHandleIncrementSize }
 			);
 		}
-
-		return true;
 	}
 
 
-	bool RenderContext::CreateDepthStencilView()
+	void RenderContext::CreateDepthStencilView()
 	{
 		// 深度バッファをバックバッファと同じ大きさで作るため、スワップチェーンの設定を読む
 		DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
 		HRESULT getSwapChainDescResult = m_swapChain->GetDesc1(&swapChainDesc);
-		if (core::LogIfFailed(getSwapChainDescResult, L"スワップチェーンの記述の取得に失敗しました。")) return false;
+		core::FatalIfFailed(getSwapChainDescResult, L"スワップチェーンの記述の取得に失敗しました。");
 
 		// デプスステンシルビュー用のディスクリプタヒープの作成
 		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
@@ -355,7 +344,7 @@ namespace fangEngine::render
 			&descriptorHeapDesc,
 			IID_PPV_ARGS(&m_depthStencilViewDescriptorHeap)
 		);
-		if (core::LogIfFailed(createDescriptorHeapResult, L"デプスステンシルビュー用のディスクリプタヒープの作成に失敗しました。")) return false;
+		core::FatalIfFailed(createDescriptorHeapResult, L"デプスステンシルビュー用のディスクリプタヒープの作成に失敗しました。");
 
 		// デプスステンシルバッファの作成
 		D3D12_RESOURCE_DESC resourceDesc{};
@@ -373,7 +362,7 @@ namespace fangEngine::render
 		clearValue.DepthStencil.Depth = 1.0f;
 
 		HRESULT createResourceResult = CreateResource(core::enMemoryCategory_Render, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &clearValue, m_depthStencilBufferResource);
-		if (core::LogIfFailed(createResourceResult, L"デプスステンシルバッファの作成に失敗しました。")) return false;
+		core::FatalIfFailed(createResourceResult, L"デプスステンシルバッファの作成に失敗しました。");
 
 		// デプスステンシルビューの作成
 		m_device->CreateDepthStencilView(
@@ -381,12 +370,10 @@ namespace fangEngine::render
 			nullptr,
 			m_depthStencilViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart()
 		);
-
-		return true;
 	}
 
 
-	bool RenderContext::CreateCommandAllocatorAndList()
+	void RenderContext::CreateCommandAllocatorAndList()
 	{
 		for (int allocatorIndex = 0; allocatorIndex < RENDER_TARGET_COUNT; ++allocatorIndex)
 		{
@@ -395,7 +382,7 @@ namespace fangEngine::render
 				D3D12_COMMAND_LIST_TYPE_DIRECT,
 				IID_PPV_ARGS(&m_commandAllocators[allocatorIndex])
 			);
-			if (core::LogIfFailed(createCommandAllocatorResult, L"コマンドアロケータの作成に失敗しました。")) return false;
+			core::FatalIfFailed(createCommandAllocatorResult, L"コマンドアロケータの作成に失敗しました。");
 		}
 
 		// コマンドリストの作成
@@ -406,26 +393,21 @@ namespace fangEngine::render
 			nullptr,
 			IID_PPV_ARGS(&m_commandList)
 		);
-		if (core::LogIfFailed(createCommandListResult, L"コマンドリストの作成に失敗しました。")) return false;
+		core::FatalIfFailed(createCommandListResult, L"コマンドリストの作成に失敗しました。");
 		// 作成直後のリストは書き込み中であり、その最中にリセットを呼ぶとエラーになるため、Closeを呼んで書き込み中を解除する
 		HRESULT closeCommandListResult = m_commandList->Close();
-		if (core::LogIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。")) return false;
-
-		return true;
+		core::FatalIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。");
 	}
 
 
-	bool RenderContext::CreateFence()
+	void RenderContext::CreateFence()
 	{
 		HRESULT result = m_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence));
-		if (core::LogIfFailed(result, L"フェンスの作成に失敗しました。")) return false;
+		core::FatalIfFailed(result, L"フェンスの作成に失敗しました。");
 		m_fenceEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
 		if (m_fenceEvent == nullptr) {
-			core::LogError(L"フェンスイベントの作成に失敗しました。");
-			return false;
+			core::Fatal(L"フェンスイベントの作成に失敗しました。");
 		}
-
-		return true;
 	}
 
 
@@ -468,7 +450,7 @@ namespace fangEngine::render
 	}
 
 
-	bool RenderContext::CreateShaderResourceViewDescriptorHeap()
+	void RenderContext::CreateShaderResourceViewDescriptorHeap()
 	{
 		// シェーダーリソースビュー用のディスクリプタヒープの作成
 		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
@@ -480,11 +462,9 @@ namespace fangEngine::render
 			&descriptorHeapDesc,
 			IID_PPV_ARGS(&m_shaderResourceViewDescriptorHeap)
 		);
-		if (core::LogIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。")) return false;
+		core::FatalIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。");
 
 		// ディスクリプタの増分サイズを取得
 		m_shaderResourceViewDescriptorHandleIncrementSize = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-
-		return true;
 	}
 } // namespace fangEngine::render

@@ -27,7 +27,7 @@ namespace fangEngine
 	{
 	public:
 		~Application();
-		bool Initialize();
+		void Initialize();
 
 		/** @brief ウィンドウが閉じられるまでフレームループを回す */
 		bool Run();

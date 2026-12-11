@@ -16,7 +16,7 @@ namespace fangEngine::render
 	class PipelineState : private core::Noncopyable
 	{
 	public:
-		bool Initialize(ID3D12Device* device, const D3D12_GRAPHICS_PIPELINE_STATE_DESC& pipelineStateDesc);
+		void Initialize(ID3D12Device* device, const D3D12_GRAPHICS_PIPELINE_STATE_DESC& pipelineStateDesc);
 
 		inline ID3D12PipelineState* GetPipelineState() const { return m_pipelineState.Get(); }
 

@@ -227,7 +227,7 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugOverlay::Initialize(HWND window, RenderContext& renderContext, core::Memory& memory)
+	void DebugOverlay::Initialize(HWND window, RenderContext& renderContext, core::Memory& memory)
 	{
 		// ImGuiが取る前に、OSやドライバが起動で使った量を覚える
 		const size_t usedSize    = core::QueryProcessMemory().usedSize;
@@ -235,7 +235,7 @@ namespace fangEngine::render
 		m_startupMemorySize = usedSize > countedSize ? usedSize - countedSize : 0;
 
 		// ディスクリプタヒープの作成
-		if (CreateShaderResourceViewDescriptorHeap(renderContext.GetDevice()) == false) return false;
+		CreateShaderResourceViewDescriptorHeap(renderContext.GetDevice());
 
 		// ImGui本体の初期化
 		RegisterImGuiAllocator(memory);
@@ -249,8 +249,7 @@ namespace fangEngine::render
 
 		// Win32側の初期化
 		if (ImGui_ImplWin32_Init(window) == false) {
-			core::LogError(L"ImGui_ImplWin32_Initに失敗しました。");
-			return false;
+			core::Fatal(L"ImGui_ImplWin32_Initに失敗しました。");
 		}
 
 		// ImGui_ImplDX12_Initの引数に渡す構造体を作る
@@ -273,14 +272,11 @@ namespace fangEngine::render
 
 		// D3D12側の初期化
 		if (ImGui_ImplDX12_Init(&initInfo) == false) {
-			core::LogError(L"ImGui_ImplDX12_Initに失敗しました。");
-			return false;
+			core::Fatal(L"ImGui_ImplDX12_Initに失敗しました。");
 		}
 
 		// 初期化が最後まで終わったらtrueにする
 		m_initialized = true;
-
-		return true;
 	}
 
 
@@ -357,7 +353,7 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugOverlay::CreateShaderResourceViewDescriptorHeap(ID3D12Device* device)
+	void DebugOverlay::CreateShaderResourceViewDescriptorHeap(ID3D12Device* device)
 	{
 		// シェーダーリソースビュー用のディスクリプタヒープの作成
 		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
@@ -369,7 +365,7 @@ namespace fangEngine::render
 			&descriptorHeapDesc,
 			IID_PPV_ARGS(&m_shaderResourceViewDescriptorHeap)
 		);
-		if (core::LogIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。")) return false;
+		core::FatalIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。");
 
 		// ディスクリプタの増分サイズを取得
 		m_descriptorHandleIncrementSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
@@ -379,8 +375,6 @@ namespace fangEngine::render
 		for (UINT descriptorIndex = 0; descriptorIndex < SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT; descriptorIndex++) {
 			m_freeDescriptorIndices.push_back(descriptorIndex);
 		}
-
-		return true;
 	}
 
 
@@ -406,7 +400,7 @@ namespace fangEngine::render
 
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
-	bool DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) { return true; }
+	void DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) {}
 	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 

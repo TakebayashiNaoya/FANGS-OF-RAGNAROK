@@ -21,7 +21,7 @@ namespace fangEngine::render
 	class IndexBuffer : private core::Noncopyable
 	{
 	public:
-		bool Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const void* indices, UINT size, DXGI_FORMAT format);
+		void Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const void* indices, UINT size, DXGI_FORMAT format);
 
 		inline const D3D12_INDEX_BUFFER_VIEW& GetView() const { return m_view; }
 

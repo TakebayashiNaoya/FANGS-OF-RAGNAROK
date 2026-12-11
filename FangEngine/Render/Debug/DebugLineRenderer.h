@@ -33,7 +33,7 @@ namespace fangEngine::render
 			, m_pixelShader(memory, core::enMemoryCategory_Debug)
 			, m_pendingVertices(memory, core::enMemoryCategory_Debug, "DebugLineRenderer")
 		{}
-		bool Initialize(RenderContext& renderContext);
+		void Initialize(RenderContext& renderContext);
 
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);
 

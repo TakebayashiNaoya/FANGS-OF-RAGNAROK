@@ -21,7 +21,7 @@ namespace fangEngine::render
 	class VertexBuffer : private core::Noncopyable
 	{
 	public:
-		bool Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const void* vertices, UINT size, UINT stride);
+		void Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const void* vertices, UINT size, UINT stride);
 
 		inline const D3D12_VERTEX_BUFFER_VIEW& GetView() const { return m_view; }
 

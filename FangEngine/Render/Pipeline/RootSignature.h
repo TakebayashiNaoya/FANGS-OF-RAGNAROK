@@ -16,7 +16,7 @@ namespace fangEngine::render
 	class RootSignature : private core::Noncopyable
 	{
 	public:
-		bool Initialize(ID3D12Device* device, const D3D12_ROOT_SIGNATURE_DESC& rootSignatureDesc);
+		void Initialize(ID3D12Device* device, const D3D12_ROOT_SIGNATURE_DESC& rootSignatureDesc);
 
 		inline ID3D12RootSignature* GetRootSignature() const { return m_rootSignature.Get(); }
 

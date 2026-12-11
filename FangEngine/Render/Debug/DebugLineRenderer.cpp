@@ -26,7 +26,7 @@ namespace fangEngine::render
 	}
 
 
-	bool DebugLineRenderer::Initialize(RenderContext& renderContext)
+	void DebugLineRenderer::Initialize(RenderContext& renderContext)
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
@@ -41,9 +41,9 @@ namespace fangEngine::render
 		rootSignatureDesc.NumParameters = 1;
 		rootSignatureDesc.pParameters   = &rootParameter;
 
-		if (m_vertexShader.Load(L"DebugLineVertexShader.cso") == false) return false;
-		if (m_pixelShader.Load(L"DebugLinePixelShader.cso") == false) return false;
-		if (m_rootSignature.Initialize(device, rootSignatureDesc) == false) return false;
+		m_vertexShader.Load(L"DebugLineVertexShader.cso");
+		m_pixelShader.Load(L"DebugLinePixelShader.cso");
+		m_rootSignature.Initialize(device, rootSignatureDesc);
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
 		pipelineStateDesc.pRootSignature                                   = m_rootSignature.GetRootSignature();
@@ -61,7 +61,7 @@ namespace fangEngine::render
 		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;
 		pipelineStateDesc.DSVFormat                                        = RenderContext::DEPTH_STENCIL_FORMAT;
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
-		if (m_pipelineState.Initialize(device, pipelineStateDesc) == false) return false;
+		m_pipelineState.Initialize(device, pipelineStateDesc);
 
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
@@ -76,7 +76,7 @@ namespace fangEngine::render
 		for (UINT frameIndex = 0; frameIndex < RenderContext::RENDER_TARGET_COUNT; ++frameIndex)
 		{
 			HRESULT result = renderContext.CreateResource(core::enMemoryCategory_Debug, D3D12_HEAP_TYPE_UPLOAD, resourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, m_vertexBuffers[frameIndex]);
-			if (core::LogIfFailed(result, L"デバッグの線の頂点バッファの作成に失敗しました。")) return false;
+			core::FatalIfFailed(result, L"デバッグの線の頂点バッファの作成に失敗しました。");
 
 			// Mapしたまま持ち、毎フレーム書く
 			D3D12_RANGE readRange{};
@@ -84,7 +84,6 @@ namespace fangEngine::render
 		}
 
 		m_pendingVertices.reserve(MAX_VERTEX_COUNT);
-		return true;
 	}
 
 
@@ -121,7 +120,7 @@ namespace fangEngine::render
 
 #else
 
-	bool DebugLineRenderer::Initialize(RenderContext&) { return true; }
+	void DebugLineRenderer::Initialize(RenderContext&) {}
 	void DebugLineRenderer::AddLine(const core::Vector3&, const core::Vector3&, const core::Vector3&) {}
 	void DebugLineRenderer::Render(ID3D12GraphicsCommandList*, UINT, const core::Matrix&) {}
 

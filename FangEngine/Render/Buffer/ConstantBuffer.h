@@ -19,7 +19,7 @@ namespace fangEngine::render
 	class ConstantBuffer : private core::Noncopyable
 	{
 	public:
-		bool Initialize(RenderContext& renderContext, core::EnMemoryCategory category, UINT size, UINT elementCount = 1);
+		void Initialize(RenderContext& renderContext, core::EnMemoryCategory category, UINT size, UINT elementCount = 1);
 
 		/** @brief CPUで作ったデータで書き換える */
 		void Copy(UINT frameIndex, const void* data, UINT elementIndex = 0);

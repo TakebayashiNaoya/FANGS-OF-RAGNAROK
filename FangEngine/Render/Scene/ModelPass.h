@@ -24,7 +24,7 @@ namespace fangEngine::render
 	public:
 		explicit ModelPass(core::Memory& memory)
 			: m_vertexShader(memory, core::enMemoryCategory_Render), m_pixelShader(memory, core::enMemoryCategory_Render) {}
-		bool Initialize(RenderContext& renderContext);
+		void Initialize(RenderContext& renderContext);
 
 		/** @brief RenderSceneに登録されたモデルを全部描く */
 		void Render(

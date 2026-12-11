@@ -26,7 +26,7 @@ namespace fangEngine::render
 			: m_freeDescriptorIndices(memory, core::enMemoryCategory_Debug, "DebugOverlay") {}
 		~DebugOverlay();
 		/** @param memory 起動したときの、タグを付けていない量を覚え、ImGuiの確保の届け先にする */
-		bool Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
+		void Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
 
 		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
 		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);
@@ -39,7 +39,7 @@ namespace fangEngine::render
 
 	private:
 		/** @brief ImGuiが使うSRVのヒープを作る */
-		bool CreateShaderResourceViewDescriptorHeap(ID3D12Device* device);
+		void CreateShaderResourceViewDescriptorHeap(ID3D12Device* device);
 
 		/** @brief ディスクリプタを1つ割り当てる */
 		void AllocateDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);

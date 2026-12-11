@@ -20,15 +20,13 @@ namespace fangEngine::render
 	}
 
 
-	bool GpuProfiler::Initialize(RenderContext& renderContext)
+	void GpuProfiler::Initialize(RenderContext& renderContext)
 	{
-		if (CreateQueryHeap(renderContext.GetDevice()) == false) return false;
-		if (CreateReadbackBuffer(renderContext) == false)        return false;
+		CreateQueryHeap(renderContext.GetDevice());
+		CreateReadbackBuffer(renderContext);
 
 		HRESULT result = renderContext.GetCommandQueue()->GetTimestampFrequency(&m_timestampFrequency);
-		if (core::LogIfFailed(result, L"GPUの時計の速さの取得に失敗しました。")) return false;
-
-		return true;
+		core::FatalIfFailed(result, L"GPUの時計の速さの取得に失敗しました。");
 	}
 
 
@@ -59,20 +57,18 @@ namespace fangEngine::render
 	}
 
 
-	bool GpuProfiler::CreateQueryHeap(ID3D12Device* device)
+	void GpuProfiler::CreateQueryHeap(ID3D12Device* device)
 	{
 		D3D12_QUERY_HEAP_DESC queryHeapDesc{};
 		queryHeapDesc.Type  = D3D12_QUERY_HEAP_TYPE_TIMESTAMP;
 		queryHeapDesc.Count = TIMESTAMP_COUNT;
 
 		HRESULT result = device->CreateQueryHeap(&queryHeapDesc, IID_PPV_ARGS(&m_queryHeap));
-		if (core::LogIfFailed(result, L"クエリヒープの作成に失敗しました。")) return false;
-
-		return true;
+		core::FatalIfFailed(result, L"クエリヒープの作成に失敗しました。");
 	}
 
 
-	bool GpuProfiler::CreateReadbackBuffer(RenderContext& renderContext)
+	void GpuProfiler::CreateReadbackBuffer(RenderContext& renderContext)
 	{
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
@@ -85,9 +81,7 @@ namespace fangEngine::render
 		resourceDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
 		HRESULT result = renderContext.CreateResource(core::enMemoryCategory_Debug, D3D12_HEAP_TYPE_READBACK, resourceDesc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, m_readbackBuffer);
-		if (core::LogIfFailed(result, L"読み出し用バッファの作成に失敗しました。")) return false;
-
-		return true;
+		core::FatalIfFailed(result, L"読み出し用バッファの作成に失敗しました。");
 	}
 
 
@@ -115,7 +109,7 @@ namespace fangEngine::render
 #else
 
 	// Releaseでは計測しないため、何もしない関数を用意する
-	bool GpuProfiler::Initialize(RenderContext&) { return true; }
+	void GpuProfiler::Initialize(RenderContext&) {}
 	void GpuProfiler::BeginFrame(ID3D12GraphicsCommandList*, UINT) {}
 	void GpuProfiler::EndFrame(ID3D12GraphicsCommandList*, UINT) {}
 

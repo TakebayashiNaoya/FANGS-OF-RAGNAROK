@@ -30,24 +30,22 @@ namespace fangEngine::render
 			Mesh& mesh = m_meshes[i];
 
 			// 頂点バッファを作る
-			bool vbResult = mesh.vertexBuffer.Initialize(
+			mesh.vertexBuffer.Initialize(
 				renderContext,
 				core::enMemoryCategory_Asset,
 				meshData.vertices.data(),
 				static_cast<UINT>(meshData.vertices.size() * sizeof(ModelVertex)),
 				sizeof(ModelVertex)
 			);
-			if (vbResult == false) return false;
 
 			// インデックスバッファを作る
-			bool ibResult = mesh.indexBuffer.Initialize(
+			mesh.indexBuffer.Initialize(
 				renderContext,
 				core::enMemoryCategory_Asset,
 				meshData.indices.data(),
 				static_cast<UINT>(meshData.indices.size()),
 				meshData.indexFormat
 			);
-			if (ibResult == false) return false;
 
 			// インデックスの数を保存
 			mesh.indexCount = meshData.indexCount;
@@ -122,11 +120,7 @@ namespace fangEngine::render
 		}
 
 		// GPU側のテクスチャを作る
-		if (textureIterator->second.Initialize(renderContext, core::enMemoryCategory_Asset, textureData) == false) {
-			// 作れなかった場合、作った空のTextureを消す
-			m_textures.erase(textureIterator);
-			return nullptr;
-		}
+		textureIterator->second.Initialize(renderContext, core::enMemoryCategory_Asset, textureData);
 
 		return &textureIterator->second;
 	}
