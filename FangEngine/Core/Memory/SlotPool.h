@@ -45,6 +45,8 @@ namespace fangEngine::core
 
 		bool IsAllocated(std::uint32_t id) const { return m_ids.IsAllocated(id); }
 
+		const IdAllocator<N>& GetIds() const { return m_ids; }
+
 		T& operator[](std::uint32_t id)
 		{
 			assert(IsAllocated(id));

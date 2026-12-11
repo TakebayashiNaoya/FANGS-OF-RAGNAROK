@@ -4,6 +4,8 @@
  */
 #pragma once
 #include <Windows.h>
+#include <array>
+#include <cstddef>
 #include <d3d12.h>
 #include <wrl/client.h>
 #include "Core/Memory/IdAllocator.h"
@@ -29,7 +31,15 @@ namespace fangEngine::render
 	class DebugOverlay : private core::Noncopyable
 	{
 	public:
-		static constexpr UINT SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT = 64; // ImGuiのサンプルと同じ数。今使うのはフォントの分だけ。
+		static constexpr UINT   SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT = 64; // ImGuiのサンプルと同じ数。今使うのはフォントの分だけ。
+		static constexpr size_t MAX_SLOT_VIEW_COUNT                   = 8;
+
+		/** @brief 窓「メモリ」の枠の欄に出す物 */
+		struct SlotView
+		{
+			const char*          name = nullptr;
+			const core::IdUsage* ids  = nullptr;
+		};
 
 		~DebugOverlay();
 		/** @param memory 起動したときの、タグを付けていない量を覚え、ImGuiの確保の届け先にする */
@@ -37,6 +47,9 @@ namespace fangEngine::render
 
 		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
 		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);
+
+		/** @brief 窓「メモリ」の枠の欄に、番号の使い方を足す */
+		void AddSlotView(const char* name, const core::IdUsage& ids);
 
 		/** @brief WindowsのメッセージをImGuiへ渡す */
 		static bool HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
@@ -60,6 +73,9 @@ namespace fangEngine::render
 
 		core::IdAllocator<SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT> m_descriptorIds;                     // ディスクリプタの番号
 		UINT                                                     m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
+
+		std::array<SlotView, MAX_SLOT_VIEW_COUNT> m_slotViews{};
+		size_t                                    m_slotViewCount = 0;
 
 		size_t m_startupMemorySize = 0; // ImGuiを作る前の、タグを付けていない量
 

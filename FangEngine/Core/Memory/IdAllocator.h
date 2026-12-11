@@ -14,12 +14,30 @@
 namespace fangEngine::core
 {
 	/**
+	 * @brief 番号の使い方を、Nを知らずに読むための口
+	 * @details Nが違うIdAllocatorは別の型になるため、窓に並べるときはこの型で受ける。
+	 */
+	class IdUsage
+	{
+	public:
+		virtual std::uint32_t GetCapacity() const = 0;
+		virtual std::uint32_t GetUsedCount() const = 0;
+		virtual std::uint32_t GetPeakCount() const = 0;
+		virtual bool          IsAllocated(std::uint32_t id) const = 0;
+
+
+	protected:
+		~IdUsage() = default;
+	};
+
+
+	/**
 	 * @brief 0からN-1の番号を配って返してもらうクラス
 	 * @details 空いている番号を山に積んでおき、探さずに1回で取り出す。
 	 * 中身の配列は持たない。番号で何を指すかは持ち主が決める。
 	 */
 	template <size_t N>
-	class IdAllocator : private Noncopyable
+	class IdAllocator final : public IdUsage, private Noncopyable
 	{
 	public:
 		static constexpr std::uint32_t INVALID_ID = static_cast<std::uint32_t>(N);
@@ -40,6 +58,11 @@ namespace fangEngine::core
 			--m_freeCount;
 			const std::uint32_t id = m_freeIds[m_freeCount];
 			m_isAllocated[id] = true;
+#ifdef FANG_DEBUG_OR_PROFILE
+			if (GetUsedCount() > m_peakCount) {
+				m_peakCount = GetUsedCount();
+			}
+#endif // FANG_DEBUG_OR_PROFILE
 			return id;
 		}
 
@@ -52,16 +75,23 @@ namespace fangEngine::core
 			++m_freeCount;
 		}
 
-		bool IsAllocated(std::uint32_t id) const
+		bool IsAllocated(std::uint32_t id) const override
 		{
 			assert(id < N);
 			return m_isAllocated[id];
 		}
+
+		std::uint32_t GetCapacity() const override { return static_cast<std::uint32_t>(N); }
+		std::uint32_t GetUsedCount() const override { return static_cast<std::uint32_t>(N - m_freeCount); }
+
+		/** @brief これまでに同時に使った数の最大。DebugとProfileだけで数える */
+		std::uint32_t GetPeakCount() const override { return m_peakCount; }
 
 
 	private:
 		std::array<std::uint32_t, N> m_freeIds;       // 空いている番号の山。m_freeCountより前が空き
 		size_t                       m_freeCount = N; // 空いている番号の数
 		std::bitset<N>               m_isAllocated;   // 配った番号の印
+		std::uint32_t                m_peakCount = 0;
 	};
 } // namespace fangEngine::core

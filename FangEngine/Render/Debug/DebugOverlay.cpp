@@ -5,6 +5,7 @@
 #include "DebugOverlay.h"
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <iterator>
 #include <span>
 #include "ImGuiMemory.h"
@@ -179,7 +180,32 @@ namespace fangEngine::render
 		 * 上限に比べて使用量が小さく内訳が見えないため、2本目は使用量とGPUの合計を全長にする。
 		 * 3本目はGPUだけを、DXGIが返す予算を全長にして描く。
 		 */
-		void DrawMemoryWindow(const core::Memory& memory, const RenderContext& renderContext, size_t startupMemorySize)
+		/**
+		 * @brief メモリの棒と同じ長さの棒を枠の数で割り、使っている枠を塗る
+		 */
+		void DrawSlotBar(const core::IdUsage& ids)
+		{
+			constexpr ImU32 USED_COLOR = IM_COL32(90, 150, 230, 255);
+
+			const ImVec2 barStart = ImGui::GetCursorScreenPos();
+			ImDrawList*  drawList = ImGui::GetWindowDrawList();
+			drawList->AddRectFilled(barStart, ImVec2(barStart.x + MEMORY_BAR_WIDTH, barStart.y + MEMORY_BAR_HEIGHT), MEMORY_BAR_BACKGROUND);
+
+			const std::uint32_t capacity  = ids.GetCapacity();
+			const float         slotWidth = MEMORY_BAR_WIDTH / static_cast<float>(capacity);
+			for (std::uint32_t id = 0; id < capacity; ++id) {
+				if (ids.IsAllocated(id) == false) continue;
+
+				const float x = barStart.x + slotWidth * static_cast<float>(id);
+				drawList->AddRectFilled(ImVec2(x, barStart.y), ImVec2(x + slotWidth, barStart.y + MEMORY_BAR_HEIGHT), USED_COLOR);
+			}
+
+			// 描いた分だけ次の行を下げる
+			ImGui::Dummy(ImVec2(MEMORY_BAR_WIDTH, MEMORY_BAR_HEIGHT));
+		}
+
+
+		void DrawMemoryWindow(const core::Memory& memory, const RenderContext& renderContext, size_t startupMemorySize, std::span<const DebugOverlay::SlotView> slotViews)
 		{
 			const core::MemoryGraph graph = core::BuildMemoryGraph(core::QueryProcessMemory(), renderContext.QueryVideoMemory(), memory.GetCounter(), renderContext.GetGpuMemoryCounter(), startupMemorySize);
 			const auto processBarSegments = MakeProcessBarSegments(graph);
@@ -207,6 +233,12 @@ namespace fangEngine::render
 				DrawMemoryBar(MakeGpuBarSegments(graph), graph.gpuLimitSize);
 
 				DrawMemoryLegend(graph);
+
+				ImGui::SeparatorText(ToImGuiText(u8"枠"));
+				for (const DebugOverlay::SlotView& slotView : slotViews) {
+					ImGui::Text(ToImGuiText(u8"%s  %u / %u (最大 %u)"), slotView.name, slotView.ids->GetUsedCount(), slotView.ids->GetCapacity(), slotView.ids->GetPeakCount());
+					DrawSlotBar(*slotView.ids);
+				}
 			}
 			ImGui::End();
 		}
@@ -333,7 +365,7 @@ namespace fangEngine::render
 			ImGui::EndMainMenuBar();
 		}
 
-		DrawMemoryWindow(memory, renderContext, m_startupMemorySize);
+		DrawMemoryWindow(memory, renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
 
 		// 組み立てた内容を描画データにする
 		ImGui::Render();
@@ -367,6 +399,16 @@ namespace fangEngine::render
 
 		// ディスクリプタの増分サイズを取得
 		m_descriptorHandleIncrementSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+
+		AddSlotView("ImGui SRV", m_descriptorIds);
+	}
+
+
+	void DebugOverlay::AddSlotView(const char* name, const core::IdUsage& ids)
+	{
+		assert(m_slotViewCount < MAX_SLOT_VIEW_COUNT);
+		m_slotViews[m_slotViewCount] = SlotView{ name, &ids };
+		++m_slotViewCount;
 	}
 
 
@@ -396,6 +438,7 @@ namespace fangEngine::render
 	DebugOverlay::~DebugOverlay() {}
 	void DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) {}
 	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&) {}
+	void DebugOverlay::AddSlotView(const char*, const core::IdUsage&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 
 #endif // FANG_DEBUG_OR_PROFILE
