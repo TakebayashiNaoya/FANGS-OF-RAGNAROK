@@ -78,7 +78,7 @@ namespace fangEngine
 		if (m_debugOverlay.Initialize(window, m_renderContext, m_memory) == false) return false;
 
 		// InputManagerを作る
-		if (m_inputManager.Initialize(window, m_memory) == false) return false;
+		m_inputManager.Initialize(window, m_memory);
 
 		return true;
 	}

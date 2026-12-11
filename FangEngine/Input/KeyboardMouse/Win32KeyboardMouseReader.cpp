@@ -53,7 +53,7 @@ namespace fangEngine::input
 	}
 
 
-	bool Win32KeyboardMouseReader::Initialize(HWND window)
+	void Win32KeyboardMouseReader::Initialize(HWND window)
 	{
 		m_window = window;
 
@@ -63,10 +63,8 @@ namespace fangEngine::input
 		device.usUsage     = HID_USAGE_GENERIC_MOUSE;
 		device.hwndTarget  = window;
 		if (RegisterRawInputDevices(&device, 1, sizeof(device)) == FALSE) {
-			core::LogError(L"マウスのRaw Inputの登録に失敗しました。");
-			return false;
+			core::Fatal(L"マウスのRaw Inputの登録に失敗しました。");
 		}
-		return true;
 	}
 
 
