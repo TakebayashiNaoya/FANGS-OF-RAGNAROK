@@ -39,6 +39,9 @@
     <ProjectReference Include="..\ThirdParty\JoltPhysics\Jolt.vcxproj">
       <Project>{957f59b5-3f47-47a3-bb30-f8ee1141f6d0}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\ThirdParty\ozz-animation\Ozz.vcxproj">
+      <Project>{e97918d4-7aff-4e7f-9621-95bd2b5a3be2}</Project>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
