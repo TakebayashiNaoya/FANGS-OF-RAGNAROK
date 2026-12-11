@@ -12,7 +12,7 @@ namespace fangEngine::render
 {
 	namespace
 	{
-		const std::uint32_t MODEL_VERSION = 3; // .fmodelのバージョン
+		const std::uint32_t MODEL_VERSION = 4; // .fmodelのバージョン
 
 		// .fmodelのヘッダの構造体
 		struct FileHeader
@@ -20,6 +20,7 @@ namespace fangEngine::render
 			char magic[4];           // "FMDL"の印
 			std::uint32_t version;   // .fmodelのバージョン
 			std::uint32_t meshCount; // メッシュの数
+			std::uint32_t boneCount; // 骨の数
 		};
 
 		// .fmodelのメッシュのヘッダの構造体
@@ -64,6 +65,20 @@ namespace fangEngine::render
 		file.read(reinterpret_cast<char*>(&header), sizeof(header));
 		if (std::memcmp(header.magic, "FMDL", 4) != 0) { core::Fatal(L"モデルの形式ではありません。"); }
 		if (header.version != MODEL_VERSION) { core::Fatal(L"サポートされていないモデルバージョンです。"); }
+
+		// 骨の名前と逆バインド行列を読み込む
+		// 骨の行列は物ごとの定数バッファで渡すため、上限を超えたら止める
+		// 名前は長さ（uint32）と文字列の並び。終わりの0はファイルにないため、0で埋めた配列に読む
+		if (header.boneCount > MAX_BONE_COUNT) { core::Fatal(L"モデルの骨が多すぎます。"); }
+		modelData.bones.resize(header.boneCount);
+		for (ModelBone& bone : modelData.bones)
+		{
+			std::uint32_t nameLength{};
+			file.read(reinterpret_cast<char*>(&nameLength), sizeof(nameLength));
+			if (nameLength > ModelBone::MAX_NAME_LENGTH) { core::Fatal(L"骨の名前が長すぎます。"); }
+			file.read(bone.name, nameLength);
+			file.read(reinterpret_cast<char*>(&bone.inverseBind), sizeof(bone.inverseBind));
+		}
 
 		// .fmodelのフォルダを取得する
 		const std::filesystem::path modelFolder = path.parent_path();
@@ -110,6 +125,12 @@ namespace fangEngine::render
 			// メッシュの頂点とインデックスの配列を読み込む
 			file.read(reinterpret_cast<char*>(mesh.vertices.data()), mesh.vertices.size() * sizeof(ModelVertex));
 			file.read(reinterpret_cast<char*>(mesh.indices.data()), mesh.indices.size());
+
+			// 骨のあるモデルだけ、頂点ごとの骨の番号と重みを読み込む
+			if (header.boneCount > 0) {
+				mesh.skinVertices.resize(meshHeader.vertexCount);
+				file.read(reinterpret_cast<char*>(mesh.skinVertices.data()), mesh.skinVertices.size() * sizeof(SkinVertex));
+			}
 		}
 		// read()で頼まれたバイト数を読み切れなかったときに印(failbit)が立ち、fail()がtrueを返す。
 		if (file.fail()) { core::Fatal(L"モデルのファイルが途中で終わっています。"); }

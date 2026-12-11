@@ -30,6 +30,7 @@ namespace fangEngine::render
 	struct Mesh
 	{
 		VertexBuffer   vertexBuffer;         // 頂点バッファ
+		VertexBuffer   skinVertexBuffer;     // 骨の番号と重みの頂点バッファ（骨のないモデルは作らない）
 		IndexBuffer    indexBuffer;          // インデックスバッファ
 		UINT           indexCount{};         // インデックスの数
 		AlphaMode      alphaMode{};          // アルファモード
@@ -50,11 +51,13 @@ namespace fangEngine::render
 		explicit Model(core::Memory& memory)
 			: m_memory(memory)
 			, m_textures(memory, core::enMemoryCategory_Asset, "Model")
-			, m_meshes(memory, core::enMemoryCategory_Asset, "Model") {}
+			, m_meshes(memory, core::enMemoryCategory_Asset, "Model")
+			, m_bones(memory, core::enMemoryCategory_Asset, "Model") {}
 
 		void Initialize(RenderContext& renderContext, const ModelData& modelData);
 
 		inline const core::Vector<Mesh>& GetMeshes() const { return m_meshes; }
+		inline const core::Vector<ModelBone>& GetBones() const { return m_bones; }
 
 
 	private:
@@ -69,6 +72,7 @@ namespace fangEngine::render
 		// メンバ変数は下から消えるため、m_meshesの上に宣言する。
 		core::Map<std::filesystem::path, Texture> m_textures;
 
-		core::Vector<Mesh> m_meshes; // メッシュの配列
+		core::Vector<Mesh>      m_meshes; // メッシュの配列
+		core::Vector<ModelBone> m_bones;  // 骨の配列（骨のないモデルは空）
 	};
 } // namespace fangEngine::render

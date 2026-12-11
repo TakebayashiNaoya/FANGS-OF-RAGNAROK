@@ -21,6 +21,7 @@ namespace fangEngine::render
 		// Meshはコピー禁止のVertexBufferを持ち、移せずにコンパイルが通らないため、
 		// サイズを指定して配列を作る。
 		m_meshes = core::Vector<Mesh>(modelData.meshes.size(), m_meshes.get_allocator());
+		m_bones.assign(modelData.bones.begin(), modelData.bones.end());
 
 		// CPU側のモデルデータをGPU側のバッファに写す
 		for (size_t i = 0; i < modelData.meshes.size(); ++i)
@@ -37,6 +38,17 @@ namespace fangEngine::render
 				static_cast<UINT>(meshData.vertices.size() * sizeof(ModelVertex)),
 				sizeof(ModelVertex)
 			);
+
+			// 骨のあるモデルだけ、骨の番号と重みの頂点バッファを作る
+			if (meshData.skinVertices.empty() == false) {
+				mesh.skinVertexBuffer.Initialize(
+					renderContext,
+					core::enMemoryCategory_Asset,
+					meshData.skinVertices.data(),
+					static_cast<UINT>(meshData.skinVertices.size() * sizeof(SkinVertex)),
+					sizeof(SkinVertex)
+				);
+			}
 
 			// インデックスバッファを作る
 			mesh.indexBuffer.Initialize(

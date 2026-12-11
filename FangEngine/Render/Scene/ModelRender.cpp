@@ -18,4 +18,10 @@ namespace fangEngine::render
 		const core::Matrix world = core::Matrix::Scaling(scale) * core::Matrix::Rotation(rotation) * core::Matrix::Translation(position);
 		m_renderScene.UpdateTransform(m_proxyId, world);
 	}
+
+
+	void ModelRender::SetBoneMatrices(std::span<const core::Matrix> matrices)
+	{
+		m_renderScene.UpdateBoneMatrices(m_proxyId, matrices);
+	}
 } // namespace fangEngine::render
