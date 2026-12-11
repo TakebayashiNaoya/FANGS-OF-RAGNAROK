@@ -24,26 +24,29 @@ namespace fangEngine::render
 
 	RenderObjectId RenderScene::AddRenderObject(const Model& model, const core::Matrix& world)
 	{
-		// 骨のあるモデルだけ、骨の行列の枠を先に取る
-		// 骨の枠が足りないときは、一覧の枠を取る前に断る
-		BoneMatricesId boneMatricesId = INVALID_BONE_MATRICES_ID;
-		if (model.GetBones().empty() == false) {
-			boneMatricesId = m_boneMatrices.Add(BoneMatrices{});
-			if (boneMatricesId == INVALID_BONE_MATRICES_ID) {
-				core::LogError(L"RenderSceneの骨の行列の枠が足りません。");
-				return INVALID_RENDER_OBJECT_ID;
-			}
-		}
-
-		// 一覧の枠を取る
-		// 一覧の枠が足りないときは、先に取った骨の枠を返す
-		const RenderObjectId renderObjectId = m_renderObjects.Add(RenderObject{ &model, world, boneMatricesId });
+		// 描く物の枠を取る。足りなければここで断る
+		const RenderObjectId renderObjectId = m_renderObjects.Add(RenderObject{ &model, world, INVALID_BONE_MATRICES_ID });
 		if (renderObjectId == INVALID_RENDER_OBJECT_ID) {
 			core::LogError(L"RenderSceneの枠が足りません。");
-			if (boneMatricesId != INVALID_BONE_MATRICES_ID) m_boneMatrices.Remove(boneMatricesId);
+			return INVALID_RENDER_OBJECT_ID;
 		}
+
+		// 骨のないモデルは、骨の行列の枠を取らずに返す
+		if (model.GetBones().empty()) return renderObjectId;
+
+		// 骨の行列の枠を足す
+		// 骨の枠が足りないときは、先に取った描く物の枠を返して断る
+		const BoneMatricesId boneMatricesId = m_boneMatrices.Add(BoneMatrices{});
+		if (boneMatricesId == INVALID_BONE_MATRICES_ID) {
+			core::LogError(L"RenderSceneの骨の行列の枠が足りません。");
+			m_renderObjects.Remove(renderObjectId);
+			return INVALID_RENDER_OBJECT_ID;
+		}
+		m_renderObjects[renderObjectId].boneMatricesId = boneMatricesId;
+
 		return renderObjectId;
 	}
+
 
 
 	void RenderScene::RemoveRenderObject(RenderObjectId renderObjectId)
