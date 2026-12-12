@@ -5,6 +5,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <string_view>
 #include "Core/Math/Matrix.h"
 #include "Core/Memory/FixedArray.h"
 #include "Core/Memory/MemoryObject.h"
@@ -57,6 +58,12 @@ namespace fangEngine::animation
 		 * @details フェード中のどの再生も、自分のステートのクリップをこの値で選んで混ぜる。
 		 */
 		void SetBlendParameter(float value) { m_blendParameter = value; }
+
+		/**
+		 * @brief 名前の時間窓が今開いているか。攻撃のHitやCancelを聞く
+		 * @details 最新の再生だけを見る。Playした直後から、フェードアウト中の前の攻撃の窓は閉じる。
+		 */
+		bool IsWindowActive(std::string_view name) const;
 
 
 	private:

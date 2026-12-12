@@ -12,6 +12,7 @@
 #include "Resource/Animation/AnimationClip.h"
 #include "Resource/Animation/Skeleton.h"
 #include "Resource/Model/Model.h"
+#include "AnimationEvent.h"
 #include "BlendSpace.h"
 
 
@@ -69,6 +70,19 @@ namespace fangEngine::animation
 	}
 
 
+	bool Animator::IsWindowActive(std::string_view name) const
+	{
+		if (m_crossFade.count == 0) return false;
+
+		// 最新の再生の、重い方のクリップで判定する
+		// 窓はクリップ自身の時刻で書いてあるため、足の運びをそろえるずらしを当ててから比べる
+		const AnimationPlayback& playback = m_crossFade.layers[m_crossFade.count - 1].playback;
+		const BlendSegment segment = FindStateBlendSegment(*playback.state, m_blendParameter);
+		const resource::AnimationSample& sample = playback.state->samples[GetHeavierIndex(segment)];
+		return IsWindowActiveAt(sample.clip->GetWindows(), name, ShiftRatio(playback.ratio, sample.phase));
+	}
+
+
 	void Animator::Advance(float deltaTime)
 	{
 		for (size_t layerIndex = 0; layerIndex < m_crossFade.count; ++layerIndex)
@@ -81,7 +95,7 @@ namespace fangEngine::animation
 			// 両隣のクリップの足の運びをそろえるため、再生位置は1つの割合で持ち、長さを重みで混ぜて進める
 			// クリップごとの足の着く割合の違いは、Evaluateでずらして合わせる
 			const float duration = std::lerp(lowerClip.GetDuration(), upperClip.GetDuration(), segment.upperWeight);
-			playback.ratio = AdvanceRatio(playback.ratio, deltaTime, duration, lowerClip.GetSettings().loop);
+			playback.ratio = AdvanceRatio(playback.ratio, deltaTime, duration, lowerClip.IsLoop());
 		}
 		AdvanceWeights(m_crossFade, deltaTime);
 	}

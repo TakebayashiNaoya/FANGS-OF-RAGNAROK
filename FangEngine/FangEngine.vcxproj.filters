@@ -321,6 +321,9 @@
     <ClInclude Include="Animation\Animator.h">
       <Filter>Animation</Filter>
     </ClInclude>
+    <ClInclude Include="Animation\AnimationEvent.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Animation\BlendSpace.h">
       <Filter>Animation</Filter>
     </ClInclude>

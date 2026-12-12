@@ -42,6 +42,16 @@ namespace fangEngine::animation
 
 
 	/**
+	 * @brief 混ぜている両隣のうち、重みの大きい方の番号を返す。同じなら下
+	 * @details イベントはこの1本からだけ出す。両方から出すと、同じ1歩で足音が2回鳴るため。
+	 */
+	inline size_t GetHeavierIndex(const BlendSegment& segment)
+	{
+		return segment.upperWeight > 0.5f ? segment.upperIndex : segment.lowerIndex;
+	}
+
+
+	/**
 	 * @brief ステートの再生位置を、クリップの基準の位置だけずらす
 	 * @details 両隣のクリップで足の着く割合が違うため、ずらしてから混ぜる。ずらさないクリップは割合をそのまま返し、ループしないクリップの終わりの1を残す。
 	 */

@@ -3,19 +3,27 @@
  * @brief .animから読んだクリップ1本の実装
  */
 #include "AnimationClip.h"
+#include <algorithm>
+#include <cstring>
 #include <fstream>
 #include <iterator>
 #include <string>
 #include <ozz/base/io/archive.h>
 #include <ozz/base/io/stream.h>
 #include "Core/Log.h"
+#include "AnimationClipJson.h"
 #include "OzzResource.h"
 
 
 namespace fangEngine::resource
 {
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
-	AnimationClip::AnimationClip(core::Memory& memory) : m_memory(memory) {}
+	AnimationClip::AnimationClip(core::Memory& memory)
+		: m_memory(memory)
+		, m_events(memory, core::enMemoryCategory_Animation, "AnimationClip")
+		, m_windows(memory, core::enMemoryCategory_Animation, "AnimationClip")
+	{
+	}
 	AnimationClip::~AnimationClip() = default;
 
 
@@ -50,7 +58,34 @@ namespace fangEngine::resource
 		if (settings.has_value() == false) {
 			core::Fatal((L"クリップの設定を読めませんでした: " + settingsPath.native()).c_str());
 		}
-		m_settings = *settings;
+		m_loop = settings->loop;
+		m_rootMotion = settings->rootMotion;
+
+		// イベントの秒を、クリップの長さに対する割合に直す
+		// 再生位置が割合のため。終わりちょうどに書いた時刻は、書き出しの丸めで長さをわずかに越えることがあるので1に丸める
+		constexpr float TIME_TOLERANCE = 0.001f;
+		const float duration = GetDuration();
+		const auto toRatio = [&](float time) {
+			if (time > duration + TIME_TOLERANCE) {
+				core::Fatal((L"イベントの時刻がクリップの長さを越えています: " + settingsPath.native()).c_str());
+			}
+			return std::min(time / duration, 1.0f);
+		};
+		m_events.reserve(settings->events.size());
+		for (const AnimationClipJson::Event& source : settings->events)
+		{
+			AnimationEvent& event = m_events.emplace_back();
+			std::memcpy(event.name, source.name.data(), source.name.size());
+			event.ratio = toRatio(source.time);
+		}
+		m_windows.reserve(settings->windows.size());
+		for (const AnimationClipJson::Window& source : settings->windows)
+		{
+			AnimationWindow& window = m_windows.emplace_back();
+			std::memcpy(window.name, source.name.data(), source.name.size());
+			window.startRatio = toRatio(source.start);
+			window.endRatio = toRatio(source.end);
+		}
 	}
 
 
