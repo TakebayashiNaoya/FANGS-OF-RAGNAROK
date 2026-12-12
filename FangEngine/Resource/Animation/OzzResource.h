@@ -5,6 +5,7 @@
 #pragma once
 #include <ozz/animation/runtime/animation.h>
 #include <ozz/animation/runtime/skeleton.h>
+#include <ozz/animation/runtime/track.h>
 #include "Resource/Animation/AnimationClip.h"
 #include "Resource/Animation/Skeleton.h"
 #include "Core/Memory/MemoryObject.h"
@@ -20,6 +21,8 @@ namespace fangEngine::resource
 
 	struct AnimationClip::Impl : public core::MemoryObject
 	{
-		ozz::animation::Animation animation;
+		ozz::animation::Animation       animation;
+		ozz::animation::Float3Track     rootPositionTrack; // rootMotionのクリップだけ中身がある
+		ozz::animation::QuaternionTrack rootRotationTrack;
 	};
 } // namespace fangEngine::resource

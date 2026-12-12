@@ -85,6 +85,7 @@ namespace fangEngine::animation
 
 	void Animator::Advance(float deltaTime)
 	{
+		m_rootMotion = RootMotion{};
 		for (size_t layerIndex = 0; layerIndex < m_crossFade.count; ++layerIndex)
 		{
 			AnimationPlayback& playback = m_crossFade.layers[layerIndex].playback;
@@ -95,7 +96,17 @@ namespace fangEngine::animation
 			// 両隣のクリップの足の運びをそろえるため、再生位置は1つの割合で持ち、長さを重みで混ぜて進める
 			// クリップごとの足の着く割合の違いは、Evaluateでずらして合わせる
 			const float duration = std::lerp(lowerClip.GetDuration(), upperClip.GetDuration(), segment.upperWeight);
+			const float previousRatio = playback.ratio;
 			playback.ratio = AdvanceRatio(playback.ratio, deltaTime, duration, lowerClip.IsLoop());
+
+			// ルートモーションは、最新の再生の重い方のクリップから出す
+			// 攻撃で進む距離がフェードの長さで変わらないよう、フェードアウト中の再生からは出さず、重みも掛けない
+			if (layerIndex != m_crossFade.count - 1) continue;
+			const resource::AnimationSample& sample = playback.state->samples[GetHeavierIndex(segment)];
+			if (sample.clip->HasRootMotion() == false) continue;
+			const resource::RootTransform previous = sample.clip->SampleRootTransform(ShiftRatio(previousRatio, sample.phase));
+			const resource::RootTransform current = sample.clip->SampleRootTransform(ShiftRatio(playback.ratio, sample.phase));
+			m_rootMotion = CalculateRootMotion(previous, current);
 		}
 		AdvanceWeights(m_crossFade, deltaTime);
 	}

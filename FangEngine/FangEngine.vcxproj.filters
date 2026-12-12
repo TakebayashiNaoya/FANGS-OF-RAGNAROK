@@ -333,6 +333,9 @@
     <ClInclude Include="Animation\PoseSampler.h">
       <Filter>Animation</Filter>
     </ClInclude>
+    <ClInclude Include="Animation\RootMotion.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Animation\AnimationPlayback.h">
       <Filter>Animation</Filter>
     </ClInclude>

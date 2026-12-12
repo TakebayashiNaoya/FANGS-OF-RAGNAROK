@@ -104,6 +104,7 @@
     <ClInclude Include="Animation\BlendSpace.h" />
     <ClInclude Include="Animation\CrossFade.h" />
     <ClInclude Include="Animation\PoseSampler.h" />
+    <ClInclude Include="Animation\RootMotion.h" />
     <ClInclude Include="Resource\Animation\Skeleton.h" />
     <ClInclude Include="Animation\Ozz\OzzMath.h" />
     <ClInclude Include="Animation\Ozz\OzzMemory.h" />

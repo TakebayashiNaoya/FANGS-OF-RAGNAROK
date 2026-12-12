@@ -15,6 +15,7 @@
 #include "AnimationSystem.h"
 #include "CrossFade.h"
 #include "PoseSampler.h"
+#include "RootMotion.h"
 
 
 namespace fangEngine::core
@@ -65,12 +66,18 @@ namespace fangEngine::animation
 		 */
 		bool IsWindowActive(std::string_view name) const;
 
+		/**
+		 * @brief 今のフレームのAdvanceで、Rootが動いたぶん
+		 * @details 最新の再生だけから出し、フェードの重みは掛けない。ルートモーションのないクリップでは0。
+		 */
+		const RootMotion& GetRootMotion() const { return m_rootMotion; }
+
 
 	private:
 		/** @brief モデルの骨を、骨格の関節と名前で対応させる。骨格にない骨があれば止める */
 		Animator(core::Memory& memory, AnimationSystem& animationSystem, AnimatorId animatorId, const resource::AnimationSet& animationSet, const resource::Model& model, render::ModelRender& modelRender);
 
-		/** @brief 再生位置とフェードの重みを進める。Playの前は何もしない */
+		/** @brief 再生位置とフェードの重みを進め、ルートモーションを出す。Playの前は何もしない */
 		void Advance(float deltaTime);
 
 		/** @brief フェード中のクリップを混ぜた姿勢から骨の行列を作り、ModelRenderへ渡す。Playの前は何もしない */
@@ -87,6 +94,7 @@ namespace fangEngine::animation
 		std::array<std::uint16_t, resource::MAX_BONE_COUNT> m_jointIndices{}; // モデルの骨の番号 ➡ 骨格の関節の番号
 		CrossFade                                           m_crossFade;
 		float                                               m_blendParameter = 0.0f;
+		RootMotion                                          m_rootMotion;
 		PoseSampler                                         m_poseSampler;
 		core::FixedArray<core::Matrix>                      m_jointMatrices;  // 関節ごとのモデルの空間の行列
 

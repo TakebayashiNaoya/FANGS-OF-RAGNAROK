@@ -8,6 +8,7 @@
 #include <memory>
 #include <span>
 #include "Core/IResource.h"
+#include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
@@ -39,6 +40,17 @@ namespace fangEngine::resource
 
 
 	/**
+	 * @brief クリップのある位置での、Rootの位置と向き
+	 * @details ozzのまま右手系で持つ。左手系への直しは、差を出すときに行う。
+	 */
+	struct RootTransform
+	{
+		core::Vector3 position;   // メートル
+		float         yaw = 0.0f; // Y軸まわりの角度。ラジアン
+	};
+
+
+	/**
 	 * @brief .animから読んだクリップ1本
 	 */
 	class AnimationClip : public core::IResource, public core::MemoryObject, private core::Noncopyable
@@ -51,7 +63,7 @@ namespace fangEngine::resource
 		explicit AnimationClip(core::Memory& memory);
 		~AnimationClip();
 
-		/** @brief .animと、同じ名前の.anim.jsonを読む。読めないか、イベントがクリップの長さを越えていれば止める */
+		/** @brief .animと、同じ名前の.anim.jsonを読む。ルートモーションのクリップは.motionも読む。読めないか、イベントがクリップの長さを越えていれば止める */
 		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
 
 		float GetDuration() const;
@@ -61,6 +73,14 @@ namespace fangEngine::resource
 		std::span<const AnimationEvent> GetEvents() const { return std::span<const AnimationEvent>(m_events.data(), m_events.size()); }
 		std::span<const AnimationWindow> GetWindows() const { return std::span<const AnimationWindow>(m_windows.data(), m_windows.size()); }
 		const Impl& GetImpl() const { return *m_impl; }
+
+		/** @brief クリップの位置ratioでのRootの位置と向き。ルートモーションのないクリップでは原点を返す */
+		RootTransform SampleRootTransform(float ratio) const;
+
+
+	private:
+		/** @brief .animと同じ名前の.motionから、Rootの位置と回転のトラックを読む。読めなければ止める */
+		void LoadRootMotion(const std::filesystem::path& clipPath);
 
 
 	private:
