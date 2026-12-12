@@ -13,7 +13,7 @@
 #include "Core/Noncopyable.h"
 
 
-namespace fangEngine::animation
+namespace fangEngine::resource
 {
 	class AnimationClip;
 	class Skeleton;
@@ -91,4 +91,4 @@ namespace fangEngine::animation
 		const Skeleton*     m_skeleton = nullptr;
 		core::Vector<State> m_states;
 	};
-} // namespace fangEngine::animation
+} // namespace fangEngine::resource

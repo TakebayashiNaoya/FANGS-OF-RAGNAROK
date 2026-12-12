@@ -5,12 +5,12 @@
 #pragma once
 #include <ozz/animation/runtime/animation.h>
 #include <ozz/animation/runtime/skeleton.h>
-#include "Animation/AnimationClip.h"
-#include "Animation/Skeleton.h"
+#include "Resource/Animation/AnimationClip.h"
+#include "Resource/Animation/Skeleton.h"
 #include "Core/Memory/MemoryObject.h"
 
 
-namespace fangEngine::animation
+namespace fangEngine::resource
 {
 	struct Skeleton::Impl : public core::MemoryObject
 	{
@@ -22,4 +22,4 @@ namespace fangEngine::animation
 	{
 		ozz::animation::Animation animation;
 	};
-} // namespace fangEngine::animation
+} // namespace fangEngine::resource

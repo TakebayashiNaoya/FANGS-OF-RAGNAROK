@@ -5,13 +5,13 @@
 #include "RenderScene.h"
 #include <algorithm>
 #include "Core/Log.h"
-#include "Render/Model/Model.h"
+#include "Resource/Model/Model.h"
 #include "ModelRender.h"
 
 
 namespace fangEngine::render
 {
-	std::unique_ptr<ModelRender> RenderScene::CreateModelRender(const Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
+	std::unique_ptr<ModelRender> RenderScene::CreateModelRender(const resource::Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
 	{
 		const RenderObjectId renderObjectId = AddRenderObject(model, core::Matrix{});
 		if (renderObjectId == INVALID_RENDER_OBJECT_ID) return nullptr;
@@ -22,7 +22,7 @@ namespace fangEngine::render
 	}
 
 
-	RenderObjectId RenderScene::AddRenderObject(const Model& model, const core::Matrix& world)
+	RenderObjectId RenderScene::AddRenderObject(const resource::Model& model, const core::Matrix& world)
 	{
 		// 描く物の枠を取る。足りなければここで断る
 		const RenderObjectId renderObjectId = m_renderObjects.Add(RenderObject{ &model, world, INVALID_BONE_MATRICES_ID });
@@ -71,7 +71,7 @@ namespace fangEngine::render
 		if (boneMatricesId == INVALID_BONE_MATRICES_ID) {
 			core::Fatal(L"骨のないモデルに骨の行列を書こうとしました。");
 		}
-		if (matrices.size() > MAX_BONE_COUNT) {
+		if (matrices.size() > resource::MAX_BONE_COUNT) {
 			core::Fatal(L"骨の行列の数が上限を超えています。");
 		}
 		// 渡された数だけ写す。残りの骨は前の値のまま

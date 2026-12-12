@@ -10,7 +10,7 @@
 #include "Core/Noncopyable.h"
 
 
-namespace fangEngine::animation
+namespace fangEngine::resource
 {
 	/**
 	 * @brief .skeletonから読んだ骨格。関節の名前と親子と休みの姿勢を持つ
@@ -35,4 +35,4 @@ namespace fangEngine::animation
 		core::Memory&         m_memory;
 		std::unique_ptr<Impl> m_impl;
 	};
-} // namespace fangEngine::animation
+} // namespace fangEngine::resource

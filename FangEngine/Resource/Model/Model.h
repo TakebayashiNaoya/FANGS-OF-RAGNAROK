@@ -9,10 +9,10 @@
 #include "Render/Buffer/VertexBuffer.h"
 #include "Render/Buffer/IndexBuffer.h"
 #include "ModelData.h"
-#include "Render/Texture/Texture.h"
+#include "Resource/Texture/Texture.h"
 
 
-namespace fangEngine::render
+namespace fangEngine::resource
 {
 	/**
 	 * @brief デフォルトのテクスチャの種類
@@ -29,15 +29,15 @@ namespace fangEngine::render
 	 */
 	struct Mesh
 	{
-		VertexBuffer   vertexBuffer;         // 頂点バッファ
-		VertexBuffer   skinVertexBuffer;     // 骨の番号と重みの頂点バッファ（骨のないモデルは作らない）
-		IndexBuffer    indexBuffer;          // インデックスバッファ
-		UINT           indexCount{};         // インデックスの数
-		AlphaMode      alphaMode{};          // アルファモード
-		float          baseColorFactor[4]{}; // ベースカラーの係数
-		const Texture* baseColorTexture{};   // ベースカラーのテクスチャ（テクスチャのないメッシュは1×1の白）
-		const Texture* alphaTexture{};       // 透明度のテクスチャ（テクスチャのないメッシュは1×1の白）
-		const Texture* normalTexture{};      // 法線のテクスチャ（テクスチャのないメッシュは1×1の法線(0,0,1)）
+		render::VertexBuffer vertexBuffer;         // 頂点バッファ
+		render::VertexBuffer skinVertexBuffer;     // 骨の番号と重みの頂点バッファ（骨のないモデルは作らない）
+		render::IndexBuffer  indexBuffer;          // インデックスバッファ
+		UINT                 indexCount{};         // インデックスの数
+		AlphaMode            alphaMode{};          // アルファモード
+		float                baseColorFactor[4]{}; // ベースカラーの係数
+		const Texture*       baseColorTexture{};   // ベースカラーのテクスチャ（テクスチャのないメッシュは1×1の白）
+		const Texture*       alphaTexture{};       // 透明度のテクスチャ（テクスチャのないメッシュは1×1の白）
+		const Texture*       normalTexture{};      // 法線のテクスチャ（テクスチャのないメッシュは1×1の法線(0,0,1)）
 	};
 
 
@@ -54,14 +54,14 @@ namespace fangEngine::render
 			, m_meshes(memory, core::enMemoryCategory_Asset, "Model")
 			, m_bones(memory, core::enMemoryCategory_Asset, "Model") {}
 
-		void Initialize(RenderContext& renderContext, const ModelData& modelData);
+		void Initialize(render::RenderContext& renderContext, const ModelData& modelData);
 
 		inline const core::Vector<Mesh>& GetMeshes() const { return m_meshes; }
 		inline const core::Vector<ModelBone>& GetBones() const { return m_bones; }
 
 
 	private:
-		const Texture* GetOrCreateTexture(RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture);
+		const Texture* GetOrCreateTexture(render::RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture);
 
 
 	private:
@@ -75,4 +75,4 @@ namespace fangEngine::render
 		core::Vector<Mesh>      m_meshes; // メッシュの配列
 		core::Vector<ModelBone> m_bones;  // 骨の配列（骨のないモデルは空）
 	};
-} // namespace fangEngine::render
+} // namespace fangEngine::resource

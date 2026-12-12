@@ -8,7 +8,7 @@
 #include "Core/Log.h"
 
 
-namespace fangEngine::render
+namespace fangEngine::resource
 {
 	namespace
 	{
@@ -135,4 +135,4 @@ namespace fangEngine::render
 		// read()で頼まれたバイト数を読み切れなかったときに印(failbit)が立ち、fail()がtrueを返す。
 		if (file.fail()) { core::Fatal(L"モデルのファイルが途中で終わっています。"); }
 	}
-} // namespace fangEngine::render
+} // namespace fangEngine::resource

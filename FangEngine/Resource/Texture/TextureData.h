@@ -8,7 +8,7 @@
 #include "Core/Memory/StlAllocator.h"
 
 
-namespace fangEngine::render
+namespace fangEngine::resource
 {
 	/**
 	 * @brief テクスチャのデータをまとめた構造体
@@ -30,4 +30,4 @@ namespace fangEngine::render
 
 	/** @brief テクスチャを読み込む */
 	void LoadTexture(const std::filesystem::path& path, TextureData& textureData);
-} // namespace fangEngine::render
+} // namespace fangEngine::resource

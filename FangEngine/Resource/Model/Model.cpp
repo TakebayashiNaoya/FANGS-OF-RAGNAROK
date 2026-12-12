@@ -6,7 +6,7 @@
 #include "Render/RenderContext.h"
 
 
-namespace fangEngine::render
+namespace fangEngine::resource
 {
 	namespace
 	{
@@ -15,7 +15,7 @@ namespace fangEngine::render
 	}
 
 
-	void Model::Initialize(RenderContext& renderContext, const ModelData& modelData)
+	void Model::Initialize(render::RenderContext& renderContext, const ModelData& modelData)
 	{
 		// resizeは配列を広げるときに中身を新しい場所へ移す処理を含むが、
 		// Meshはコピー禁止のVertexBufferを持ち、移せずにコンパイルが通らないため、
@@ -82,7 +82,7 @@ namespace fangEngine::render
 
 
 
-	const Texture* Model::GetOrCreateTexture(RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture)
+	const Texture* Model::GetOrCreateTexture(render::RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture)
 	{
 		// パスが空なら、作るテクスチャごとに別の鍵にする
 		std::filesystem::path key = path;
@@ -127,4 +127,4 @@ namespace fangEngine::render
 
 		return &textureIterator->second;
 	}
-} // namespace fangEngine::render
+} // namespace fangEngine::resource

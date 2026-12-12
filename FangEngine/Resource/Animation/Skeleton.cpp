@@ -6,10 +6,10 @@
 #include <ozz/base/io/archive.h>
 #include <ozz/base/io/stream.h>
 #include "Core/Log.h"
-#include "Ozz/OzzResource.h"
+#include "OzzResource.h"
 
 
-namespace fangEngine::animation
+namespace fangEngine::resource
 {
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
 	Skeleton::Skeleton(core::Memory& memory) : m_memory(memory) {}
@@ -46,4 +46,4 @@ namespace fangEngine::animation
 	{
 		return m_impl->skeleton.joint_names()[jointIndex];
 	}
-} // namespace fangEngine::animation
+} // namespace fangEngine::resource

@@ -10,7 +10,7 @@
 #include "Render/RenderContext.h"
 
 
-namespace fangEngine::render
+namespace fangEngine::resource
 {
 	struct Texture::UploadLayout
 	{
@@ -21,12 +21,12 @@ namespace fangEngine::render
 	};
 
 
-	void Texture::Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
+	void Texture::Initialize(render::RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
 	{
 		CreateTextureResource(renderContext, category, textureData);
 
 		UploadLayout uploadLayout;
-		GpuResource uploadBuffer;
+		render::GpuResource uploadBuffer;
 		CreateUploadBuffer(renderContext, uploadLayout, uploadBuffer);
 		CopyPixelsToUploadBuffer(uploadBuffer.Get(), uploadLayout, textureData);
 
@@ -39,7 +39,7 @@ namespace fangEngine::render
 	}
 
 
-	void Texture::CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
+	void Texture::CreateTextureResource(render::RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
 	{
 		// テクスチャバッファの作成
 		D3D12_RESOURCE_DESC resourceDesc{};
@@ -55,7 +55,7 @@ namespace fangEngine::render
 	}
 
 
-	void Texture::CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer)
+	void Texture::CreateUploadBuffer(render::RenderContext& renderContext, UploadLayout& uploadLayout, render::GpuResource& uploadBuffer)
 	{
 		// テクスチャの一時置き場の大きさと、ミップごとの置き方をGPUに聞く。
 		// GPUは1行の幅を256バイトの倍数でしか読まないため、.ddsのバイト数のままでは置けない。
@@ -144,7 +144,7 @@ namespace fangEngine::render
 	}
 
 
-	void Texture::CreateShaderResourceView(RenderContext& renderContext, const TextureData& textureData)
+	void Texture::CreateShaderResourceView(render::RenderContext& renderContext, const TextureData& textureData)
 	{
 		// シェーダーがテクスチャを読むための窓口（SRV）を作る
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle{};
@@ -157,5 +157,5 @@ namespace fangEngine::render
 		shaderResourceViewDesc.Texture2D.MipLevels     = textureData.mipCount;
 		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &shaderResourceViewDesc, cpuHandle);
 	}
-} // namespace fangEngine::render
+} // namespace fangEngine::resource
 

@@ -28,10 +28,10 @@
     <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\Jolt\JoltQuery.cpp" />
     <ClCompile Include="Physics\Jolt\JoltMemory.cpp" />
-    <ClCompile Include="Animation\AnimationClip.cpp" />
-    <ClCompile Include="Animation\AnimationSet.cpp" />
+    <ClCompile Include="Resource\Animation\AnimationClip.cpp" />
+    <ClCompile Include="Resource\Animation\AnimationSet.cpp" />
     <ClCompile Include="Animation\AnimationSystem.cpp" />
-    <ClCompile Include="Animation\Skeleton.cpp" />
+    <ClCompile Include="Resource\Animation\Skeleton.cpp" />
     <ClCompile Include="Animation\Ozz\OzzMemory.cpp" />
     <ClCompile Include="Physics\Jolt\JoltShape.cpp" />
     <ClCompile Include="Physics\PhysicsDebugDraw.cpp" />
@@ -50,8 +50,8 @@
     <ClCompile Include="Render\Debug\GpuProfiler.cpp" />
     <ClCompile Include="Render\GpuResource.cpp" />
     <ClCompile Include="Render\Buffer\IndexBuffer.cpp" />
-    <ClCompile Include="Render\Model\Model.cpp" />
-    <ClCompile Include="Render\Model\ModelData.cpp" />
+    <ClCompile Include="Resource\Model\Model.cpp" />
+    <ClCompile Include="Resource\Model\ModelData.cpp" />
     <ClCompile Include="Render\Scene\ModelPass.cpp" />
     <ClCompile Include="Render\Pipeline\PipelineState.cpp" />
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
@@ -64,8 +64,8 @@
     <ClCompile Include="..\ThirdParty\imgui\backends\imgui_impl_win32.cpp" />
     <ClCompile Include="Render\Pipeline\RootSignature.cpp" />
     <ClCompile Include="Render\Pipeline\Shader.cpp" />
-    <ClCompile Include="Render\Texture\Texture.cpp" />
-    <ClCompile Include="Render\Texture\TextureData.cpp" />
+    <ClCompile Include="Resource\Texture\Texture.cpp" />
+    <ClCompile Include="Resource\Texture\TextureData.cpp" />
     <ClCompile Include="Render\Buffer\VertexBuffer.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -89,12 +89,12 @@
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\Jolt\JoltQuery.h" />
     <ClInclude Include="Physics\Jolt\JoltMemory.h" />
-    <ClInclude Include="Animation\AnimationClip.h" />
-    <ClInclude Include="Animation\AnimationSet.h" />
+    <ClInclude Include="Resource\Animation\AnimationClip.h" />
+    <ClInclude Include="Resource\Animation\AnimationSet.h" />
     <ClInclude Include="Animation\AnimationSystem.h" />
-    <ClInclude Include="Animation\Skeleton.h" />
+    <ClInclude Include="Resource\Animation\Skeleton.h" />
     <ClInclude Include="Animation\Ozz\OzzMemory.h" />
-    <ClInclude Include="Animation\Ozz\OzzResource.h" />
+    <ClInclude Include="Resource\Animation\OzzResource.h" />
     <ClInclude Include="Physics\Jolt\JoltShape.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
     <ClInclude Include="Physics\Jolt\PhysicsWorldImpl.h" />
@@ -127,8 +127,8 @@
     <ClInclude Include="Render\Debug\GpuProfiler.h" />
     <ClInclude Include="Render\GpuResource.h" />
     <ClInclude Include="Render\Buffer\IndexBuffer.h" />
-    <ClInclude Include="Render\Model\Model.h" />
-    <ClInclude Include="Render\Model\ModelData.h" />
+    <ClInclude Include="Resource\Model\Model.h" />
+    <ClInclude Include="Resource\Model\ModelData.h" />
     <ClInclude Include="Render\Scene\ModelPass.h" />
     <ClInclude Include="Render\Scene\SceneLight.h" />
     <ClInclude Include="Render\Pipeline\PipelineState.h" />
@@ -144,8 +144,8 @@
     <ClInclude Include="..\ThirdParty\imgui\backends\imgui_impl_win32.h" />
     <ClInclude Include="Render\Pipeline\RootSignature.h" />
     <ClInclude Include="Render\Pipeline\Shader.h" />
-    <ClInclude Include="Render\Texture\Texture.h" />
-    <ClInclude Include="Render\Texture\TextureData.h" />
+    <ClInclude Include="Resource\Texture\Texture.h" />
+    <ClInclude Include="Resource\Texture\TextureData.h" />
     <ClInclude Include="Render\Buffer\VertexBuffer.h" />
   </ItemGroup>
   <ItemGroup>

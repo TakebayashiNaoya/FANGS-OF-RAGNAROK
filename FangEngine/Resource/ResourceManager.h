@@ -12,21 +12,18 @@
 
 namespace fangEngine::render
 {
-	class Model;
 	class RenderContext;
-}
-
-
-namespace fangEngine::animation
-{
-	class AnimationClip;
-	class AnimationSet;
-	class Skeleton;
 }
 
 
 namespace fangEngine::resource
 {
+	class AnimationClip;
+	class AnimationSet;
+	class Model;
+	class Skeleton;
+
+
 	/**
 	 * @brief ファイルから読んだ物を持ち、同じパスなら使い回すクラス
 	 */
@@ -43,10 +40,10 @@ namespace fangEngine::resource
 		void LoadAll(const std::filesystem::path& folder);
 
 		/** @brief 読んであるモデルを返す */
-		const render::Model& GetModel(const std::filesystem::path& path) const;
-		const animation::Skeleton& GetSkeleton(const std::filesystem::path& path) const;
-		const animation::AnimationClip& GetAnimationClip(const std::filesystem::path& path) const;
-		const animation::AnimationSet& GetAnimationSet(const std::filesystem::path& path) const;
+		const resource::Model& GetModel(const std::filesystem::path& path) const;
+		const resource::Skeleton& GetSkeleton(const std::filesystem::path& path) const;
+		const resource::AnimationClip& GetAnimationClip(const std::filesystem::path& path) const;
+		const resource::AnimationSet& GetAnimationSet(const std::filesystem::path& path) const;
 
 
 	private:
@@ -62,10 +59,10 @@ namespace fangEngine::resource
 		core::Memory&          m_memory;
 
 		// キーはどれもパスの文字列
-		core::UnorderedMap<std::wstring, std::unique_ptr<render::Model>>            m_models;
-		core::UnorderedMap<std::wstring, std::unique_ptr<animation::Skeleton>>      m_skeletons;
-		core::UnorderedMap<std::wstring, std::unique_ptr<animation::AnimationClip>> m_animationClips;
+		core::UnorderedMap<std::wstring, std::unique_ptr<resource::Model>>            m_models;
+		core::UnorderedMap<std::wstring, std::unique_ptr<resource::Skeleton>>      m_skeletons;
+		core::UnorderedMap<std::wstring, std::unique_ptr<resource::AnimationClip>> m_animationClips;
 		// アニメーションセットは骨格とクリップを指すため、先に壊れるように下に置く
-		core::UnorderedMap<std::wstring, std::unique_ptr<animation::AnimationSet>>  m_animationSets;
+		core::UnorderedMap<std::wstring, std::unique_ptr<resource::AnimationSet>>  m_animationSets;
 	};
 } // namespace fangEngine::resource

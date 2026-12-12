@@ -11,7 +11,7 @@
 #include "Core/Math/Matrix.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
-#include "Render/Model/ModelData.h"
+#include "Resource/Model/ModelData.h"
 
 
 namespace fangEngine::core
@@ -20,10 +20,15 @@ namespace fangEngine::core
 } // namespace fangEngine::core
 
 
+namespace fangEngine::resource
+{
+	class Model;
+} // namespace fangEngine::resource
+
+
 namespace fangEngine::render
 {
 	// 前方宣言
-	class Model;
 	class ModelRender;
 
 
@@ -38,7 +43,7 @@ namespace fangEngine::render
 	 */
 	struct RenderObject
 	{
-		const Model*   model = nullptr;  // 描くモデル
+		const resource::Model*   model = nullptr;  // 描くモデル
 		core::Matrix   world{};          // 位置・回転・大きさ
 		BoneMatricesId boneMatricesId{}; // 骨の行列の枠。骨のないモデルはINVALID_BONE_MATRICES_ID
 	};
@@ -50,7 +55,7 @@ namespace fangEngine::render
 	 */
 	struct BoneMatrices
 	{
-		core::Matrix bones[MAX_BONE_COUNT]{};
+		core::Matrix bones[resource::MAX_BONE_COUNT]{};
 	};
 
 
@@ -81,7 +86,7 @@ namespace fangEngine::render
 		 * @brief モデルを一覧に載せ、動かすための部品を返す
 		 * @details 部品が壊れると一覧から外れる。骨のあるモデルは骨の行列の枠も取る。枠が足りなければnullptrを返す。
 		 */
-		std::unique_ptr<ModelRender> CreateModelRender(const Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale = core::Vector3::ONE);
+		std::unique_ptr<ModelRender> CreateModelRender(const resource::Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale = core::Vector3::ONE);
 
 		const RenderObjectPool& GetRenderObjects() const { return m_renderObjects; }
 		const BoneMatricesPool& GetBoneMatrices() const { return m_boneMatrices; }
@@ -89,7 +94,7 @@ namespace fangEngine::render
 
 	private:
 		/** @brief 空いている枠にモデルを登録する */
-		RenderObjectId AddRenderObject(const Model& model, const core::Matrix& world);
+		RenderObjectId AddRenderObject(const resource::Model& model, const core::Matrix& world);
 
 		/** @brief 枠を空ける */
 		void RemoveRenderObject(RenderObjectId renderObjectId);

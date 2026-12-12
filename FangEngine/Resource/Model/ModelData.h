@@ -10,7 +10,7 @@
 #include "Core/Memory/StlAllocator.h"
 
 
-namespace fangEngine::render
+namespace fangEngine::resource
 {
 	// 1つのモデルの骨の上限。骨の行列を物ごとの定数バッファで渡すため、4KBに収める
 	inline constexpr std::uint32_t MAX_BONE_COUNT = 64;
@@ -107,4 +107,4 @@ namespace fangEngine::render
 
 	/** @brief .fmodelを読み込む。 */
 	void LoadModel(const std::filesystem::path& path, ModelData& modelData);
-} // namespace fangEngine::render
+} // namespace fangEngine::resource

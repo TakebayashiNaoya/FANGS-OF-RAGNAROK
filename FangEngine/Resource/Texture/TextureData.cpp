@@ -8,7 +8,7 @@
 #include "Core/Log.h"
 
 
-namespace fangEngine::render
+namespace fangEngine::resource
 {
 	namespace
 	{
@@ -96,4 +96,4 @@ namespace fangEngine::render
 		// 途中で切れていないか確かめる
 		if (file.fail()) { core::Fatal(L"DDSのファイルが途中で切れています。"); }
 	}
-} // namespace fangEngine::render
+} // namespace fangEngine::resource

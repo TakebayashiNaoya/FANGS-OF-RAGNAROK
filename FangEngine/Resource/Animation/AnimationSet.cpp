@@ -11,7 +11,7 @@
 #include "Skeleton.h"
 
 
-namespace fangEngine::animation
+namespace fangEngine::resource
 {
 	std::optional<AnimationSetDescription> ParseAnimationSet(std::string_view text)
 	{
@@ -80,4 +80,4 @@ namespace fangEngine::animation
 		}
 		core::Fatal(L"アニメーションセットにないステートです。");
 	}
-} // namespace fangEngine::animation
+} // namespace fangEngine::resource

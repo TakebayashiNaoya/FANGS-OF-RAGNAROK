@@ -38,7 +38,7 @@ namespace game
 	{
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, core::Vector3::ZERO);
 
-		const render::Model& model = GetResourceManager().GetModel(m_modelFilePath);
+		const resource::Model& model = GetResourceManager().GetModel(m_modelFilePath);
 		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
 	}
 

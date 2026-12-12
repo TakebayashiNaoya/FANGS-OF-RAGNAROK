@@ -8,12 +8,12 @@
 #include <string>
 #include <system_error>
 #include <vector>
-#include "Animation/AnimationClip.h"
-#include "Animation/AnimationSet.h"
-#include "Animation/Skeleton.h"
+#include "Resource/Animation/AnimationClip.h"
+#include "Resource/Animation/AnimationSet.h"
+#include "Resource/Animation/Skeleton.h"
 #include "Core/Log.h"
-#include "Render/Model/Model.h"
-#include "Render/Model/ModelData.h"
+#include "Resource/Model/Model.h"
+#include "Resource/Model/ModelData.h"
 #include "Render/RenderContext.h"
 
 
@@ -80,12 +80,12 @@ namespace fangEngine::resource
 				LoadModel(path);
 			}
 			else if (path.extension() == L".skeleton") {
-				std::unique_ptr<animation::Skeleton> skeleton(new (m_memory, core::enMemoryCategory_Animation, "Skeleton") animation::Skeleton(m_memory));
+				std::unique_ptr<resource::Skeleton> skeleton(new (m_memory, core::enMemoryCategory_Animation, "Skeleton") resource::Skeleton(m_memory));
 				skeleton->Load(path);
 				m_skeletons.emplace(ToKey(path), std::move(skeleton));
 			}
 			else if (path.extension() == L".anim") {
-				std::unique_ptr<animation::AnimationClip> clip(new (m_memory, core::enMemoryCategory_Animation, "AnimationClip") animation::AnimationClip(m_memory));
+				std::unique_ptr<resource::AnimationClip> clip(new (m_memory, core::enMemoryCategory_Animation, "AnimationClip") resource::AnimationClip(m_memory));
 				clip->Load(path);
 				m_animationClips.emplace(ToKey(path), std::move(clip));
 			}
@@ -101,25 +101,25 @@ namespace fangEngine::resource
 	}
 
 
-	const render::Model& ResourceManager::GetModel(const std::filesystem::path& path) const
+	const resource::Model& ResourceManager::GetModel(const std::filesystem::path& path) const
 	{
 		return Find(m_models, path, L"読んでいないモデルです: ");
 	}
 
 
-	const animation::Skeleton& ResourceManager::GetSkeleton(const std::filesystem::path& path) const
+	const resource::Skeleton& ResourceManager::GetSkeleton(const std::filesystem::path& path) const
 	{
 		return Find(m_skeletons, path, L"読んでいない骨格です: ");
 	}
 
 
-	const animation::AnimationClip& ResourceManager::GetAnimationClip(const std::filesystem::path& path) const
+	const resource::AnimationClip& ResourceManager::GetAnimationClip(const std::filesystem::path& path) const
 	{
 		return Find(m_animationClips, path, L"読んでいないクリップです: ");
 	}
 
 
-	const animation::AnimationSet& ResourceManager::GetAnimationSet(const std::filesystem::path& path) const
+	const resource::AnimationSet& ResourceManager::GetAnimationSet(const std::filesystem::path& path) const
 	{
 		return Find(m_animationSets, path, L"読んでいないアニメーションセットです: ");
 	}
@@ -127,12 +127,12 @@ namespace fangEngine::resource
 
 	void ResourceManager::LoadModel(const std::filesystem::path& path)
 	{
-		render::ModelData modelData(m_memory);
-		render::LoadModel(path, modelData);
+		resource::ModelData modelData(m_memory);
+		resource::LoadModel(path, modelData);
 
 		// テクスチャのコピーを1回でGPUに流す
 		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
-		std::unique_ptr<render::Model> model(new (m_memory, core::enMemoryCategory_Asset, "Model") render::Model(m_memory));
+		std::unique_ptr<resource::Model> model(new (m_memory, core::enMemoryCategory_Asset, "Model") resource::Model(m_memory));
 		if (m_renderContext.BeginUpload() == false) return;
 		model->Initialize(m_renderContext, modelData);
 		if (m_renderContext.EndUpload() == false) return;
@@ -149,23 +149,23 @@ namespace fangEngine::resource
 			core::Fatal((L"アニメーションセットのファイルを開けませんでした: " + path.native()).c_str());
 		}
 		const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-		const std::optional<animation::AnimationSetDescription> description = animation::ParseAnimationSet(text);
+		const std::optional<resource::AnimationSetDescription> description = resource::ParseAnimationSet(text);
 		if (description.has_value() == false) {
 			core::Fatal((L"アニメーションセットを読めませんでした: " + path.native()).c_str());
 		}
 
 		// 骨格とクリップを表から引く。パスは.animset.jsonのフォルダからの相対パス
 		const std::filesystem::path folder = path.parent_path();
-		const animation::Skeleton& skeleton = GetSkeleton(folder / std::filesystem::path(description->skeleton));
-		std::vector<std::vector<const animation::AnimationClip*>> clips;
-		for (const animation::AnimationSetDescription::State& state : description->states) {
-			std::vector<const animation::AnimationClip*>& stateClips = clips.emplace_back();
-			for (const animation::AnimationSetDescription::Sample& sample : state.samples) {
+		const resource::Skeleton& skeleton = GetSkeleton(folder / std::filesystem::path(description->skeleton));
+		std::vector<std::vector<const resource::AnimationClip*>> clips;
+		for (const resource::AnimationSetDescription::State& state : description->states) {
+			std::vector<const resource::AnimationClip*>& stateClips = clips.emplace_back();
+			for (const resource::AnimationSetDescription::Sample& sample : state.samples) {
 				stateClips.push_back(&GetAnimationClip(folder / std::filesystem::path(sample.clip)));
 			}
 		}
 
-		std::unique_ptr<animation::AnimationSet> animationSet(new (m_memory, core::enMemoryCategory_Animation, "AnimationSet") animation::AnimationSet(m_memory));
+		std::unique_ptr<resource::AnimationSet> animationSet(new (m_memory, core::enMemoryCategory_Animation, "AnimationSet") resource::AnimationSet(m_memory));
 		animationSet->Initialize(skeleton, *description, clips);
 		m_animationSets.emplace(ToKey(path), std::move(animationSet));
 	}

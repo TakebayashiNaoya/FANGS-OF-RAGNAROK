@@ -10,10 +10,10 @@
 #include <ozz/base/io/archive.h>
 #include <ozz/base/io/stream.h>
 #include "Core/Log.h"
-#include "Ozz/OzzResource.h"
+#include "OzzResource.h"
 
 
-namespace fangEngine::animation
+namespace fangEngine::resource
 {
 	std::optional<ClipSettings> ParseClipSettings(std::string_view text)
 	{
@@ -82,4 +82,4 @@ namespace fangEngine::animation
 	{
 		return m_impl->animation.num_tracks();
 	}
-} // namespace fangEngine::animation
+} // namespace fangEngine::resource

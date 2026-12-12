@@ -5,23 +5,25 @@
 #pragma once
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
-#include "Render/Texture/TextureData.h"
+#include "Resource/Texture/TextureData.h"
 #include "Render/GpuResource.h"
 
 
 namespace fangEngine::render
 {
-	// 前方宣言
 	class RenderContext;
+} // namespace fangEngine::render
 
 
+namespace fangEngine::resource
+{
 	/**
 	 * @brief テクスチャを管理するクラス
 	 */
 	class Texture : private core::Noncopyable
 	{
 	public:
-		void Initialize(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
+		void Initialize(render::RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
 
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetGpuHandle() const { return m_gpuHandle; }
 
@@ -30,10 +32,10 @@ namespace fangEngine::render
 		struct UploadLayout;
 
 		/** @brief DEFAULTのヒープにテクスチャを作る */
-		void CreateTextureResource(RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
+		void CreateTextureResource(render::RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData);
 
 		/** @brief ミップごとの置き方をGPUに聞き、UPLOADのヒープに一時置き場を作る */
-		void CreateUploadBuffer(RenderContext& renderContext, UploadLayout& uploadLayout, GpuResource& uploadBuffer);
+		void CreateUploadBuffer(render::RenderContext& renderContext, UploadLayout& uploadLayout, render::GpuResource& uploadBuffer);
 
 		/** @brief 一時置き場にピクセルを1行ずつ写す */
 		void CopyPixelsToUploadBuffer(ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout, const TextureData& textureData);
@@ -42,11 +44,11 @@ namespace fangEngine::render
 		void RecordCopy(ID3D12GraphicsCommandList* commandList, ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout);
 
 		/** @brief シェーダーが読むSRVを作る */
-		void CreateShaderResourceView(RenderContext& renderContext, const TextureData& textureData);
+		void CreateShaderResourceView(render::RenderContext& renderContext, const TextureData& textureData);
 
 
 	private:
-		GpuResource                 m_resource;    // 色のデータを入れるテクスチャ
+		render::GpuResource         m_resource;    // 色のデータを入れるテクスチャ
 		D3D12_GPU_DESCRIPTOR_HANDLE m_gpuHandle{}; // シェーダーがSRVを探す場所
 	};
-} // namespace fangEngine::render
+} // namespace fangEngine::resource

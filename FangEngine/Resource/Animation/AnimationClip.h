@@ -11,7 +11,7 @@
 #include "Core/Noncopyable.h"
 
 
-namespace fangEngine::animation
+namespace fangEngine::resource
 {
 	/**
 	 * @brief .anim.jsonに書く、クリップの再生の設定
@@ -52,4 +52,4 @@ namespace fangEngine::animation
 		std::unique_ptr<Impl> m_impl;
 		ClipSettings          m_settings;
 	};
-} // namespace fangEngine::animation
+} // namespace fangEngine::resource
