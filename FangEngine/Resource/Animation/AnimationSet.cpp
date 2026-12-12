@@ -3,11 +3,9 @@
  * @brief .animset.jsonから読んだ、ステートの名前とクリップの対応の実装
  */
 #include "AnimationSet.h"
-#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <iterator>
-#include <nlohmann/json.hpp>
 #include "AnimationClip.h"
 #include "Core/IResourceFinder.h"
 #include "Core/Log.h"
@@ -16,43 +14,6 @@
 
 namespace fangEngine::resource
 {
-	std::optional<AnimationSetDescription> ParseAnimationSet(std::string_view text)
-	{
-		// 書き間違いを例外で受けると止め方がばらばらになるため、例外を出さずに読み、空を返す
-		const nlohmann::json json = nlohmann::json::parse(text, nullptr, false);
-		if (json.is_discarded() || json.is_object() == false) return std::nullopt;
-
-		AnimationSetDescription description;
-		const auto skeleton = json.find("skeleton");
-		const auto states = json.find("states");
-		if (skeleton == json.end() || skeleton->is_string() == false) return std::nullopt;
-		if (states == json.end() || states->is_object() == false || states->empty()) return std::nullopt;
-		description.skeleton = skeleton->get<std::string>();
-
-		// ステートごとに、クリップと軸の値の組を並べる
-		// 1本だけのステートも同じ形にし、再生する側の分かれ道を減らす
-		for (const auto& [name, samples] : states->items()) {
-			if (name.size() > AnimationSet::MAX_STATE_NAME_LENGTH) return std::nullopt;
-			if (samples.is_array() == false || samples.empty()) return std::nullopt;
-
-			AnimationSetDescription::State& state = description.states.emplace_back();
-			state.name = name;
-			for (const nlohmann::json& sample : samples) {
-				const auto clip = sample.find("clip");
-				if (clip == sample.end() || clip->is_string() == false) return std::nullopt;
-				const auto value = sample.find("value");
-				if (value != sample.end() && value->is_number() == false) return std::nullopt;
-				state.samples.push_back({ clip->get<std::string>(), value == sample.end() ? 0.0f : value->get<float>() });
-			}
-
-			// ブレンドは両隣の値で混ぜるため、軸の値は小さい順に並べる決まりにする
-			const auto byValue = [](const auto& a, const auto& b) { return a.value < b.value; };
-			if (std::is_sorted(state.samples.begin(), state.samples.end(), byValue) == false) return std::nullopt;
-		}
-		return description;
-	}
-
-
 	void AnimationSet::Load(const std::filesystem::path& path, const core::IResourceFinder& finder)
 	{
 		// .animset.jsonを読む
@@ -61,33 +22,33 @@ namespace fangEngine::resource
 			core::Fatal((L"アニメーションセットのファイルを開けませんでした: " + path.native()).c_str());
 		}
 		const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-		const std::optional<AnimationSetDescription> description = ParseAnimationSet(text);
-		if (description.has_value() == false) {
+		const std::optional<AnimationSetJson> animationSetJson = ParseAnimationSetJson(text);
+		if (animationSetJson.has_value() == false) {
 			core::Fatal((L"アニメーションセットを読めませんでした: " + path.native()).c_str());
 		}
 
 		// 骨格とクリップを、先に読んだ物から引く。パスは.animset.jsonのフォルダからの相対パス
 		const std::filesystem::path folder = path.parent_path();
-		const Skeleton& skeleton = finder.Get(folder / std::filesystem::path(description->skeleton));
+		const Skeleton& skeleton = finder.Get(folder / std::filesystem::path(animationSetJson->skeleton));
 		std::vector<std::vector<const AnimationClip*>> clips;
-		for (const AnimationSetDescription::State& state : description->states) {
+		for (const AnimationSetJson::State& state : animationSetJson->states) {
 			std::vector<const AnimationClip*>& stateClips = clips.emplace_back();
-			for (const AnimationSetDescription::Sample& sample : state.samples) {
+			for (const AnimationSetJson::Sample& sample : state.samples) {
 				const AnimationClip& clip = finder.Get(folder / std::filesystem::path(sample.clip));
 				stateClips.push_back(&clip);
 			}
 		}
-		Initialize(skeleton, *description, clips);
+		Initialize(skeleton, *animationSetJson, clips);
 	}
 
 
-	void AnimationSet::Initialize(const Skeleton& skeleton, const AnimationSetDescription& description, const std::vector<std::vector<const AnimationClip*>>& clips)
+	void AnimationSet::Initialize(const Skeleton& skeleton, const AnimationSetJson& animationSetJson, const std::vector<std::vector<const AnimationClip*>>& clips)
 	{
 		m_skeleton = &skeleton;
-		m_states.reserve(description.states.size());
-		for (size_t stateIndex = 0; stateIndex < description.states.size(); ++stateIndex)
+		m_states.reserve(animationSetJson.states.size());
+		for (size_t stateIndex = 0; stateIndex < animationSetJson.states.size(); ++stateIndex)
 		{
-			const AnimationSetDescription::State& source = description.states[stateIndex];
+			const AnimationSetJson::State& source = animationSetJson.states[stateIndex];
 			State& state = m_states.emplace_back(State{ {}, core::Vector<AnimationSample>(m_memory, core::enMemoryCategory_Animation, "AnimationSet") });
 			std::memcpy(state.name, source.name.data(), source.name.size());
 

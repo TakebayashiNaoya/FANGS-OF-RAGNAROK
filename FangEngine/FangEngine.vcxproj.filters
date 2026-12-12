@@ -34,7 +34,13 @@
     <ClCompile Include="Resource\Animation\AnimationClip.cpp">
       <Filter>Resource\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Resource\Animation\AnimationClipJson.cpp">
+      <Filter>Resource\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Resource\Animation\AnimationSet.cpp">
+      <Filter>Resource\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\Animation\AnimationSetJson.cpp">
       <Filter>Resource\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Animation\AnimationSystem.cpp">
@@ -300,7 +306,13 @@
     <ClInclude Include="Resource\Animation\AnimationClip.h">
       <Filter>Resource\Animation</Filter>
     </ClInclude>
+    <ClInclude Include="Resource\Animation\AnimationClipJson.h">
+      <Filter>Resource\Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Resource\Animation\AnimationSet.h">
+      <Filter>Resource\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\Animation\AnimationSetJson.h">
       <Filter>Resource\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Animation\AnimationSystem.h">

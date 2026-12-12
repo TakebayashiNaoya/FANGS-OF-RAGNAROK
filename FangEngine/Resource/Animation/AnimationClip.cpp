@@ -6,7 +6,6 @@
 #include <fstream>
 #include <iterator>
 #include <string>
-#include <nlohmann/json.hpp>
 #include <ozz/base/io/archive.h>
 #include <ozz/base/io/stream.h>
 #include "Core/Log.h"
@@ -15,23 +14,6 @@
 
 namespace fangEngine::resource
 {
-	std::optional<ClipSettings> ParseClipSettings(std::string_view text)
-	{
-		// 書き間違いを例外で受けると止め方がばらばらになるため、例外を出さずに読み、空を返す
-		const nlohmann::json json = nlohmann::json::parse(text, nullptr, false);
-		if (json.is_discarded() || json.is_object() == false) return std::nullopt;
-
-		ClipSettings settings;
-		const auto loop = json.find("loop");
-		const auto rootMotion = json.find("rootMotion");
-		if (loop == json.end() || loop->is_boolean() == false) return std::nullopt;
-		if (rootMotion == json.end() || rootMotion->is_boolean() == false) return std::nullopt;
-		settings.loop = loop->get<bool>();
-		settings.rootMotion = rootMotion->get<bool>();
-		return settings;
-	}
-
-
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
 	AnimationClip::AnimationClip(core::Memory& memory) : m_memory(memory) {}
 	AnimationClip::~AnimationClip() = default;
@@ -64,7 +46,7 @@ namespace fangEngine::resource
 			core::Fatal((L"クリップの設定のファイルがありません: " + settingsPath.native()).c_str());
 		}
 		const std::string text((std::istreambuf_iterator<char>(settingsFile)), std::istreambuf_iterator<char>());
-		const std::optional<ClipSettings> settings = ParseClipSettings(text);
+		const std::optional<AnimationClipJson> settings = ParseAnimationClipJson(text);
 		if (settings.has_value() == false) {
 			core::Fatal((L"クリップの設定を読めませんでした: " + settingsPath.native()).c_str());
 		}

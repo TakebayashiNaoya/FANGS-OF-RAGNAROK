@@ -29,7 +29,9 @@
     <ClCompile Include="Physics\Jolt\JoltQuery.cpp" />
     <ClCompile Include="Physics\Jolt\JoltMemory.cpp" />
     <ClCompile Include="Resource\Animation\AnimationClip.cpp" />
+    <ClCompile Include="Resource\Animation\AnimationClipJson.cpp" />
     <ClCompile Include="Resource\Animation\AnimationSet.cpp" />
+    <ClCompile Include="Resource\Animation\AnimationSetJson.cpp" />
     <ClCompile Include="Animation\AnimationSystem.cpp" />
     <ClCompile Include="Animation\Animator.cpp" />
     <ClCompile Include="Animation\PoseSampler.cpp" />
@@ -92,7 +94,9 @@
     <ClInclude Include="Physics\Jolt\JoltQuery.h" />
     <ClInclude Include="Physics\Jolt\JoltMemory.h" />
     <ClInclude Include="Resource\Animation\AnimationClip.h" />
+    <ClInclude Include="Resource\Animation\AnimationClipJson.h" />
     <ClInclude Include="Resource\Animation\AnimationSet.h" />
+    <ClInclude Include="Resource\Animation\AnimationSetJson.h" />
     <ClInclude Include="Animation\AnimationPlayback.h" />
     <ClInclude Include="Animation\AnimationSystem.h" />
     <ClInclude Include="Animation\Animator.h" />

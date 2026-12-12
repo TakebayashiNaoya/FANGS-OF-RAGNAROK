@@ -4,10 +4,9 @@
  */
 #pragma once
 #include <cstdint>
-#include <optional>
-#include <string>
 #include <string_view>
 #include <vector>
+#include "AnimationSetJson.h"
 #include "Core/IResource.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
@@ -22,32 +21,6 @@ namespace fangEngine::resource
 
 	// ステートの一覧の何番目か
 	using StateId = std::uint32_t;
-
-
-	/**
-	 * @brief .animset.jsonの中身。パスは.animset.jsonのフォルダからの相対パス
-	 * @details nlohmann/jsonが読む間は標準の確保を使うため、読むときだけ使うこの構造体も標準のコンテナで持つ。
-	 */
-	struct AnimationSetDescription
-	{
-		struct Sample
-		{
-			std::string clip;         // クリップのパス
-			float       value = 0.0f; // ブレンドの軸の値。1本だけのステートでは使わない
-		};
-		struct State
-		{
-			std::string         name;
-			std::vector<Sample> samples; // 軸の値の小さい順
-		};
-
-		std::string        skeleton; // 骨格のパス
-		std::vector<State> states;
-	};
-
-
-	/** @brief .animset.jsonの中身を読む。形が違えば空を返す */
-	std::optional<AnimationSetDescription> ParseAnimationSet(std::string_view text);
 
 
 	/**
@@ -89,7 +62,7 @@ namespace fangEngine::resource
 
 	private:
 		/** @brief 骨格とステートを持つ。クリップの関節の数が骨格と違えば止める */
-		void Initialize(const Skeleton& skeleton, const AnimationSetDescription& description, const std::vector<std::vector<const AnimationClip*>>& clips);
+		void Initialize(const Skeleton& skeleton, const AnimationSetJson& animationSetJson, const std::vector<std::vector<const AnimationClip*>>& clips);
 
 
 	private:
