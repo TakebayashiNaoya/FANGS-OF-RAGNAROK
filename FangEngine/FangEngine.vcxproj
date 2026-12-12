@@ -32,6 +32,7 @@
     <ClCompile Include="Resource\Animation\AnimationSet.cpp" />
     <ClCompile Include="Animation\AnimationSystem.cpp" />
     <ClCompile Include="Animation\Animator.cpp" />
+    <ClCompile Include="Animation\PoseSampler.cpp" />
     <ClCompile Include="Resource\Animation\Skeleton.cpp" />
     <ClCompile Include="Animation\Ozz\OzzMemory.cpp" />
     <ClCompile Include="Physics\Jolt\JoltShape.cpp" />
@@ -95,6 +96,8 @@
     <ClInclude Include="Animation\AnimationPlayback.h" />
     <ClInclude Include="Animation\AnimationSystem.h" />
     <ClInclude Include="Animation\Animator.h" />
+    <ClInclude Include="Animation\CrossFade.h" />
+    <ClInclude Include="Animation\PoseSampler.h" />
     <ClInclude Include="Resource\Animation\Skeleton.h" />
     <ClInclude Include="Animation\Ozz\OzzMath.h" />
     <ClInclude Include="Animation\Ozz\OzzMemory.h" />

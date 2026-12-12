@@ -48,7 +48,7 @@ namespace game
 		const resource::AnimationSet& animationSet = GetResourceManager().Get(m_animationSetFilePath);
 		m_animator = GetAnimationSystem().CreateAnimator(animationSet, model, *m_modelRender);
 
-		m_animator->Play(animationSet.GetStateId("Locomotion"));
+		m_animator->Play(animationSet.GetStateId("Locomotion"), 0.0f);
 	}
 
 
