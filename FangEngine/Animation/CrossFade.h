@@ -75,14 +75,15 @@ namespace fangEngine::animation
 	/**
 	 * @brief 新しい再生を重み0で足す
 	 * @details 並びが埋まっていれば一番古い物を捨てる。fadeSecondsが0以下か、ほかに再生がなければすぐに切り替える。
+	 * startRatioは再生を始める位置。
 	 */
-	inline void PushLayer(CrossFade& crossFade, const resource::AnimationSet::State& state, float fadeSeconds)
+	inline void PushLayer(CrossFade& crossFade, const resource::AnimationSet::State& state, float fadeSeconds, float startRatio = 0.0f)
 	{
 		if (crossFade.count == MAX_LAYER_COUNT) {
 			std::move(crossFade.layers.begin() + 1, crossFade.layers.end(), crossFade.layers.begin());
 			--crossFade.count;
 		}
-		crossFade.layers[crossFade.count] = AnimationLayer{ AnimationPlayback{ &state, 0.0f }, 0.0f };
+		crossFade.layers[crossFade.count] = AnimationLayer{ AnimationPlayback{ &state, startRatio }, 0.0f };
 		++crossFade.count;
 		crossFade.fadeSeconds = fadeSeconds;
 

@@ -100,6 +100,7 @@
     <ClInclude Include="Animation\AnimationPlayback.h" />
     <ClInclude Include="Animation\AnimationSystem.h" />
     <ClInclude Include="Animation\Animator.h" />
+    <ClInclude Include="Animation\BlendSpace.h" />
     <ClInclude Include="Animation\CrossFade.h" />
     <ClInclude Include="Animation\PoseSampler.h" />
     <ClInclude Include="Resource\Animation\Skeleton.h" />

@@ -36,7 +36,11 @@ namespace fangEngine::resource
 				if (clip == sample.end() || clip->is_string() == false) return std::nullopt;
 				const auto value = sample.find("value");
 				if (value != sample.end() && value->is_number() == false) return std::nullopt;
-				state.samples.push_back({ clip->get<std::string>(), value == sample.end() ? 0.0f : value->get<float>() });
+				const auto phase = sample.find("phase");
+				if (phase != sample.end() && phase->is_number() == false) return std::nullopt;
+				const float phaseValue = phase == sample.end() ? 0.0f : phase->get<float>();
+				if (phaseValue < 0.0f || phaseValue >= 1.0f) return std::nullopt;
+				state.samples.push_back({ clip->get<std::string>(), value == sample.end() ? 0.0f : value->get<float>(), phaseValue });
 			}
 
 			// ブレンドは両隣の値で混ぜるため、軸の値は小さい順に並べる決まりにする

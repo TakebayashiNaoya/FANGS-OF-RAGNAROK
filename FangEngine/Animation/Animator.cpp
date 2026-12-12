@@ -3,6 +3,7 @@
  * @brief GameObjectがアニメーションを流すための部品の実装
  */
 #include "Animator.h"
+#include <cmath>
 #include <span>
 #include <string>
 #include <string_view>
@@ -11,11 +12,21 @@
 #include "Resource/Animation/AnimationClip.h"
 #include "Resource/Animation/Skeleton.h"
 #include "Resource/Model/Model.h"
+#include "BlendSpace.h"
 
 
 namespace fangEngine::animation
 {
-	static_assert(MAX_LAYER_COUNT <= PoseSampler::MAX_INPUT_COUNT, "フェード中の再生をすべて混ぜられません");
+	static_assert(MAX_LAYER_COUNT * 2 <= PoseSampler::MAX_INPUT_COUNT, "フェード中の再生ごとに両隣のクリップを混ぜられません");
+
+
+	namespace
+	{
+		BlendSegment FindStateBlendSegment(const resource::AnimationSet::State& state, float parameter)
+		{
+			return FindBlendSegment(std::span<const resource::AnimationSample>(state.samples.data(), state.samples.size()), parameter);
+		}
+	} // namespace
 
 
 	Animator::Animator(core::Memory& memory, AnimationSystem& animationSystem, AnimatorId animatorId, const resource::AnimationSet& animationSet, const resource::Model& model, render::ModelRender& modelRender)
@@ -50,9 +61,11 @@ namespace fangEngine::animation
 	}
 
 
-	void Animator::Play(resource::StateId stateId, float fadeSeconds)
+	void Animator::Play(resource::StateId stateId, float fadeSeconds, bool syncPhase)
 	{
-		PushLayer(m_crossFade, m_animationSet.GetState(stateId), fadeSeconds);
+		// ステートの再生位置0は、どのクリップでも足の運びの同じ所にそろえてあるため、割合をそのまま引き継げる
+		const float startRatio = syncPhase && m_crossFade.count > 0 ? m_crossFade.layers[m_crossFade.count - 1].playback.ratio : 0.0f;
+		PushLayer(m_crossFade, m_animationSet.GetState(stateId), fadeSeconds, startRatio);
 	}
 
 
@@ -61,8 +74,14 @@ namespace fangEngine::animation
 		for (size_t layerIndex = 0; layerIndex < m_crossFade.count; ++layerIndex)
 		{
 			AnimationPlayback& playback = m_crossFade.layers[layerIndex].playback;
-			const resource::AnimationClip& clip = *playback.state->samples[0].clip;
-			playback.ratio = AdvanceRatio(playback.ratio, deltaTime, clip.GetDuration(), clip.GetSettings().loop);
+			const BlendSegment segment = FindStateBlendSegment(*playback.state, m_blendParameter);
+			const resource::AnimationClip& lowerClip = *playback.state->samples[segment.lowerIndex].clip;
+			const resource::AnimationClip& upperClip = *playback.state->samples[segment.upperIndex].clip;
+
+			// 両隣のクリップの足の運びをそろえるため、再生位置は1つの割合で持ち、長さを重みで混ぜて進める
+			// クリップごとの足の着く割合の違いは、Evaluateでずらして合わせる
+			const float duration = std::lerp(lowerClip.GetDuration(), upperClip.GetDuration(), segment.upperWeight);
+			playback.ratio = AdvanceRatio(playback.ratio, deltaTime, duration, lowerClip.GetSettings().loop);
 		}
 		AdvanceWeights(m_crossFade, deltaTime);
 	}
@@ -73,13 +92,22 @@ namespace fangEngine::animation
 		if (m_crossFade.count == 0) return;
 
 		// フェード中のクリップを混ぜて、関節ごとのモデルの空間の行列を出す
-		std::array<PoseInput, MAX_LAYER_COUNT> inputs;
+		// 層の重みを、両隣のクリップへ軸の重みで分ける。重みが0のクリップはサンプリングしない
+		std::array<PoseInput, PoseSampler::MAX_INPUT_COUNT> inputs;
+		size_t inputCount = 0;
 		for (size_t layerIndex = 0; layerIndex < m_crossFade.count; ++layerIndex)
 		{
 			const AnimationLayer& layer = m_crossFade.layers[layerIndex];
-			inputs[layerIndex] = PoseInput{ layer.playback.state->samples[0].clip, layer.playback.ratio, layer.weight };
+			const resource::AnimationSet::State& state = *layer.playback.state;
+			const BlendSegment segment = FindStateBlendSegment(state, m_blendParameter);
+			const float lowerWeight = layer.weight * (1.0f - segment.upperWeight);
+			const float upperWeight = layer.weight * segment.upperWeight;
+			const resource::AnimationSample& lower = state.samples[segment.lowerIndex];
+			const resource::AnimationSample& upper = state.samples[segment.upperIndex];
+			if (lowerWeight > 0.0f) inputs[inputCount++] = PoseInput{ lower.clip, ShiftRatio(layer.playback.ratio, lower.phase), lowerWeight };
+			if (upperWeight > 0.0f) inputs[inputCount++] = PoseInput{ upper.clip, ShiftRatio(layer.playback.ratio, upper.phase), upperWeight };
 		}
-		m_poseSampler.Sample(std::span<const PoseInput>(inputs.data(), m_crossFade.count), std::span<core::Matrix>(m_jointMatrices.data(), m_jointMatrices.size()));
+		m_poseSampler.Sample(std::span<const PoseInput>(inputs.data(), inputCount), std::span<core::Matrix>(m_jointMatrices.data(), m_jointMatrices.size()));
 
 		// 骨の行列を作る
 		// ozzの行列は右手系のため、xを裏返して左手系に直してから、逆バインド行列を先に当てる

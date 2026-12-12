@@ -3,6 +3,7 @@
  * @brief プレイヤーと敵に共通のキャラクター
  */
 #pragma once
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -37,6 +38,21 @@ namespace game
 
 
 	private:
+		// 歩き方。足の順番が違うため混ぜずに、クロスフェードで切り替える
+		enum EnGait
+		{
+			enGait_Idle,
+			enGait_Walk,
+			enGait_Trot,
+			enGait_Run,
+			enGait_Count,
+		};
+
+		/** @brief 今の歩き方とスティックの倒し具合から、次の歩き方を選ぶ */
+		EnGait SelectGait(bool isMoving, float moveAmount) const;
+
+
+	private:
 		std::unique_ptr<ICharacterController>					m_controller;
 		std::filesystem::path									m_modelFilePath;
 		std::filesystem::path									m_animationSetFilePath;
@@ -47,5 +63,11 @@ namespace game
 		std::unique_ptr<fangEngine::render::ModelRender>		m_modelRender;
 		std::unique_ptr<fangEngine::animation::Animator>		m_animator; // ModelRenderに骨の行列を書くため、ModelRenderより先に壊れるように下に置く
 		fangEngine::core::Quaternion							m_rotation{};
+		std::array<fangEngine::resource::StateId, enGait_Count>	m_gaitStateIds{};
+		EnGait													m_gait               = enGait_Idle;
+		float													m_speed              = 0.0f; // 歩き方の速さへ寄せていく、今の移動の速さ
+		float													m_speedVelocity      = 0.0f; // SmoothDampが持ち回る、速さの変わる速さ
+		float													m_turnAmount         = 0.0f; // ならした曲がりの強さ。-1が左、1が右
+		float													m_turnAmountVelocity = 0.0f; // SmoothDampが持ち回る、曲がりの強さの変わる速さ
 	};
 } // namespace game

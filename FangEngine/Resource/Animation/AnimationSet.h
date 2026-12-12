@@ -30,6 +30,7 @@ namespace fangEngine::resource
 	{
 		const AnimationClip* clip  = nullptr;
 		float                value = 0.0f;
+		float                phase = 0.0f; // 足の運びをそろえる基準の再生位置
 	};
 
 

@@ -21,6 +21,7 @@ namespace fangEngine::resource
 		{
 			std::string clip;         // クリップのパス
 			float       value = 0.0f; // ブレンドの軸の値。1本だけのステートでは使わない
+			float       phase = 0.0f; // 足の運びをそろえる基準の再生位置。狼は左後ろ足が着く割合
 		};
 		struct State
 		{

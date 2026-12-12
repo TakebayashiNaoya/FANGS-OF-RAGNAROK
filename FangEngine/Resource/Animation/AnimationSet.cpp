@@ -59,7 +59,7 @@ namespace fangEngine::resource
 				if (clip->GetTrackCount() != skeleton.GetJointCount()) {
 					core::Fatal(L"クリップのトラックの数が骨格の関節の数と違います。");
 				}
-				state.samples.push_back({ clip, source.samples[sampleIndex].value });
+				state.samples.push_back({ clip, source.samples[sampleIndex].value, source.samples[sampleIndex].phase });
 			}
 		}
 	}

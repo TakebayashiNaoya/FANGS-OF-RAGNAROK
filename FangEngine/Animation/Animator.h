@@ -46,10 +46,17 @@ namespace fangEngine::animation
 		~Animator();
 
 		/**
-		 * @brief ステートのクリップを頭から流す
+		 * @brief ステートのクリップを流す
 		 * @details 前のクリップからfadeSecondsかけて重みを移す。0ならすぐに切り替える。
+		 * syncPhaseなら、頭からではなく前の再生と同じ位置から始め、足の運びをそろえる。歩きから走りのように、足の着く割合をphaseでそろえたステートどうしで使う。
 		 */
-		void Play(resource::StateId stateId, float fadeSeconds);
+		void Play(resource::StateId stateId, float fadeSeconds, bool syncPhase = false);
+
+		/**
+		 * @brief ブレンドの軸の値を渡す。狼の移動なら曲がりの強さ(-1が左、1が右)
+		 * @details フェード中のどの再生も、自分のステートのクリップをこの値で選んで混ぜる。
+		 */
+		void SetBlendParameter(float value) { m_blendParameter = value; }
 
 
 	private:
@@ -72,6 +79,7 @@ namespace fangEngine::animation
 
 		std::array<std::uint16_t, resource::MAX_BONE_COUNT> m_jointIndices{}; // モデルの骨の番号 ➡ 骨格の関節の番号
 		CrossFade                                           m_crossFade;
+		float                                               m_blendParameter = 0.0f;
 		PoseSampler                                         m_poseSampler;
 		core::FixedArray<core::Matrix>                      m_jointMatrices;  // 関節ごとのモデルの空間の行列
 

@@ -42,7 +42,7 @@ namespace fangEngine::animation
 	class PoseSampler : private core::Noncopyable
 	{
 	public:
-		static constexpr size_t MAX_INPUT_COUNT = 3;
+		static constexpr size_t MAX_INPUT_COUNT = 6; // フェード中の3層 × 両隣の2本
 
 		PoseSampler(core::Memory& memory, const resource::Skeleton& skeleton);
 		~PoseSampler();
