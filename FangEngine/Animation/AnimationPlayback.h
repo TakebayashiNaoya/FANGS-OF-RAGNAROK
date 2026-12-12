@@ -1,0 +1,34 @@
+﻿/**
+ * @file AnimationPlayback.h
+ * @brief 再生中のステートと、その再生位置
+ */
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include "Resource/Animation/AnimationSet.h"
+
+
+namespace fangEngine::animation
+{
+	/**
+	 * @brief 再生中のステートと、その再生位置
+	 * @details 再生位置は秒ではなく、クリップの長さに対する割合で持つ。ozzのサンプリングが割合で受け取るため。
+	 */
+	struct AnimationPlayback
+	{
+		const resource::AnimationSet::State* state = nullptr; // Playの前はnullptr
+		float                                ratio = 0.0f;    // 0が頭、1が終わり
+	};
+
+
+	/**
+	 * @brief 再生位置をdeltaTimeだけ進めた割合を返す
+	 * @details ループするクリップは終わりを越えたぶんだけ頭から進め、ループしないクリップは終わりで止める。
+	 */
+	inline float AdvanceRatio(float ratio, float deltaTime, float duration, bool loop)
+	{
+		const float advanced = ratio + deltaTime / duration;
+		if (loop) return advanced - std::floor(advanced);
+		return std::min(advanced, 1.0f);
+	}
+} // namespace fangEngine::animation

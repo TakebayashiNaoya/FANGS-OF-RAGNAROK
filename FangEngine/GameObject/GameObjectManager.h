@@ -12,6 +12,12 @@
 #include "IGameObject.h"
 
 
+namespace fangEngine::animation
+{
+	class AnimationSystem;
+} // namespace fangEngine::animation
+
+
 namespace fangEngine::physics
 {
 	class PhysicsWorld;
@@ -39,8 +45,8 @@ namespace fangEngine::gameObject
 	{
 	public:
 		// 作ったオブジェクトは、ここで受け取った物に所属する
-		GameObjectManager(core::Memory& memory, physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager)
-			: m_memory(memory), m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager)
+		GameObjectManager(core::Memory& memory, physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager, animation::AnimationSystem& animationSystem)
+			: m_memory(memory), m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager), m_animationSystem(animationSystem)
 			, m_pendingObjects(memory, core::enMemoryCategory_Other, "GameObjectManager")
 			, m_objects(MakeObjectGroups(m_pendingObjects.get_allocator(), std::make_index_sequence<enUpdateGroup_Num>())) {}
 		~GameObjectManager();
@@ -75,6 +81,7 @@ namespace fangEngine::gameObject
 		physics::PhysicsWorld&           m_physicsWorld;
 		render::RenderScene&             m_renderScene;
 		const resource::ResourceManager& m_resourceManager;
+		animation::AnimationSystem&      m_animationSystem;
 
 		ObjectList m_pendingObjects; // 待機中のゲームオブジェクト
 
@@ -90,6 +97,7 @@ namespace fangEngine::gameObject
 		object->m_physicsWorld = &m_physicsWorld;
 		object->m_renderScene = &m_renderScene;
 		object->m_resourceManager = &m_resourceManager;
+		object->m_animationSystem = &m_animationSystem;
 		object->Awake();
 		m_pendingObjects.push_back(std::move(object));
 		return ptr;

@@ -77,6 +77,7 @@ namespace fangEngine
 		m_debugOverlay.Initialize(window, m_renderContext, m_memory);
 		m_debugOverlay.AddSlotView("RenderScene", m_renderScene.GetRenderObjects().GetIds());
 		m_debugOverlay.AddSlotView("RenderScene BoneMatrices", m_renderScene.GetBoneMatrices().GetIds());
+		m_debugOverlay.AddSlotView("AnimationSystem", m_animationSystem.GetAnimators().GetIds());
 
 		// InputManagerを作る
 		m_inputManager.Initialize(window, m_memory);
@@ -120,10 +121,12 @@ namespace fangEngine
 			// ゲームオブジェクトの更新
 			m_gameObjectManager.StartPendingObjects();
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_PreUpdate);
+			m_animationSystem.Advance(deltaTime);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Gameplay);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_ParallelGameplay);
 			m_physicsWorld.StepFixed(deltaTime);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_PostPhysics);
+			m_animationSystem.Evaluate();
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_PostAnimation);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Camera);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Late);

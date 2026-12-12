@@ -40,6 +40,9 @@
     <ClCompile Include="Animation\AnimationSystem.cpp">
       <Filter>Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Animation\Animator.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Resource\Animation\Skeleton.cpp">
       <Filter>Resource\Animation</Filter>
     </ClCompile>
@@ -300,10 +303,19 @@
     <ClInclude Include="Animation\AnimationSystem.h">
       <Filter>Animation</Filter>
     </ClInclude>
+    <ClInclude Include="Animation\Animator.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimationPlayback.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Resource\Animation\Skeleton.h">
       <Filter>Resource\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Animation\Ozz\OzzMemory.h">
+      <Filter>Animation\Ozz</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\Ozz\OzzMath.h">
       <Filter>Animation\Ozz</Filter>
     </ClInclude>
     <ClInclude Include="Resource\Animation\OzzResource.h">

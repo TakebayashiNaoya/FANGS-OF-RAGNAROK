@@ -10,7 +10,8 @@ namespace game
 {
 	namespace
 	{
-		constexpr const wchar_t* MODEL_FILE_PATH = L"Assets/Models/Wolf/Wolf.fmodel"; // 作業フォルダから見たパス
+		constexpr const wchar_t* MODEL_FILE_PATH         = L"Assets/Models/Wolf/Wolf.fmodel";       // 作業フォルダから見たパス
+		constexpr const wchar_t* ANIMATION_SET_FILE_PATH = L"Assets/Models/Wolf/Wolf.animset.json"; // 作業フォルダから見たパス
 
 		constexpr float CAPSULE_RADIUS	= 0.45f;
 		constexpr float CAPSULE_HEIGHT	= 1.0f;
@@ -18,7 +19,7 @@ namespace game
 
 
 	Wolf::Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer)
-		: Character(std::move(controller), MODEL_FILE_PATH, collisionLayer, CAPSULE_RADIUS, CAPSULE_HEIGHT)
+		: Character(std::move(controller), MODEL_FILE_PATH, ANIMATION_SET_FILE_PATH, collisionLayer, CAPSULE_RADIUS, CAPSULE_HEIGHT)
 	{
 	}
 } // namespace game

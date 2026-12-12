@@ -4,10 +4,12 @@
  */
 #include "Character.h"
 #include <utility>
+#include "Animation/AnimationSystem.h"
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
 #include "Render/Scene/RenderScene.h"
+#include "Resource/Animation/AnimationSet.h"
 #include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
 #include "CharacterCommand.h"
@@ -25,9 +27,10 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight)
 		: m_controller(std::move(controller))
 		, m_modelFilePath(modelFilePath)
+		, m_animationSetFilePath(animationSetFilePath)
 		, m_collisionLayer(collisionLayer)
 		, m_capsuleRadius(capsuleRadius)
 		, m_capsuleHeight(capsuleHeight)
@@ -41,6 +44,11 @@ namespace game
 
 		const resource::Model& model = GetResourceManager().Get(m_modelFilePath);
 		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
+
+		const resource::AnimationSet& animationSet = GetResourceManager().Get(m_animationSetFilePath);
+		m_animator = GetAnimationSystem().CreateAnimator(animationSet, model, *m_modelRender);
+
+		m_animator->Play(animationSet.GetStateId("Locomotion"));
 	}
 
 
