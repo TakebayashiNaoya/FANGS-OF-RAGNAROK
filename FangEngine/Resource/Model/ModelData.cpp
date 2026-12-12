@@ -43,7 +43,10 @@ namespace fangEngine::resource
 		{
 			std::uint32_t pathLength{};
 			file.read(reinterpret_cast<char*>(&pathLength), sizeof(pathLength));
-			if (pathLength == 0) return;
+			// テクスチャのない枠は変換で止めるため、空の名前は古い.fmodelか書き間違い
+			if (pathLength == 0) {
+				core::Fatal((L"テクスチャの名前が空の.fmodelです。" + folder.wstring()).c_str());
+			}
 
 			std::u8string path;
 			path.resize(pathLength);

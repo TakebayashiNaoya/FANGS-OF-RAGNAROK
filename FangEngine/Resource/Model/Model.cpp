@@ -9,23 +9,23 @@
 
 namespace fangEngine::resource
 {
-	namespace
-	{
-		const std::filesystem::path WHITE_TEXTURE_KEY       = L"<white>";       // 空のパスで白を作るときの鍵
-		const std::filesystem::path FLAT_NORMAL_TEXTURE_KEY = L"<flat normal>"; // 空のパスで平らな法線を作るときの鍵
-	}
-
-
-	void Model::Load(const std::filesystem::path& path, const core::IResourceFinder&)
+	void Model::Load(const std::filesystem::path& path, const core::IResourceFinder& finder)
 	{
 		ModelData modelData(m_memory);
 		LoadModel(path, modelData);
-
-		// テクスチャのコピーを1回でGPUに流す
-		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
-		if (m_renderContext.BeginUpload() == false) return;
 		Initialize(modelData);
-		if (m_renderContext.EndUpload() == false) return;
+
+		// テクスチャは先に読んだ物から引く
+		for (size_t i = 0; i < modelData.meshes.size(); ++i) {
+			const MeshData& meshData = modelData.meshes[i];
+			Mesh& mesh = m_meshes[i];
+			const Texture& baseColorTexture = finder.Get(meshData.baseColorTexturePath);
+			const Texture& alphaTexture     = finder.Get(meshData.alphaTexturePath);
+			const Texture& normalTexture    = finder.Get(meshData.normalTexturePath);
+			mesh.baseColorTexture = &baseColorTexture;
+			mesh.alphaTexture     = &alphaTexture;
+			mesh.normalTexture    = &normalTexture;
+		}
 	}
 
 
@@ -83,62 +83,8 @@ namespace fangEngine::resource
 			mesh.baseColorFactor[2] = meshData.baseColorFactor[2];
 			mesh.baseColorFactor[3] = meshData.baseColorFactor[3];
 
-			// ベースカラーのテクスチャを作るか、すでに作ったテクスチャを返す
-			mesh.baseColorTexture = GetOrCreateTexture(meshData.baseColorTexturePath, DefaultTexture::White);
-
-			// 透明度のテクスチャを作るか、すでに作ったテクスチャを返す
-			mesh.alphaTexture = GetOrCreateTexture(meshData.alphaTexturePath, DefaultTexture::White);
-
-			// 法線のテクスチャを作るか、すでに作ったテクスチャを返す
-			mesh.normalTexture = GetOrCreateTexture(meshData.normalTexturePath, DefaultTexture::FlatNormal);
 		}
 	}
 
 
-
-	const Texture* Model::GetOrCreateTexture(const std::filesystem::path& path, DefaultTexture defaultTexture)
-	{
-		// パスが空なら、作るテクスチャごとに別の鍵にする
-		std::filesystem::path key = path;
-		if (path.empty()) {
-			if (defaultTexture == DefaultTexture::White) {
-				key = WHITE_TEXTURE_KEY;
-			}
-			else {
-				key = FLAT_NORMAL_TEXTURE_KEY;
-			}
-		}
-
-		// 返り値は「要素を指すイテレータ」と「今作ったか（bool）」の組
-		const auto [textureIterator, created] = m_textures.try_emplace(key);
-
-		// 今作っていなければ（すでにあれば）そのまま返す
-		if (created == false) return &textureIterator->second;
-
-		// 今作った場合、テクスチャを作る
-		TextureData textureData(m_memory);
-		// パスが空なら、defaultTextureで選んだ1×1を作る
-		if (path.empty())
-		{
-			textureData.format   = DXGI_FORMAT_R8G8B8A8_UNORM;
-			textureData.width    = 1;
-			textureData.height   = 1;
-			textureData.mipCount = 1;
-			textureData.pixels   = { 255, 255, 255, 255 }; // 白
-
-			if (defaultTexture == DefaultTexture::FlatNormal) {
-				textureData.format = DXGI_FORMAT_R8G8_UNORM;
-				textureData.pixels = { 128, 128 }; // 平らな法線
-			}
-		}
-		else
-		{
-			LoadTexture(path, textureData);
-		}
-
-		// GPU側のテクスチャを作る
-		textureIterator->second.Initialize(m_renderContext, core::enMemoryCategory_Asset, textureData);
-
-		return &textureIterator->second;
-	}
 } // namespace fangEngine::resource

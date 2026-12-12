@@ -71,10 +71,10 @@ namespace fangEngine::resource
 		file.read(reinterpret_cast<char*>(&header), sizeof(header));
 
 		// エンジンが読める形か確かめる
-		if (std::memcmp(header.magic, "DDS ", 4) != 0) { core::Fatal(L"DDSのヘッダーが「DDS 」ではありません。"); }
-		if (std::memcmp(header.fourCC, "DX10", 4) != 0) { core::Fatal(L"DDSのfourCCが「DX10」ではありません。"); }
-		if (header.resourceDimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D) { core::Fatal(L"DDSが2Dテクスチャではありません。"); }
-		if (header.arraySize != 1) { core::Fatal(L"DDSの配列サイズが1ではありません。"); }
+		if (std::memcmp(header.magic, "DDS ", 4) != 0) { core::Fatal((L"DDSのヘッダーが「DDS 」ではありません。" + path.wstring()).c_str()); }
+		if (std::memcmp(header.fourCC, "DX10", 4) != 0) { core::Fatal((L"DDSのfourCCが「DX10」ではありません。" + path.wstring()).c_str()); }
+		if (header.resourceDimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D) { core::Fatal((L"DDSが2Dテクスチャではありません。" + path.wstring()).c_str()); }
+		if (header.arraySize != 1) { core::Fatal((L"DDSの配列サイズが1ではありません。" + path.wstring()).c_str()); }
 
 		// 解像度が上限を超えていないか確かめる
 		if (header.width > MAX_TEXTURE_SIZE || header.height > MAX_TEXTURE_SIZE) {
@@ -94,6 +94,6 @@ namespace fangEngine::resource
 		file.read(reinterpret_cast<char*>(textureData.pixels.data()), textureData.pixels.size());
 
 		// 途中で切れていないか確かめる
-		if (file.fail()) { core::Fatal(L"DDSのファイルが途中で切れています。"); }
+		if (file.fail()) { core::Fatal((L"DDSのファイルが途中で切れています。" + path.wstring()).c_str()); }
 	}
 } // namespace fangEngine::resource

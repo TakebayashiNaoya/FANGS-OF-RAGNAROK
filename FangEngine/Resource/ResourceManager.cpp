@@ -3,7 +3,6 @@
  * @brief ファイルから読んだ物を持ち、パスで引くクラスの実装
  */
 #include "ResourceManager.h"
-#include <string_view>
 #include <system_error>
 #include <vector>
 #include "Core/Log.h"
@@ -11,6 +10,7 @@
 #include "Resource/Animation/AnimationSet.h"
 #include "Resource/Animation/Skeleton.h"
 #include "Resource/Model/Model.h"
+#include "Resource/Texture/Texture.h"
 
 
 namespace fangEngine::resource
@@ -24,11 +24,13 @@ namespace fangEngine::resource
 		}
 
 
-		// 「.animset.json」のように点が2つある拡張子は、extension()では最後の「.json」しか取れないため、名前の末尾で見る
-		bool EndsWith(const std::filesystem::path& path, std::wstring_view suffix)
+		// ファイル名の最初の点から後ろ全部を拡張子とみなす（Wolf.animset.jsonなら.animset.json）
+		// extension()は最後の「.json」しか返さないため。
+		std::wstring GetExtension(const std::filesystem::path& path)
 		{
-			const std::wstring& name = path.native();
-			return name.size() >= suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
+			const std::wstring name = path.filename().native();
+			const size_t dot = name.find(L'.');
+			return dot == std::wstring::npos ? std::wstring() : name.substr(dot);
 		}
 
 
@@ -42,21 +44,25 @@ namespace fangEngine::resource
 		};
 
 		constexpr ResourceType RESOURCE_TYPES[] = {
-			{ L".fmodel", 0, [](core::Memory& memory, render::RenderContext& renderContext) -> core::IResource* {
+			{ L".dds", 0, [](core::Memory& memory, render::RenderContext& renderContext) -> core::IResource* {
+				return new (memory, core::enMemoryCategory_Asset, "Texture") Texture(memory, renderContext);
+			} },
+			// テクスチャをパスで引くため、テクスチャのあとに読む
+			{ L".fmodel", 1, [](core::Memory& memory, render::RenderContext& renderContext) -> core::IResource* {
 				return new (memory, core::enMemoryCategory_Asset, "Model") Model(memory, renderContext);
 			} },
-			{ L".skeleton", 0, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
+			{ L".skeleton", 1, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
 				return new (memory, core::enMemoryCategory_Animation, "Skeleton") Skeleton(memory);
 			} },
-			{ L".anim", 0, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
+			{ L".anim", 1, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
 				return new (memory, core::enMemoryCategory_Animation, "AnimationClip") AnimationClip(memory);
 			} },
 			// 骨格とクリップをパスで引くため、ほかを全部読んだあとに読む
-			{ L".animset.json", 1, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
+			{ L".animset.json", 2, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
 				return new (memory, core::enMemoryCategory_Animation, "AnimationSet") AnimationSet(memory);
 			} },
 		};
-		constexpr int PASS_COUNT = 2;
+		constexpr int PASS_COUNT = 3;
 	} // namespace
 
 
@@ -90,8 +96,9 @@ namespace fangEngine::resource
 		// どの種類にも当たらないファイル（.anim.jsonや.motionなど）は、読む物が自分で読むか、使わない物のため飛ばす。
 		for (int pass = 0; pass < PASS_COUNT; ++pass) {
 			for (const std::filesystem::path& path : paths) {
+				const std::wstring extension = GetExtension(path);
 				for (const ResourceType& type : RESOURCE_TYPES) {
-					if (type.pass != pass || EndsWith(path, type.extension) == false) continue;
+					if (type.pass != pass || extension != type.extension) continue;
 
 					std::unique_ptr<core::IResource> resource(type.create(m_memory, m_renderContext));
 					resource->Load(path, *this);

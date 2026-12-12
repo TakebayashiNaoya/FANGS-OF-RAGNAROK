@@ -21,25 +21,38 @@ namespace fangEngine::resource
 	};
 
 
-	void Texture::Initialize(render::RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
+	void Texture::Load(const std::filesystem::path& path, const core::IResourceFinder&)
 	{
-		CreateTextureResource(renderContext, category, textureData);
+		TextureData textureData(m_memory);
+		LoadTexture(path, textureData);
 
-		UploadLayout uploadLayout;
-		render::GpuResource uploadBuffer;
-		CreateUploadBuffer(renderContext, uploadLayout, uploadBuffer);
-		CopyPixelsToUploadBuffer(uploadBuffer.Get(), uploadLayout, textureData);
-
-		RecordCopy(renderContext.GetCommandList(), uploadBuffer.Get(), uploadLayout);
-
-		// 一時置き場をGPUがコピーしている途中で消すと、消えたメモリを読んでしまうため、GPUの処理が終わるまで保持する
-		renderContext.KeepUntilUploaded(std::move(uploadBuffer));
-
-		CreateShaderResourceView(renderContext, textureData);
+		// 1枚ずつ送り、終わるまで待つ
+		// まとめて送っても、測ると起動のときに約0.75msしか縮まなかったため。
+		if (m_renderContext.BeginUpload() == false) return;
+		Initialize(textureData);
+		if (m_renderContext.EndUpload() == false) return;
 	}
 
 
-	void Texture::CreateTextureResource(render::RenderContext& renderContext, core::EnMemoryCategory category, const TextureData& textureData)
+	void Texture::Initialize(const TextureData& textureData)
+	{
+		CreateTextureResource(textureData);
+
+		UploadLayout uploadLayout;
+		render::GpuResource uploadBuffer;
+		CreateUploadBuffer(uploadLayout, uploadBuffer);
+		CopyPixelsToUploadBuffer(uploadBuffer.Get(), uploadLayout, textureData);
+
+		RecordCopy(m_renderContext.GetCommandList(), uploadBuffer.Get(), uploadLayout);
+
+		// 一時置き場をGPUがコピーしている途中で消すと、消えたメモリを読んでしまうため、GPUの処理が終わるまで保持する
+		m_renderContext.KeepUntilUploaded(std::move(uploadBuffer));
+
+		CreateShaderResourceView(textureData);
+	}
+
+
+	void Texture::CreateTextureResource(const TextureData& textureData)
 	{
 		// テクスチャバッファの作成
 		D3D12_RESOURCE_DESC resourceDesc{};
@@ -50,12 +63,12 @@ namespace fangEngine::resource
 		resourceDesc.MipLevels        = textureData.mipCount;
 		resourceDesc.Format           = textureData.format;
 		resourceDesc.SampleDesc.Count = 1;
-		HRESULT createTextureResult = renderContext.CreateResource(category, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, m_resource);
+		HRESULT createTextureResult = m_renderContext.CreateResource(core::enMemoryCategory_Asset, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, m_resource);
 		core::FatalIfFailed(createTextureResult, L"テクスチャバッファの作成に失敗しました。");
 	}
 
 
-	void Texture::CreateUploadBuffer(render::RenderContext& renderContext, UploadLayout& uploadLayout, render::GpuResource& uploadBuffer)
+	void Texture::CreateUploadBuffer(UploadLayout& uploadLayout, render::GpuResource& uploadBuffer)
 	{
 		// テクスチャの一時置き場の大きさと、ミップごとの置き方をGPUに聞く。
 		// GPUは1行の幅を256バイトの倍数でしか読まないため、.ddsのバイト数のままでは置けない。
@@ -64,7 +77,7 @@ namespace fangEngine::resource
 		uploadLayout.footprints.resize(resourceDesc.MipLevels);
 		uploadLayout.rowCounts.resize(resourceDesc.MipLevels);
 		uploadLayout.rowSizes.resize(resourceDesc.MipLevels);
-		renderContext.GetDevice()->GetCopyableFootprints(&resourceDesc, 0, resourceDesc.MipLevels, 0, uploadLayout.footprints.data(), uploadLayout.rowCounts.data(), uploadLayout.rowSizes.data(), &uploadLayout.uploadBufferSize);
+		m_renderContext.GetDevice()->GetCopyableFootprints(&resourceDesc, 0, resourceDesc.MipLevels, 0, uploadLayout.footprints.data(), uploadLayout.rowCounts.data(), uploadLayout.rowSizes.data(), &uploadLayout.uploadBufferSize);
 
 		// テクスチャの一時置き場を作る。読み終えると捨てるため、その他で数える
 		D3D12_RESOURCE_DESC uploadBufferDesc{};
@@ -76,7 +89,7 @@ namespace fangEngine::resource
 		uploadBufferDesc.Format           = DXGI_FORMAT_UNKNOWN;
 		uploadBufferDesc.SampleDesc.Count = 1;
 		uploadBufferDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-		HRESULT createUploadBufferResult = renderContext.CreateResource(core::enMemoryCategory_Other, D3D12_HEAP_TYPE_UPLOAD, uploadBufferDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, uploadBuffer);
+		HRESULT createUploadBufferResult = m_renderContext.CreateResource(core::enMemoryCategory_Other, D3D12_HEAP_TYPE_UPLOAD, uploadBufferDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, uploadBuffer);
 		core::FatalIfFailed(createUploadBufferResult, L"テクスチャの一時置き場の作成に失敗しました。");
 	}
 
@@ -144,18 +157,18 @@ namespace fangEngine::resource
 	}
 
 
-	void Texture::CreateShaderResourceView(render::RenderContext& renderContext, const TextureData& textureData)
+	void Texture::CreateShaderResourceView(const TextureData& textureData)
 	{
 		// シェーダーがテクスチャを読むための窓口（SRV）を作る
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle{};
-		renderContext.AllocateShaderResourceView(&cpuHandle, &m_gpuHandle);
+		m_renderContext.AllocateShaderResourceView(&cpuHandle, &m_gpuHandle);
 
 		D3D12_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc{};
 		shaderResourceViewDesc.Format                  = textureData.format;
 		shaderResourceViewDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
 		shaderResourceViewDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		shaderResourceViewDesc.Texture2D.MipLevels     = textureData.mipCount;
-		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &shaderResourceViewDesc, cpuHandle);
+		m_renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &shaderResourceViewDesc, cpuHandle);
 	}
 } // namespace fangEngine::resource
 
