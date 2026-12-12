@@ -3,6 +3,7 @@
  * @brief モデルの実装
  */
 #include "Model.h"
+#include "Core/IResourceFinder.h"
 #include "Render/RenderContext.h"
 
 
@@ -15,7 +16,20 @@ namespace fangEngine::resource
 	}
 
 
-	void Model::Initialize(render::RenderContext& renderContext, const ModelData& modelData)
+	void Model::Load(const std::filesystem::path& path, const core::IResourceFinder&)
+	{
+		ModelData modelData(m_memory);
+		LoadModel(path, modelData);
+
+		// テクスチャのコピーを1回でGPUに流す
+		// Texture::Initializeはコピーを積むだけで、EndUploadが流して待つまで中身が入らないため。
+		if (m_renderContext.BeginUpload() == false) return;
+		Initialize(modelData);
+		if (m_renderContext.EndUpload() == false) return;
+	}
+
+
+	void Model::Initialize(const ModelData& modelData)
 	{
 		// resizeは配列を広げるときに中身を新しい場所へ移す処理を含むが、
 		// Meshはコピー禁止のVertexBufferを持ち、移せずにコンパイルが通らないため、
@@ -32,7 +46,7 @@ namespace fangEngine::resource
 
 			// 頂点バッファを作る
 			mesh.vertexBuffer.Initialize(
-				renderContext,
+				m_renderContext,
 				core::enMemoryCategory_Asset,
 				meshData.vertices.data(),
 				static_cast<UINT>(meshData.vertices.size() * sizeof(ModelVertex)),
@@ -42,7 +56,7 @@ namespace fangEngine::resource
 			// 骨のあるモデルだけ、骨の番号と重みの頂点バッファを作る
 			if (meshData.skinVertices.empty() == false) {
 				mesh.skinVertexBuffer.Initialize(
-					renderContext,
+					m_renderContext,
 					core::enMemoryCategory_Asset,
 					meshData.skinVertices.data(),
 					static_cast<UINT>(meshData.skinVertices.size() * sizeof(SkinVertex)),
@@ -52,7 +66,7 @@ namespace fangEngine::resource
 
 			// インデックスバッファを作る
 			mesh.indexBuffer.Initialize(
-				renderContext,
+				m_renderContext,
 				core::enMemoryCategory_Asset,
 				meshData.indices.data(),
 				static_cast<UINT>(meshData.indices.size()),
@@ -70,19 +84,19 @@ namespace fangEngine::resource
 			mesh.baseColorFactor[3] = meshData.baseColorFactor[3];
 
 			// ベースカラーのテクスチャを作るか、すでに作ったテクスチャを返す
-			mesh.baseColorTexture = GetOrCreateTexture(renderContext, meshData.baseColorTexturePath, DefaultTexture::White);
+			mesh.baseColorTexture = GetOrCreateTexture(meshData.baseColorTexturePath, DefaultTexture::White);
 
 			// 透明度のテクスチャを作るか、すでに作ったテクスチャを返す
-			mesh.alphaTexture = GetOrCreateTexture(renderContext, meshData.alphaTexturePath, DefaultTexture::White);
+			mesh.alphaTexture = GetOrCreateTexture(meshData.alphaTexturePath, DefaultTexture::White);
 
 			// 法線のテクスチャを作るか、すでに作ったテクスチャを返す
-			mesh.normalTexture = GetOrCreateTexture(renderContext, meshData.normalTexturePath, DefaultTexture::FlatNormal);
+			mesh.normalTexture = GetOrCreateTexture(meshData.normalTexturePath, DefaultTexture::FlatNormal);
 		}
 	}
 
 
 
-	const Texture* Model::GetOrCreateTexture(render::RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture)
+	const Texture* Model::GetOrCreateTexture(const std::filesystem::path& path, DefaultTexture defaultTexture)
 	{
 		// パスが空なら、作るテクスチャごとに別の鍵にする
 		std::filesystem::path key = path;
@@ -123,7 +137,7 @@ namespace fangEngine::resource
 		}
 
 		// GPU側のテクスチャを作る
-		textureIterator->second.Initialize(renderContext, core::enMemoryCategory_Asset, textureData);
+		textureIterator->second.Initialize(m_renderContext, core::enMemoryCategory_Asset, textureData);
 
 		return &textureIterator->second;
 	}

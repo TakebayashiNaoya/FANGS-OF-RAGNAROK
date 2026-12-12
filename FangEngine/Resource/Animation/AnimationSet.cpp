@@ -5,8 +5,11 @@
 #include "AnimationSet.h"
 #include <algorithm>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <nlohmann/json.hpp>
 #include "AnimationClip.h"
+#include "Core/IResourceFinder.h"
 #include "Core/Log.h"
 #include "Skeleton.h"
 
@@ -47,6 +50,34 @@ namespace fangEngine::resource
 			if (std::is_sorted(state.samples.begin(), state.samples.end(), byValue) == false) return std::nullopt;
 		}
 		return description;
+	}
+
+
+	void AnimationSet::Load(const std::filesystem::path& path, const core::IResourceFinder& finder)
+	{
+		// .animset.jsonを読む
+		std::ifstream file(path, std::ios::binary);
+		if (file.is_open() == false) {
+			core::Fatal((L"アニメーションセットのファイルを開けませんでした: " + path.native()).c_str());
+		}
+		const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		const std::optional<AnimationSetDescription> description = ParseAnimationSet(text);
+		if (description.has_value() == false) {
+			core::Fatal((L"アニメーションセットを読めませんでした: " + path.native()).c_str());
+		}
+
+		// 骨格とクリップを、先に読んだ物から引く。パスは.animset.jsonのフォルダからの相対パス
+		const std::filesystem::path folder = path.parent_path();
+		const Skeleton& skeleton = finder.Get(folder / std::filesystem::path(description->skeleton));
+		std::vector<std::vector<const AnimationClip*>> clips;
+		for (const AnimationSetDescription::State& state : description->states) {
+			std::vector<const AnimationClip*>& stateClips = clips.emplace_back();
+			for (const AnimationSetDescription::Sample& sample : state.samples) {
+				const AnimationClip& clip = finder.Get(folder / std::filesystem::path(sample.clip));
+				stateClips.push_back(&clip);
+			}
+		}
+		Initialize(skeleton, *description, clips);
 	}
 
 

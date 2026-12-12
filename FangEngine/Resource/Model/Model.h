@@ -3,6 +3,7 @@
  * @brief モデルを管理するクラスのヘッダ
  */
 #pragma once
+#include "Core/IResource.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
@@ -44,28 +45,37 @@ namespace fangEngine::resource
 	/**
 	 * @brief モデルを管理するクラス
 	 */
-	class Model : public core::MemoryObject, private core::Noncopyable
+	class Model : public core::IResource, public core::MemoryObject, private core::Noncopyable
 	{
 	public:
-		/** @param memory テクスチャを読む間の置き場も、ここから取る */
-		explicit Model(core::Memory& memory)
+		/**
+		 * @param memory テクスチャを読む間の置き場も、ここから取る
+		 * @param renderContext バッファとテクスチャを作り、GPUに送るため
+		 */
+		Model(core::Memory& memory, render::RenderContext& renderContext)
 			: m_memory(memory)
+			, m_renderContext(renderContext)
 			, m_textures(memory, core::enMemoryCategory_Asset, "Model")
 			, m_meshes(memory, core::enMemoryCategory_Asset, "Model")
 			, m_bones(memory, core::enMemoryCategory_Asset, "Model") {}
 
-		void Initialize(render::RenderContext& renderContext, const ModelData& modelData);
+		/** @brief .fmodelを読み、GPUに送る */
+		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
+
+		/** @brief 読んだモデルのデータからバッファとテクスチャを作る。Loadが呼ぶ */
+		void Initialize(const ModelData& modelData);
 
 		inline const core::Vector<Mesh>& GetMeshes() const { return m_meshes; }
 		inline const core::Vector<ModelBone>& GetBones() const { return m_bones; }
 
 
 	private:
-		const Texture* GetOrCreateTexture(render::RenderContext& renderContext, const std::filesystem::path& path, DefaultTexture defaultTexture);
+		const Texture* GetOrCreateTexture(const std::filesystem::path& path, DefaultTexture defaultTexture);
 
 
 	private:
-		core::Memory& m_memory;
+		core::Memory&          m_memory;
+		render::RenderContext& m_renderContext;
 
 		// 同じパスは1枚だけ作る。
 		// m_meshesがm_texturesを指しているため、m_texturesを後に消す必要がある。

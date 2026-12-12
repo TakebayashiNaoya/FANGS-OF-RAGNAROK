@@ -37,7 +37,7 @@ namespace fangEngine::resource
 	AnimationClip::~AnimationClip() = default;
 
 
-	void AnimationClip::Load(const std::filesystem::path& path)
+	void AnimationClip::Load(const std::filesystem::path& path, const core::IResourceFinder&)
 	{
 		// クリップを読む
 		// ozzは版の違うファイルを読むと、止まらずに空のクリップを返すため、トラックの数で確かめる

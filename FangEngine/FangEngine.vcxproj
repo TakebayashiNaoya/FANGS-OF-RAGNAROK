@@ -98,6 +98,8 @@
     <ClInclude Include="Physics\Jolt\JoltShape.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
     <ClInclude Include="Physics\Jolt\PhysicsWorldImpl.h" />
+    <ClInclude Include="Core\IResource.h" />
+    <ClInclude Include="Core\IResourceFinder.h" />
     <ClInclude Include="Core\Log.h" />
     <ClInclude Include="Core\Math\Math.h" />
     <ClInclude Include="Core\Math\Matrix.h" />

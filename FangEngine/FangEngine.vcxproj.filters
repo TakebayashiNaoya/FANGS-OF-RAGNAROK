@@ -433,6 +433,12 @@
     <ClInclude Include="Render\GpuResource.h">
       <Filter>Render</Filter>
     </ClInclude>
+    <ClInclude Include="Core\IResource.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\IResourceFinder.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Log.h">
       <Filter>Core</Filter>
     </ClInclude>

@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 #include <string_view>
+#include "Core/IResource.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 
@@ -30,7 +31,7 @@ namespace fangEngine::resource
 	/**
 	 * @brief .animから読んだクリップ1本
 	 */
-	class AnimationClip : public core::MemoryObject, private core::Noncopyable
+	class AnimationClip : public core::IResource, public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		struct Impl;
@@ -39,7 +40,7 @@ namespace fangEngine::resource
 		~AnimationClip();
 
 		/** @brief .animと、同じ名前の.anim.jsonを読む。読めなければ止める */
-		void Load(const std::filesystem::path& path);
+		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
 
 		float GetDuration() const;
 		int GetTrackCount() const;

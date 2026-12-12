@@ -8,6 +8,7 @@
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
 #include "Render/Scene/RenderScene.h"
+#include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
 #include "CharacterCommand.h"
 
@@ -38,7 +39,7 @@ namespace game
 	{
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, core::Vector3::ZERO);
 
-		const resource::Model& model = GetResourceManager().GetModel(m_modelFilePath);
+		const resource::Model& model = GetResourceManager().Get(m_modelFilePath);
 		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
 	}
 

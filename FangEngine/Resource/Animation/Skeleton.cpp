@@ -16,7 +16,7 @@ namespace fangEngine::resource
 	Skeleton::~Skeleton() = default;
 
 
-	void Skeleton::Load(const std::filesystem::path& path)
+	void Skeleton::Load(const std::filesystem::path& path, const core::IResourceFinder&)
 	{
 		ozz::io::File file(path.string().c_str(), "rb");
 		if (file.opened() == false) {
