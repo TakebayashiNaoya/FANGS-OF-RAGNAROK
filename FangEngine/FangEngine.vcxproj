@@ -80,7 +80,7 @@
     <ClInclude Include="Render\Scene\RenderView.h" />
     <ClInclude Include="Input\Action\Action.h" />
     <ClInclude Include="Input\Action\ActionSet.h" />
-    <ClInclude Include="Input\Action\ActionState.h" />
+    <ClInclude Include="Input\Action\ActionInput.h" />
     <ClInclude Include="Input\Gamepad\DeadZone.h" />
     <ClInclude Include="Input\Gamepad\GamepadState.h" />
     <ClInclude Include="Input\InputManager.h" />

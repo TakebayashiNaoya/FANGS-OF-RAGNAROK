@@ -1,5 +1,5 @@
 ﻿/**
- * @file ActionState.h
+ * @file ActionInput.h
  * @brief 1つのアクションの状態
  */
 #pragma once
@@ -11,12 +11,16 @@ namespace fangEngine::input
 	/**
 	 * @brief 1つのアクションの、今のフレームの状態
 	 */
-	class ActionState
+	class ActionInput
 	{
 	public:
+		/** @brief 押されているか */
 		bool IsDown() const { return m_isDown; }
+		/** @brief 押された瞬間か */
 		bool IsPressed() const { return m_isDown && m_wasDown == false; }
+		/** @brief 離された瞬間か */
 		bool IsReleased() const { return m_isDown == false && m_wasDown; }
+		/** @brief 2Dのスティックの倒し具合 */
 		const core::Vector2& GetVector2() const { return m_vector2; }
 
 		/**

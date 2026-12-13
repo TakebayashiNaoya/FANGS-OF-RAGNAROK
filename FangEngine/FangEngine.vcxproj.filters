@@ -267,7 +267,7 @@
     <ClInclude Include="Input\Action\ActionSet.h">
       <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\Action\ActionState.h">
+    <ClInclude Include="Input\Action\ActionInput.h">
       <Filter>Input\Action</Filter>
     </ClInclude>
     <ClInclude Include="Input\Gamepad\DeadZone.h">

@@ -135,7 +135,7 @@ namespace fangEngine::input
 		const KeyboardMouseState keyboardMouseState = m_keyboardMouseReader.Read();
 		const float              deltaTime          = core::GameTime::GetInstance().GetDeltaTime();
 
-		// 1つのアクションに割り当てが2つ以上あっても、ActionStateの更新を1回にするため、先にまとめる
+		// 1つのアクションに割り当てが2つ以上あっても、ActionInputの更新を1回にするため、先にまとめる
 		std::array<bool, ACTION_NUM>          isDown{};
 		std::array<core::Vector2, ACTION_NUM> vector2{};
 
