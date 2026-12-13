@@ -131,6 +131,9 @@ namespace fangEngine
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Camera);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Late);
 
+			// UIの更新。ゲームオブジェクトが押し込んだ値をこのフレームに描くため、全グループの後に置く
+			m_uiContext.Update(m_renderContext.GetBackBufferWidth(), m_renderContext.GetBackBufferHeight());
+
 			// 破棄予約したオブジェクトが描画されないように、描画前に破棄する
 			m_gameObjectManager.DestroyRequestedObjects();
 

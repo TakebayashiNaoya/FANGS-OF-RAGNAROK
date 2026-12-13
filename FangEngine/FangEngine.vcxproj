@@ -75,6 +75,9 @@
     <ClCompile Include="UI\Object\UIObject.cpp" />
     <ClCompile Include="UI\Component\UIImage.cpp" />
     <ClCompile Include="UI\Component\UIGauge.cpp" />
+    <ClCompile Include="UI\Screen\UIScreen.cpp" />
+    <ClCompile Include="UI\Screen\UIScreenManager.cpp" />
+    <ClCompile Include="UI\UIContext.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
@@ -174,6 +177,9 @@
     <ClInclude Include="UI\Object\UIObject.h" />
     <ClInclude Include="UI\Component\UIImage.h" />
     <ClInclude Include="UI\Component\UIGauge.h" />
+    <ClInclude Include="UI\Screen\UIScreen.h" />
+    <ClInclude Include="UI\Screen\UIScreenManager.h" />
+    <ClInclude Include="UI\UIContext.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">

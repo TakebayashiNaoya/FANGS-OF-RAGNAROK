@@ -179,8 +179,20 @@
     <ClCompile Include="UI\Component\UIGauge.cpp">
       <Filter>UI\Component</Filter>
     </ClCompile>
+    <ClCompile Include="UI\Screen\UIScreen.cpp">
+      <Filter>UI\Screen</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Screen\UIScreenManager.cpp">
+      <Filter>UI\Screen</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UIContext.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="UI\Screen">
+      <UniqueIdentifier>{99b15715-df9b-4a02-8458-11217d400e91}</UniqueIdentifier>
+    </Filter>
     <Filter Include="UI\Component">
       <UniqueIdentifier>{61dba67e-e1c5-4fd5-9bb0-049e5214a2f9}</UniqueIdentifier>
     </Filter>
@@ -561,6 +573,15 @@
     </ClInclude>
     <ClInclude Include="UI\Component\UIGauge.h">
       <Filter>UI\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Screen\UIScreen.h">
+      <Filter>UI\Screen</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Screen\UIScreenManager.h">
+      <Filter>UI\Screen</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UIContext.h">
+      <Filter>UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -17,6 +17,7 @@
 #include "Render/Scene/RenderScene.h"
 #include "Render/Scene/RenderView.h"
 #include "Resource/ResourceManager.h"
+#include "UI/UIContext.h"
 
 
 namespace fangEngine
@@ -38,6 +39,7 @@ namespace fangEngine
 		physics::PhysicsWorld& GetPhysicsWorld() { return m_physicsWorld; }
 		resource::ResourceManager& GetResourceManager() { return m_resourceManager; }
 		render::RenderView& GetMainView() { return m_mainView; }
+		ui::UIContext& GetUIContext() { return m_uiContext; }
 
 
 	private:
@@ -67,6 +69,9 @@ namespace fangEngine
 		// 入力と物理
 		input::InputManager   m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
 		physics::PhysicsWorld m_physicsWorld{ m_memory }; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。
+
+		// UI
+		ui::UIContext m_uiContext{ m_memory }; // GameObjectが画面を引いて値を押し込むため、GameObjectより後に壊れるように上に置く
 
 		// ゲーム
 		gameObject::GameObjectManager m_gameObjectManager{ m_memory, m_physicsWorld, m_renderScene, m_resourceManager, m_animationSystem }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
