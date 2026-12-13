@@ -31,4 +31,14 @@ namespace fangEngine::animation
 		if (loop) return advanced - std::floor(advanced);
 		return std::min(advanced, 1.0f);
 	}
+
+
+	/**
+	 * @brief ループしないクリップを終わりまで流したか
+	 * @details ループするクリップは終わらないため、いつもfalseを返す。
+	 */
+	inline bool IsFinishedAt(float ratio, bool loop)
+	{
+		return loop == false && ratio >= 1.0f;
+	}
 } // namespace fangEngine::animation

@@ -83,6 +83,17 @@ namespace fangEngine::animation
 	}
 
 
+	bool Animator::IsFinished() const
+	{
+		if (m_crossFade.count == 0) return false;
+
+		// ループするかは、Advanceが進め方を決めるのと同じ下のクリップで見る
+		const AnimationPlayback& playback = m_crossFade.layers[m_crossFade.count - 1].playback;
+		const BlendSegment segment = FindStateBlendSegment(*playback.state, m_blendParameter);
+		return IsFinishedAt(playback.ratio, playback.state->samples[segment.lowerIndex].clip->IsLoop());
+	}
+
+
 	void Animator::Advance(float deltaTime)
 	{
 		m_rootMotion = RootMotion{};

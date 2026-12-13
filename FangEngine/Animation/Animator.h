@@ -67,6 +67,12 @@ namespace fangEngine::animation
 		bool IsWindowActive(std::string_view name) const;
 
 		/**
+		 * @brief ループしないクリップを終わりまで流したか。攻撃や回避から戻るときに聞く
+		 * @details 最新の再生だけを見る。Playの前とループするクリップではfalse。
+		 */
+		bool IsFinished() const;
+
+		/**
 		 * @brief 今のフレームのAdvanceで、Rootが動いたぶん
 		 * @details 最新の再生だけから出し、フェードの重みは掛けない。ルートモーションのないクリップでは0。
 		 */
