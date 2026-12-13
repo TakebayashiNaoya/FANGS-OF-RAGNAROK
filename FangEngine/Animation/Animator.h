@@ -78,6 +78,11 @@ namespace fangEngine::animation
 		 */
 		const RootMotion& GetRootMotion() const { return m_rootMotion; }
 
+		/**
+		 * @brief 流せるステートの一覧。名前からPlayに渡す番号を引く
+		 */
+		const resource::AnimationSet& GetAnimationSet() const { return m_animationSet; }
+
 
 	private:
 		/** @brief モデルの骨を、骨格の関節と名前で対応させる。骨格にない骨があれば止める */

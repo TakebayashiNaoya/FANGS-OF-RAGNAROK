@@ -1,21 +1,12 @@
 ﻿/**
  * @file CharacterStateMachine.h
- * @brief キャラクターのステートマシン
+ * @brief 全キャラクターに共通のステートマシン
  */
 #pragma once
 #include <cstdint>
-#include <optional>
 #include <string_view>
-#include "Resource/Animation/AnimationSet.h"
 #include "StateMachine/StateMachineBase.h"
 #include "CharacterCommand.h"
-#include "CharacterIState.h"
-
-
-namespace fangEngine::animation
-{
-	class Animator;
-} // namespace fangEngine::animation
 
 
 namespace game
@@ -24,39 +15,58 @@ namespace game
 
 
 	/**
-	 * @brief キャラクターのステートマシン
-	 * @details 移る先は今のステートに聞く。ステートが使う窓口をまとめて持ち、CharacterとAnimatorへ流す。
+	 * @brief 全キャラクターに共通のステートマシン
+	 * @details ステートが使う窓口だけを持ち、Characterへ橋渡しする。ステートは派生のステートマシンが持つ。
 	 */
 	class CharacterStateMachine : public StateMachineBase
 	{
 	public:
-		CharacterStateMachine(Character& character, fangEngine::animation::Animator& animator, const fangEngine::resource::AnimationSet& animationSet);
-
-		/** @brief このフレームの命令を渡す。Updateの前に呼ぶ */
+		/**
+		 * @brief このフレームの命令を渡す。Updateの前に呼ぶ
+		 */
 		void SetCommand(const CharacterCommand& command) { m_command = command; }
 
 
-		// ステートが使う
+	public:
+		//======================//
+		// ステートが使う関数群 
+		//======================//
+		/**
+		 * @brief このフレームの命令を返す
+		 */
 		const CharacterCommand& GetCommand() const { return m_command; }
-		fangEngine::resource::StateId GetAnimationStateId(std::string_view name) const;
-		void PlayAnimation(fangEngine::resource::StateId animationStateId, float fadeSeconds, bool syncPhase = false);
+		/**
+		 * @brief 名前のステートのクリップを流す
+		 * @param animationStateName	.animset.jsonに記載されているステートの名前
+		 * @param fadeSeconds			前のクリップからブレンドする時間。0で切り替え
+		 * @param syncPhase				前のクリップと足の着く割合をそろえるか。移動のクリップ同士だけ
+		 */
+		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase = false);
+		/**
+		 * @brief	アニメーションを流している途中かどうか
+		 * @details	ループしないクリップを流している途中はtrue
+		 */
+		bool IsPlayingAnimation() const;
+		/**
+		 * @brief 命令の向きへspeedの速さで進む
+		 */
 		void MoveByCommand(float speed);
+		/**
+		 * @brief 再生中のクリップのルートモーションで進み、向きを変える
+		 */
+		void MoveByRootMotion();
 
 
 	protected:
-		std::optional<std::uint32_t> GetChangeState() override;
+		CharacterStateMachine(Character& character, std::uint32_t stateCount)
+			: StateMachineBase(stateCount)
+			, m_character(character)
+		{
+		}
 
 
 	private:
-		Character&									m_character;
-		fangEngine::animation::Animator&			m_animator;
-		const fangEngine::resource::AnimationSet&	m_animationSet;
-		CharacterCommand							m_command{};
-
-		// ステートのコンストラクタがアニメを引くため、上の3つより下に置く
-		CharacterIdleState							m_idleState;
-		CharacterWalkState							m_walkState;
-		CharacterTrotState							m_trotState;
-		CharacterRunState							m_runState;
+		Character&			m_character;
+		CharacterCommand	m_command{};
 	};
 } // namespace game

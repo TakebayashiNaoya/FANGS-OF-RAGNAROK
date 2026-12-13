@@ -5,7 +5,7 @@
 #pragma once
 #include <cstdint>
 #include <memory>
-#include "Character.h"
+#include "Character/Character.h"
 
 
 namespace game
@@ -17,5 +17,9 @@ namespace game
 	{
 	public:
 		Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer);
+
+
+	protected:
+		std::unique_ptr<CharacterStateMachine> CreateStateMachine() override;
 	};
 } // namespace game

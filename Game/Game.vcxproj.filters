@@ -7,17 +7,20 @@
     <ClCompile Include="Character\Character.cpp">
       <Filter>Character</Filter>
     </ClCompile>
-    <ClCompile Include="Character\CharacterIState.cpp">
-      <Filter>Character</Filter>
-    </ClCompile>
     <ClCompile Include="Character\CharacterStateMachine.cpp">
       <Filter>Character</Filter>
     </ClCompile>
-    <ClCompile Include="Character\PlayerController.cpp">
-      <Filter>Character</Filter>
+    <ClCompile Include="Character\Player\PlayerController.cpp">
+      <Filter>Character\Player</Filter>
     </ClCompile>
-    <ClCompile Include="Character\Wolf.cpp">
-      <Filter>Character</Filter>
+    <ClCompile Include="Character\Wolf\Wolf.cpp">
+      <Filter>Character\Wolf</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Wolf\WolfIState.cpp">
+      <Filter>Character\Wolf</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Wolf\WolfStateMachine.cpp">
+      <Filter>Character\Wolf</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Stage\Room.cpp">
@@ -34,27 +37,27 @@
     <ClInclude Include="Character\CharacterCommand.h">
       <Filter>Character</Filter>
     </ClInclude>
-    <ClInclude Include="Character\CharacterIState.h">
-      <Filter>Character</Filter>
-    </ClInclude>
     <ClInclude Include="Character\CharacterStateMachine.h">
       <Filter>Character</Filter>
     </ClInclude>
     <ClInclude Include="Character\ICharacterController.h">
       <Filter>Character</Filter>
     </ClInclude>
-    <ClInclude Include="Character\PlayerController.h">
-      <Filter>Character</Filter>
+    <ClInclude Include="Character\Player\PlayerController.h">
+      <Filter>Character\Player</Filter>
     </ClInclude>
-    <ClInclude Include="Character\Wolf.h">
-      <Filter>Character</Filter>
+    <ClInclude Include="Character\Wolf\Wolf.h">
+      <Filter>Character\Wolf</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Wolf\WolfIState.h">
+      <Filter>Character\Wolf</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Wolf\WolfStateMachine.h">
+      <Filter>Character\Wolf</Filter>
     </ClInclude>
     <ClInclude Include="CollisionLayer.h" />
     <ClInclude Include="Stage\Room.h">
       <Filter>Stage</Filter>
-    </ClInclude>
-    <ClInclude Include="StateMachine\IState.h">
-      <Filter>StateMachine</Filter>
     </ClInclude>
     <ClInclude Include="StateMachine\StateMachineBase.h">
       <Filter>StateMachine</Filter>
@@ -66,6 +69,12 @@
     </Filter>
     <Filter Include="Character">
       <UniqueIdentifier>{b871ea62-29f0-4944-a370-b41e31dfbf5b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Character\Player">
+      <UniqueIdentifier>{80d4b1d3-3d5d-412a-99e2-e8b149ca8fe9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Character\Wolf">
+      <UniqueIdentifier>{d6f6e51c-5518-4203-864d-64f95860458c}</UniqueIdentifier>
     </Filter>
     <Filter Include="Stage">
       <UniqueIdentifier>{3c9e5a71-6d24-4b8f-a1e0-7f52c8d4b916}</UniqueIdentifier>

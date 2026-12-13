@@ -7,6 +7,7 @@
 #include <cmath>
 #include <utility>
 #include "Animation/AnimationSystem.h"
+#include "Animation/RootMotion.h"
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
@@ -59,7 +60,7 @@ namespace game
 		const resource::AnimationSet& animationSet = GetResourceManager().Get(m_animationSetFilePath);
 		m_animator = GetAnimationSystem().CreateAnimator(animationSet, model, *m_modelRender);
 
-		m_stateMachine.emplace(*this, *m_animator, animationSet);
+		m_stateMachine = CreateStateMachine();
 	}
 
 
@@ -75,10 +76,23 @@ namespace game
 	}
 
 
+	void Character::PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase)
+	{
+		// ステートが替わるときだけ呼ぶため、名前から番号を毎回引く
+		m_animator->Play(m_animator->GetAnimationSet().GetStateId(animationStateName), fadeSeconds, syncPhase);
+	}
+
+
+	bool Character::IsPlayingAnimation() const
+	{
+		return m_animator->IsFinished() == false;
+	}
+
+
 	void Character::MoveByCommand(const CharacterCommand& command, float speed)
 	{
 		const float deltaTime = core::GameTime::GetInstance().GetDeltaTime();
-		const bool  isMoving  = core::LengthSquared(command.moveDirection) > 0.0f;
+		const bool  isMoving  = command.IsMoving();
 
 		// 速さは歩き方のクリップの速さへ寄せ、足が地面を滑らないようにする
 		m_speed = core::SmoothDamp(m_speed, speed, m_speedVelocity, SPEED_SMOOTH_TIME, deltaTime);
@@ -104,5 +118,20 @@ namespace game
 		}
 		m_turnAmount = core::SmoothDamp(m_turnAmount, targetTurnAmount, m_turnAmountVelocity, TURN_SMOOTH_TIME, deltaTime);
 		m_animator->SetBlendParameter(m_turnAmount);
+	}
+
+
+	void Character::MoveByRootMotion()
+	{
+		const float                  deltaTime  = core::GameTime::GetInstance().GetDeltaTime();
+		const animation::RootMotion& rootMotion = m_animator->GetRootMotion();
+
+		const core::Vector3 velocity = animation::CalculateRootMotionVelocity(rootMotion, m_rotation, deltaTime);
+		m_mover->Move(velocity, deltaTime);
+		m_rotation = core::Quaternion::AngleAxis(core::Vector3::UP, rootMotion.deltaYaw) * m_rotation;
+
+		// 歩き方へ戻ったとき、攻撃の前の速さから落ちていかないよう、今の速さに置き換えておく
+		m_speed         = core::Length(core::Vector3{ velocity.x, 0.0f, velocity.z });
+		m_speedVelocity = 0.0f;
 	}
 } // namespace game

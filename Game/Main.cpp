@@ -6,8 +6,8 @@
 #include <memory>
 #include "Application.h"
 #include "Camera/FreeLookCamera.h"
-#include "Character/PlayerController.h"
-#include "Character/Wolf.h"
+#include "Character/Player/PlayerController.h"
+#include "Character/Wolf/Wolf.h"
 #include "CollisionLayer.h"
 #include "Stage/Room.h"
 

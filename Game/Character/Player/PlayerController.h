@@ -3,7 +3,7 @@
  * @brief プレイヤーの入力でキャラクターを操作する役
  */
 #pragma once
-#include "ICharacterController.h"
+#include "Character/ICharacterController.h"
 
 
 namespace fangEngine::input

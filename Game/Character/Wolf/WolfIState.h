@@ -1,0 +1,131 @@
+﻿/**
+ * @file WolfIState.h
+ * @brief 狼のステート
+ */
+#pragma once
+#include "StateMachine/StateMachineBase.h"
+
+
+namespace game
+{
+	class WolfStateMachine;
+
+
+	// 先頭の4つは歩き方。先頭(Idle)は最初に入るステートで、最後のNumはステートの数として基底へ渡す
+	enum EnWolfState
+	{
+		enWolfState_Idle,
+		enWolfState_Walk,
+		enWolfState_Trot,
+		enWolfState_Run,
+		enWolfState_Attack,
+		enWolfState_JumpAttack,
+		enWolfState_Num,
+	};
+
+
+	/**
+	 * @brief 狼のステートの基底クラス
+	 * @details 全ステートに共通の形だけを持つ。移る先を選ぶ判断はWolfStateMachineに置く。
+	 */
+	class WolfIState : public IState
+	{
+	protected:
+		WolfIState(WolfStateMachine& owner, EnWolfState stateId);
+
+
+	protected:
+		WolfStateMachine& m_owner;
+	};
+
+
+
+
+	/*************************************************************/
+
+
+	/**
+	 * @brief 待機
+	 */
+	class WolfIdleState : public WolfIState
+	{
+	public:
+		explicit WolfIdleState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Idle) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+	};
+
+
+	/**
+	 * @brief 歩き
+	 */
+	class WolfWalkState : public WolfIState
+	{
+	public:
+		explicit WolfWalkState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Walk) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+	};
+
+
+	/**
+	 * @brief 速歩き
+	 */
+	class WolfTrotState : public WolfIState
+	{
+	public:
+		explicit WolfTrotState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Trot) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+	};
+
+
+	/**
+	 * @brief 走り
+	 */
+	class WolfRunState : public WolfIState
+	{
+	public:
+		explicit WolfRunState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Run) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+	};
+
+
+	/**
+	 * @brief かみつき
+	 * @details 攻撃の間はスティックで向きを変えず、クリップのルートモーションだけで進む。
+	 */
+	class WolfAttackState : public WolfIState
+	{
+	public:
+		explicit WolfAttackState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Attack) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+	};
+
+
+	/**
+	 * @brief 走りからの跳びかかり
+	 * @details 動かし方はかみつきと同じ。
+	 */
+	class WolfJumpAttackState : public WolfIState
+	{
+	public:
+		explicit WolfJumpAttackState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_JumpAttack) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+	};
+} // namespace game

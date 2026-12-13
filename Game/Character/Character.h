@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
-#include <optional>
+#include <string_view>
 #include "Animation/Animator.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
@@ -29,6 +29,7 @@ namespace game
 
 
 	public:
+		/** @brief キャラクターの位置を返す */
 		const fangEngine::core::Vector3& GetPosition() const { return m_mover->GetPosition(); }
 
 
@@ -41,13 +42,32 @@ namespace game
 		void Start() override;
 		void Update() override final;
 
+		/**
+		 * @brief このキャラクターのステートマシンを作る
+		 */
+		virtual std::unique_ptr<CharacterStateMachine> CreateStateMachine() = 0;
+
 
 	private:
+		//=====================================//
+		// CharacterStateMachineから呼ぶ関数群
+		//=====================================//
+		/**
+		 * @brief 名前のステートのクリップを流す
+		 */
+		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase);
+		/**
+		 * @brief ループしないクリップを流している途中か
+		 */
+		bool IsPlayingAnimation() const;
 		/**
 		 * @brief 命令の向きへ、speedに寄せた速さで進む
-		 * @details 速さと曲がりのならしはここで持つ。歩き方のステートが替わっても途切れないため。
 		 */
 		void MoveByCommand(const CharacterCommand& command, float speed);
+		/**
+		 * @brief 再生中のクリップのルートモーションで進み、向きを変える
+		 */
+		void MoveByRootMotion();
 
 
 	private:
@@ -63,7 +83,7 @@ namespace game
 		std::unique_ptr<fangEngine::physics::CharacterMover>	m_mover;
 		std::unique_ptr<fangEngine::render::ModelRender>		m_modelRender;
 		std::unique_ptr<fangEngine::animation::Animator>		m_animator; // ModelRenderに骨の行列を書くため、ModelRenderより先に壊れるように下に置く
-		std::optional<CharacterStateMachine>					m_stateMachine; // Animatorを使うため、Animatorより先に壊れるように下に置く
+		std::unique_ptr<CharacterStateMachine>					m_stateMachine; // Animatorを使うため、Animatorより先に壊れるように下に置く
 
 		// 動き
 		fangEngine::core::Quaternion	m_rotation{};

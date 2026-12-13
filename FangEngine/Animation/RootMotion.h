@@ -36,4 +36,14 @@ namespace fangEngine::animation
 		// ozzは右手系のため、xを裏返して左手系に直す。xを裏返すと、Y軸まわりの角度も逆になる
 		return RootMotion{ core::Vector3{ -deltaPosition.x, deltaPosition.y, deltaPosition.z }, -deltaYaw };
 	}
+
+
+	/**
+	 * @brief 動いたぶんを、キャラクターの回転で回したワールドの速度に直す
+	 */
+	inline core::Vector3 CalculateRootMotionVelocity(const RootMotion& rootMotion, const core::Quaternion& rotation, float deltaTime)
+	{
+		if (deltaTime <= 0.0f) return core::Vector3::ZERO;
+		return core::Rotate(rotation, rootMotion.deltaPosition) / deltaTime;
+	}
 } // namespace fangEngine::animation

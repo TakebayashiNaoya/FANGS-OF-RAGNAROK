@@ -33,5 +33,8 @@ namespace game
 
 		command.moveDirection = core::Normalize(move);
 		command.moveAmount    = core::Saturate(core::Length(move));
+
+		// 押した瞬間だけ見る。押し続けても攻撃を繰り返さないため
+		command.isAttackRequested = m_actions.Get(input::Action::Attack).IsPressed();
 	}
 } // namespace game

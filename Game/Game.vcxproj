@@ -17,10 +17,11 @@
   <ItemGroup>
     <ClCompile Include="Camera\FreeLookCamera.cpp" />
     <ClCompile Include="Character\Character.cpp" />
-    <ClCompile Include="Character\CharacterIState.cpp" />
     <ClCompile Include="Character\CharacterStateMachine.cpp" />
-    <ClCompile Include="Character\PlayerController.cpp" />
-    <ClCompile Include="Character\Wolf.cpp" />
+    <ClCompile Include="Character\Player\PlayerController.cpp" />
+    <ClCompile Include="Character\Wolf\Wolf.cpp" />
+    <ClCompile Include="Character\Wolf\WolfIState.cpp" />
+    <ClCompile Include="Character\Wolf\WolfStateMachine.cpp" />
     <ClCompile Include="Stage\Room.cpp" />
     <ClCompile Include="Main.cpp" />
   </ItemGroup>
@@ -28,14 +29,14 @@
     <ClInclude Include="Camera\FreeLookCamera.h" />
     <ClInclude Include="Character\Character.h" />
     <ClInclude Include="Character\CharacterCommand.h" />
-    <ClInclude Include="Character\CharacterIState.h" />
     <ClInclude Include="Character\CharacterStateMachine.h" />
     <ClInclude Include="Character\ICharacterController.h" />
-    <ClInclude Include="Character\PlayerController.h" />
-    <ClInclude Include="Character\Wolf.h" />
+    <ClInclude Include="Character\Player\PlayerController.h" />
+    <ClInclude Include="Character\Wolf\Wolf.h" />
+    <ClInclude Include="Character\Wolf\WolfIState.h" />
+    <ClInclude Include="Character\Wolf\WolfStateMachine.h" />
     <ClInclude Include="CollisionLayer.h" />
     <ClInclude Include="Stage\Room.h" />
-    <ClInclude Include="StateMachine\IState.h" />
     <ClInclude Include="StateMachine\StateMachineBase.h" />
   </ItemGroup>
   <ItemGroup>
