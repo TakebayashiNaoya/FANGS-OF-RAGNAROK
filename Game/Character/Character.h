@@ -3,16 +3,17 @@
  * @brief プレイヤーと敵に共通のキャラクター
  */
 #pragma once
-#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include "Animation/Animator.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "GameObject/IGameObject.h"
 #include "Physics/CharacterMover.h"
 #include "Render/Scene/ModelRender.h"
+#include "CharacterStateMachine.h"
 #include "ICharacterController.h"
 
 
@@ -23,6 +24,10 @@ namespace game
 	 */
 	class Character : public fangEngine::gameObject::IGameObject
 	{
+		// 体を動かす処理はステートから呼ぶ
+		friend class CharacterStateMachine;
+
+
 	public:
 		const fangEngine::core::Vector3& GetPosition() const { return m_mover->GetPosition(); }
 
@@ -38,36 +43,33 @@ namespace game
 
 
 	private:
-		// 歩き方。足の順番が違うため混ぜずに、クロスフェードで切り替える
-		enum EnGait
-		{
-			enGait_Idle,
-			enGait_Walk,
-			enGait_Trot,
-			enGait_Run,
-			enGait_Count,
-		};
-
-		/** @brief 今の歩き方とスティックの倒し具合から、次の歩き方を選ぶ */
-		EnGait SelectGait(bool isMoving, float moveAmount) const;
+		/**
+		 * @brief 命令の向きへ、speedに寄せた速さで進む
+		 * @details 速さと曲がりのならしはここで持つ。歩き方のステートが替わっても途切れないため。
+		 */
+		void MoveByCommand(const CharacterCommand& command, float speed);
 
 
 	private:
-		std::unique_ptr<ICharacterController>					m_controller;
-		std::filesystem::path									m_modelFilePath;
-		std::filesystem::path									m_animationSetFilePath;
-		std::uint8_t											m_collisionLayer;
-		float													m_capsuleRadius;
-		float													m_capsuleHeight;
+		// 作るときに受け取る設定
+		std::unique_ptr<ICharacterController>	m_controller;
+		std::filesystem::path					m_modelFilePath;
+		std::filesystem::path					m_animationSetFilePath;
+		std::uint8_t							m_collisionLayer;
+		float									m_capsuleRadius;
+		float									m_capsuleHeight;
+
+		// Startで作る部品
 		std::unique_ptr<fangEngine::physics::CharacterMover>	m_mover;
 		std::unique_ptr<fangEngine::render::ModelRender>		m_modelRender;
 		std::unique_ptr<fangEngine::animation::Animator>		m_animator; // ModelRenderに骨の行列を書くため、ModelRenderより先に壊れるように下に置く
-		fangEngine::core::Quaternion							m_rotation{};
-		std::array<fangEngine::resource::StateId, enGait_Count>	m_gaitStateIds{};
-		EnGait													m_gait               = enGait_Idle;
-		float													m_speed              = 0.0f; // 歩き方の速さへ寄せていく、今の移動の速さ
-		float													m_speedVelocity      = 0.0f; // SmoothDampが持ち回る、速さの変わる速さ
-		float													m_turnAmount         = 0.0f; // ならした曲がりの強さ。-1が左、1が右
-		float													m_turnAmountVelocity = 0.0f; // SmoothDampが持ち回る、曲がりの強さの変わる速さ
+		std::optional<CharacterStateMachine>					m_stateMachine; // Animatorを使うため、Animatorより先に壊れるように下に置く
+
+		// 動き
+		fangEngine::core::Quaternion	m_rotation{};
+		float							m_speed              = 0.0f; // 歩き方の速さへ寄せていく、今の移動の速さ
+		float							m_speedVelocity      = 0.0f; // SmoothDampが持ち回る、速さの変わる速さ
+		float							m_turnAmount         = 0.0f; // ならした曲がりの強さ。-1が左、1が右
+		float							m_turnAmountVelocity = 0.0f; // SmoothDampが持ち回る、曲がりの強さの変わる速さ
 	};
 } // namespace game

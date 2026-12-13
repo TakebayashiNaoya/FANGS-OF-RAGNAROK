@@ -7,6 +7,12 @@
     <ClCompile Include="Character\Character.cpp">
       <Filter>Character</Filter>
     </ClCompile>
+    <ClCompile Include="Character\CharacterIState.cpp">
+      <Filter>Character</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\CharacterStateMachine.cpp">
+      <Filter>Character</Filter>
+    </ClCompile>
     <ClCompile Include="Character\PlayerController.cpp">
       <Filter>Character</Filter>
     </ClCompile>
@@ -28,6 +34,12 @@
     <ClInclude Include="Character\CharacterCommand.h">
       <Filter>Character</Filter>
     </ClInclude>
+    <ClInclude Include="Character\CharacterIState.h">
+      <Filter>Character</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\CharacterStateMachine.h">
+      <Filter>Character</Filter>
+    </ClInclude>
     <ClInclude Include="Character\ICharacterController.h">
       <Filter>Character</Filter>
     </ClInclude>
@@ -41,6 +53,12 @@
     <ClInclude Include="Stage\Room.h">
       <Filter>Stage</Filter>
     </ClInclude>
+    <ClInclude Include="StateMachine\IState.h">
+      <Filter>StateMachine</Filter>
+    </ClInclude>
+    <ClInclude Include="StateMachine\StateMachineBase.h">
+      <Filter>StateMachine</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Camera">
@@ -51,6 +69,9 @@
     </Filter>
     <Filter Include="Stage">
       <UniqueIdentifier>{3c9e5a71-6d24-4b8f-a1e0-7f52c8d4b916}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="StateMachine">
+      <UniqueIdentifier>{0f12d94b-bac5-446e-bb7f-0d1282746906}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
