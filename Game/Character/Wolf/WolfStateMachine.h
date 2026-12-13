@@ -39,15 +39,6 @@ namespace game
 		}
 
 		/**
-		 * @brief 足の運びをそろえてつなぐか
-		 * @details 足の着く割合をそろえてあるのは、移動のクリップ同士だけ。
-		 */
-		static bool ShouldSyncPhase(std::uint32_t previousStateId, EnWolfState nextState)
-		{
-			return IsMovingGait(previousStateId) && IsMovingGait(nextState);
-		}
-
-		/**
 		 * @brief 今のステートと命令から、移る先を選ぶ。替えないなら空
 		 * @details どのステートからでも移る先(被弾や死亡)を足すときは、switchの前に優先順に書く。
 		 */
@@ -82,12 +73,6 @@ namespace game
 		static constexpr float TROT_MOVE_AMOUNT = 0.45f;	// スティックをこれ以上倒したら「トロット」、これ未満で「ウォーク」
 		static constexpr float RUN_MOVE_AMOUNT  = 0.85f;	// スティックをこれ以上倒したら「ラン」、これ未満で「トロット」
 		static constexpr float GAIT_HYSTERESIS  = 0.05f;	// 小刻みに切り替わらないようにする境界の遊び
-
-		/** @brief 移動のステートか */
-		static bool IsMovingGait(std::uint32_t stateId)
-		{
-			return stateId == enWolfState_Walk || stateId == enWolfState_Trot || stateId == enWolfState_Run;
-		}
 
 
 	private:

@@ -16,9 +16,10 @@ namespace fangEngine::animation
 	 */
 	struct AnimationPlayback
 	{
-		const resource::AnimationSet::State* state = nullptr; // Playの前はnullptr
-		float                                ratio = 0.0f;    // 0が頭、1が終わり
-		float                                speed = 1.0f;    // 再生の速さの倍率。1でクリップのまま
+		const resource::AnimationSet::State* state     = nullptr; // Playの前はnullptr
+		float                                ratio     = 0.0f;    // 0が頭、1が終わり
+		float                                speed     = 1.0f;    // 再生の速さの倍率。1でクリップのまま
+		bool                                 syncPhase = false;   // 足の運びをそろえる再生か。次の再生がそろえられるかを決める
 	};
 
 

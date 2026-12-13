@@ -64,9 +64,7 @@ namespace fangEngine::animation
 
 	void Animator::Play(resource::StateId stateId, float fadeSeconds, float speed, bool syncPhase)
 	{
-		// ステートの再生位置0は、どのクリップでも足の運びの同じ所にそろえてあるため、割合をそのまま引き継げる
-		const float startRatio = syncPhase && m_crossFade.count > 0 ? m_crossFade.layers[m_crossFade.count - 1].playback.ratio : 0.0f;
-		PushLayer(m_crossFade, m_animationSet.GetState(stateId), fadeSeconds, startRatio, speed);
+		PushLayer(m_crossFade, m_animationSet.GetState(stateId), fadeSeconds, speed, syncPhase);
 	}
 
 

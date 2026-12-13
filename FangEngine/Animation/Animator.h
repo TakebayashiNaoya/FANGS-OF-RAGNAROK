@@ -51,7 +51,7 @@ namespace fangEngine::animation
 		 * @brief ステートのクリップを流す
 		 * @details 前のクリップからfadeSecondsかけて重みを移す。0ならすぐに切り替える。
 		 * speedは再生の速さの倍率で、ルートモーションも同じ倍率で速くなる。
-		 * syncPhaseなら、頭からではなく前の再生と同じ位置から始め、足の運びをそろえる。歩きから走りのように、足の着く割合をphaseでそろえたステートどうしで使う。
+		 * syncPhaseなら、前の再生もsyncPhaseで始めていたときだけ、頭からではなく前の再生と同じ位置から始め、足の運びをそろえる。歩きから走りのように、足の着く割合をphaseでそろえたステートで使う。
 		 */
 		void Play(resource::StateId stateId, float fadeSeconds, float speed, bool syncPhase = false);
 

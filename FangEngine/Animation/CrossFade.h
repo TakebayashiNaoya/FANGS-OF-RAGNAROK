@@ -75,15 +75,23 @@ namespace fangEngine::animation
 	/**
 	 * @brief 新しい再生を重み0で足す
 	 * @details 並びが埋まっていれば一番古い物を捨てる。fadeSecondsが0以下か、ほかに再生がなければすぐに切り替える。
-	 * startRatioは再生を始める位置、speedは再生の速さの倍率。
+	 * speedは再生の速さの倍率。
+	 * syncPhaseで、かつ最新の再生もsyncPhaseなら、頭からではなく最新の再生と同じ位置から始め、足の運びをそろえる。
 	 */
-	inline void PushLayer(CrossFade& crossFade, const resource::AnimationSet::State& state, float fadeSeconds, float startRatio = 0.0f, float speed = 1.0f)
+	inline void PushLayer(CrossFade& crossFade, const resource::AnimationSet::State& state, float fadeSeconds, float speed = 1.0f, bool syncPhase = false)
 	{
+		// ステートの再生位置0は、足の運びをそろえるクリップどうしで同じ所にそろえてあるため、割合をそのまま引き継げる
+		float startRatio = 0.0f;
+		if (syncPhase && crossFade.count > 0) {
+			const AnimationPlayback& newest = crossFade.layers[crossFade.count - 1].playback;
+			if (newest.syncPhase) startRatio = newest.ratio;
+		}
+
 		if (crossFade.count == MAX_LAYER_COUNT) {
 			std::move(crossFade.layers.begin() + 1, crossFade.layers.end(), crossFade.layers.begin());
 			--crossFade.count;
 		}
-		crossFade.layers[crossFade.count] = AnimationLayer{ AnimationPlayback{ &state, startRatio, speed }, 0.0f };
+		crossFade.layers[crossFade.count] = AnimationLayer{ AnimationPlayback{ &state, startRatio, speed, syncPhase }, 0.0f };
 		++crossFade.count;
 		crossFade.fadeSeconds = fadeSeconds;
 

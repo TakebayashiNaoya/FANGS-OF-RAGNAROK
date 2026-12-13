@@ -40,7 +40,7 @@ namespace game
 		 * @param animationStateName	.animset.jsonに記載されているステートの名前
 		 * @param fadeSeconds			前のクリップからブレンドする時間。0で切り替え
 		 * @param speed					再生の速さの倍率。1でクリップのまま
-		 * @param syncPhase				前のクリップと足の着く割合をそろえるか。移動のクリップ同士だけ
+		 * @param syncPhase				足の着く割合をそろえる再生か。前の再生もtrueのときだけそろえる。移動のクリップだけtrue
 		 */
 		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, float speed, bool syncPhase = false);
 		/**

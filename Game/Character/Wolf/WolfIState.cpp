@@ -65,7 +65,7 @@ namespace game
 
 	void WolfWalkState::Enter()
 	{
-		m_owner.PlayAnimation("Walk", GAIT_FADE_TIME, WALK_ANIMATION_SPEED, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Walk));
+		m_owner.PlayAnimation("Walk", GAIT_FADE_TIME, WALK_ANIMATION_SPEED, true);
 	}
 
 
@@ -85,7 +85,7 @@ namespace game
 
 	void WolfTrotState::Enter()
 	{
-		m_owner.PlayAnimation("Trot", GAIT_FADE_TIME, TROT_ANIMATION_SPEED, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Trot));
+		m_owner.PlayAnimation("Trot", GAIT_FADE_TIME, TROT_ANIMATION_SPEED, true);
 	}
 
 
@@ -105,7 +105,7 @@ namespace game
 
 	void WolfRunState::Enter()
 	{
-		m_owner.PlayAnimation("Run", GAIT_FADE_TIME, RUN_ANIMATION_SPEED, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Run));
+		m_owner.PlayAnimation("Run", GAIT_FADE_TIME, RUN_ANIMATION_SPEED, true);
 	}
 
 
