@@ -130,8 +130,10 @@ namespace game
 		m_mover->Move(velocity, deltaTime);
 		m_rotation = core::Quaternion::AngleAxis(core::Vector3::UP, rootMotion.deltaYaw) * m_rotation;
 
-		// 歩き方へ戻ったとき、攻撃の前の速さから落ちていかないよう、今の速さに置き換えておく
-		m_speed         = core::Length(core::Vector3{ velocity.x, 0.0f, velocity.z });
+		// 歩き方へ戻ったとき、攻撃の前の速さから落ちていかないよう、今の前への速さに置き換えておく
+		// かみつきは最後に後ろへ戻るため、長さで置くと待機へ戻った瞬間に前へ進んでしまう。後ろ向きは0にする
+		const float forwardSpeed = core::Dot(velocity, core::Rotate(m_rotation, core::Vector3::FORWARD));
+		m_speed         = std::max(forwardSpeed, 0.0f);
 		m_speedVelocity = 0.0f;
 	}
 } // namespace game

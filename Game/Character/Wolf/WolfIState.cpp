@@ -10,8 +10,9 @@ namespace game
 {
 	namespace
 	{
-		constexpr float GAIT_FADE_TIME   = 0.25f; // アニメーションが切り替わるときにブレンドする時間
-		constexpr float ATTACK_FADE_TIME = 0.1f;  // すぐに攻撃できるよう、ブレンド時間は短め
+		constexpr float GAIT_FADE_TIME    = 0.25f; // アニメーションが切り替わるときにブレンドする時間
+		constexpr float ATTACK_FADE_TIME  = 0.1f;  // すぐに攻撃できるよう、ブレンド時間は短め
+		constexpr float RECOVER_FADE_TIME = 0.1f;  // 攻撃の終わりから待機へ戻るときのブレンド時間
 
 		// 足が滑らないよう、クリップの速さにそろえている。
 		constexpr float WALK_SPEED = 0.94f;
@@ -42,8 +43,15 @@ namespace game
 	void WolfIdleState::Enter()
 	{
 		// 最初のステートは混ぜる相手がいないため、すぐに切り替える
-		const bool  isFirstState = m_owner.GetPreviousStateId() == StateMachineBase::MAX_STATE_COUNT;
-		const float fadeSeconds  = isFirstState ? 0.0f : GAIT_FADE_TIME;
+		// 攻撃の終わりと待機は立ち方が違い、長く混ぜると足が地面を滑って見えるため、短くつなぐ
+		const std::uint32_t previousStateId = m_owner.GetPreviousStateId();
+		float fadeSeconds = GAIT_FADE_TIME;
+		if (previousStateId == StateMachineBase::MAX_STATE_COUNT) {
+			fadeSeconds = 0.0f;
+		}
+		else if (previousStateId == enWolfState_Attack || previousStateId == enWolfState_JumpAttack) {
+			fadeSeconds = RECOVER_FADE_TIME;
+		}
 		m_owner.PlayAnimation("Idle", fadeSeconds, IDLE_ANIMATION_SPEED);
 	}
 
