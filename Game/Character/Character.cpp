@@ -76,10 +76,10 @@ namespace game
 	}
 
 
-	void Character::PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase)
+	void Character::PlayAnimation(std::string_view animationStateName, float fadeSeconds, float speed, bool syncPhase)
 	{
 		// ステートが替わるときだけ呼ぶため、名前から番号を毎回引く
-		m_animator->Play(m_animator->GetAnimationSet().GetStateId(animationStateName), fadeSeconds, syncPhase);
+		m_animator->Play(m_animator->GetAnimationSet().GetStateId(animationStateName), fadeSeconds, speed, syncPhase);
 	}
 
 

@@ -17,6 +17,15 @@ namespace game
 		constexpr float WALK_SPEED = 0.94f;
 		constexpr float TROT_SPEED = 2.4f;
 		constexpr float RUN_SPEED  = 5.6f;
+
+		// アニメーションの再生の速さの倍率。
+		// 歩き方は、足が滑らないよう進む速さにも同じ倍率を掛ける。
+		constexpr float IDLE_ANIMATION_SPEED        = 1.2f;
+		constexpr float WALK_ANIMATION_SPEED        = 1.2f;
+		constexpr float TROT_ANIMATION_SPEED        = 1.2f;
+		constexpr float RUN_ANIMATION_SPEED         = 1.2f;
+		constexpr float ATTACK_ANIMATION_SPEED      = 1.2f;
+		constexpr float JUMP_ATTACK_ANIMATION_SPEED = 1.2f;
 	}
 
 
@@ -35,7 +44,7 @@ namespace game
 		// 最初のステートは混ぜる相手がいないため、すぐに切り替える
 		const bool  isFirstState = m_owner.GetPreviousStateId() == StateMachineBase::MAX_STATE_COUNT;
 		const float fadeSeconds  = isFirstState ? 0.0f : GAIT_FADE_TIME;
-		m_owner.PlayAnimation("Idle", fadeSeconds);
+		m_owner.PlayAnimation("Idle", fadeSeconds, IDLE_ANIMATION_SPEED);
 	}
 
 
@@ -56,13 +65,13 @@ namespace game
 
 	void WolfWalkState::Enter()
 	{
-		m_owner.PlayAnimation("Walk", GAIT_FADE_TIME, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Walk));
+		m_owner.PlayAnimation("Walk", GAIT_FADE_TIME, WALK_ANIMATION_SPEED, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Walk));
 	}
 
 
 	void WolfWalkState::Update()
 	{
-		m_owner.MoveByCommand(WALK_SPEED);
+		m_owner.MoveByCommand(WALK_SPEED * WALK_ANIMATION_SPEED);
 	}
 
 
@@ -76,13 +85,13 @@ namespace game
 
 	void WolfTrotState::Enter()
 	{
-		m_owner.PlayAnimation("Trot", GAIT_FADE_TIME, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Trot));
+		m_owner.PlayAnimation("Trot", GAIT_FADE_TIME, TROT_ANIMATION_SPEED, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Trot));
 	}
 
 
 	void WolfTrotState::Update()
 	{
-		m_owner.MoveByCommand(TROT_SPEED);
+		m_owner.MoveByCommand(TROT_SPEED * TROT_ANIMATION_SPEED);
 	}
 
 
@@ -96,13 +105,13 @@ namespace game
 
 	void WolfRunState::Enter()
 	{
-		m_owner.PlayAnimation("Run", GAIT_FADE_TIME, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Run));
+		m_owner.PlayAnimation("Run", GAIT_FADE_TIME, RUN_ANIMATION_SPEED, WolfStateMachine::ShouldSyncPhase(m_owner.GetPreviousStateId(), enWolfState_Run));
 	}
 
 
 	void WolfRunState::Update()
 	{
-		m_owner.MoveByCommand(RUN_SPEED);
+		m_owner.MoveByCommand(RUN_SPEED * RUN_ANIMATION_SPEED);
 	}
 
 
@@ -116,7 +125,7 @@ namespace game
 
 	void WolfAttackState::Enter()
 	{
-		m_owner.PlayAnimation("Attack", ATTACK_FADE_TIME);
+		m_owner.PlayAnimation("Attack", ATTACK_FADE_TIME, ATTACK_ANIMATION_SPEED);
 	}
 
 
@@ -136,7 +145,7 @@ namespace game
 
 	void WolfJumpAttackState::Enter()
 	{
-		m_owner.PlayAnimation("JumpAttack", ATTACK_FADE_TIME);
+		m_owner.PlayAnimation("JumpAttack", ATTACK_FADE_TIME, JUMP_ATTACK_ANIMATION_SPEED);
 	}
 
 

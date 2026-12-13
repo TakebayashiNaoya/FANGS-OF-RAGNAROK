@@ -50,9 +50,10 @@ namespace fangEngine::animation
 		/**
 		 * @brief ステートのクリップを流す
 		 * @details 前のクリップからfadeSecondsかけて重みを移す。0ならすぐに切り替える。
+		 * speedは再生の速さの倍率で、ルートモーションも同じ倍率で速くなる。
 		 * syncPhaseなら、頭からではなく前の再生と同じ位置から始め、足の運びをそろえる。歩きから走りのように、足の着く割合をphaseでそろえたステートどうしで使う。
 		 */
-		void Play(resource::StateId stateId, float fadeSeconds, bool syncPhase = false);
+		void Play(resource::StateId stateId, float fadeSeconds, float speed, bool syncPhase = false);
 
 		/**
 		 * @brief ブレンドの軸の値を渡す。狼の移動なら曲がりの強さ(-1が左、1が右)

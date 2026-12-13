@@ -55,7 +55,7 @@ namespace game
 		/**
 		 * @brief 名前のステートのクリップを流す
 		 */
-		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase);
+		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, float speed, bool syncPhase);
 		/**
 		 * @brief ループしないクリップを流している途中か
 		 */

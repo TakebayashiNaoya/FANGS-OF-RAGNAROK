@@ -11,13 +11,14 @@
 namespace fangEngine::animation
 {
 	/**
-	 * @brief 再生中のステートと、その再生位置
+	 * @brief 再生中のステートと、その再生位置と速さ
 	 * @details 再生位置は秒ではなく、クリップの長さに対する割合で持つ。ozzのサンプリングが割合で受け取るため。
 	 */
 	struct AnimationPlayback
 	{
 		const resource::AnimationSet::State* state = nullptr; // Playの前はnullptr
 		float                                ratio = 0.0f;    // 0が頭、1が終わり
+		float                                speed = 1.0f;    // 再生の速さの倍率。1でクリップのまま
 	};
 
 

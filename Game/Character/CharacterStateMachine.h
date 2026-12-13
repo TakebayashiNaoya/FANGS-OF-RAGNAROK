@@ -39,9 +39,10 @@ namespace game
 		 * @brief 名前のステートのクリップを流す
 		 * @param animationStateName	.animset.jsonに記載されているステートの名前
 		 * @param fadeSeconds			前のクリップからブレンドする時間。0で切り替え
+		 * @param speed					再生の速さの倍率。1でクリップのまま
 		 * @param syncPhase				前のクリップと足の着く割合をそろえるか。移動のクリップ同士だけ
 		 */
-		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase = false);
+		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, float speed, bool syncPhase = false);
 		/**
 		 * @brief	アニメーションを流している途中かどうか
 		 * @details	ループしないクリップを流している途中はtrue
