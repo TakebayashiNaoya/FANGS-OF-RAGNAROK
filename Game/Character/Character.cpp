@@ -82,7 +82,11 @@ namespace game
 
 		// 速さは歩き方のクリップの速さへ寄せ、足が地面を滑らないようにする
 		m_speed = core::SmoothDamp(m_speed, speed, m_speedVelocity, SPEED_SMOOTH_TIME, deltaTime);
-		m_mover->Move(command.moveDirection * m_speed, deltaTime);
+
+		// スティックを離すと向きがZEROになり、その場で止まってしまう。
+		// 止まるまでは今向いている前へ進め、速さが落ちるぶんだけ滑らかに止める
+		const core::Vector3 moveDirection = isMoving ? command.moveDirection : core::Rotate(m_rotation, core::Vector3::FORWARD);
+		m_mover->Move(moveDirection * m_speed, deltaTime);
 
 		// 止まったときに向きが戻らないよう、動いているときだけ進む向きへ回す
 		const float previousYaw = GetYaw(m_rotation);
