@@ -40,12 +40,12 @@ namespace fangEngine::input
 
 	private:
 		HWND          m_window = nullptr;
-		core::Vector2 m_accumulatedMouseDelta{};
-		bool          m_isRelativeMouseModeRequested = false;
-		bool          m_isCaptured                   = false; // ほかのウィンドウへ移ると外れ、ウィンドウの中をクリックすると戻る
-		bool          m_isClickedInWindow            = false; // 前のReadのあとに、ウィンドウの中で左クリックされたか
-		bool          m_wasForeground                = false;
-		bool          m_isIgnoringMouseButtons       = false; // 固定に使ったクリックを、離すまで攻撃にしないため
-		bool          m_isCursorHidden               = false;
+		core::Vector2 m_accumulatedMouseDelta{};				// WM_INPUTで溜めたマウスの移動量。Readで0に戻す
+		bool          m_isRelativeMouseModeRequested = false;	// マウスのカーソルを消して、マウスの移動量だけを受け取るモードにするか
+		bool          m_isCaptured                   = false;	// ほかのウィンドウへ移ると外れ、ウィンドウの中をクリックすると戻る
+		bool          m_isClickedInWindow            = false;	// 前のReadのあとに、ウィンドウの中で左クリックされたか
+		bool          m_wasForeground                = false;	// 前のReadのときに、ウィンドウが前面だったか
+		bool          m_isIgnoringMouseButtons       = false;	// 固定に使ったクリックを、離すまで攻撃にしないため
+		bool          m_isCursorHidden               = false;	// カーソルを隠して中央に固定しているか
 	};
 } // namespace fangEngine::input
