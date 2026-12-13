@@ -167,8 +167,26 @@
     <ClCompile Include="UI\Object\UITransform.cpp">
       <Filter>UI\Object</Filter>
     </ClCompile>
+    <ClCompile Include="Render\UI\UIDrawList.cpp">
+      <Filter>Render\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Object\UIObject.cpp">
+      <Filter>UI\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Component\UIImage.cpp">
+      <Filter>UI\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Component\UIGauge.cpp">
+      <Filter>UI\Component</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="UI\Component">
+      <UniqueIdentifier>{61dba67e-e1c5-4fd5-9bb0-049e5214a2f9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\UI">
+      <UniqueIdentifier>{b8c20d8e-99ce-4ec4-b864-81915688e095}</UniqueIdentifier>
+    </Filter>
     <Filter Include="UI">
       <UniqueIdentifier>{eb61235d-9caa-4bd4-8712-f9a00b1b1f39}</UniqueIdentifier>
     </Filter>
@@ -525,6 +543,24 @@
     </ClInclude>
     <ClInclude Include="UI\Object\UITransform.h">
       <Filter>UI\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\UI\UIQuad.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\UI\UIDrawList.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Object\IUIComponent.h">
+      <Filter>UI\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Object\UIObject.h">
+      <Filter>UI\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Component\UIImage.h">
+      <Filter>UI\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Component\UIGauge.h">
+      <Filter>UI\Component</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
