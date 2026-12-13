@@ -164,8 +164,17 @@
     <ClCompile Include="Render\Scene\ModelPass.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="UI\Object\UITransform.cpp">
+      <Filter>UI\Object</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="UI">
+      <UniqueIdentifier>{eb61235d-9caa-4bd4-8712-f9a00b1b1f39}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI\Object">
+      <UniqueIdentifier>{9513eb0a-499a-477d-8fad-163fd3aadac6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Core">
       <UniqueIdentifier>{2cd020fb-c60f-4a57-8a63-e3e12942e463}</UniqueIdentifier>
     </Filter>
@@ -510,6 +519,12 @@
     </ClInclude>
     <ClInclude Include="Render\Scene\SceneLight.h">
       <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Object\UIRect.h">
+      <Filter>UI\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Object\UITransform.h">
+      <Filter>UI\Object</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

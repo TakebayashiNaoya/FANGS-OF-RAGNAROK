@@ -70,6 +70,7 @@
     <ClCompile Include="Resource\Texture\Texture.cpp" />
     <ClCompile Include="Resource\Texture\TextureData.cpp" />
     <ClCompile Include="Render\Buffer\VertexBuffer.cpp" />
+    <ClCompile Include="UI\Object\UITransform.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
@@ -161,6 +162,8 @@
     <ClInclude Include="Resource\Texture\Texture.h" />
     <ClInclude Include="Resource\Texture\TextureData.h" />
     <ClInclude Include="Render\Buffer\VertexBuffer.h" />
+    <ClInclude Include="UI\Object\UIRect.h" />
+    <ClInclude Include="UI\Object\UITransform.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">
