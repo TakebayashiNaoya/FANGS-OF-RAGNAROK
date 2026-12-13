@@ -74,7 +74,7 @@ namespace fangEngine::animation
 
 	/**
 	 * @brief 新しい再生を重み0で足す
-	 * @details 並びが埋まっていれば一番古い物を捨てる。fadeSecondsが0以下か、ほかに再生がなければすぐに切り替える。
+	 * @details 並びが埋まっていれば、重みが一番小さい物を捨てる。fadeSecondsが0以下か、ほかに再生がなければすぐに切り替える。
 	 * speedは再生の速さの倍率。
 	 * syncPhaseで、かつ最新の再生もsyncPhaseなら、頭からではなく最新の再生と同じ位置から始め、足の運びをそろえる。
 	 */
@@ -87,8 +87,12 @@ namespace fangEngine::animation
 			if (newest.syncPhase) startRatio = newest.ratio;
 		}
 
+		// 一番古い物を捨てると、まだ重みの大きい再生が消えて姿勢が飛ぶため、一番軽い物を捨てる
+		// 走りからスティックを離したときのように、フェードの途中で何度も替わると埋まる
 		if (crossFade.count == MAX_LAYER_COUNT) {
-			std::move(crossFade.layers.begin() + 1, crossFade.layers.end(), crossFade.layers.begin());
+			const auto lightest = std::min_element(crossFade.layers.begin(), crossFade.layers.end(),
+				[](const AnimationLayer& left, const AnimationLayer& right) { return left.weight < right.weight; });
+			std::move(lightest + 1, crossFade.layers.end(), lightest);
 			--crossFade.count;
 		}
 		crossFade.layers[crossFade.count] = AnimationLayer{ AnimationPlayback{ &state, startRatio, speed, syncPhase }, 0.0f };
