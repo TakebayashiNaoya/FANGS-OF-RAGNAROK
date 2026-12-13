@@ -93,7 +93,7 @@ namespace fangEngine::resource
 		}
 
 		// 種類の表の回の順に読む
-		// どの種類にも当たらないファイル（.anim.jsonや.motionなど）は、読む物が自分で読むか、使わない物のため飛ばす。
+		// どの種類にも当たらないファイル（クリップの.jsonや.motionなど）は、読む物が自分で読むか、使わない物のため飛ばす。
 		for (int pass = 0; pass < PASS_COUNT; ++pass) {
 			for (const std::filesystem::path& path : paths) {
 				const std::wstring extension = GetExtension(path);

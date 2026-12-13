@@ -1,12 +1,14 @@
 ﻿/**
  * @file AnimationClip.h
- * @brief .animから読んだクリップ1本
+ * @brief クリップの.jsonから読む再生の設定と、.animから読んだクリップ1本
  */
 #pragma once
 #include <cstddef>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <span>
+#include <string_view>
 #include "Core/IResource.h"
 #include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryObject.h"
@@ -16,27 +18,53 @@
 
 namespace fangEngine::resource
 {
-	/**
-	 * @brief クリップの中で一瞬だけ起きるイベント。足音など
-	 */
-	struct AnimationEvent
-	{
-		static constexpr size_t MAX_NAME_LENGTH = 31;
+	constexpr size_t MAX_EVENT_NAME_LENGTH   = 31; // イベントの名前の長さ。終わりの0は含まない
+	constexpr size_t MAX_INSTANT_EVENT_COUNT = 16; // 1クリップの瞬間イベントの数
 
-		char  name[MAX_NAME_LENGTH + 1]{};
-		float ratio = 0.0f; // クリップの長さに対する割合
+
+	/**
+	 * @brief クリップの.jsonから読んだ、クリップの再生の設定
+	 * @details クリップの.jsonと同じ並びで、2か所だけ直して持つ。JSONの写しの構造体は挟まず、ここへ直接読む。
+	 * 名前は、Memoryの数に入るよう固定の長さの配列にする。
+	 * 時刻は、再生位置と比べられるよう秒からクリップの長さに対する割合にする。
+	 */
+	struct AnimationClipJson
+	{
+		explicit AnimationClipJson(core::Memory& memory)
+			: instantEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
+			, intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip") {}
+
+		bool loop       = false; // 最後まで行ったら頭に戻る
+		bool rootMotion = false; // Rootの動きを.motionから読む
+
+		struct InstantEvent
+		{
+			char  name[MAX_EVENT_NAME_LENGTH + 1]{};
+			float ratio = 0.0f;
+		};
+		core::Vector<InstantEvent> instantEvents; // 足音のように、一瞬だけ起きる物
+
+		struct IntervalEvent
+		{
+			char  name[MAX_EVENT_NAME_LENGTH + 1]{};
+			float startRatio = 0.0f;
+			float endRatio   = 0.0f;
+		};
+		core::Vector<IntervalEvent> intervalEvents; // Hitのように、始まりから終わりまで続く物
 	};
 
 
 	/**
-	 * @brief クリップの中で、始まりから終わりまで開いているイベント。攻撃のHitやCancelなど
+	 * @brief クリップの.jsonの中身を読む
+	 * @details durationはクリップの長さ(秒)で、時刻を割合に直すのに使う。memoryはイベントの配列を取る先。
+	 * 形が違うか、時刻がクリップの長さを越えていれば空を返す。
 	 */
-	struct AnimationWindow
-	{
-		char  name[AnimationEvent::MAX_NAME_LENGTH + 1]{};
-		float startRatio = 0.0f; // クリップの長さに対する割合
-		float endRatio   = 0.0f;
-	};
+	std::optional<AnimationClipJson> ParseAnimationClipJson(std::string_view text, float duration, core::Memory& memory);
+
+
+
+
+	/************************************/
 
 
 	/**
@@ -58,24 +86,25 @@ namespace fangEngine::resource
 	public:
 		struct Impl;
 
-		static constexpr size_t MAX_EVENT_COUNT = 16; // 1クリップの瞬間イベントの数
-
 		explicit AnimationClip(core::Memory& memory);
 		~AnimationClip();
 
-		/** @brief .animと、同じ名前の.anim.jsonを読む。ルートモーションのクリップは.motionも読む。読めないか、イベントがクリップの長さを越えていれば止める */
+		/** @brief .animと、同じ名前の.jsonを読む。ルートモーションのクリップは.motionも読む。読めないか、イベントがクリップの長さを越えていれば止める */
 		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
 
+		// .animと.motionから読んだ物
+		const Impl& GetImpl() const { return *m_impl; }
 		float GetDuration() const;
 		int GetTrackCount() const;
-		bool IsLoop() const { return m_loop; }
-		bool HasRootMotion() const { return m_rootMotion; }
-		std::span<const AnimationEvent> GetEvents() const { return std::span<const AnimationEvent>(m_events.data(), m_events.size()); }
-		std::span<const AnimationWindow> GetWindows() const { return std::span<const AnimationWindow>(m_windows.data(), m_windows.size()); }
-		const Impl& GetImpl() const { return *m_impl; }
 
 		/** @brief クリップの位置ratioでのRootの位置と向き。ルートモーションのないクリップでは原点を返す */
 		RootTransform SampleRootTransform(float ratio) const;
+
+		// クリップの.jsonから読んだ物
+		bool IsLoop() const { return m_json.loop; }
+		bool HasRootMotion() const { return m_json.rootMotion; }
+		std::span<const AnimationClipJson::InstantEvent> GetInstantEvents() const { return std::span<const AnimationClipJson::InstantEvent>(m_json.instantEvents.data(), m_json.instantEvents.size()); }
+		std::span<const AnimationClipJson::IntervalEvent> GetIntervalEvents() const { return std::span<const AnimationClipJson::IntervalEvent>(m_json.intervalEvents.data(), m_json.intervalEvents.size()); }
 
 
 	private:
@@ -84,11 +113,8 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&                 m_memory;
-		std::unique_ptr<Impl>         m_impl;
-		bool                          m_loop       = false;
-		bool                          m_rootMotion = false;
-		core::Vector<AnimationEvent>  m_events;
-		core::Vector<AnimationWindow> m_windows;
+		core::Memory&         m_memory;
+		std::unique_ptr<Impl> m_impl;     // ozzのクリップとルートモーションのトラック
+		AnimationClipJson     m_json;     // クリップの.jsonから読んだ物
 	};
 } // namespace fangEngine::resource

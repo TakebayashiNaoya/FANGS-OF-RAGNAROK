@@ -1,6 +1,6 @@
 ﻿/**
  * @file AnimationClip.cpp
- * @brief .animから読んだクリップ1本の実装
+ * @brief クリップの.jsonを読む関数と、.animから読んだクリップ1本の実装
  */
 #include "AnimationClip.h"
 #include <algorithm>
@@ -8,22 +8,143 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <string>
+#include <utility>
+#include <nlohmann/json.hpp>
 #include <ozz/base/io/archive.h>
 #include <ozz/base/io/stream.h>
 #include <ozz/animation/runtime/track_sampling_job.h>
 #include "Core/Log.h"
-#include "AnimationClipJson.h"
 #include "OzzResource.h"
 
 
 namespace fangEngine::resource
 {
+	namespace
+	{
+		// 終わりちょうどに書いた時刻は、書き出しの丸めで長さをわずかに越えることがあるため、ここまでは許す
+		constexpr float TIME_TOLERANCE = 0.001f;
+
+
+		/** @brief 時刻(秒)がクリップの中にあるか */
+		bool IsInClip(float time, float duration)
+		{
+			return 0.0f <= time && time <= duration + TIME_TOLERANCE;
+		}
+
+
+		/** @brief 時刻(秒)を、クリップの長さに対する割合に直す。再生位置が割合のため */
+		float ToRatio(float time, float duration)
+		{
+			return std::min(time / duration, 1.0f);
+		}
+
+
+		/** @brief イベントのnameを、固定の長さの配列に写す。ないか、空か、長すぎればfalse */
+		bool ReadName(const nlohmann::json& event, char (&name)[MAX_EVENT_NAME_LENGTH + 1])
+		{
+			const auto found = event.find("name");
+			if (found == event.end() || found->is_string() == false) return false;
+			const std::string text = found->get<std::string>();
+			if (text.empty() || text.size() > MAX_EVENT_NAME_LENGTH) return false;
+			std::memcpy(name, text.data(), text.size());
+			return true;
+		}
+
+
+		/** @brief 数のキーを読む。ないか、数でなければfalse */
+		bool ReadNumber(const nlohmann::json& event, const char* key, float& value)
+		{
+			const auto found = event.find(key);
+			if (found == event.end() || found->is_number() == false) return false;
+			value = found->get<float>();
+			return true;
+		}
+
+
+		/** @brief instantEventsを読む。足音のように一瞬だけ起きる物で、nameとtimeを持つ */
+		bool ReadInstantEvents(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::InstantEvent>& instantEvents)
+		{
+			const auto events = json.find("instantEvents");
+			if (events == json.end() || events->is_array() == false) return false;
+			if (events->size() > MAX_INSTANT_EVENT_COUNT) return false;
+
+			instantEvents.reserve(events->size());
+			for (const nlohmann::json& event : *events)
+			{
+				if (event.is_object() == false) return false;
+				AnimationClipJson::InstantEvent& instantEvent = instantEvents.emplace_back();
+				if (ReadName(event, instantEvent.name) == false) return false;
+
+				float time = 0.0f;
+				if (ReadNumber(event, "time", time) == false || IsInClip(time, duration) == false) return false;
+				instantEvent.ratio = ToRatio(time, duration);
+			}
+			return true;
+		}
+
+
+		/** @brief intervalEventsを読む。Hitのように始まりから終わりまで続く物で、nameとstartとendを持つ */
+		bool ReadIntervalEvents(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::IntervalEvent>& intervalEvents)
+		{
+			const auto events = json.find("intervalEvents");
+			if (events == json.end() || events->is_array() == false) return false;
+
+			intervalEvents.reserve(events->size());
+			for (const nlohmann::json& event : *events)
+			{
+				if (event.is_object() == false) return false;
+				AnimationClipJson::IntervalEvent& intervalEvent = intervalEvents.emplace_back();
+				if (ReadName(event, intervalEvent.name) == false) return false;
+
+				float start = 0.0f;
+				float end = 0.0f;
+				if (ReadNumber(event, "start", start) == false || ReadNumber(event, "end", end) == false) return false;
+				if (IsInClip(start, duration) == false || IsInClip(end, duration) == false || start >= end) return false;
+				intervalEvent.startRatio = ToRatio(start, duration);
+				intervalEvent.endRatio = ToRatio(end, duration);
+			}
+			return true;
+		}
+	} // namespace
+
+
+	std::optional<AnimationClipJson> ParseAnimationClipJson(std::string_view text, float duration, core::Memory& memory)
+	{
+		AnimationClipJson clipJson(memory);
+
+		// json読み込み
+		const nlohmann::json json = nlohmann::json::parse(text, nullptr, false);
+		if (json.is_discarded() || json.is_object() == false) return std::nullopt;
+
+		// ループ
+		const auto loop = json.find("loop");
+		if (loop == json.end() || loop->is_boolean() == false) return std::nullopt;
+		clipJson.loop = loop->get<bool>();
+
+		// ルートモーション
+		const auto rootMotion = json.find("rootMotion");
+		if (rootMotion == json.end() || rootMotion->is_boolean() == false) return std::nullopt;
+		clipJson.rootMotion = rootMotion->get<bool>();
+
+		// 瞬間イベント
+		if (ReadInstantEvents(json, duration, clipJson.instantEvents) == false) return std::nullopt;
+
+		// 区間イベント
+		if (ReadIntervalEvents(json, duration, clipJson.intervalEvents) == false) return std::nullopt;
+
+		return clipJson;
+	}
+
+
+	/************************************/
+
+
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
 	AnimationClip::AnimationClip(core::Memory& memory)
 		: m_memory(memory)
-		, m_events(memory, core::enMemoryCategory_Animation, "AnimationClip")
-		, m_windows(memory, core::enMemoryCategory_Animation, "AnimationClip")
+		, m_json(memory)
 	{
 	}
 	AnimationClip::~AnimationClip() = default;
@@ -47,53 +168,61 @@ namespace fangEngine::resource
 			core::Fatal((L"クリップにトラックがありません: " + path.native()).c_str());
 		}
 
-		// 対になる.anim.jsonを読む
+		// 対になる.jsonを読む
 		// 再生の設定は手で書くため、ないか書き間違いなら止める
 		std::filesystem::path settingsPath = path;
-		settingsPath += L".json";
+		settingsPath.replace_extension(L".json");
 		std::ifstream settingsFile(settingsPath, std::ios::binary);
 		if (settingsFile.is_open() == false) {
 			core::Fatal((L"クリップの設定のファイルがありません: " + settingsPath.native()).c_str());
 		}
 		const std::string text((std::istreambuf_iterator<char>(settingsFile)), std::istreambuf_iterator<char>());
-		const std::optional<AnimationClipJson> settings = ParseAnimationClipJson(text);
-		if (settings.has_value() == false) {
-			core::Fatal((L"クリップの設定を読めませんでした: " + settingsPath.native()).c_str());
+		std::optional<AnimationClipJson> clipJson = ParseAnimationClipJson(text, GetDuration(), m_memory);
+		if (clipJson.has_value() == false) {
+			core::Fatal((L"クリップの設定を読めないか、イベントの時刻がクリップの長さを越えています: " + settingsPath.native()).c_str());
 		}
-		m_loop = settings->loop;
-		m_rootMotion = settings->rootMotion;
+		m_json = std::move(*clipJson);
 
 		// ループの継ぎ目では、Rootが始めの位置へ飛ぶ。その差を扱わないため、ループするクリップのルートモーションは止める
-		if (m_loop && m_rootMotion) {
+		if (m_json.loop && m_json.rootMotion) {
 			core::Fatal((L"ループするクリップのルートモーションは扱えません: " + settingsPath.native()).c_str());
 		}
-		if (m_rootMotion) LoadRootMotion(path);
+		if (m_json.rootMotion) LoadRootMotion(path);
+	}
 
-		// イベントの秒を、クリップの長さに対する割合に直す
-		// 再生位置が割合のため。終わりちょうどに書いた時刻は、書き出しの丸めで長さをわずかに越えることがあるので1に丸める
-		constexpr float TIME_TOLERANCE = 0.001f;
-		const float duration = GetDuration();
-		const auto toRatio = [&](float time) {
-			if (time > duration + TIME_TOLERANCE) {
-				core::Fatal((L"イベントの時刻がクリップの長さを越えています: " + settingsPath.native()).c_str());
-			}
-			return std::min(time / duration, 1.0f);
-		};
-		m_events.reserve(settings->events.size());
-		for (const AnimationClipJson::Event& source : settings->events)
-		{
-			AnimationEvent& event = m_events.emplace_back();
-			std::memcpy(event.name, source.name.data(), source.name.size());
-			event.ratio = toRatio(source.time);
-		}
-		m_windows.reserve(settings->windows.size());
-		for (const AnimationClipJson::Window& source : settings->windows)
-		{
-			AnimationWindow& window = m_windows.emplace_back();
-			std::memcpy(window.name, source.name.data(), source.name.size());
-			window.startRatio = toRatio(source.start);
-			window.endRatio = toRatio(source.end);
-		}
+
+	float AnimationClip::GetDuration() const
+	{
+		return m_impl->animation.duration();
+	}
+
+
+	int AnimationClip::GetTrackCount() const
+	{
+		return m_impl->animation.num_tracks();
+	}
+
+
+	RootTransform AnimationClip::SampleRootTransform(float ratio) const
+	{
+		if (m_json.rootMotion == false) return RootTransform{};
+
+		ozz::math::Float3 position;
+		ozz::animation::Float3TrackSamplingJob positionJob;
+		positionJob.track = &m_impl->rootPositionTrack;
+		positionJob.ratio = ratio;
+		positionJob.result = &position;
+		positionJob.Run();
+
+		ozz::math::Quaternion rotation;
+		ozz::animation::QuaternionTrackSamplingJob rotationJob;
+		rotationJob.track = &m_impl->rootRotationTrack;
+		rotationJob.ratio = ratio;
+		rotationJob.result = &rotation;
+		rotationJob.Run();
+
+		// gltf2ozzはY軸まわりの回転だけを書くため、四元数のyとwから角度に戻せる
+		return RootTransform{ core::Vector3{ position.x, position.y, position.z }, 2.0f * std::atan2(rotation.y, rotation.w) };
 	}
 
 
@@ -121,40 +250,5 @@ namespace fangEngine::resource
 		if (m_impl->rootPositionTrack.ratios().empty()) {
 			core::Fatal((L"ルートモーションの位置のトラックにキーがありません: " + motionPath.native()).c_str());
 		}
-	}
-
-
-	RootTransform AnimationClip::SampleRootTransform(float ratio) const
-	{
-		if (m_rootMotion == false) return RootTransform{};
-
-		ozz::math::Float3 position;
-		ozz::animation::Float3TrackSamplingJob positionJob;
-		positionJob.track = &m_impl->rootPositionTrack;
-		positionJob.ratio = ratio;
-		positionJob.result = &position;
-		positionJob.Run();
-
-		ozz::math::Quaternion rotation;
-		ozz::animation::QuaternionTrackSamplingJob rotationJob;
-		rotationJob.track = &m_impl->rootRotationTrack;
-		rotationJob.ratio = ratio;
-		rotationJob.result = &rotation;
-		rotationJob.Run();
-
-		// gltf2ozzはY軸まわりの回転だけを書くため、四元数のyとwから角度に戻せる
-		return RootTransform{ core::Vector3{ position.x, position.y, position.z }, 2.0f * std::atan2(rotation.y, rotation.w) };
-	}
-
-
-	float AnimationClip::GetDuration() const
-	{
-		return m_impl->animation.duration();
-	}
-
-
-	int AnimationClip::GetTrackCount() const
-	{
-		return m_impl->animation.num_tracks();
 	}
 } // namespace fangEngine::resource

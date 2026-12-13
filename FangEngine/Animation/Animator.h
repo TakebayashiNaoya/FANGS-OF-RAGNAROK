@@ -61,10 +61,10 @@ namespace fangEngine::animation
 		void SetBlendParameter(float value) { m_blendParameter = value; }
 
 		/**
-		 * @brief 名前の時間窓が今開いているか。攻撃のHitやCancelを聞く
-		 * @details 最新の再生だけを見る。Playした直後から、フェードアウト中の前の攻撃の窓は閉じる。
+		 * @brief 名前の区間イベントの中に今いるか。攻撃のHitやCancelを聞く
+		 * @details 最新の再生だけを見る。Playした直後から、フェードアウト中の前の攻撃の区間は終わったことになる。
 		 */
-		bool IsWindowActive(std::string_view name) const;
+		bool IsIntervalEventActive(std::string_view name) const;
 
 		/**
 		 * @brief ループしないクリップを終わりまで流したか。攻撃や回避から戻るときに聞く

@@ -70,16 +70,16 @@ namespace fangEngine::animation
 	}
 
 
-	bool Animator::IsWindowActive(std::string_view name) const
+	bool Animator::IsIntervalEventActive(std::string_view name) const
 	{
 		if (m_crossFade.count == 0) return false;
 
 		// 最新の再生の、重い方のクリップで判定する
-		// 窓はクリップ自身の時刻で書いてあるため、足の運びをそろえるずらしを当ててから比べる
+		// 区間はクリップ自身の時刻で書いてあるため、足の運びをそろえるずらしを当ててから比べる
 		const AnimationPlayback& playback = m_crossFade.layers[m_crossFade.count - 1].playback;
 		const BlendSegment segment = FindStateBlendSegment(*playback.state, m_blendParameter);
 		const resource::AnimationSample& sample = playback.state->samples[GetHeavierIndex(segment)];
-		return IsWindowActiveAt(sample.clip->GetWindows(), name, ShiftRatio(playback.ratio, sample.phase));
+		return IsIntervalEventActiveAt(sample.clip->GetIntervalEvents(), name, ShiftRatio(playback.ratio, sample.phase));
 	}
 
 

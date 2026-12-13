@@ -11,14 +11,14 @@
 namespace fangEngine::animation
 {
 	/**
-	 * @brief 名前の時間窓のどれかに、クリップの位置が入っているか
-	 * @details 始まりと終わりを含む。ループしないクリップが終わりで止まっている間も、終わりまでの窓は開いたままになる。
+	 * @brief 名前の区間イベントのどれかに、クリップの位置が入っているか
+	 * @details 始まりと終わりを含む。ループしないクリップが終わりで止まっている間も、終わりまで続く区間は続いたままになる。
 	 */
-	inline bool IsWindowActiveAt(std::span<const resource::AnimationWindow> windows, std::string_view name, float ratio)
+	inline bool IsIntervalEventActiveAt(std::span<const resource::AnimationClipJson::IntervalEvent> intervalEvents, std::string_view name, float ratio)
 	{
-		for (const resource::AnimationWindow& window : windows)
+		for (const resource::AnimationClipJson::IntervalEvent& intervalEvent : intervalEvents)
 		{
-			if (std::string_view(window.name) == name && window.startRatio <= ratio && ratio <= window.endRatio) return true;
+			if (std::string_view(intervalEvent.name) == name && intervalEvent.startRatio <= ratio && ratio <= intervalEvent.endRatio) return true;
 		}
 		return false;
 	}
