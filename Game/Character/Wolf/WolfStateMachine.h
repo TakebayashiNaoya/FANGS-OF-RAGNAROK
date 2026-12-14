@@ -91,6 +91,26 @@ namespace game
 		}
 
 		/**
+		 * @brief 押した攻撃を覚えておくか。攻撃と回避の途中で押した攻撃は、ステートが替わるまで覚えておく
+		 * @param isAttackBuffered	前のフレームまで覚えていたか
+		 * @details Combo区間の前に押しても、区間に入ったところで次の段へ移れるようにするため。
+		 * 歩き方は押せばすぐ攻撃へ移るため、覚えない。
+		 */
+		static bool BufferAttackRequest(EnWolfState currentState, bool isAttackBuffered, const CharacterCommand& command)
+		{
+			switch (currentState) {
+			case enWolfState_Attack:
+			case enWolfState_SecondAttack:
+			case enWolfState_ThirdAttack:
+			case enWolfState_JumpAttack:
+			case enWolfState_Dodge:
+				return isAttackBuffered || command.isAttackRequested;
+			default:
+				return false;
+			}
+		}
+
+		/**
 		 * @brief 狼の向きから見た、跳ぶ向きの角度。前が0で右が+の度。-180〜180
 		 * @details 回避のクリップを前後左右でブレンドする軸の値に使う。
 		 */
@@ -156,5 +176,6 @@ namespace game
 		WolfThirdAttackState	m_thirdAttackState;
 		WolfJumpAttackState		m_jumpAttackState;
 		WolfDodgeState			m_dodgeState;
+		bool					m_isAttackBuffered = false;	// 攻撃と回避の途中で押した攻撃を覚えているか
 	};
 } // namespace game

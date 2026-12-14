@@ -24,9 +24,18 @@ namespace game
 
 	std::optional<std::uint32_t> WolfStateMachine::GetChangeState()
 	{
-		const EnWolfState                currentState = static_cast<EnWolfState>(GetCurrentStateId());
-		const std::optional<EnWolfState> changeState  = SelectChangeState(currentState, GetCommand(), IsPlayingAnimation(), IsIntervalEventActive("Cancel"), IsIntervalEventActive("Combo"));
+		const EnWolfState currentState = static_cast<EnWolfState>(GetCurrentStateId());
+
+		// 攻撃と回避の途中で押した攻撃は覚えておき、Combo区間に入ったフレームに押したことにする
+		CharacterCommand command = GetCommand();
+		m_isAttackBuffered = BufferAttackRequest(currentState, m_isAttackBuffered, command);
+		command.isAttackRequested = command.isAttackRequested || m_isAttackBuffered;
+
+		const std::optional<EnWolfState> changeState = SelectChangeState(currentState, command, IsPlayingAnimation(), IsIntervalEventActive("Cancel"), IsIntervalEventActive("Combo"));
 		if (changeState.has_value() == false) return std::nullopt;
+
+		// 次のステートへは、覚えた攻撃を持ち越さない
+		m_isAttackBuffered = false;
 		return *changeState;
 	}
 } // namespace game
