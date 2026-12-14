@@ -58,18 +58,33 @@ namespace fangEngine::physics
 			return IsDebuggerPresent() != FALSE;
 		}
 #endif
+
+
+		// 書き間違いはログに出してnullptrを返す。
+		JPH::RefConst<JPH::Shape> CreateCheckedSphereShape(float radius)
+		{
+			if (radius <= 0.0f) {
+				core::LogError(L"球の半径は0より大きくしてください。");
+				return nullptr;
+			}
+
+			const JPH::RefConst<JPH::Shape> shape = CreateSphereShape(radius);
+			if (shape == nullptr) core::LogError(L"球の形を作れませんでした。");
+			return shape;
+		}
 	} // namespace
 
 
-	std::unique_ptr<Collider> PhysicsWorld::Impl::AddStaticBody(const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation)
+	std::unique_ptr<Collider> PhysicsWorld::Impl::AddStaticBody(const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, bool isSensor)
 	{
-		const JPH::BodyCreationSettings settings(
+		JPH::BodyCreationSettings settings(
 			shape,
 			ToJoltVector(position),
 			ToJoltQuaternion(rotation),
 			JPH::EMotionType::Static,
 			layer
 		);
+		settings.mIsSensor = isSensor;
 
 		const JPH::BodyID body = physicsSystem.GetBodyInterface().CreateAndAddBody(settings, JPH::EActivation::DontActivate);
 		if (body.IsInvalid()) {
@@ -164,17 +179,18 @@ namespace fangEngine::physics
 	std::unique_ptr<Collider> PhysicsWorld::CreateStaticSphere(std::uint8_t layer, const core::Vector3& position, float radius)
 	{
 		if (IsValidLayer(layer) == false) return nullptr;
-		if (radius <= 0.0f) {
-			core::LogError(L"球の半径は0より大きくしてください。");
-			return nullptr;
-		}
-
-		const JPH::RefConst<JPH::Shape> shape = CreateSphereShape(radius);
-		if (shape == nullptr) {
-			core::LogError(L"球の形を作れませんでした。");
-			return nullptr;
-		}
+		const JPH::RefConst<JPH::Shape> shape = CreateCheckedSphereShape(radius);
+		if (shape == nullptr) return nullptr;
 		return m_impl->AddStaticBody(shape, layer, position, core::Quaternion::IDENTITY);
+	}
+
+
+	std::unique_ptr<Collider> PhysicsWorld::CreateStaticSensorSphere(std::uint8_t layer, const core::Vector3& position, float radius)
+	{
+		if (IsValidLayer(layer) == false) return nullptr;
+		const JPH::RefConst<JPH::Shape> shape = CreateCheckedSphereShape(radius);
+		if (shape == nullptr) return nullptr;
+		return m_impl->AddStaticBody(shape, layer, position, core::Quaternion::IDENTITY, true);
 	}
 
 

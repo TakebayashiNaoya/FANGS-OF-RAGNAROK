@@ -93,6 +93,8 @@ namespace fangEngine::physics
 		 */
 		std::unique_ptr<Collider> CreateStaticBox(std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& size);
 		std::unique_ptr<Collider> CreateStaticSphere(std::uint8_t layer, const core::Vector3& position, float radius);
+		// 何も止めない球。攻撃の当たりに使う。普通の球だと、相手のCharacterMoverが壁として止まるため。
+		std::unique_ptr<Collider> CreateStaticSensorSphere(std::uint8_t layer, const core::Vector3& position, float radius);
 		// 2つの点は、両端の半球の中心。
 		std::unique_ptr<Collider> CreateStaticCapsule(std::uint8_t layer, const core::Vector3& pointA, const core::Vector3& pointB, float radius);
 		// 位置は中心、高さは半球を含めた全高。回転しなければ立てて置く。
