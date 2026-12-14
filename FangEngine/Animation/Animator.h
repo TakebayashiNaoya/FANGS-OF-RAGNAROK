@@ -38,6 +38,9 @@ namespace fangEngine::resource
 
 namespace fangEngine::animation
 {
+	using BoneId = std::uint16_t; // 骨格の関節の番号
+
+
 	/**
 	 * @brief GameObjectがアニメーションを流すための部品
 	 * @details AnimationSystemのCreateAnimatorで作る。時間を進めることと姿勢を出すことは、AnimationSystemがフレームの決まった所で全員まとめて行う。
@@ -86,6 +89,15 @@ namespace fangEngine::animation
 		 */
 		const resource::AnimationSet& GetAnimationSet() const { return m_animationSet; }
 
+		/** @brief 骨格の関節を名前で探す。なければ止める */
+		BoneId FindBone(std::string_view name) const;
+
+		/**
+		 * @brief 骨のワールド行列。攻撃の当たりを骨に付けるときに使う
+		 * @details 描画と同じワールド行列を掛けるため、見た目の骨とずれない。
+		 */
+		core::Matrix GetBoneWorld(BoneId bone) const;
+
 
 	private:
 		/** @brief モデルの骨を、骨格の関節と名前で対応させる。骨格にない骨があれば止める */
@@ -110,7 +122,7 @@ namespace fangEngine::animation
 		float                                               m_blendParameter = 0.0f;
 		RootMotion                                          m_rootMotion;
 		PoseSampler                                         m_poseSampler;
-		core::FixedArray<core::Matrix>                      m_jointMatrices;  // 関節ごとのモデルの空間の行列
+		core::FixedArray<core::Matrix>                      m_jointMatrices;  // 関節ごとのモデルの空間の行列。左手系に直してある
 
 		friend class AnimationSystem; // 枠を取ってから作り、毎フレーム進めるため
 	};

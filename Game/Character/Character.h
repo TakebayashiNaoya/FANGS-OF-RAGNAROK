@@ -12,6 +12,7 @@
 #include "Core/Math/Vector.h"
 #include "GameObject/IGameObject.h"
 #include "Physics/CharacterMover.h"
+#include "Physics/Collider.h"
 #include "Render/Scene/ModelRender.h"
 #include "CharacterStateMachine.h"
 #include "ICharacterController.h"
@@ -37,7 +38,7 @@ namespace game
 		/**
 		 * @param capsuleHeight	半球を含めた全高
 		 */
-		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight);
+		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition);
 
 		void Start() override;
 		void Update() override final;
@@ -85,6 +86,14 @@ namespace game
 		 * @param travelRotation	クリップの動きをワールドへ向ける回転。体の向きと分けて渡せる
 		 */
 		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation);
+		/**
+		 * @brief 攻撃が当たったことを忘れる。攻撃のステートに入るときに呼ぶ
+		 */
+		void ResetAttackHit() { m_hasAttackHit = false; }
+		/**
+		 * @brief Hit区間の間、骨に付けた攻撃の球に重なった相手を調べる。1回の攻撃で当たるのは1体まで
+		 */
+		void CheckAttackHit();
 
 
 	private:
@@ -93,17 +102,23 @@ namespace game
 		std::filesystem::path					m_modelFilePath;
 		std::filesystem::path					m_animationSetFilePath;
 		std::uint8_t							m_collisionLayer;
+		std::uint8_t							m_attackCollisionLayer;
+		const char*								m_attackBoneName; // 攻撃の球を付ける骨
 		float									m_capsuleRadius;
 		float									m_capsuleHeight;
+		fangEngine::core::Vector3				m_startPosition; // Startで足元を置く位置
 
 		// Startで作る部品
 		std::unique_ptr<fangEngine::physics::CharacterMover>	m_mover;
+		std::unique_ptr<fangEngine::physics::Collider>			m_attackCollider; // 攻撃の当たりの球
+		fangEngine::animation::BoneId							m_attackBone = 0;
 		std::unique_ptr<fangEngine::render::ModelRender>		m_modelRender;
 		std::unique_ptr<fangEngine::animation::Animator>		m_animator; // ModelRenderに骨の行列を書くため、ModelRenderより先に壊れるように下に置く
 		std::unique_ptr<CharacterStateMachine>					m_stateMachine; // Animatorを使うため、Animatorより先に壊れるように下に置く
 
 		// 動き
 		fangEngine::core::Quaternion	m_rotation{};
+		bool							m_hasAttackHit = false; // 区間の間は毎フレーム重なるため、当たったらその攻撃では調べない
 		float							m_speed              = 0.0f; // 歩き方の速さへ寄せていく、今の移動の速さ
 		float							m_speedVelocity      = 0.0f; // SmoothDampが持ち回る、速さの変わる速さ
 		float							m_turnAmount         = 0.0f; // ならした曲がりの強さ。-1が左、1が右

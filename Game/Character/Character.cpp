@@ -4,11 +4,13 @@
  */
 #include "Character.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <utility>
 #include "Animation/AnimationSystem.h"
 #include "Animation/RootMotion.h"
 #include "Core/GameTime.h"
+#include "Core/Log.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
 #include "Render/Scene/RenderScene.h"
@@ -30,6 +32,11 @@ namespace game
 		constexpr float FULL_TURN_RATE    = core::DegreesToRadians(180.0f); // ラジアン毎秒。この角速度で曲がりのクリップだけになる
 		constexpr float TURN_SMOOTH_TIME  = 0.15f;                          // 秒
 
+		// 攻撃の当たり
+		constexpr float       ATTACK_SPHERE_RADIUS = 0.4f;  // m。仮の値
+		constexpr const char* HIT_EVENT_NAME       = "Hit";
+		constexpr int         MAX_OVERLAP_COUNT    = 8;     // 1フレームで調べる重なりの数
+
 
 		/** @brief Y軸だけで回した回転から、向きの角度を取り出す */
 		float GetYaw(const core::Quaternion& rotation)
@@ -39,26 +46,31 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
 		: m_controller(std::move(controller))
 		, m_modelFilePath(modelFilePath)
 		, m_animationSetFilePath(animationSetFilePath)
 		, m_collisionLayer(collisionLayer)
+		, m_attackCollisionLayer(attackCollisionLayer)
+		, m_attackBoneName(attackBoneName)
 		, m_capsuleRadius(capsuleRadius)
 		, m_capsuleHeight(capsuleHeight)
+		, m_startPosition(startPosition)
 	{
 	}
 
 
 	void Character::Start()
 	{
-		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, core::Vector3::ZERO);
+		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, m_startPosition);
+		m_attackCollider = GetPhysicsWorld().CreateStaticSensorSphere(m_attackCollisionLayer, m_startPosition, ATTACK_SPHERE_RADIUS);
 
 		const resource::Model& model = GetResourceManager().Get(m_modelFilePath);
 		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
 
 		const resource::AnimationSet& animationSet = GetResourceManager().Get(m_animationSetFilePath);
 		m_animator = GetAnimationSystem().CreateAnimator(animationSet, model, *m_modelRender);
+		m_attackBone = m_animator->FindBone(m_attackBoneName);
 
 		m_stateMachine = CreateStateMachine();
 	}
@@ -66,6 +78,9 @@ namespace game
 
 	void Character::Update()
 	{
+		// 攻撃の球をいつも骨に付けておく。骨はEvaluateの前のため、前のフレームの姿勢になる
+		m_attackCollider->SetPosition(core::TransformPoint(m_animator->GetBoneWorld(m_attackBone), core::Vector3::ZERO));
+
 		CharacterCommand command{};
 		m_controller->Update(*this, command);
 
@@ -92,6 +107,23 @@ namespace game
 	bool Character::IsIntervalEventActive(std::string_view name) const
 	{
 		return m_animator->IsIntervalEventActive(name);
+	}
+
+
+	void Character::CheckAttackHit()
+	{
+		if (m_hasAttackHit || m_animator->IsIntervalEventActive(HIT_EVENT_NAME) == false) return;
+
+		// 壁(持ち主なし)は飛ばす
+		std::array<physics::HitResult, MAX_OVERLAP_COUNT> results{};
+		const int count = m_attackCollider->Overlap(results);
+		for (int i = 0; i < count; ++i)
+		{
+			if (results[i].owner == nullptr) continue;
+			m_hasAttackHit = true;
+			core::LogInfo(L"攻撃が当たりました。");
+			return;
+		}
 	}
 
 

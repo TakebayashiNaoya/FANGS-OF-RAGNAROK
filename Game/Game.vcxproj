@@ -30,6 +30,7 @@
     <ClInclude Include="Character\Character.h" />
     <ClInclude Include="Character\CharacterCommand.h" />
     <ClInclude Include="Character\CharacterStateMachine.h" />
+    <ClInclude Include="Character\EnemyController.h" />
     <ClInclude Include="Character\ICharacterController.h" />
     <ClInclude Include="Character\Player\PlayerController.h" />
     <ClInclude Include="Character\Wolf\Wolf.h" />

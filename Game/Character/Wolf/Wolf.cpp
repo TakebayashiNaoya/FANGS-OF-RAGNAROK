@@ -16,11 +16,13 @@ namespace game
 
 		constexpr float CAPSULE_RADIUS	= 0.45f;
 		constexpr float CAPSULE_HEIGHT	= 1.0f;
+
+		constexpr const char* ATTACK_BONE_NAME = "Tongue03"; // 攻撃の球を付ける骨。舌の先が口の真ん中にある
 	}
 
 
-	Wolf::Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer)
-		: Character(std::move(controller), MODEL_FILE_PATH, ANIMATION_SET_FILE_PATH, collisionLayer, CAPSULE_RADIUS, CAPSULE_HEIGHT)
+	Wolf::Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const fangEngine::core::Vector3& startPosition)
+		: Character(std::move(controller), MODEL_FILE_PATH, ANIMATION_SET_FILE_PATH, collisionLayer, attackCollisionLayer, ATTACK_BONE_NAME, CAPSULE_RADIUS, CAPSULE_HEIGHT, startPosition)
 	{
 	}
 

@@ -54,7 +54,7 @@ namespace fangEngine::physics
 #endif
 
 		/** @brief 静的なボディを足し、Colliderに持たせる。 */
-		std::unique_ptr<Collider> AddStaticBody(const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation);
+		std::unique_ptr<Collider> AddStaticBody(const JPH::Shape* shape, std::uint8_t layer, const core::Vector3& position, const core::Quaternion& rotation, bool isSensor = false);
 	};
 
 

@@ -75,6 +75,14 @@ namespace game
 		 * @details 移動の距離の倍率は、.animset.jsonのサンプルに書く。
 		 */
 		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation);
+		/**
+		 * @brief 攻撃が当たったことを忘れる。攻撃のステートのEnterで呼ぶ
+		 */
+		void ResetAttackHit();
+		/**
+		 * @brief Hit区間の間、骨に付けた攻撃の球に重なった相手を調べる。1回の攻撃で当たるのは1体まで
+		 */
+		void CheckAttackHit();
 
 
 	protected:

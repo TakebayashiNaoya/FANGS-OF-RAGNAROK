@@ -27,6 +27,9 @@ namespace fangEngine::render
 		/** @brief 骨の行列を書き換える。骨のないモデルで呼ぶと止まる */
 		void SetBoneMatrices(std::span<const core::Matrix> matrices);
 
+		/** @brief 描くときのワールド行列 */
+		const core::Matrix& GetWorld() const;
+
 
 	private:
 		ModelRender(RenderScene& renderScene, RenderObjectId renderObjectId) : m_renderScene(renderScene), m_renderObjectId(renderObjectId) {}

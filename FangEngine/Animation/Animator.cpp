@@ -62,6 +62,23 @@ namespace fangEngine::animation
 	}
 
 
+	BoneId Animator::FindBone(std::string_view name) const
+	{
+		const resource::Skeleton& skeleton = m_animationSet.GetSkeleton();
+		for (int jointIndex = 0; jointIndex < skeleton.GetJointCount(); ++jointIndex)
+		{
+			if (skeleton.GetJointName(jointIndex) == name) return static_cast<BoneId>(jointIndex);
+		}
+		core::Fatal((L"骨格にない骨です: " + std::wstring(name.begin(), name.end())).c_str());
+	}
+
+
+	core::Matrix Animator::GetBoneWorld(BoneId bone) const
+	{
+		return m_jointMatrices[bone] * m_modelRender.GetWorld();
+	}
+
+
 	void Animator::Play(resource::StateId stateId, float fadeSeconds, bool syncPhase)
 	{
 		PushLayer(m_crossFade, m_animationSet.GetState(stateId), fadeSeconds, syncPhase);
@@ -156,14 +173,16 @@ namespace fangEngine::animation
 		}
 		m_poseSampler.Sample(std::span<const PoseInput>(inputs.data(), inputCount), std::span<core::Matrix>(m_jointMatrices.data(), m_jointMatrices.size()));
 
-		// 骨の行列を作る
-		// ozzの行列は右手系のため、xを裏返して左手系に直してから、逆バインド行列を先に当てる
+		// ozzの行列は右手系のため、xを裏返して左手系に直す
+		// 描画とGetBoneWorldの両方が使うため、ここで1回だけ直す
+		for (core::Matrix& jointMatrix : m_jointMatrices) jointMatrix = core::MirrorX(jointMatrix);
+
+		// 骨の行列を作る。逆バインド行列を先に当てる
 		const core::Vector<resource::ModelBone>& bones = m_model.GetBones();
 		std::array<core::Matrix, resource::MAX_BONE_COUNT> boneMatrices;
 		for (size_t boneIndex = 0; boneIndex < bones.size(); ++boneIndex)
 		{
-			const core::Matrix jointModel = core::MirrorX(m_jointMatrices[m_jointIndices[boneIndex]]);
-			boneMatrices[boneIndex] = bones[boneIndex].inverseBind * jointModel;
+			boneMatrices[boneIndex] = bones[boneIndex].inverseBind * m_jointMatrices[m_jointIndices[boneIndex]];
 		}
 		m_modelRender.SetBoneMatrices(std::span<const core::Matrix>(boneMatrices.data(), bones.size()));
 	}

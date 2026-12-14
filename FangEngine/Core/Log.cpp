@@ -23,6 +23,13 @@ namespace fangEngine::core
 	}
 
 
+	void LogInfo(const wchar_t* message)
+	{
+		OutputDebugStringW(message);
+		OutputDebugStringW(L"\n");
+	}
+
+
 	void LogError(const wchar_t* message)
 	{
 		OutputDebugStringW(message);
