@@ -49,11 +49,6 @@ namespace game
 		constexpr float THIRD_ATTACK_ANIMATION_SPEED  = 1.2f;
 		constexpr float JUMP_ATTACK_ANIMATION_SPEED   = 1.2f;
 		constexpr float DODGE_ANIMATION_SPEED         = 2.0f;
-
-		// 跳びかかりはクリップのままだと1.93mしか跳ばないため、走りからはルートモーションを伸ばして遠くまで届かせる
-		constexpr float JUMP_ATTACK_DISTANCE_SCALE = 2.0f;
-		// 回避のクリップは2mしか跳ばないため、同じく伸ばす
-		constexpr float DODGE_DISTANCE_SCALE = 2.0f;
 	}
 
 
@@ -214,7 +209,7 @@ namespace game
 
 	void WolfThirdAttackState::Update()
 	{
-		// 左右のかみつきで前へ出たあとのため、跳びかかりのクリップを伸ばさずに使う
+		// 左右のかみつきで前へ出たあとのため、.animset.jsonでは跳びかかりのクリップを伸ばさない
 		m_owner.MoveByRootMotion(m_owner.GetRotation());
 		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
 		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
@@ -238,7 +233,8 @@ namespace game
 
 	void WolfJumpAttackState::Update()
 	{
-		m_owner.MoveByRootMotion(m_owner.GetRotation(), JUMP_ATTACK_DISTANCE_SCALE);
+		// クリップのままだと1.93mしか跳ばないため、走りから遠くまで届くよう、.animset.jsonで移動を伸ばしてある
+		m_owner.MoveByRootMotion(m_owner.GetRotation());
 		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
 		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
 	}
@@ -269,7 +265,8 @@ namespace game
 
 	void WolfDodgeState::Update()
 	{
-		m_owner.MoveByRootMotion(m_travelRotation, DODGE_DISTANCE_SCALE);
+		// クリップは2mしか跳ばないため、.animset.jsonで移動を伸ばしてある
+		m_owner.MoveByRootMotion(m_travelRotation);
 	}
 
 

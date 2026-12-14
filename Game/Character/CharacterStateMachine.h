@@ -73,9 +73,9 @@ namespace game
 		/**
 		 * @brief 再生中のクリップのルートモーションで進み、向きを変える
 		 * @param travelRotation	クリップの動きをワールドへ向ける回転。攻撃は体の向き、回避は跳ぶ向きから決めた回転を渡す
-		 * @param distanceScale	クリップの移動に掛ける倍率。跳びかかりを遠くまで届かせるときに使う
+		 * @details 移動の距離の倍率は、.animset.jsonのサンプルに書く。
 		 */
-		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation, float distanceScale = 1.0f);
+		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation);
 
 
 	protected:

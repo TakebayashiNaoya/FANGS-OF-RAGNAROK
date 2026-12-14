@@ -19,9 +19,10 @@ namespace fangEngine::resource
 	{
 		struct Sample
 		{
-			std::string clip;         // クリップのパス
-			float       value = 0.0f; // ブレンドの軸の値。1本だけのステートでは使わない
-			float       phase = 0.0f; // 足の運びをそろえる基準の再生位置。狼は左後ろ足が着く割合
+			std::string clip;                 // クリップのパス
+			float       value         = 0.0f; // ブレンドの軸の値。1本だけのステートでは使わない
+			float       phase         = 0.0f; // 足の運びをそろえる基準の再生位置。狼は左後ろ足が着く割合
+			float       distanceScale = 1.0f; // ルートモーションの移動に掛ける倍率。同じクリップをステートごとに違う距離で使うため
 		};
 		struct State
 		{

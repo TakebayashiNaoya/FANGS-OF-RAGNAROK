@@ -139,13 +139,13 @@ namespace game
 	}
 
 
-	void Character::MoveByRootMotion(const core::Quaternion& travelRotation, float distanceScale)
+	void Character::MoveByRootMotion(const core::Quaternion& travelRotation)
 	{
 		const float                  deltaTime  = core::GameTime::GetInstance().GetDeltaTime();
 		const animation::RootMotion& rootMotion = m_animator->GetRootMotion();
 
 		// クリップの動きは体の向きではなくtravelRotationから見て出す。回避で体が回っている途中も、跳ぶ向きへ進むため
-		const core::Vector3 velocity = animation::CalculateRootMotionVelocity(rootMotion, travelRotation, deltaTime) * distanceScale;
+		const core::Vector3 velocity = animation::CalculateRootMotionVelocity(rootMotion, travelRotation, deltaTime);
 		m_mover->Move(velocity, deltaTime);
 		m_rotation = core::Quaternion::AngleAxis(core::Vector3::UP, rootMotion.deltaYaw) * m_rotation;
 

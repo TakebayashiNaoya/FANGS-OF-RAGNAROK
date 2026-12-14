@@ -40,7 +40,11 @@ namespace fangEngine::resource
 				if (phase != sample.end() && phase->is_number() == false) return std::nullopt;
 				const float phaseValue = phase == sample.end() ? 0.0f : phase->get<float>();
 				if (phaseValue < 0.0f || phaseValue >= 1.0f) return std::nullopt;
-				state.samples.push_back({ clip->get<std::string>(), value == sample.end() ? 0.0f : value->get<float>(), phaseValue });
+				const auto distanceScale = sample.find("distanceScale");
+				if (distanceScale != sample.end() && distanceScale->is_number() == false) return std::nullopt;
+				const float distanceScaleValue = distanceScale == sample.end() ? 1.0f : distanceScale->get<float>();
+				if (distanceScaleValue <= 0.0f) return std::nullopt;
+				state.samples.push_back({ clip->get<std::string>(), value == sample.end() ? 0.0f : value->get<float>(), phaseValue, distanceScaleValue });
 			}
 
 			// ブレンドは両隣の値で混ぜるため、軸の値は小さい順に並べる決まりにする

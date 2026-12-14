@@ -83,9 +83,8 @@ namespace game
 		/**
 		 * @brief 再生中のクリップのルートモーションで進み、向きを変える
 		 * @param travelRotation	クリップの動きをワールドへ向ける回転。体の向きと分けて渡せる
-		 * @param distanceScale	クリップの移動に掛ける倍率
 		 */
-		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation, float distanceScale = 1.0f);
+		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation);
 
 
 	private:

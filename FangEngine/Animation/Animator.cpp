@@ -117,6 +117,9 @@ namespace fangEngine::animation
 			const resource::RootTransform previous = sample.clip->SampleRootTransform(ShiftRatio(previousRatio, sample.phase));
 			const resource::RootTransform current = sample.clip->SampleRootTransform(ShiftRatio(playback.ratio, sample.phase));
 			m_rootMotion = CalculateRootMotion(previous, current);
+
+			// 同じクリップをステートごとに違う距離で使えるよう、移動にだけサンプルの倍率を掛ける。向きの変化はクリップのまま
+			m_rootMotion.deltaPosition = m_rootMotion.deltaPosition * sample.distanceScale;
 		}
 		AdvanceWeights(m_crossFade, deltaTime);
 	}

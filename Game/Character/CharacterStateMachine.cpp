@@ -50,8 +50,8 @@ namespace game
 	}
 
 
-	void CharacterStateMachine::MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation, float distanceScale)
+	void CharacterStateMachine::MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation)
 	{
-		m_character.MoveByRootMotion(travelRotation, distanceScale);
+		m_character.MoveByRootMotion(travelRotation);
 	}
 } // namespace game

@@ -28,9 +28,10 @@ namespace fangEngine::resource
 	 */
 	struct AnimationSample
 	{
-		const AnimationClip* clip  = nullptr;
-		float                value = 0.0f;
-		float                phase = 0.0f; // 足の運びをそろえる基準の再生位置
+		const AnimationClip* clip          = nullptr;
+		float                value         = 0.0f;
+		float                phase         = 0.0f; // 足の運びをそろえる基準の再生位置
+		float                distanceScale = 1.0f; // ルートモーションの移動に掛ける倍率
 	};
 
 
