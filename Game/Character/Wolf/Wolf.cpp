@@ -19,8 +19,8 @@ namespace game
 	}
 
 
-	Wolf::Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer)
-		: Character(std::move(controller), MODEL_FILE_PATH, ANIMATION_SET_FILE_PATH, collisionLayer, CAPSULE_RADIUS, CAPSULE_HEIGHT)
+	Wolf::Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer, const fangEngine::core::Vector3& startPosition)
+		: Character(std::move(controller), MODEL_FILE_PATH, ANIMATION_SET_FILE_PATH, collisionLayer, CAPSULE_RADIUS, CAPSULE_HEIGHT, startPosition)
 	{
 	}
 

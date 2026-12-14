@@ -40,6 +40,9 @@
     <ClInclude Include="Character\CharacterStateMachine.h">
       <Filter>Character</Filter>
     </ClInclude>
+    <ClInclude Include="Character\EnemyController.h">
+      <Filter>Character</Filter>
+    </ClInclude>
     <ClInclude Include="Character\ICharacterController.h">
       <Filter>Character</Filter>
     </ClInclude>

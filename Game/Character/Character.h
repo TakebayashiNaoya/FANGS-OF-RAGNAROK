@@ -37,7 +37,7 @@ namespace game
 		/**
 		 * @param capsuleHeight	半球を含めた全高
 		 */
-		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight);
+		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition);
 
 		void Start() override;
 		void Update() override final;
@@ -95,6 +95,7 @@ namespace game
 		std::uint8_t							m_collisionLayer;
 		float									m_capsuleRadius;
 		float									m_capsuleHeight;
+		fangEngine::core::Vector3				m_startPosition; // Startで足元を置く位置
 
 		// Startで作る部品
 		std::unique_ptr<fangEngine::physics::CharacterMover>	m_mover;

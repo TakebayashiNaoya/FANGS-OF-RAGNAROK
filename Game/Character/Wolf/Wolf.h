@@ -16,7 +16,7 @@ namespace game
 	class Wolf : public Character
 	{
 	public:
-		Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer);
+		Wolf(std::unique_ptr<ICharacterController> controller, std::uint8_t collisionLayer, const fangEngine::core::Vector3& startPosition);
 
 
 	protected:

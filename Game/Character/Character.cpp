@@ -39,20 +39,21 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
 		: m_controller(std::move(controller))
 		, m_modelFilePath(modelFilePath)
 		, m_animationSetFilePath(animationSetFilePath)
 		, m_collisionLayer(collisionLayer)
 		, m_capsuleRadius(capsuleRadius)
 		, m_capsuleHeight(capsuleHeight)
+		, m_startPosition(startPosition)
 	{
 	}
 
 
 	void Character::Start()
 	{
-		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, core::Vector3::ZERO);
+		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, m_startPosition);
 
 		const resource::Model& model = GetResourceManager().Get(m_modelFilePath);
 		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
