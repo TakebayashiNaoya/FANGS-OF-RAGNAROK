@@ -24,4 +24,10 @@ namespace fangEngine::render
 	{
 		m_renderScene.UpdateBoneMatrices(m_renderObjectId, matrices);
 	}
+
+
+	const core::Matrix& ModelRender::GetWorld() const
+	{
+		return m_renderScene.GetRenderObjects()[m_renderObjectId].world;
+	}
 } // namespace fangEngine::render
