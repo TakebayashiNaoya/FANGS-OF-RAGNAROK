@@ -68,8 +68,9 @@ namespace game
 			case enWolfState_Dodge:
 				// 区間の中で押したときだけ、流し終えるのを待たずに次の動きへつなぐ。どこで止められるかはクリップの区間が決める
 				if (command.IsDodgeRequested() && isCancelActive) return enWolfState_Dodge;
-				// 攻撃は左 ➡ 右のかみつき ➡ 跳びかかりの3段のコンボで次の段へ進み、3段目のあとは1段目へ戻る。走りからの跳びかかりと回避からは1段目に入る
-				if (command.isAttackRequested && isComboActive) {
+				// 攻撃は左 ➡ 右のかみつき ➡ 跳びかかりの3段のコンボで次の段へ進む。走りからの跳びかかりと回避からは1段目に入る
+				// 3段目は締めのため、つながずに流し終えて待機か歩き方へ戻す。先行入力ですぐ1段目へつながると、区切りがなくなるため
+				if (command.isAttackRequested && isComboActive && currentState != enWolfState_ThirdAttack) {
 					if (currentState == enWolfState_Attack) return enWolfState_SecondAttack;
 					if (currentState == enWolfState_SecondAttack) return enWolfState_ThirdAttack;
 					return enWolfState_Attack;
@@ -94,14 +95,13 @@ namespace game
 		 * @brief 押した攻撃を覚えておくか。攻撃と回避の途中で押した攻撃は、ステートが替わるまで覚えておく
 		 * @param isAttackBuffered	前のフレームまで覚えていたか
 		 * @details Combo区間の前に押しても、区間に入ったところで次の段へ移れるようにするため。
-		 * 歩き方は押せばすぐ攻撃へ移るため、覚えない。
+		 * 歩き方は押せばすぐ攻撃へ移るため、覚えない。3段目は次の段へつながないため、覚えない。
 		 */
 		static bool BufferAttackRequest(EnWolfState currentState, bool isAttackBuffered, const CharacterCommand& command)
 		{
 			switch (currentState) {
 			case enWolfState_Attack:
 			case enWolfState_SecondAttack:
-			case enWolfState_ThirdAttack:
 			case enWolfState_JumpAttack:
 			case enWolfState_Dodge:
 				return isAttackBuffered || command.isAttackRequested;
