@@ -76,10 +76,10 @@ namespace game
 	}
 
 
-	void Character::PlayAnimation(std::string_view animationStateName, float fadeSeconds, float speed, bool syncPhase)
+	void Character::PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase)
 	{
 		// ステートが替わるときだけ呼ぶため、名前から番号を毎回引く
-		m_animator->Play(m_animator->GetAnimationSet().GetStateId(animationStateName), fadeSeconds, speed, syncPhase);
+		m_animator->Play(m_animator->GetAnimationSet().GetStateId(animationStateName), fadeSeconds, syncPhase);
 	}
 
 
@@ -100,8 +100,8 @@ namespace game
 		const float deltaTime = core::GameTime::GetInstance().GetDeltaTime();
 		const bool  isMoving  = command.IsMoving();
 
-		// 速さは歩き方のクリップの速さへ寄せ、足が地面を滑らないようにする
-		m_speed = core::SmoothDamp(m_speed, speed, m_speedVelocity, SPEED_SMOOTH_TIME, deltaTime);
+		// 速さは歩き方のクリップの速さへ寄せ、足が地面を滑らないようにする。クリップを速く流すぶん、進む速さにも同じ倍率を掛ける
+		m_speed = core::SmoothDamp(m_speed, speed * m_animator->GetSpeed(), m_speedVelocity, SPEED_SMOOTH_TIME, deltaTime);
 
 		// 止まったときに向きが戻らないよう、動いているときだけスティックの向きへ回す
 		const float previousYaw = GetYaw(m_rotation);

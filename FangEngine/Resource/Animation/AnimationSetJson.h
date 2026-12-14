@@ -27,7 +27,8 @@ namespace fangEngine::resource
 		struct State
 		{
 			std::string         name;
-			std::vector<Sample> samples; // 軸の値の小さい順
+			float               speed = 1.0f; // 再生の速さの倍率
+			std::vector<Sample> samples;      // 軸の値の小さい順
 		};
 
 		std::string        skeleton; // 骨格のパス

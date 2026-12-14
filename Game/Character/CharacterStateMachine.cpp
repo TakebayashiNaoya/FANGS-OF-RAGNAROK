@@ -8,9 +8,9 @@
 
 namespace game
 {
-	void CharacterStateMachine::PlayAnimation(std::string_view animationStateName, float fadeSeconds, float speed, bool syncPhase)
+	void CharacterStateMachine::PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase)
 	{
-		m_character.PlayAnimation(animationStateName, fadeSeconds, speed, syncPhase);
+		m_character.PlayAnimation(animationStateName, fadeSeconds, syncPhase);
 	}
 
 

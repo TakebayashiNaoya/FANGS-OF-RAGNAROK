@@ -47,6 +47,7 @@ namespace fangEngine::resource
 		{
 			char                          name[MAX_STATE_NAME_LENGTH + 1]{};
 			core::Vector<AnimationSample> samples;
+			float                         speed = 1.0f; // 再生の速さの倍率
 		};
 
 		explicit AnimationSet(core::Memory& memory)

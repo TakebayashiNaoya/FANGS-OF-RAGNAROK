@@ -37,18 +37,6 @@ namespace game
 		constexpr float WALK_SPEED = 0.94f;
 		constexpr float TROT_SPEED = 2.4f;
 		constexpr float RUN_SPEED  = 5.6f;
-
-		// アニメーションの再生の速さの倍率。
-		// 歩き方は、足が滑らないよう進む速さにも同じ倍率を掛ける。
-		constexpr float IDLE_ANIMATION_SPEED          = 1.2f;
-		constexpr float WALK_ANIMATION_SPEED          = 1.2f;
-		constexpr float TROT_ANIMATION_SPEED          = 1.2f;
-		constexpr float RUN_ANIMATION_SPEED           = 1.2f;
-		constexpr float ATTACK_ANIMATION_SPEED        = 1.2f;
-		constexpr float SECOND_ATTACK_ANIMATION_SPEED = 1.2f;
-		constexpr float THIRD_ATTACK_ANIMATION_SPEED  = 1.2f;
-		constexpr float JUMP_ATTACK_ANIMATION_SPEED   = 1.2f;
-		constexpr float DODGE_ANIMATION_SPEED         = 2.0f;
 	}
 
 
@@ -74,7 +62,7 @@ namespace game
 		else if (previousStateId == enWolfState_Attack || previousStateId == enWolfState_SecondAttack || previousStateId == enWolfState_ThirdAttack || previousStateId == enWolfState_JumpAttack || previousStateId == enWolfState_Dodge) {
 			fadeSeconds = RECOVER_FADE_TIME;
 		}
-		m_owner.PlayAnimation("Idle", fadeSeconds, IDLE_ANIMATION_SPEED);
+		m_owner.PlayAnimation("Idle", fadeSeconds);
 	}
 
 
@@ -95,13 +83,13 @@ namespace game
 
 	void WolfWalkState::Enter()
 	{
-		m_owner.PlayAnimation("Walk", GAIT_FADE_TIME, WALK_ANIMATION_SPEED, true);
+		m_owner.PlayAnimation("Walk", GAIT_FADE_TIME, true);
 	}
 
 
 	void WolfWalkState::Update()
 	{
-		m_owner.MoveByCommand(WALK_SPEED * WALK_ANIMATION_SPEED);
+		m_owner.MoveByCommand(WALK_SPEED);
 	}
 
 
@@ -115,13 +103,13 @@ namespace game
 
 	void WolfTrotState::Enter()
 	{
-		m_owner.PlayAnimation("Trot", GAIT_FADE_TIME, TROT_ANIMATION_SPEED, true);
+		m_owner.PlayAnimation("Trot", GAIT_FADE_TIME, true);
 	}
 
 
 	void WolfTrotState::Update()
 	{
-		m_owner.MoveByCommand(TROT_SPEED * TROT_ANIMATION_SPEED);
+		m_owner.MoveByCommand(TROT_SPEED);
 	}
 
 
@@ -135,13 +123,13 @@ namespace game
 
 	void WolfRunState::Enter()
 	{
-		m_owner.PlayAnimation("Run", GAIT_FADE_TIME, RUN_ANIMATION_SPEED, true);
+		m_owner.PlayAnimation("Run", GAIT_FADE_TIME, true);
 	}
 
 
 	void WolfRunState::Update()
 	{
-		m_owner.MoveByCommand(RUN_SPEED * RUN_ANIMATION_SPEED);
+		m_owner.MoveByCommand(RUN_SPEED);
 	}
 
 
@@ -157,7 +145,7 @@ namespace game
 	{
 		// 連打でかみつき直すたびにも、入ってすぐ倒した向きへ向き直る
 		m_elapsedSeconds = 0.0f;
-		m_owner.PlayAnimation("Attack", ATTACK_FADE_TIME, ATTACK_ANIMATION_SPEED);
+		m_owner.PlayAnimation("Attack", ATTACK_FADE_TIME);
 	}
 
 
@@ -180,7 +168,7 @@ namespace game
 	void WolfSecondAttackState::Enter()
 	{
 		m_elapsedSeconds = 0.0f;
-		m_owner.PlayAnimation("SecondAttack", ATTACK_FADE_TIME, SECOND_ATTACK_ANIMATION_SPEED);
+		m_owner.PlayAnimation("SecondAttack", ATTACK_FADE_TIME);
 	}
 
 
@@ -203,7 +191,7 @@ namespace game
 	void WolfThirdAttackState::Enter()
 	{
 		m_elapsedSeconds = 0.0f;
-		m_owner.PlayAnimation("ThirdAttack", ATTACK_FADE_TIME, THIRD_ATTACK_ANIMATION_SPEED);
+		m_owner.PlayAnimation("ThirdAttack", ATTACK_FADE_TIME);
 	}
 
 
@@ -227,7 +215,7 @@ namespace game
 	void WolfJumpAttackState::Enter()
 	{
 		m_elapsedSeconds = 0.0f;
-		m_owner.PlayAnimation("JumpAttack", ATTACK_FADE_TIME, JUMP_ATTACK_ANIMATION_SPEED);
+		m_owner.PlayAnimation("JumpAttack", ATTACK_FADE_TIME);
 	}
 
 
@@ -254,7 +242,7 @@ namespace game
 		const CharacterCommand& command    = m_owner.GetCommand();
 		const float             dodgeAngle = WolfStateMachine::CalculateDodgeAngle(m_owner.GetRotation(), command.dodgeDirection);
 		m_owner.SetBlendParameter(dodgeAngle);
-		m_owner.PlayAnimation("Dodge", DODGE_FADE_TIME, DODGE_ANIMATION_SPEED);
+		m_owner.PlayAnimation("Dodge", DODGE_FADE_TIME);
 
 		// ルートモーションは重い方のクリップから出るため、そのクリップの進む向きを跳ぶ向きへ合わせる
 		// 2本を混ぜて出すと、斜めで距離が縮むため

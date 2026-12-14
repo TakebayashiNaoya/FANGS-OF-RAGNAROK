@@ -62,9 +62,9 @@ namespace fangEngine::animation
 	}
 
 
-	void Animator::Play(resource::StateId stateId, float fadeSeconds, float speed, bool syncPhase)
+	void Animator::Play(resource::StateId stateId, float fadeSeconds, bool syncPhase)
 	{
-		PushLayer(m_crossFade, m_animationSet.GetState(stateId), fadeSeconds, speed, syncPhase);
+		PushLayer(m_crossFade, m_animationSet.GetState(stateId), fadeSeconds, syncPhase);
 	}
 
 
@@ -89,6 +89,13 @@ namespace fangEngine::animation
 		const AnimationPlayback& playback = m_crossFade.layers[m_crossFade.count - 1].playback;
 		const BlendSegment segment = FindStateBlendSegment(*playback.state, m_blendParameter);
 		return IsFinishedAt(playback.ratio, playback.state->samples[segment.lowerIndex].clip->IsLoop());
+	}
+
+
+	float Animator::GetSpeed() const
+	{
+		if (m_crossFade.count == 0) return 1.0f;
+		return m_crossFade.layers[m_crossFade.count - 1].playback.speed;
 	}
 
 

@@ -51,6 +51,7 @@ namespace fangEngine::resource
 			const AnimationSetJson::State& source = animationSetJson.states[stateIndex];
 			State& state = m_states.emplace_back(State{ {}, core::Vector<AnimationSample>(m_memory, core::enMemoryCategory_Animation, "AnimationSet") });
 			std::memcpy(state.name, source.name.data(), source.name.size());
+			state.speed = source.speed;
 
 			for (size_t sampleIndex = 0; sampleIndex < source.samples.size(); ++sampleIndex)
 			{

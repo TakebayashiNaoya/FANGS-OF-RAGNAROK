@@ -75,10 +75,9 @@ namespace fangEngine::animation
 	/**
 	 * @brief 新しい再生を重み0で足す
 	 * @details 並びが埋まっていれば、重みが一番小さい物を捨てる。fadeSecondsが0以下か、ほかに再生がなければすぐに切り替える。
-	 * speedは再生の速さの倍率。
 	 * syncPhaseで、かつ最新の再生もsyncPhaseなら、頭からではなく最新の再生と同じ位置から始め、足の運びをそろえる。
 	 */
-	inline void PushLayer(CrossFade& crossFade, const resource::AnimationSet::State& state, float fadeSeconds, float speed = 1.0f, bool syncPhase = false)
+	inline void PushLayer(CrossFade& crossFade, const resource::AnimationSet::State& state, float fadeSeconds, bool syncPhase = false)
 	{
 		// ステートの再生位置0は、足の運びをそろえるクリップどうしで同じ所にそろえてあるため、割合をそのまま引き継げる
 		float startRatio = 0.0f;
@@ -95,7 +94,7 @@ namespace fangEngine::animation
 			std::move(lightest + 1, crossFade.layers.end(), lightest);
 			--crossFade.count;
 		}
-		crossFade.layers[crossFade.count] = AnimationLayer{ AnimationPlayback{ &state, startRatio, speed, syncPhase }, 0.0f };
+		crossFade.layers[crossFade.count] = AnimationLayer{ AnimationPlayback{ &state, startRatio, state.speed, syncPhase }, 0.0f };
 		++crossFade.count;
 		crossFade.fadeSeconds = fadeSeconds;
 

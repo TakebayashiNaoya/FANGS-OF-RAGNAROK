@@ -25,13 +25,19 @@ namespace fangEngine::resource
 
 		// ステートごとに、クリップと軸の値の組を並べる
 		// 1本だけのステートも同じ形にし、再生する側の分かれ道を減らす
-		for (const auto& [name, samples] : states->items()) {
+		for (const auto& [name, stateJson] : states->items()) {
 			if (name.size() > AnimationSet::MAX_STATE_NAME_LENGTH) return std::nullopt;
-			if (samples.is_array() == false || samples.empty()) return std::nullopt;
+			if (stateJson.is_object() == false) return std::nullopt;
+			const auto samples = stateJson.find("samples");
+			if (samples == stateJson.end() || samples->is_array() == false || samples->empty()) return std::nullopt;
+			const auto speed = stateJson.find("speed");
+			if (speed != stateJson.end() && speed->is_number() == false) return std::nullopt;
 
 			AnimationSetJson::State& state = animationSetJson.states.emplace_back();
 			state.name = name;
-			for (const nlohmann::json& sample : samples) {
+			state.speed = speed == stateJson.end() ? 1.0f : speed->get<float>();
+			if (state.speed <= 0.0f) return std::nullopt;
+			for (const nlohmann::json& sample : *samples) {
 				const auto clip = sample.find("clip");
 				if (clip == sample.end() || clip->is_string() == false) return std::nullopt;
 				const auto value = sample.find("value");
