@@ -105,9 +105,11 @@ namespace fangEngine::animation
 			// 両隣のクリップの足の運びをそろえるため、再生位置は1つの割合で持ち、長さを重みで混ぜて進める
 			// クリップごとの足の着く割合の違いは、Evaluateでずらして合わせる
 			// フェードの重みは倍率を掛けない秒で進めるため、倍率はここでだけ掛ける
+			// クリップの.jsonで速さを変える区間は、ループと同じく下のクリップで見る
 			const float duration = std::lerp(lowerClip.GetDuration(), upperClip.GetDuration(), segment.upperWeight);
+			const float sectionSpeed = GetSectionSpeedAt(lowerClip.GetSpeedSections(), ShiftRatio(playback.ratio, playback.state->samples[segment.lowerIndex].phase));
 			const float previousRatio = playback.ratio;
-			playback.ratio = AdvanceRatio(playback.ratio, deltaTime * playback.speed, duration, lowerClip.IsLoop());
+			playback.ratio = AdvanceRatio(playback.ratio, deltaTime * playback.speed * sectionSpeed, duration, lowerClip.IsLoop());
 
 			// ルートモーションは、最新の再生の重い方のクリップから出す
 			// 攻撃で進む距離がフェードの長さで変わらないよう、フェードアウト中の再生からは出さず、重みも掛けない

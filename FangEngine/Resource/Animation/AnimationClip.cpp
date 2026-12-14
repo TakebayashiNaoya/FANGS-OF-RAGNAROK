@@ -107,6 +107,38 @@ namespace fangEngine::resource
 			}
 			return true;
 		}
+
+
+		/** @brief speedSectionsを読む。startからendまで再生の速さにspeedを掛ける区間で、書かなければ区間はない */
+		bool ReadSpeedSections(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::SpeedSection>& speedSections)
+		{
+			const auto sections = json.find("speedSections");
+			if (sections == json.end()) return true;
+			if (sections->is_array() == false) return false;
+
+			speedSections.reserve(sections->size());
+			float previousEnd = 0.0f;
+			for (const nlohmann::json& section : *sections)
+			{
+				if (section.is_object() == false) return false;
+				float start = 0.0f;
+				float end = 0.0f;
+				float speed = 0.0f;
+				if (ReadNumber(section, "start", start) == false || ReadNumber(section, "end", end) == false || ReadNumber(section, "speed", speed) == false) return false;
+				if (IsInClip(start, duration) == false || IsInClip(end, duration) == false || start >= end) return false;
+				if (speed <= 0.0f) return false;
+
+				// ある位置の速さが1つに決まるよう、始まりの順に並べ、前の区間と重ねない
+				if (start < previousEnd) return false;
+				previousEnd = end;
+
+				AnimationClipJson::SpeedSection& speedSection = speedSections.emplace_back();
+				speedSection.startRatio = ToRatio(start, duration);
+				speedSection.endRatio = ToRatio(end, duration);
+				speedSection.speed = speed;
+			}
+			return true;
+		}
 	} // namespace
 
 
@@ -133,6 +165,9 @@ namespace fangEngine::resource
 
 		// 区間イベント
 		if (ReadIntervalEvents(json, duration, clipJson.intervalEvents) == false) return std::nullopt;
+
+		// 再生の速さの区間
+		if (ReadSpeedSections(json, duration, clipJson.speedSections) == false) return std::nullopt;
 
 		return clipJson;
 	}

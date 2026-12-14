@@ -5,6 +5,8 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <span>
+#include "Resource/Animation/AnimationClip.h"
 #include "Resource/Animation/AnimationSet.h"
 
 
@@ -32,6 +34,20 @@ namespace fangEngine::animation
 		const float advanced = ratio + deltaTime / duration;
 		if (loop) return advanced - std::floor(advanced);
 		return std::min(advanced, 1.0f);
+	}
+
+
+	/**
+	 * @brief クリップの位置ratioでの、再生の速さの区間の倍率。どの区間にも入っていなければ1
+	 * @details 始まりを含み、終わりは含まない。区間がちょうど続いているとき、つなぎ目で後ろの区間を採るため。
+	 */
+	inline float GetSectionSpeedAt(std::span<const resource::AnimationClipJson::SpeedSection> speedSections, float ratio)
+	{
+		for (const resource::AnimationClipJson::SpeedSection& speedSection : speedSections)
+		{
+			if (speedSection.startRatio <= ratio && ratio < speedSection.endRatio) return speedSection.speed;
+		}
+		return 1.0f;
 	}
 
 

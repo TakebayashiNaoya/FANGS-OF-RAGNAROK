@@ -32,7 +32,8 @@ namespace fangEngine::resource
 	{
 		explicit AnimationClipJson(core::Memory& memory)
 			: instantEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
-			, intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip") {}
+			, intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
+			, speedSections(memory, core::enMemoryCategory_Animation, "AnimationClip") {}
 
 		bool loop       = false; // 最後まで行ったら頭に戻る
 		bool rootMotion = false; // Rootの動きを.motionから読む
@@ -51,6 +52,14 @@ namespace fangEngine::resource
 			float endRatio   = 0.0f;
 		};
 		core::Vector<IntervalEvent> intervalEvents; // Hitのように、始まりから終わりまで続く物
+
+		struct SpeedSection
+		{
+			float startRatio = 0.0f;
+			float endRatio   = 0.0f;
+			float speed      = 1.0f; // ステートの再生の速さに掛ける倍率
+		};
+		core::Vector<SpeedSection> speedSections; // 噛んだあとの硬直のように、その間だけ再生の速さを変える区間。始まりの順で、重ならない
 	};
 
 
@@ -105,6 +114,7 @@ namespace fangEngine::resource
 		bool HasRootMotion() const { return m_json.rootMotion; }
 		std::span<const AnimationClipJson::InstantEvent> GetInstantEvents() const { return std::span<const AnimationClipJson::InstantEvent>(m_json.instantEvents.data(), m_json.instantEvents.size()); }
 		std::span<const AnimationClipJson::IntervalEvent> GetIntervalEvents() const { return std::span<const AnimationClipJson::IntervalEvent>(m_json.intervalEvents.data(), m_json.intervalEvents.size()); }
+		std::span<const AnimationClipJson::SpeedSection> GetSpeedSections() const { return std::span<const AnimationClipJson::SpeedSection>(m_json.speedSections.data(), m_json.speedSections.size()); }
 
 
 	private:
