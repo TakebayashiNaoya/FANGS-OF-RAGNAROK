@@ -3,8 +3,11 @@
  * @brief 狼のステートマシン
  */
 #pragma once
+#include <cmath>
 #include <cstdint>
 #include <optional>
+#include "Core/Math/Math.h"
+#include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Character/CharacterCommand.h"
 #include "Character/CharacterStateMachine.h"
@@ -13,6 +16,16 @@
 
 namespace game
 {
+	// 回避で跳ぶ側
+	enum EnDodgeSide
+	{
+		enDodgeSide_Forward,
+		enDodgeSide_Backward,
+		enDodgeSide_Left,
+		enDodgeSide_Right,
+	};
+
+
 	/**
 	 * @brief 狼のステートマシン
 	 */
@@ -40,18 +53,27 @@ namespace game
 
 		/**
 		 * @brief 今のステートと命令から、移る先を選ぶ。替えないなら空
+		 * @param isPlayingAnimation	ループしないクリップを流している途中か
+		 * @param isCancelActive		流しているクリップがCancel区間(回避で止められる)の中か
+		 * @param isComboActive		流しているクリップがCombo区間(攻撃で止められる)の中か
 		 * @details どのステートからでも移る先(被弾や死亡)を足すときは、switchの前に優先順に書く。
 		 */
-		static std::optional<EnWolfState> SelectChangeState(EnWolfState currentState, const CharacterCommand& command, bool isPlayingAnimation)
+		static std::optional<EnWolfState> SelectChangeState(EnWolfState currentState, const CharacterCommand& command, bool isPlayingAnimation, bool isCancelActive, bool isComboActive)
 		{
 			switch (currentState) {
 			case enWolfState_Attack:
 			case enWolfState_JumpAttack:
-				// 流し終えたら、そのときのスティックで歩き方を選ぶ。攻撃の前の歩き方は引き継がないため、下がるときの幅を使わない
+			case enWolfState_Dodge:
+				// 区間の中で押したときだけ、流し終えるのを待たずに次の動きへつなぐ。どこで止められるかはクリップの区間が決める
+				if (command.IsDodgeRequested() && isCancelActive) return enWolfState_Dodge;
+				if (command.isAttackRequested && isComboActive) return enWolfState_Attack;
+				// 流し終えたら、そのときのスティックで歩き方を選ぶ。前の歩き方は引き継がないため、下がるときの幅を使わない
 				if (isPlayingAnimation) return std::nullopt;
-				return SelectGait(enWolfState_Attack, command.IsMoving(), command.moveAmount);
+				return SelectGait(currentState, command.IsMoving(), command.moveAmount);
 			default: {
-				// 攻撃を先に見る。走っているときだけ跳びかかる
+				// 回避と攻撃を同じフレームに押したら、回避を採る
+				if (command.IsDodgeRequested()) return enWolfState_Dodge;
+				// 走っているときだけ跳びかかる
 				if (command.isAttackRequested) return currentState == enWolfState_Run ? enWolfState_JumpAttack : enWolfState_Attack;
 
 				const EnWolfState gait = SelectGait(currentState, command.IsMoving(), command.moveAmount);
@@ -59,6 +81,48 @@ namespace game
 				return gait;
 			}
 			}
+		}
+
+		/**
+		 * @brief 狼の向きから見た、跳ぶ向きの角度。前が0で右が+の度。-180〜180
+		 * @details 回避のクリップを前後左右でブレンドする軸の値に使う。
+		 */
+		static float CalculateDodgeAngle(const fangEngine::core::Quaternion& rotation, const fangEngine::core::Vector3& dodgeDirection)
+		{
+			const float forwardAmount = fangEngine::core::Dot(dodgeDirection, fangEngine::core::Rotate(rotation, fangEngine::core::Vector3::FORWARD));
+			const float rightAmount   = fangEngine::core::Dot(dodgeDirection, fangEngine::core::Rotate(rotation, fangEngine::core::Vector3::RIGHT));
+			return fangEngine::core::RadiansToDegrees(std::atan2(rightAmount, forwardAmount));
+		}
+
+		/**
+		 * @brief 跳ぶ向きの角度で、ブレンドの重い方になるクリップ
+		 * @details ルートモーションは重い方の1本からだけ出るため、進む向きもこのクリップで合わせる。
+		 * 境目はGetHeavierIndexと同じで、重みがちょうど半分なら軸の値の小さい方を選ぶ。
+		 */
+		static EnDodgeSide SelectDodgeSide(float dodgeAngle)
+		{
+			if (dodgeAngle <= -135.0f) return enDodgeSide_Backward;
+			if (dodgeAngle <= -45.0f) return enDodgeSide_Left;
+			if (dodgeAngle <= 45.0f) return enDodgeSide_Forward;
+			if (dodgeAngle <= 135.0f) return enDodgeSide_Right;
+			return enDodgeSide_Backward;
+		}
+
+		/**
+		 * @brief 選んだクリップが進む向きを、跳ぶ向きに合わせる回転。ルートモーションをこの回転でワールドへ向ける
+		 * @details クリップは前後左右の4つしかないため、体の向きとは別にこの回転で進めて、斜めへ跳ぶ。
+		 */
+		static fangEngine::core::Quaternion CalculateDodgeTravelRotation(EnDodgeSide side, const fangEngine::core::Vector3& dodgeDirection)
+		{
+			// 前へ進むクリップなら前がdodgeDirection、後ろならその逆。右なら前はdodgeDirection×上、左なら上×dodgeDirection
+			fangEngine::core::Vector3 forward = dodgeDirection;
+			switch (side) {
+			case enDodgeSide_Forward:  forward = dodgeDirection; break;
+			case enDodgeSide_Backward: forward = -dodgeDirection; break;
+			case enDodgeSide_Left:     forward = fangEngine::core::Cross(fangEngine::core::Vector3::UP, dodgeDirection); break;
+			case enDodgeSide_Right:    forward = fangEngine::core::Cross(dodgeDirection, fangEngine::core::Vector3::UP); break;
+			}
+			return fangEngine::core::Quaternion::LookRotation(forward, fangEngine::core::Vector3::UP);
 		}
 
 
@@ -82,5 +146,6 @@ namespace game
 		WolfRunState		m_runState;
 		WolfAttackState		m_attackState;
 		WolfJumpAttackState	m_jumpAttackState;
+		WolfDodgeState		m_dodgeState;
 	};
 } // namespace game

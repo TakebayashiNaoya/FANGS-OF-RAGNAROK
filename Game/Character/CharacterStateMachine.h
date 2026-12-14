@@ -5,6 +5,7 @@
 #pragma once
 #include <cstdint>
 #include <string_view>
+#include "Core/Math/Quaternion.h"
 #include "StateMachine/StateMachineBase.h"
 #include "CharacterCommand.h"
 
@@ -49,13 +50,32 @@ namespace game
 		 */
 		bool IsPlayingAnimation() const;
 		/**
+		 * @brief 流しているクリップが、名前の区間の中にいるか
+		 * @param name	クリップの.jsonのintervalEventsに書いた区間の名前
+		 */
+		bool IsIntervalEventActive(std::string_view name) const;
+		/**
+		 * @brief キャラクターの今の向き
+		 */
+		const fangEngine::core::Quaternion& GetRotation() const;
+		/**
+		 * @brief rotationへ、毎秒turnSpeedラジアンまで回る
+		 */
+		void TurnTowards(const fangEngine::core::Quaternion& rotation, float turnSpeed);
+		/**
+		 * @brief 再生中のステートで、クリップを混ぜる軸の値を置く。回避で前後左右のクリップを混ぜる角度などを渡す
+		 */
+		void SetBlendParameter(float value);
+		/**
 		 * @brief 命令の向きへspeedの速さで進む
 		 */
 		void MoveByCommand(float speed);
 		/**
 		 * @brief 再生中のクリップのルートモーションで進み、向きを変える
+		 * @param travelRotation	クリップの動きをワールドへ向ける回転。攻撃は体の向き、回避は跳ぶ向きから決めた回転を渡す
+		 * @param distanceScale	クリップの移動に掛ける倍率。跳びかかりを遠くまで届かせるときに使う
 		 */
-		void MoveByRootMotion();
+		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation, float distanceScale = 1.0f);
 
 
 	protected:

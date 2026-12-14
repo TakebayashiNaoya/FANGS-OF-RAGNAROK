@@ -3,6 +3,7 @@
  * @brief 狼のステート
  */
 #pragma once
+#include "Core/Math/Quaternion.h"
 #include "StateMachine/StateMachineBase.h"
 
 
@@ -20,6 +21,7 @@ namespace game
 		enWolfState_Run,
 		enWolfState_Attack,
 		enWolfState_JumpAttack,
+		enWolfState_Dodge,
 		enWolfState_Num,
 	};
 
@@ -102,7 +104,7 @@ namespace game
 
 	/**
 	 * @brief かみつき
-	 * @details 攻撃の間はスティックで向きを変えず、クリップのルートモーションだけで進む。
+	 * @details 入ってすぐはスティックの向きへ速く回り、そのあとはゆっくり回りながら、クリップのルートモーションで進む。
 	 */
 	class WolfAttackState : public WolfIState
 	{
@@ -112,6 +114,10 @@ namespace game
 		void Enter() override;
 		void Update() override;
 		void Exit() override;
+
+
+	private:
+		float m_elapsedSeconds = 0.0f; // 入ってからの秒。入ってすぐだけ速く回すため
 	};
 
 
@@ -127,5 +133,28 @@ namespace game
 		void Enter() override;
 		void Update() override;
 		void Exit() override;
+
+
+	private:
+		float m_elapsedSeconds = 0.0f; // 入ってからの秒。入ってすぐだけ速く回すため
+	};
+
+
+	/**
+	 * @brief 横への回避
+	 * @details 横へ跳ぶクリップしかないため、体はカメラの正面へ回し、進む向きは体と分けてスティックの向きへ向ける。
+	 */
+	class WolfDodgeState : public WolfIState
+	{
+	public:
+		explicit WolfDodgeState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Dodge) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+
+
+	private:
+		fangEngine::core::Quaternion m_travelRotation{}; // クリップの動きをワールドへ向ける回転。Enterで決め、跳ぶ間は変えない
 	};
 } // namespace game

@@ -25,7 +25,7 @@ namespace game
 
 	namespace
 	{
-		constexpr float TURN_SPEED        = core::DegreesToRadians(720.0f); // ラジアン毎秒
+		constexpr float TURN_SPEED        = core::DegreesToRadians(360.0f); // ラジアン毎秒
 		constexpr float SPEED_SMOOTH_TIME = 0.2f;                           // 秒
 		constexpr float FULL_TURN_RATE    = core::DegreesToRadians(180.0f); // ラジアン毎秒。この角速度で曲がりのクリップだけになる
 		constexpr float TURN_SMOOTH_TIME  = 0.15f;                          // 秒
@@ -89,6 +89,12 @@ namespace game
 	}
 
 
+	bool Character::IsIntervalEventActive(std::string_view name) const
+	{
+		return m_animator->IsIntervalEventActive(name);
+	}
+
+
 	void Character::MoveByCommand(const CharacterCommand& command, float speed)
 	{
 		const float deltaTime = core::GameTime::GetInstance().GetDeltaTime();
@@ -97,17 +103,16 @@ namespace game
 		// 速さは歩き方のクリップの速さへ寄せ、足が地面を滑らないようにする
 		m_speed = core::SmoothDamp(m_speed, speed, m_speedVelocity, SPEED_SMOOTH_TIME, deltaTime);
 
-		// スティックを離すと向きがZEROになり、その場で止まってしまう。
-		// 止まるまでは今向いている前へ進め、速さが落ちるぶんだけ滑らかに止める
-		const core::Vector3 moveDirection = isMoving ? command.moveDirection : core::Rotate(m_rotation, core::Vector3::FORWARD);
-		m_mover->Move(moveDirection * m_speed, deltaTime);
-
-		// 止まったときに向きが戻らないよう、動いているときだけ進む向きへ回す
+		// 止まったときに向きが戻らないよう、動いているときだけスティックの向きへ回す
 		const float previousYaw = GetYaw(m_rotation);
 		if (isMoving) {
 			const core::Quaternion targetRotation = core::Quaternion::LookRotation(command.moveDirection);
 			m_rotation = core::RotateTowards(m_rotation, targetRotation, TURN_SPEED * deltaTime);
 		}
+
+		// スティックの向きではなく今の前へ進み、体が回るのに合わせて弧を描いて曲がる
+		// スティックを離したあとも止まるまでは前へ進め、速さが落ちるぶんだけ滑らかに止める
+		m_mover->Move(core::Rotate(m_rotation, core::Vector3::FORWARD) * m_speed, deltaTime);
 
 		// 1フレームで回った角度から角速度を出し、曲がりのクリップの重みにする
 		// 止まっているときは曲がりを戻す
@@ -121,12 +126,26 @@ namespace game
 	}
 
 
-	void Character::MoveByRootMotion()
+	void Character::SetBlendParameter(float value)
+	{
+		m_animator->SetBlendParameter(value);
+	}
+
+
+	void Character::TurnTowards(const core::Quaternion& rotation, float turnSpeed)
+	{
+		const float deltaTime = core::GameTime::GetInstance().GetDeltaTime();
+		m_rotation = core::RotateTowards(m_rotation, rotation, turnSpeed * deltaTime);
+	}
+
+
+	void Character::MoveByRootMotion(const core::Quaternion& travelRotation, float distanceScale)
 	{
 		const float                  deltaTime  = core::GameTime::GetInstance().GetDeltaTime();
 		const animation::RootMotion& rootMotion = m_animator->GetRootMotion();
 
-		const core::Vector3 velocity = animation::CalculateRootMotionVelocity(rootMotion, m_rotation, deltaTime);
+		// クリップの動きは体の向きではなくtravelRotationから見て出す。回避で体が回っている途中も、跳ぶ向きへ進むため
+		const core::Vector3 velocity = animation::CalculateRootMotionVelocity(rootMotion, travelRotation, deltaTime) * distanceScale;
 		m_mover->Move(velocity, deltaTime);
 		m_rotation = core::Quaternion::AngleAxis(core::Vector3::UP, rootMotion.deltaYaw) * m_rotation;
 

@@ -61,13 +61,31 @@ namespace game
 		 */
 		bool IsPlayingAnimation() const;
 		/**
+		 * @brief 流しているクリップが、名前の区間の中にいるか
+		 */
+		bool IsIntervalEventActive(std::string_view name) const;
+		/**
+		 * @brief 今の向き
+		 */
+		const fangEngine::core::Quaternion& GetRotation() const { return m_rotation; }
+		/**
+		 * @brief rotationへ、毎秒turnSpeedラジアンまで回る
+		 */
+		void TurnTowards(const fangEngine::core::Quaternion& rotation, float turnSpeed);
+		/**
+		 * @brief 再生中のステートで、クリップを混ぜる軸の値を置く。回避で前後左右のクリップを混ぜる角度などを渡す
+		 */
+		void SetBlendParameter(float value);
+		/**
 		 * @brief 命令の向きへ、speedに寄せた速さで進む
 		 */
 		void MoveByCommand(const CharacterCommand& command, float speed);
 		/**
 		 * @brief 再生中のクリップのルートモーションで進み、向きを変える
+		 * @param travelRotation	クリップの動きをワールドへ向ける回転。体の向きと分けて渡せる
+		 * @param distanceScale	クリップの移動に掛ける倍率
 		 */
-		void MoveByRootMotion();
+		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation, float distanceScale = 1.0f);
 
 
 	private:

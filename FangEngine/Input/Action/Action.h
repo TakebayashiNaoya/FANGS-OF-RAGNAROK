@@ -16,7 +16,7 @@ namespace fangEngine::input
 		Move, // 右と上が+。長さは1以下
 		Look, // このフレームに回す角度(ラジアン)。右と上が+
 		Attack,
-		Roll,
+		Dodge,
 		LockOn,
 		Num
 	};

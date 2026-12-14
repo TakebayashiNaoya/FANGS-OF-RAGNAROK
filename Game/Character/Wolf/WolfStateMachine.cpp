@@ -15,6 +15,7 @@ namespace game
 		, m_runState(*this)
 		, m_attackState(*this)
 		, m_jumpAttackState(*this)
+		, m_dodgeState(*this)
 	{
 	}
 
@@ -22,7 +23,7 @@ namespace game
 	std::optional<std::uint32_t> WolfStateMachine::GetChangeState()
 	{
 		const EnWolfState                currentState = static_cast<EnWolfState>(GetCurrentStateId());
-		const std::optional<EnWolfState> changeState  = SelectChangeState(currentState, GetCommand(), IsPlayingAnimation());
+		const std::optional<EnWolfState> changeState  = SelectChangeState(currentState, GetCommand(), IsPlayingAnimation(), IsIntervalEventActive("Cancel"), IsIntervalEventActive("Combo"));
 		if (changeState.has_value() == false) return std::nullopt;
 		return *changeState;
 	}

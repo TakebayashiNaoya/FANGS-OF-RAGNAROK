@@ -20,14 +20,38 @@ namespace game
 	}
 
 
+	bool CharacterStateMachine::IsIntervalEventActive(std::string_view name) const
+	{
+		return m_character.IsIntervalEventActive(name);
+	}
+
+
+	const fangEngine::core::Quaternion& CharacterStateMachine::GetRotation() const
+	{
+		return m_character.GetRotation();
+	}
+
+
+	void CharacterStateMachine::TurnTowards(const fangEngine::core::Quaternion& rotation, float turnSpeed)
+	{
+		m_character.TurnTowards(rotation, turnSpeed);
+	}
+
+
+	void CharacterStateMachine::SetBlendParameter(float value)
+	{
+		m_character.SetBlendParameter(value);
+	}
+
+
 	void CharacterStateMachine::MoveByCommand(float speed)
 	{
 		m_character.MoveByCommand(m_command, speed);
 	}
 
 
-	void CharacterStateMachine::MoveByRootMotion()
+	void CharacterStateMachine::MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation, float distanceScale)
 	{
-		m_character.MoveByRootMotion();
+		m_character.MoveByRootMotion(travelRotation, distanceScale);
 	}
 } // namespace game

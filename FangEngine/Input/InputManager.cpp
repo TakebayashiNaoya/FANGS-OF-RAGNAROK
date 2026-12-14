@@ -67,13 +67,13 @@ namespace fangEngine::input
 		// 割り当ての表。
 		// 1行をactions.jsonのbindingsの1要素と同じ形にしてあるため、JSONに替えるときはこの表だけを置き換える。
 		constexpr GamepadButtonBinding GAMEPAD_BUTTON_BINDINGS[] = {
-			{ Action::Attack, enGamepadButton_RightShoulder },
-			{ Action::Roll,   enGamepadButton_East },
+			{ Action::Attack, enGamepadButton_West },
+			{ Action::Dodge,  enGamepadButton_East },
 			{ Action::LockOn, enGamepadButton_RightStickPress },
 		};
 
 		constexpr KeyBinding KEY_BINDINGS[] = {
-			{ Action::Roll,   enKeyboardKey_Space },
+			{ Action::Dodge,  enKeyboardKey_Space },
 			{ Action::LockOn, enKeyboardKey_Q },
 		};
 
