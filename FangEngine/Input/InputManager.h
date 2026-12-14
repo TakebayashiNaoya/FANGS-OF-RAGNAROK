@@ -24,7 +24,10 @@ namespace fangEngine::input
 		/** @brief マウスの移動を受け取る */
 		void HandleMessage(const MSG& message) { m_keyboardMouseReader.HandleMessage(message); }
 
+		/** @brief マウスの相対モードを設定する。マウスカーソルを消し、マウスの移動量だけを受け取る */
 		void SetRelativeMouseMode(bool enabled) { m_keyboardMouseReader.SetRelativeMouseMode(enabled); }
+
+		/** @brief アクションの状態を返す */
 		const ActionSet& GetActions() const { return m_actions; }
 
 

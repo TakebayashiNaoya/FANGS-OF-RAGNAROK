@@ -43,10 +43,11 @@ namespace fangEngine::render
 		constexpr ImU32  MEMORY_BAR_BACKGROUND  = IM_COL32(60, 60, 60, 255);
 
 		// EnMemoryCategoryの順に並べた、種類の名前と色。GPUの分は同じ色の暗いほうで塗る
-		constexpr const char8_t* CATEGORY_NAMES[] = { u8"アセット", u8"物理", u8"描画", u8"開発用", u8"その他" };
+		constexpr const char8_t* CATEGORY_NAMES[] = { u8"アセット", u8"物理", u8"アニメ", u8"描画", u8"開発用", u8"その他" };
 		constexpr ImU32 CATEGORY_COLORS[] = {
 			IM_COL32(80, 160, 230, 255),
 			IM_COL32(230, 160, 60, 255),
+			IM_COL32(230, 110, 110, 255),
 			IM_COL32(110, 200, 110, 255),
 			IM_COL32(220, 200, 70, 255),
 			IM_COL32(200, 110, 200, 255),
@@ -54,6 +55,7 @@ namespace fangEngine::render
 		constexpr ImU32 CATEGORY_GPU_COLORS[] = {
 			IM_COL32(40, 80, 115, 255),
 			IM_COL32(115, 80, 30, 255),
+			IM_COL32(115, 55, 55, 255),
 			IM_COL32(55, 100, 55, 255),
 			IM_COL32(110, 100, 35, 255),
 			IM_COL32(100, 55, 100, 255),

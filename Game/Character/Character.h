@@ -6,11 +6,14 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <string_view>
+#include "Animation/Animator.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "GameObject/IGameObject.h"
 #include "Physics/CharacterMover.h"
 #include "Render/Scene/ModelRender.h"
+#include "CharacterStateMachine.h"
 #include "ICharacterController.h"
 
 
@@ -21,7 +24,12 @@ namespace game
 	 */
 	class Character : public fangEngine::gameObject::IGameObject
 	{
+		// 体を動かす処理はステートから呼ぶ
+		friend class CharacterStateMachine;
+
+
 	public:
+		/** @brief キャラクターの位置を返す */
 		const fangEngine::core::Vector3& GetPosition() const { return m_mover->GetPosition(); }
 
 
@@ -29,20 +37,76 @@ namespace game
 		/**
 		 * @param capsuleHeight	半球を含めた全高
 		 */
-		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight);
+		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, float capsuleRadius, float capsuleHeight);
 
 		void Start() override;
 		void Update() override final;
 
+		/**
+		 * @brief このキャラクターのステートマシンを作る
+		 */
+		virtual std::unique_ptr<CharacterStateMachine> CreateStateMachine() = 0;
+
 
 	private:
-		std::unique_ptr<ICharacterController>					m_controller;
-		std::filesystem::path									m_modelFilePath;
-		std::uint8_t											m_collisionLayer;
-		float													m_capsuleRadius;
-		float													m_capsuleHeight;
+		//=====================================//
+		// CharacterStateMachineから呼ぶ関数群
+		//=====================================//
+		/**
+		 * @brief 名前のステートのクリップを流す
+		 */
+		void PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase);
+		/**
+		 * @brief ループしないクリップを流している途中か
+		 */
+		bool IsPlayingAnimation() const;
+		/**
+		 * @brief 流しているクリップが、名前の区間の中にいるか
+		 */
+		bool IsIntervalEventActive(std::string_view name) const;
+		/**
+		 * @brief 今の向き
+		 */
+		const fangEngine::core::Quaternion& GetRotation() const { return m_rotation; }
+		/**
+		 * @brief rotationへ、毎秒turnSpeedラジアンまで回る
+		 */
+		void TurnTowards(const fangEngine::core::Quaternion& rotation, float turnSpeed);
+		/**
+		 * @brief 再生中のステートで、クリップを混ぜる軸の値を置く。回避で前後左右のクリップを混ぜる角度などを渡す
+		 */
+		void SetBlendParameter(float value);
+		/**
+		 * @brief 命令の向きへ、speedに寄せた速さで進む
+		 */
+		void MoveByCommand(const CharacterCommand& command, float speed);
+		/**
+		 * @brief 再生中のクリップのルートモーションで進み、向きを変える
+		 * @param travelRotation	クリップの動きをワールドへ向ける回転。体の向きと分けて渡せる
+		 */
+		void MoveByRootMotion(const fangEngine::core::Quaternion& travelRotation);
+
+
+	private:
+		// 作るときに受け取る設定
+		std::unique_ptr<ICharacterController>	m_controller;
+		std::filesystem::path					m_modelFilePath;
+		std::filesystem::path					m_animationSetFilePath;
+		std::uint8_t							m_collisionLayer;
+		float									m_capsuleRadius;
+		float									m_capsuleHeight;
+
+		// Startで作る部品
 		std::unique_ptr<fangEngine::physics::CharacterMover>	m_mover;
 		std::unique_ptr<fangEngine::render::ModelRender>		m_modelRender;
-		fangEngine::core::Quaternion							m_rotation{};
+		std::unique_ptr<fangEngine::animation::Animator>		m_animator; // ModelRenderに骨の行列を書くため、ModelRenderより先に壊れるように下に置く
+		std::unique_ptr<CharacterStateMachine>					m_stateMachine; // Animatorを使うため、Animatorより先に壊れるように下に置く
+
+		// 動き
+		fangEngine::core::Quaternion	m_rotation{};
+		float							m_speed              = 0.0f; // 歩き方の速さへ寄せていく、今の移動の速さ
+		float							m_speedVelocity      = 0.0f; // SmoothDampが持ち回る、速さの変わる速さ
+		float							m_turnAmount         = 0.0f; // ならした曲がりの強さ。-1が左、1が右
+		float							m_turnAmountVelocity = 0.0f; // SmoothDampが持ち回る、曲がりの強さの変わる速さ
 	};
 } // namespace game

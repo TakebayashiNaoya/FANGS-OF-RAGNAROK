@@ -8,6 +8,12 @@
 #include "UpdateGroup.h"
 
 
+namespace fangEngine::animation
+{
+	class AnimationSystem;
+} // namespace fangEngine::animation
+
+
 namespace fangEngine::physics
 {
 	class PhysicsWorld;
@@ -54,6 +60,7 @@ namespace fangEngine::gameObject
 		physics::PhysicsWorld& GetPhysicsWorld() const { return *m_physicsWorld; }
 		render::RenderScene& GetRenderScene() const { return *m_renderScene; }
 		const resource::ResourceManager& GetResourceManager() const { return *m_resourceManager; }
+		animation::AnimationSystem& GetAnimationSystem() const { return *m_animationSystem; }
 
 
 	private:
@@ -61,6 +68,7 @@ namespace fangEngine::gameObject
 		physics::PhysicsWorld*           m_physicsWorld    = nullptr;
 		render::RenderScene*             m_renderScene     = nullptr;
 		const resource::ResourceManager* m_resourceManager = nullptr;
+		animation::AnimationSystem*      m_animationSystem = nullptr;
 
 		bool m_isDestroyRequested = false; // 破棄要求が出ているかどうか
 

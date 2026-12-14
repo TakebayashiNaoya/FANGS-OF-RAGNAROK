@@ -5,7 +5,7 @@
 #include "ModelPass.h"
 #include <cstddef>
 #include <cstdint>
-#include "Render/Model/Model.h"
+#include "Resource/Model/Model.h"
 #include "Render/RenderContext.h"
 
 
@@ -22,17 +22,30 @@ namespace fangEngine::render
 			enRootParameter_BaseColorTexture,  // t0：ベースカラーのテクスチャ
 			enRootParameter_AlphaTexture,      // t1：透明度のテクスチャ
 			enRootParameter_NormalTexture,     // t2：法線のテクスチャ
+			enRootParameter_BoneMatrices,     // b3：骨の行列（頂点シェーダー）
 			enRootParameter_Num
 		};
 
 		// 頂点の位置、法線、UV、2つ目のUV、接線の読み方を決める
 		const D3D12_INPUT_ELEMENT_DESC INPUT_ELEMENT_DESCS[] =
 		{
-			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, offsetof(ModelVertex, position), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
-			{ "NORMAL",   0, DXGI_FORMAT_R32G32B32_FLOAT,    0, offsetof(ModelVertex, normal),   D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
-			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(ModelVertex, uv),       D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
-			{ "TEXCOORD", 1, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(ModelVertex, secondUv), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
-			{ "TANGENT",  0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(ModelVertex, tangent),  D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, offsetof(resource::ModelVertex, position), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "NORMAL",   0, DXGI_FORMAT_R32G32B32_FLOAT,    0, offsetof(resource::ModelVertex, normal),   D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(resource::ModelVertex, uv),       D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 1, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(resource::ModelVertex, secondUv), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "TANGENT",  0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(resource::ModelVertex, tangent),  D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		};
+
+		// 骨のあるモデルは、骨の番号と重みを2つ目の頂点バッファ（スロット1）から読む
+		const D3D12_INPUT_ELEMENT_DESC SKINNED_INPUT_ELEMENT_DESCS[] =
+		{
+			{ "POSITION",     0, DXGI_FORMAT_R32G32B32_FLOAT,    0, offsetof(resource::ModelVertex, position),   D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "NORMAL",       0, DXGI_FORMAT_R32G32B32_FLOAT,    0, offsetof(resource::ModelVertex, normal),     D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD",     0, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(resource::ModelVertex, uv),         D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD",     1, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(resource::ModelVertex, secondUv),   D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "TANGENT",      0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(resource::ModelVertex, tangent),    D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "BLENDINDICES", 0, DXGI_FORMAT_R8G8B8A8_UINT,      1, offsetof(resource::SkinVertex, boneIndices), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "BLENDWEIGHT",  0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, offsetof(resource::SkinVertex, boneWeights), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 		};
 
 		// 光の情報をまとめた構造体
@@ -116,6 +129,11 @@ namespace fangEngine::render
 		rootParameters[enRootParameter_NormalTexture].DescriptorTable.NumDescriptorRanges = 1;                                          // 1つ使う
 		rootParameters[enRootParameter_NormalTexture].DescriptorTable.pDescriptorRanges   = &normalTextureDescriptorRange;              // 法線のテクスチャを使う
 		rootParameters[enRootParameter_NormalTexture].ShaderVisibility                    = D3D12_SHADER_VISIBILITY_PIXEL;              // ピクセルシェーダーで使う
+		// b3：骨の行列（頂点シェーダー）
+		rootParameters[enRootParameter_BoneMatrices].ParameterType             = D3D12_ROOT_PARAMETER_TYPE_CBV;  // 定数バッファを使う
+		rootParameters[enRootParameter_BoneMatrices].Descriptor.ShaderRegister = 3;                              // b3
+		rootParameters[enRootParameter_BoneMatrices].Descriptor.RegisterSpace  = 0;                              // レジスタの空間の番号
+		rootParameters[enRootParameter_BoneMatrices].ShaderVisibility          = D3D12_SHADER_VISIBILITY_VERTEX; // 頂点シェーダーで使う
 
 		// サンプラーの設定を作る
 		D3D12_STATIC_SAMPLER_DESC staticSamplerDesc{};
@@ -142,10 +160,12 @@ namespace fangEngine::render
 
 		// シェーダー、ルートシグネチャ、定数バッファを作る
 		m_vertexShader.Load(L"ModelVertexShader.cso");
+		m_skinnedVertexShader.Load(L"SkinnedModelVertexShader.cso");
 		m_pixelShader.Load(L"ModelPixelShader.cso");
 		m_rootSignature.Initialize(device, rootSignatureDesc);
-		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_PROXY_COUNT);
+		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_RENDER_OBJECT_COUNT);
 		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(LightConstants));
+		m_boneMatricesConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(BoneMatrices), RenderScene::MAX_BONE_MATRICES_COUNT);
 
 		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
@@ -171,6 +191,13 @@ namespace fangEngine::render
 		// 毛は裏から見ると透けてしまうため、裏面も描く
 		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
 		m_doubleSidedPipelineState.Initialize(device, pipelineStateDesc);
+
+		// 骨のあるモデルは、頂点シェーダーと頂点の読み方だけを替える
+		pipelineStateDesc.VS          = m_skinnedVertexShader.GetByteCode();
+		pipelineStateDesc.InputLayout = { SKINNED_INPUT_ELEMENT_DESCS, _countof(SKINNED_INPUT_ELEMENT_DESCS) };
+		m_skinnedDoubleSidedPipelineState.Initialize(device, pipelineStateDesc);
+		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+		m_skinnedPipelineState.Initialize(device, pipelineStateDesc);
 	}
 
 
@@ -200,35 +227,49 @@ namespace fangEngine::render
 		// インデックス3つにつき三角形1つを描くことを伝える
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		const auto& proxies = renderScene.GetProxies();
-		for (ProxyId proxyId = 0; proxyId < RenderScene::MAX_PROXY_COUNT; ++proxyId)
+		const auto& renderObjects = renderScene.GetRenderObjects();
+		for (RenderObjectId renderObjectId = 0; renderObjectId < RenderScene::MAX_RENDER_OBJECT_COUNT; ++renderObjectId)
 		{
-			if (proxies.IsAllocated(proxyId) == false) continue;
-			const ModelProxy& proxy = proxies[proxyId];
+			if (renderObjects.IsAllocated(renderObjectId) == false) continue;
+			const RenderObject& renderObject = renderObjects[renderObjectId];
 
 			// 物ごとの行列を、枠の番号の場所の定数バッファ（b0）に書き込む
 			// GPUが読むのはコマンドリストを実行するときのため、物ごとに別の場所に書く。
 			ObjectConstants objectConstants{};
-			objectConstants.worldViewProjection = proxy.world * viewProjection;
-			objectConstants.world               = proxy.world;
-			m_constantBuffer.Copy(frameIndex, &objectConstants, proxyId);
-			commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, proxyId));
+			objectConstants.worldViewProjection = renderObject.world * viewProjection;
+			objectConstants.world               = renderObject.world;
+			m_constantBuffer.Copy(frameIndex, &objectConstants, renderObjectId);
+			commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, renderObjectId));
+
+			// 骨のあるモデルは、骨の行列を骨の枠の番号の場所の定数バッファ（b3）に書き込む
+			const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
+			if (skinned) {
+				m_boneMatricesConstantBuffer.Copy(frameIndex, &renderScene.GetBoneMatrices()[renderObject.boneMatricesId], renderObject.boneMatricesId);
+				commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, m_boneMatricesConstantBuffer.GetGpuVirtualAddress(frameIndex, renderObject.boneMatricesId));
+			}
 
 			// メッシュごとにバッファとテクスチャをセットして描く
-			for (const Mesh& mesh : proxy.model->GetMeshes())
+			for (const resource::Mesh& mesh : renderObject.model->GetMeshes())
 			{
 				// 現状ブレンドの処理がないため、アルファブレンドのメッシュは描かない
-				if (mesh.alphaMode == AlphaMode::Blend) continue;
+				if (mesh.alphaMode == resource::AlphaMode::Blend) continue;
 
 				// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
-				if (mesh.alphaMode == AlphaMode::Mask) {
-					commandList->SetPipelineState(m_doubleSidedPipelineState.GetPipelineState());
+				const bool doubleSided = mesh.alphaMode == resource::AlphaMode::Mask;
+				if (skinned) {
+					commandList->SetPipelineState(doubleSided ? m_skinnedDoubleSidedPipelineState.GetPipelineState() : m_skinnedPipelineState.GetPipelineState());
 				}
 				else {
-					commandList->SetPipelineState(m_pipelineState.GetPipelineState());
+					commandList->SetPipelineState(doubleSided ? m_doubleSidedPipelineState.GetPipelineState() : m_pipelineState.GetPipelineState());
 				}
-				// 頂点バッファをセットする
-				commandList->IASetVertexBuffers(0, 1, &mesh.vertexBuffer.GetView());
+				// 頂点バッファをセットする。骨のあるモデルは、骨の番号と重みをスロット1に足す
+				if (skinned) {
+					const D3D12_VERTEX_BUFFER_VIEW views[] = { mesh.vertexBuffer.GetView(), mesh.skinVertexBuffer.GetView() };
+					commandList->IASetVertexBuffers(0, _countof(views), views);
+				}
+				else {
+					commandList->IASetVertexBuffers(0, 1, &mesh.vertexBuffer.GetView());
+				}
 				// インデックスバッファをセットする
 				commandList->IASetIndexBuffer(&mesh.indexBuffer.GetView());
 				// b1に色の係数の4値を入れる

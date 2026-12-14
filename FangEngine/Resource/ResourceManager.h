@@ -1,18 +1,19 @@
 ﻿/**
  * @file ResourceManager.h
- * @brief ファイルから読んだ物を持ち、同じパスなら使い回すクラス
+ * @brief ファイルから読んだ物を持ち、パスで引くクラス
  */
 #pragma once
 #include <filesystem>
 #include <memory>
 #include <string>
+#include "Core/IResource.h"
+#include "Core/IResourceFinder.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
 
 
 namespace fangEngine::render
 {
-	class Model;
 	class RenderContext;
 }
 
@@ -20,30 +21,28 @@ namespace fangEngine::render
 namespace fangEngine::resource
 {
 	/**
-	 * @brief ファイルから読んだ物を持ち、同じパスなら使い回すクラス
+	 * @brief ファイルから読んだ物を持ち、パスで引くクラス
 	 */
-	class ResourceManager : private core::Noncopyable
+	class ResourceManager : public core::IResourceFinder, private core::Noncopyable
 	{
 	public:
 		ResourceManager(render::RenderContext& renderContext, core::Memory& memory);
 		~ResourceManager();
 
-		/** @brief フォルダの下にあるモデルを全部読む */
+		/**
+		 * @brief フォルダの下にある物を、拡張子で種類を決めて全部読む
+		 * @details アニメーションセットは骨格とクリップをパスで引くため、ほかを全部読んでから読む。
+		 */
 		void LoadAll(const std::filesystem::path& folder);
 
-		/** @brief 読んであるモデルを返す */
-		const render::Model& GetModel(const std::filesystem::path& path) const;
-
-
-	private:
-		/** @brief モデルを1つ読み、表に入れる */
-		void LoadModel(const std::filesystem::path& path);
+		/** @brief 読んである物をパスで引く。読んでいなければ止める */
+		core::ResourceReference Get(const std::filesystem::path& path) const override;
 
 
 	private:
 		render::RenderContext& m_renderContext;
 		core::Memory&          m_memory;
 
-		core::UnorderedMap<std::wstring, std::unique_ptr<render::Model>> m_models; // キーはパスの文字列
+		core::UnorderedMap<std::wstring, std::unique_ptr<core::IResource>> m_resources; // キーはパスの文字列
 	};
 } // namespace fangEngine::resource

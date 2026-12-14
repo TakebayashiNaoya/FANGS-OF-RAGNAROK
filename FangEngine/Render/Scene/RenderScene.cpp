@@ -3,41 +3,78 @@
  * @brief 描く物の一覧の実装
  */
 #include "RenderScene.h"
+#include <algorithm>
 #include "Core/Log.h"
+#include "Resource/Model/Model.h"
 #include "ModelRender.h"
 
 
 namespace fangEngine::render
 {
-	std::unique_ptr<ModelRender> RenderScene::CreateModelRender(const Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
+	std::unique_ptr<ModelRender> RenderScene::CreateModelRender(const resource::Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
 	{
-		const ProxyId proxyId = AddProxy(model, core::Matrix{});
-		if (proxyId == INVALID_PROXY_ID) return nullptr;
+		const RenderObjectId renderObjectId = AddRenderObject(model, core::Matrix{});
+		if (renderObjectId == INVALID_RENDER_OBJECT_ID) return nullptr;
 
-		auto modelRender = std::unique_ptr<ModelRender>(new (m_memory, core::enMemoryCategory_Render, "ModelRender") ModelRender(*this, proxyId));
+		auto modelRender = std::unique_ptr<ModelRender>(new (m_memory, core::enMemoryCategory_Render, "ModelRender") ModelRender(*this, renderObjectId));
 		modelRender->SetTransform(position, rotation, scale);
 		return modelRender;
 	}
 
 
-	ProxyId RenderScene::AddProxy(const Model& model, const core::Matrix& world)
+	RenderObjectId RenderScene::AddRenderObject(const resource::Model& model, const core::Matrix& world)
 	{
-		const ProxyId proxyId = m_proxies.Add(ModelProxy{ &model, world });
-		if (proxyId == INVALID_PROXY_ID) {
+		// 描く物の枠を取る。足りなければここで断る
+		const RenderObjectId renderObjectId = m_renderObjects.Add(RenderObject{ &model, world, INVALID_BONE_MATRICES_ID });
+		if (renderObjectId == INVALID_RENDER_OBJECT_ID) {
 			core::LogError(L"RenderSceneの枠が足りません。");
+			return INVALID_RENDER_OBJECT_ID;
 		}
-		return proxyId;
+
+		// 骨のないモデルは、骨の行列の枠を取らずに返す
+		if (model.GetBones().empty()) return renderObjectId;
+
+		// 骨の行列の枠を足す
+		// 骨の枠が足りないときは、先に取った描く物の枠を返して断る
+		const BoneMatricesId boneMatricesId = m_boneMatrices.Add(BoneMatrices{});
+		if (boneMatricesId == INVALID_BONE_MATRICES_ID) {
+			core::LogError(L"RenderSceneの骨の行列の枠が足りません。");
+			m_renderObjects.Remove(renderObjectId);
+			return INVALID_RENDER_OBJECT_ID;
+		}
+		m_renderObjects[renderObjectId].boneMatricesId = boneMatricesId;
+
+		return renderObjectId;
 	}
 
 
-	void RenderScene::RemoveProxy(ProxyId proxyId)
+
+	void RenderScene::RemoveRenderObject(RenderObjectId renderObjectId)
 	{
-		m_proxies.Remove(proxyId);
+		// 骨の枠は一覧の枠が覚えているため、一覧の枠を空ける前に返す
+		const BoneMatricesId boneMatricesId = m_renderObjects[renderObjectId].boneMatricesId;
+		if (boneMatricesId != INVALID_BONE_MATRICES_ID) m_boneMatrices.Remove(boneMatricesId);
+		m_renderObjects.Remove(renderObjectId);
 	}
 
 
-	void RenderScene::UpdateTransform(ProxyId proxyId, const core::Matrix& world)
+	void RenderScene::UpdateTransform(RenderObjectId renderObjectId, const core::Matrix& world)
 	{
-		m_proxies[proxyId].world = world;
+		m_renderObjects[renderObjectId].world = world;
+	}
+
+
+	void RenderScene::UpdateBoneMatrices(RenderObjectId renderObjectId, std::span<const core::Matrix> matrices)
+	{
+		// 骨のないモデルに書こうとしたら、呼ぶ側の間違いのため止める
+		const BoneMatricesId boneMatricesId = m_renderObjects[renderObjectId].boneMatricesId;
+		if (boneMatricesId == INVALID_BONE_MATRICES_ID) {
+			core::Fatal(L"骨のないモデルに骨の行列を書こうとしました。");
+		}
+		if (matrices.size() > resource::MAX_BONE_COUNT) {
+			core::Fatal(L"骨の行列の数が上限を超えています。");
+		}
+		// 渡された数だけ写す。残りの骨は前の値のまま
+		std::ranges::copy(matrices, m_boneMatrices[boneMatricesId].bones);
 	}
 } // namespace fangEngine::render

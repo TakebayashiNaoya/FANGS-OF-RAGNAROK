@@ -3,6 +3,7 @@
  * @brief GameObjectがモデルを描くための部品
  */
 #pragma once
+#include <span>
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 #include "Core/Math/Quaternion.h"
@@ -23,14 +24,17 @@ namespace fangEngine::render
 
 		void SetTransform(const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale = core::Vector3::ONE);
 
+		/** @brief 骨の行列を書き換える。骨のないモデルで呼ぶと止まる */
+		void SetBoneMatrices(std::span<const core::Matrix> matrices);
+
 
 	private:
-		ModelRender(RenderScene& renderScene, ProxyId proxyId) : m_renderScene(renderScene), m_proxyId(proxyId) {}
+		ModelRender(RenderScene& renderScene, RenderObjectId renderObjectId) : m_renderScene(renderScene), m_renderObjectId(renderObjectId) {}
 
 
 	private:
-		RenderScene& m_renderScene;
-		ProxyId      m_proxyId;
+		RenderScene&   m_renderScene;
+		RenderObjectId m_renderObjectId;
 
 		friend class RenderScene; // 枠を取ってから作るため
 	};

@@ -31,6 +31,30 @@
     <ClCompile Include="Physics\Jolt\JoltQuery.cpp">
       <Filter>Physics\Jolt</Filter>
     </ClCompile>
+    <ClCompile Include="Resource\Animation\AnimationClip.cpp">
+      <Filter>Resource\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\Animation\AnimationSet.cpp">
+      <Filter>Resource\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\Animation\AnimationSetJson.cpp">
+      <Filter>Resource\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\AnimationSystem.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\Animator.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\PoseSampler.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\Animation\Skeleton.cpp">
+      <Filter>Resource\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\Ozz\OzzMemory.cpp">
+      <Filter>Animation\Ozz</Filter>
+    </ClCompile>
     <ClCompile Include="Physics\Jolt\JoltMemory.cpp">
       <Filter>Physics\Jolt</Filter>
     </ClCompile>
@@ -119,11 +143,11 @@
     <ClCompile Include="Render\Pipeline\PipelineState.cpp">
       <Filter>Render\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Texture\Texture.cpp">
-      <Filter>Render\Texture</Filter>
+    <ClCompile Include="Resource\Texture\Texture.cpp">
+      <Filter>Resource\Texture</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Texture\TextureData.cpp">
-      <Filter>Render\Texture</Filter>
+    <ClCompile Include="Resource\Texture\TextureData.cpp">
+      <Filter>Resource\Texture</Filter>
     </ClCompile>
     <ClCompile Include="Render\Buffer\VertexBuffer.cpp">
       <Filter>Render\Buffer</Filter>
@@ -131,11 +155,11 @@
     <ClCompile Include="Render\Buffer\IndexBuffer.cpp">
       <Filter>Render\Buffer</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Model\Model.cpp">
-      <Filter>Render\Model</Filter>
+    <ClCompile Include="Resource\Model\Model.cpp">
+      <Filter>Resource\Model</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Model\ModelData.cpp">
-      <Filter>Render\Model</Filter>
+    <ClCompile Include="Resource\Model\ModelData.cpp">
+      <Filter>Resource\Model</Filter>
     </ClCompile>
     <ClCompile Include="Render\Scene\ModelPass.cpp">
       <Filter>Render\Scene</Filter>
@@ -172,6 +196,12 @@
     <Filter Include="Physics">
       <UniqueIdentifier>{33a3638e-0e1e-4497-9e2e-8f3a5e40c7bb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Animation">
+      <UniqueIdentifier>{a713f604-806a-499c-9715-d4717d63ff03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Animation\Ozz">
+      <UniqueIdentifier>{b314913e-aab8-4b30-bd36-9b956e057e46}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Physics\Jolt">
       <UniqueIdentifier>{6c1ec3c2-de87-4771-a01c-d9f938482273}</UniqueIdentifier>
     </Filter>
@@ -181,7 +211,7 @@
     <Filter Include="Render">
       <UniqueIdentifier>{dfb629e9-1142-4859-a992-2dceb4e47427}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Render\Texture">
+    <Filter Include="Resource\Texture">
       <UniqueIdentifier>{c74320e6-6a48-4f18-a6c4-1044fd8d91d7}</UniqueIdentifier>
     </Filter>
     <Filter Include="Render\Pipeline">
@@ -190,7 +220,10 @@
     <Filter Include="Render\Buffer">
       <UniqueIdentifier>{6a0d147f-b448-461f-90f0-5706f2a88e2a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Render\Model">
+    <Filter Include="Resource\Animation">
+      <UniqueIdentifier>{6d0f4c1e-3a52-4b7e-9f1a-2c8e5b7d9a41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Model">
       <UniqueIdentifier>{a18f5798-f95d-4e16-995e-67d48f84d31b}</UniqueIdentifier>
     </Filter>
     <Filter Include="Render\Scene">
@@ -234,7 +267,7 @@
     <ClInclude Include="Input\Action\ActionSet.h">
       <Filter>Input\Action</Filter>
     </ClInclude>
-    <ClInclude Include="Input\Action\ActionState.h">
+    <ClInclude Include="Input\Action\ActionInput.h">
       <Filter>Input\Action</Filter>
     </ClInclude>
     <ClInclude Include="Input\Gamepad\DeadZone.h">
@@ -266,6 +299,51 @@
     </ClInclude>
     <ClInclude Include="Physics\Jolt\JoltQuery.h">
       <Filter>Physics\Jolt</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\Animation\AnimationClip.h">
+      <Filter>Resource\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\Animation\AnimationSet.h">
+      <Filter>Resource\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\Animation\AnimationSetJson.h">
+      <Filter>Resource\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimationSystem.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\Animator.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimationEvent.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\BlendSpace.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\CrossFade.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\PoseSampler.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\RootMotion.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\AnimationPlayback.h">
+      <Filter>Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\Animation\Skeleton.h">
+      <Filter>Resource\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\Ozz\OzzMemory.h">
+      <Filter>Animation\Ozz</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\Ozz\OzzMath.h">
+      <Filter>Animation\Ozz</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\Animation\OzzResource.h">
+      <Filter>Resource\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Physics\Jolt\JoltMemory.h">
       <Filter>Physics\Jolt</Filter>
@@ -391,6 +469,12 @@
     <ClInclude Include="Render\GpuResource.h">
       <Filter>Render</Filter>
     </ClInclude>
+    <ClInclude Include="Core\IResource.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\IResourceFinder.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Log.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -403,11 +487,11 @@
     <ClInclude Include="Render\Pipeline\PipelineState.h">
       <Filter>Render\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Texture\Texture.h">
-      <Filter>Render\Texture</Filter>
+    <ClInclude Include="Resource\Texture\Texture.h">
+      <Filter>Resource\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Texture\TextureData.h">
-      <Filter>Render\Texture</Filter>
+    <ClInclude Include="Resource\Texture\TextureData.h">
+      <Filter>Resource\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Render\Buffer\VertexBuffer.h">
       <Filter>Render\Buffer</Filter>
@@ -415,11 +499,11 @@
     <ClInclude Include="Render\Buffer\IndexBuffer.h">
       <Filter>Render\Buffer</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Model\Model.h">
-      <Filter>Render\Model</Filter>
+    <ClInclude Include="Resource\Model\Model.h">
+      <Filter>Resource\Model</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Model\ModelData.h">
-      <Filter>Render\Model</Filter>
+    <ClInclude Include="Resource\Model\ModelData.h">
+      <Filter>Resource\Model</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\ModelPass.h">
       <Filter>Render\Scene</Filter>
@@ -439,6 +523,9 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>

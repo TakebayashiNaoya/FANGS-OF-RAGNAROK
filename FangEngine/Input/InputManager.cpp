@@ -67,13 +67,13 @@ namespace fangEngine::input
 		// 割り当ての表。
 		// 1行をactions.jsonのbindingsの1要素と同じ形にしてあるため、JSONに替えるときはこの表だけを置き換える。
 		constexpr GamepadButtonBinding GAMEPAD_BUTTON_BINDINGS[] = {
-			{ Action::Attack, enGamepadButton_RightShoulder },
-			{ Action::Roll,   enGamepadButton_East },
+			{ Action::Attack, enGamepadButton_West },
+			{ Action::Dodge,  enGamepadButton_East },
 			{ Action::LockOn, enGamepadButton_RightStickPress },
 		};
 
 		constexpr KeyBinding KEY_BINDINGS[] = {
-			{ Action::Roll,   enKeyboardKey_Space },
+			{ Action::Dodge,  enKeyboardKey_Space },
 			{ Action::LockOn, enKeyboardKey_Q },
 		};
 
@@ -135,7 +135,7 @@ namespace fangEngine::input
 		const KeyboardMouseState keyboardMouseState = m_keyboardMouseReader.Read();
 		const float              deltaTime          = core::GameTime::GetInstance().GetDeltaTime();
 
-		// 1つのアクションに割り当てが2つ以上あっても、ActionStateの更新を1回にするため、先にまとめる
+		// 1つのアクションに割り当てが2つ以上あっても、ActionInputの更新を1回にするため、先にまとめる
 		std::array<bool, ACTION_NUM>          isDown{};
 		std::array<core::Vector2, ACTION_NUM> vector2{};
 

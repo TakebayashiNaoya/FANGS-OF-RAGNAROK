@@ -4,19 +4,22 @@
  */
 #include <cstdlib>
 #include <memory>
+#include <utility>
 #include "Application.h"
 #include "Camera/FreeLookCamera.h"
-#include "Character/PlayerController.h"
-#include "Character/Wolf.h"
+#include "Character/Player/PlayerController.h"
+#include "Character/Wolf/Wolf.h"
 #include "CollisionLayer.h"
 #include "Stage/Room.h"
 
 
 int main()
 {
+	// アプリケーションの初期化
 	fangEngine::Application application;
 	application.Initialize();
 
+	// 当たり判定のレイヤー同士で当たる組み合わせを表に書く
 	game::SetUpCollisionLayers(application.GetPhysicsWorld());
 
 	// ゲーム中に読まないよう、アセットを起動のときに全部読む
@@ -25,10 +28,12 @@ int main()
 	// 部屋と、プレイヤーの狼と、それを追うカメラを作る
 	fangEngine::gameObject::GameObjectManager& gameObjectManager = application.GetGameObjectManager();
 	gameObjectManager.CreateObject<game::Room>();
-	const game::Wolf* playerWolf = gameObjectManager.CreateObject<game::Wolf>(
-		std::make_unique<game::PlayerController>(application.GetActions(), application.GetMainView()),
-		game::enCollisionLayer_Player
-	);
+
+	// プレイヤーの狼を作る。PlayerControllerを渡すことで、入力で操作できるようになる
+	std::unique_ptr<game::PlayerController> playerController = std::make_unique<game::PlayerController>(application.GetActions(), application.GetMainView());
+	const game::Wolf* playerWolf = gameObjectManager.CreateObject<game::Wolf>(std::move(playerController), game::enCollisionLayer_Player);
+
+	// カメラに、入力、描画ビュー、追う対象を渡す
 	gameObjectManager.CreateObject<game::FreeLookCamera>(application.GetActions(), application.GetMainView(), *playerWolf);
 
 	if (application.Run() == false) return EXIT_FAILURE;

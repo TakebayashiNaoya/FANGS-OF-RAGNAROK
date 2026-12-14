@@ -70,6 +70,22 @@ namespace fangEngine::core
 	/** @brief 転置行列を返す */
 	inline Matrix Transpose(const Matrix& matrix) { return ToMatrix(DirectX::XMMatrixTranspose(ToXMMATRIX(matrix))); }
 
+	/**
+	 * @brief xを裏返した空間での同じ変換を返す
+	 * @details 右手系の行列を左手系に直すときに使う。行と列のどちらか片方だけがxの6か所の符号を変える。
+	 */
+	inline Matrix MirrorX(const Matrix& matrix)
+	{
+		Matrix result = matrix;
+		result.elements._12 = -result.elements._12;
+		result.elements._13 = -result.elements._13;
+		result.elements._14 = -result.elements._14;
+		result.elements._21 = -result.elements._21;
+		result.elements._31 = -result.elements._31;
+		result.elements._41 = -result.elements._41;
+		return result;
+	}
+
 	/** @brief 平行移動も当てて点を動かす */
 	inline Vector3 TransformPoint(const Matrix& matrix, const Vector3& point)
 	{
