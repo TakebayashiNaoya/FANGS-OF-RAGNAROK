@@ -14,6 +14,8 @@ namespace game
 		enCollisionLayer_Stage,
 		enCollisionLayer_Player,
 		enCollisionLayer_Enemy,
+		enCollisionLayer_PlayerAttack,
+		enCollisionLayer_EnemyAttack,
 	};
 
 
@@ -23,5 +25,7 @@ namespace game
 		physicsWorld.SetLayersCollide(enCollisionLayer_Stage, enCollisionLayer_Player, true);
 		physicsWorld.SetLayersCollide(enCollisionLayer_Stage, enCollisionLayer_Enemy, true);
 		physicsWorld.SetLayersCollide(enCollisionLayer_Player, enCollisionLayer_Enemy, true);
+		physicsWorld.SetLayersCollide(enCollisionLayer_PlayerAttack, enCollisionLayer_Enemy, true);
+		physicsWorld.SetLayersCollide(enCollisionLayer_EnemyAttack, enCollisionLayer_Player, true);
 	}
 } // namespace game

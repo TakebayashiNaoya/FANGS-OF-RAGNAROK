@@ -146,6 +146,7 @@ namespace game
 		// 連打でかみつき直すたびにも、入ってすぐ倒した向きへ向き直る
 		m_elapsedSeconds = 0.0f;
 		m_owner.PlayAnimation("Attack", ATTACK_FADE_TIME);
+		m_owner.ResetAttackHit();
 	}
 
 
@@ -154,6 +155,7 @@ namespace game
 		m_owner.MoveByRootMotion(m_owner.GetRotation());
 		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
 		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
+		m_owner.CheckAttackHit();
 	}
 
 
@@ -169,6 +171,7 @@ namespace game
 	{
 		m_elapsedSeconds = 0.0f;
 		m_owner.PlayAnimation("SecondAttack", ATTACK_FADE_TIME);
+		m_owner.ResetAttackHit();
 	}
 
 
@@ -177,6 +180,7 @@ namespace game
 		m_owner.MoveByRootMotion(m_owner.GetRotation());
 		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
 		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
+		m_owner.CheckAttackHit();
 	}
 
 
@@ -192,6 +196,7 @@ namespace game
 	{
 		m_elapsedSeconds = 0.0f;
 		m_owner.PlayAnimation("ThirdAttack", ATTACK_FADE_TIME);
+		m_owner.ResetAttackHit();
 	}
 
 
@@ -201,6 +206,7 @@ namespace game
 		m_owner.MoveByRootMotion(m_owner.GetRotation());
 		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
 		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
+		m_owner.CheckAttackHit();
 	}
 
 
@@ -216,6 +222,7 @@ namespace game
 	{
 		m_elapsedSeconds = 0.0f;
 		m_owner.PlayAnimation("JumpAttack", ATTACK_FADE_TIME);
+		m_owner.ResetAttackHit();
 	}
 
 
@@ -225,6 +232,7 @@ namespace game
 		m_owner.MoveByRootMotion(m_owner.GetRotation());
 		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
 		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
+		m_owner.CheckAttackHit();
 	}
 
 

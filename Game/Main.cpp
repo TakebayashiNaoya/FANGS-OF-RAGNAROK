@@ -32,10 +32,10 @@ int main()
 
 	// プレイヤーの狼を作る。PlayerControllerを渡すことで、入力で操作できるようになる
 	std::unique_ptr<game::PlayerController> playerController = std::make_unique<game::PlayerController>(application.GetActions(), application.GetMainView());
-	const game::Wolf* playerWolf = gameObjectManager.CreateObject<game::Wolf>(std::move(playerController), game::enCollisionLayer_Player, fangEngine::core::Vector3::ZERO);
+	const game::Wolf* playerWolf = gameObjectManager.CreateObject<game::Wolf>(std::move(playerController), game::enCollisionLayer_Player, game::enCollisionLayer_PlayerAttack, fangEngine::core::Vector3::ZERO);
 
 	// 噛みつく相手の狼を、プレイヤーの前に置く
-	gameObjectManager.CreateObject<game::Wolf>(std::make_unique<game::EnemyController>(), game::enCollisionLayer_Enemy, fangEngine::core::Vector3(0.0f, 0.0f, 3.0f));
+	gameObjectManager.CreateObject<game::Wolf>(std::make_unique<game::EnemyController>(), game::enCollisionLayer_Enemy, game::enCollisionLayer_EnemyAttack, fangEngine::core::Vector3(0.0f, 0.0f, 3.0f));
 
 	// カメラに、入力、描画ビュー、追う対象を渡す
 	gameObjectManager.CreateObject<game::FreeLookCamera>(application.GetActions(), application.GetMainView(), *playerWolf);

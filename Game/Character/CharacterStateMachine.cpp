@@ -54,4 +54,16 @@ namespace game
 	{
 		m_character.MoveByRootMotion(travelRotation);
 	}
+
+
+	void CharacterStateMachine::ResetAttackHit()
+	{
+		m_character.ResetAttackHit();
+	}
+
+
+	void CharacterStateMachine::CheckAttackHit()
+	{
+		m_character.CheckAttackHit();
+	}
 } // namespace game
