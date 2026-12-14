@@ -62,11 +62,18 @@ namespace game
 		{
 			switch (currentState) {
 			case enWolfState_Attack:
+			case enWolfState_SecondAttack:
+			case enWolfState_ThirdAttack:
 			case enWolfState_JumpAttack:
 			case enWolfState_Dodge:
 				// 区間の中で押したときだけ、流し終えるのを待たずに次の動きへつなぐ。どこで止められるかはクリップの区間が決める
 				if (command.IsDodgeRequested() && isCancelActive) return enWolfState_Dodge;
-				if (command.isAttackRequested && isComboActive) return enWolfState_Attack;
+				// 攻撃は左 ➡ 右のかみつき ➡ 跳びかかりの3段のコンボで次の段へ進み、3段目のあとは1段目へ戻る。走りからの跳びかかりと回避からは1段目に入る
+				if (command.isAttackRequested && isComboActive) {
+					if (currentState == enWolfState_Attack) return enWolfState_SecondAttack;
+					if (currentState == enWolfState_SecondAttack) return enWolfState_ThirdAttack;
+					return enWolfState_Attack;
+				}
 				// 流し終えたら、そのときのスティックで歩き方を選ぶ。前の歩き方は引き継がないため、下がるときの幅を使わない
 				if (isPlayingAnimation) return std::nullopt;
 				return SelectGait(currentState, command.IsMoving(), command.moveAmount);
@@ -140,12 +147,14 @@ namespace game
 
 
 	private:
-		WolfIdleState		m_idleState;
-		WolfWalkState		m_walkState;
-		WolfTrotState		m_trotState;
-		WolfRunState		m_runState;
-		WolfAttackState		m_attackState;
-		WolfJumpAttackState	m_jumpAttackState;
-		WolfDodgeState		m_dodgeState;
+		WolfIdleState			m_idleState;
+		WolfWalkState			m_walkState;
+		WolfTrotState			m_trotState;
+		WolfRunState			m_runState;
+		WolfAttackState			m_attackState;
+		WolfSecondAttackState	m_secondAttackState;
+		WolfThirdAttackState	m_thirdAttackState;
+		WolfJumpAttackState		m_jumpAttackState;
+		WolfDodgeState			m_dodgeState;
 	};
 } // namespace game

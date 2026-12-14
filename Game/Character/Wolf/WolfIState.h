@@ -20,6 +20,8 @@ namespace game
 		enWolfState_Trot,
 		enWolfState_Run,
 		enWolfState_Attack,
+		enWolfState_SecondAttack,
+		enWolfState_ThirdAttack,
 		enWolfState_JumpAttack,
 		enWolfState_Dodge,
 		enWolfState_Num,
@@ -110,6 +112,44 @@ namespace game
 	{
 	public:
 		explicit WolfAttackState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Attack) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+
+
+	private:
+		float m_elapsedSeconds = 0.0f; // 入ってからの秒。入ってすぐだけ速く回すため
+	};
+
+
+	/**
+	 * @brief コンボの2段目のかみつき
+	 * @details 動かし方は1段目と同じ。
+	 */
+	class WolfSecondAttackState : public WolfIState
+	{
+	public:
+		explicit WolfSecondAttackState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_SecondAttack) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
+
+
+	private:
+		float m_elapsedSeconds = 0.0f; // 入ってからの秒。入ってすぐだけ速く回すため
+	};
+
+
+	/**
+	 * @brief コンボの3段目の跳びかかり
+	 * @details 動かし方は1段目と同じ。
+	 */
+	class WolfThirdAttackState : public WolfIState
+	{
+	public:
+		explicit WolfThirdAttackState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_ThirdAttack) {}
 
 		void Enter() override;
 		void Update() override;

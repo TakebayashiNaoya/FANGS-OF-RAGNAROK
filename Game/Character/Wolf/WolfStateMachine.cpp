@@ -14,6 +14,8 @@ namespace game
 		, m_trotState(*this)
 		, m_runState(*this)
 		, m_attackState(*this)
+		, m_secondAttackState(*this)
+		, m_thirdAttackState(*this)
 		, m_jumpAttackState(*this)
 		, m_dodgeState(*this)
 	{

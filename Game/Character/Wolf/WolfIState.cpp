@@ -40,16 +40,18 @@ namespace game
 
 		// アニメーションの再生の速さの倍率。
 		// 歩き方は、足が滑らないよう進む速さにも同じ倍率を掛ける。
-		constexpr float IDLE_ANIMATION_SPEED        = 1.2f;
-		constexpr float WALK_ANIMATION_SPEED        = 1.2f;
-		constexpr float TROT_ANIMATION_SPEED        = 1.2f;
-		constexpr float RUN_ANIMATION_SPEED         = 1.2f;
-		constexpr float ATTACK_ANIMATION_SPEED      = 1.2f;
-		constexpr float JUMP_ATTACK_ANIMATION_SPEED = 1.2f;
-		constexpr float DODGE_ANIMATION_SPEED       = 2.0f;
+		constexpr float IDLE_ANIMATION_SPEED          = 1.2f;
+		constexpr float WALK_ANIMATION_SPEED          = 1.2f;
+		constexpr float TROT_ANIMATION_SPEED          = 1.2f;
+		constexpr float RUN_ANIMATION_SPEED           = 1.2f;
+		constexpr float ATTACK_ANIMATION_SPEED        = 1.2f;
+		constexpr float SECOND_ATTACK_ANIMATION_SPEED = 1.2f;
+		constexpr float THIRD_ATTACK_ANIMATION_SPEED  = 1.2f;
+		constexpr float JUMP_ATTACK_ANIMATION_SPEED   = 1.2f;
+		constexpr float DODGE_ANIMATION_SPEED         = 2.0f;
 
-		// 跳びかかりはクリップのままだと1.93mしか跳ばないため、ルートモーションを伸ばして遠くまで届かせる
-		constexpr float JUMP_ATTACK_DISTANCE_SCALE = 1.5f;
+		// 跳びかかりはクリップのままだと1.93mしか跳ばないため、走りからはルートモーションを伸ばして遠くまで届かせる
+		constexpr float JUMP_ATTACK_DISTANCE_SCALE = 2.0f;
 		// 回避のクリップは2mしか跳ばないため、同じく伸ばす
 		constexpr float DODGE_DISTANCE_SCALE = 2.0f;
 	}
@@ -74,7 +76,7 @@ namespace game
 		if (previousStateId == StateMachineBase::MAX_STATE_COUNT) {
 			fadeSeconds = 0.0f;
 		}
-		else if (previousStateId == enWolfState_Attack || previousStateId == enWolfState_JumpAttack || previousStateId == enWolfState_Dodge) {
+		else if (previousStateId == enWolfState_Attack || previousStateId == enWolfState_SecondAttack || previousStateId == enWolfState_ThirdAttack || previousStateId == enWolfState_JumpAttack || previousStateId == enWolfState_Dodge) {
 			fadeSeconds = RECOVER_FADE_TIME;
 		}
 		m_owner.PlayAnimation("Idle", fadeSeconds, IDLE_ANIMATION_SPEED);
@@ -173,6 +175,53 @@ namespace game
 
 
 	void WolfAttackState::Exit()
+	{
+	}
+
+
+	/*************************************************************/
+
+
+	void WolfSecondAttackState::Enter()
+	{
+		m_elapsedSeconds = 0.0f;
+		m_owner.PlayAnimation("SecondAttack", ATTACK_FADE_TIME, SECOND_ATTACK_ANIMATION_SPEED);
+	}
+
+
+	void WolfSecondAttackState::Update()
+	{
+		m_owner.MoveByRootMotion(m_owner.GetRotation());
+		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
+		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
+	}
+
+
+	void WolfSecondAttackState::Exit()
+	{
+	}
+
+
+	/*************************************************************/
+
+
+	void WolfThirdAttackState::Enter()
+	{
+		m_elapsedSeconds = 0.0f;
+		m_owner.PlayAnimation("ThirdAttack", ATTACK_FADE_TIME, THIRD_ATTACK_ANIMATION_SPEED);
+	}
+
+
+	void WolfThirdAttackState::Update()
+	{
+		// 左右のかみつきで前へ出たあとのため、跳びかかりのクリップを伸ばさずに使う
+		m_owner.MoveByRootMotion(m_owner.GetRotation());
+		m_elapsedSeconds += fangEngine::core::GameTime::GetInstance().GetDeltaTime();
+		TurnTowardsStickWhileAttacking(m_owner, m_elapsedSeconds);
+	}
+
+
+	void WolfThirdAttackState::Exit()
 	{
 	}
 
