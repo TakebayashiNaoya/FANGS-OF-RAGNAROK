@@ -87,6 +87,8 @@ namespace game
 				if (command.IsDodgeRequested()) return enWolfState_Dodge;
 				// 走っているときだけ跳びかかる
 				if (command.isAttackRequested) return currentState == enWolfState_Run ? enWolfState_JumpAttack : enWolfState_Attack;
+				// 敵のAIが右のかみつきを選べるようにする
+				if (command.isSecondAttackRequested) return enWolfState_SecondAttack;
 
 				// スティックの倒し具合で歩き方を選ぶが、歩き方が変わらないときはnulloptを返す
 				const EnWolfState gait = SelectGait(currentState, command.IsMoving(), command.moveAmount);
