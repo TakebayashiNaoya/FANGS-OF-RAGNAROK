@@ -37,6 +37,8 @@ namespace game
 		void Damage(int damage);
 		/** @brief 今のHPが0か */
 		bool IsDead() const { return m_status.IsDead(); }
+		/** @brief 攻撃中か */
+		bool IsAttacking() const { return m_stateMachine->IsAttacking(); }
 
 
 	protected:

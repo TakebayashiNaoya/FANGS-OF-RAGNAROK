@@ -26,6 +26,10 @@ namespace game
 		 * @brief このフレームの命令を渡す。Updateの前に呼ぶ
 		 */
 		void SetCommand(const CharacterCommand& command) { m_command = command; }
+		/**
+		 * @brief 攻撃のステートにいるか
+		 */
+		virtual bool IsAttacking() const = 0;
 
 
 	public:

@@ -34,6 +34,11 @@ namespace game
 	public:
 		explicit WolfStateMachine(Character& character);
 
+		/**
+		 * @brief 攻撃のステートにいるか
+		 */
+		bool IsAttacking() const override { return IsAttackState(static_cast<EnWolfState>(GetCurrentStateId())); }
+
 
 		/**
 		 * @brief 今のステートとスティックの倒し具合から、歩き方を選ぶ
@@ -95,6 +100,22 @@ namespace game
 				if (gait == currentState) return std::nullopt;
 				return gait;
 			}
+			}
+		}
+
+		/**
+		 * @brief 攻撃のステートか。敵のAIが噛み終わりを知るのに使う
+		 */
+		static bool IsAttackState(EnWolfState state)
+		{
+			switch (state) {
+			case enWolfState_Attack:
+			case enWolfState_SecondAttack:
+			case enWolfState_ThirdAttack:
+			case enWolfState_JumpAttack:
+				return true;
+			default:
+				return false;
 			}
 		}
 
