@@ -33,6 +33,10 @@ namespace game
 	public:
 		/** @brief キャラクターの位置を返す */
 		const fangEngine::core::Vector3& GetPosition() const { return m_mover->GetPosition(); }
+		/** @brief 攻撃を受けて、今のHPを減らす */
+		void Damage(int damage);
+		/** @brief 今のHPが0か */
+		bool IsDead() const { return m_status.IsDead(); }
 
 
 	protected:
