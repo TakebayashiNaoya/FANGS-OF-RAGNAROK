@@ -54,6 +54,10 @@ namespace game
 		 */
 		bool IsIntervalEventActive(std::string_view name) const;
 		/**
+		 * @brief HPが0か
+		 */
+		bool IsDead() const;
+		/**
 		 * @brief キャラクターの今の向き
 		 */
 		const fangEngine::core::Quaternion& GetRotation() const;

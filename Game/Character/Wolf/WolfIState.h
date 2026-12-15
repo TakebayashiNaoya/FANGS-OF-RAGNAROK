@@ -24,6 +24,7 @@ namespace game
 		enWolfState_ThirdAttack,
 		enWolfState_JumpAttack,
 		enWolfState_Dodge,
+		enWolfState_Dead,
 		enWolfState_Num,
 	};
 
@@ -196,5 +197,20 @@ namespace game
 
 	private:
 		fangEngine::core::Quaternion m_travelRotation{}; // クリップの動きをワールドへ向ける回転。Enterで決め、跳ぶ間は変えない
+	};
+
+
+	/**
+	 * @brief 死亡
+	 * @details アニメーションを流し終えたら、倒れた姿勢のまま残る。
+	 */
+	class WolfDeadState : public WolfIState
+	{
+	public:
+		explicit WolfDeadState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Dead) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
 	};
 } // namespace game

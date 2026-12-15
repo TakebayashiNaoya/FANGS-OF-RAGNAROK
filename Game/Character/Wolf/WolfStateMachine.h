@@ -52,38 +52,43 @@ namespace game
 		}
 
 		/**
-		 * @brief 今のステートと命令から、移る先を選ぶ。替えないなら空
+		 * @brief 今のステートと命令から、移る先を選ぶ
 		 * @param isPlayingAnimation	ループしないクリップを流している途中か
 		 * @param isCancelActive		流しているクリップがCancel区間(回避で止められる)の中か
-		 * @param isComboActive		流しているクリップがCombo区間(攻撃で止められる)の中か
-		 * @details どのステートからでも移る先(被弾や死亡)を足すときは、switchの前に優先順に書く。
+		 * @param isComboActive			流しているクリップがCombo区間(攻撃で止められる)の中か
+		 * @param isDead				HPが0か
 		 */
-		static std::optional<EnWolfState> SelectChangeState(EnWolfState currentState, const CharacterCommand& command, bool isPlayingAnimation, bool isCancelActive, bool isComboActive)
+		static std::optional<EnWolfState> SelectChangeState(EnWolfState currentState, const CharacterCommand& command, bool isPlayingAnimation, bool isCancelActive, bool isComboActive, bool isDead)
 		{
+			// 死亡は最優先
+			if (currentState == enWolfState_Dead) return std::nullopt;
+			if (isDead) return enWolfState_Dead;
+
 			switch (currentState) {
 			case enWolfState_Attack:
 			case enWolfState_SecondAttack:
 			case enWolfState_ThirdAttack:
 			case enWolfState_JumpAttack:
 			case enWolfState_Dodge:
-				// 区間の中で押したときだけ、流し終えるのを待たずに次の動きへつなぐ。どこで止められるかはクリップの区間が決める
+				// キャンセル区間なら、回避を優先する
 				if (command.IsDodgeRequested() && isCancelActive) return enWolfState_Dodge;
-				// 攻撃は左 ➡ 右のかみつき ➡ 跳びかかりの3段のコンボで次の段へ進む。走りからの跳びかかりと回避からは1段目に入る
-				// 3段目は締めのため、つながずに流し終えて待機か歩き方へ戻す。先行入力ですぐ1段目へつながると、区切りがなくなるため
+				// 攻撃は3コンボ
 				if (command.isAttackRequested && isComboActive && currentState != enWolfState_ThirdAttack) {
 					if (currentState == enWolfState_Attack) return enWolfState_SecondAttack;
 					if (currentState == enWolfState_SecondAttack) return enWolfState_ThirdAttack;
 					return enWolfState_Attack;
 				}
-				// 流し終えたら、そのときのスティックで歩き方を選ぶ。前の歩き方は引き継がないため、下がるときの幅を使わない
+				// スティックの倒し具合で歩き方を選ぶ
 				if (isPlayingAnimation) return std::nullopt;
 				return SelectGait(currentState, command.IsMoving(), command.moveAmount);
+
 			default: {
-				// 回避と攻撃を同じフレームに押したら、回避を採る
+				// 回避と攻撃を同じフレームに押したら回避を優先
 				if (command.IsDodgeRequested()) return enWolfState_Dodge;
 				// 走っているときだけ跳びかかる
 				if (command.isAttackRequested) return currentState == enWolfState_Run ? enWolfState_JumpAttack : enWolfState_Attack;
 
+				// スティックの倒し具合で歩き方を選ぶが、歩き方が変わらないときはnulloptを返す
 				const EnWolfState gait = SelectGait(currentState, command.IsMoving(), command.moveAmount);
 				if (gait == currentState) return std::nullopt;
 				return gait;
@@ -176,6 +181,7 @@ namespace game
 		WolfThirdAttackState	m_thirdAttackState;
 		WolfJumpAttackState		m_jumpAttackState;
 		WolfDodgeState			m_dodgeState;
+		WolfDeadState			m_deadState;
 		bool					m_isAttackBuffered = false;	// 攻撃と回避の途中で押した攻撃を覚えているか
 	};
 } // namespace game

@@ -26,6 +26,12 @@ namespace game
 	}
 
 
+	bool CharacterStateMachine::IsDead() const
+	{
+		return m_character.IsDead();
+	}
+
+
 	const fangEngine::core::Quaternion& CharacterStateMachine::GetRotation() const
 	{
 		return m_character.GetRotation();

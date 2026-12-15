@@ -15,6 +15,7 @@ namespace game
 		constexpr float ATTACK_FADE_TIME  = 0.1f;  // すぐに攻撃できるよう、ブレンド時間は短め
 		constexpr float DODGE_FADE_TIME   = 0.1f;  // すぐに避けられるよう、ブレンド時間は短め
 		constexpr float RECOVER_FADE_TIME = 0.1f;  // 攻撃や回避の終わりから待機へ戻るときのブレンド時間
+		constexpr float DEAD_FADE_TIME    = 0.2f;  // 死亡へ移るときのブレンド時間
 
 		// 向きを変える速さ(ラジアン毎秒)。一度に向きを変えると向きが飛んで見えるため、短い時間で回す
 		constexpr float QUICK_TURN_SPEED  = fangEngine::core::DegreesToRadians(720.0f); // 攻撃の入りで向き直る速さ
@@ -267,6 +268,26 @@ namespace game
 
 
 	void WolfDodgeState::Exit()
+	{
+	}
+
+
+	/*************************************************************/
+
+
+	void WolfDeadState::Enter()
+	{
+		m_owner.PlayAnimation("Dead", DEAD_FADE_TIME);
+	}
+
+
+	void WolfDeadState::Update()
+	{
+		// 死体はMoverを呼ばない
+	}
+
+
+	void WolfDeadState::Exit()
 	{
 	}
 } // namespace game
