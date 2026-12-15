@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <string>
 #include <utility>
 #include "Animation/AnimationSystem.h"
 #include "Animation/RootMotion.h"
@@ -17,6 +18,7 @@
 #include "Resource/Animation/AnimationSet.h"
 #include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
+#include "Json/JsonFile.h"
 #include "CharacterCommand.h"
 
 
@@ -46,10 +48,11 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
 		: m_controller(std::move(controller))
 		, m_modelFilePath(modelFilePath)
 		, m_animationSetFilePath(animationSetFilePath)
+		, m_parameterFilePath(parameterFilePath)
 		, m_collisionLayer(collisionLayer)
 		, m_attackCollisionLayer(attackCollisionLayer)
 		, m_attackBoneName(attackBoneName)
@@ -62,6 +65,9 @@ namespace game
 
 	void Character::Start()
 	{
+		// 読んだ値は写したあと使わないため、ResourceManagerに持たせず、ここで読む
+		m_status.Setup(LoadJsonFile<CharacterParameter>(m_parameterFilePath));
+
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, m_startPosition);
 		m_attackCollider = GetPhysicsWorld().CreateStaticSensorSphere(m_attackCollisionLayer, m_startPosition, ATTACK_SPHERE_RADIUS);
 
@@ -91,6 +97,15 @@ namespace game
 	}
 
 
+	void Character::Damage(int damage)
+	{
+		m_status.Damage(damage);
+
+		// HPバーができるまでログで見る
+		core::LogInfo((L"残りのHP: " + std::to_wstring(m_status.GetCurrent().hp)).c_str());
+	}
+
+
 	void Character::PlayAnimation(std::string_view animationStateName, float fadeSeconds, bool syncPhase)
 	{
 		// ステートが替わるときだけ呼ぶため、名前から番号を毎回引く
@@ -112,16 +127,18 @@ namespace game
 
 	void Character::CheckAttackHit()
 	{
-		if (m_hasAttackHit || m_animator->IsIntervalEventActive(HIT_EVENT_NAME) == false) return;
+		// 相打ちが起きないように、死んでたら攻撃させない
+		if (IsDead() || m_hasAttackHit || m_animator->IsIntervalEventActive(HIT_EVENT_NAME) == false) return;
 
-		// 壁(持ち主なし)は飛ばす
+		// 壁(オーナーなし)と死体には当てない
 		std::array<physics::HitResult, MAX_OVERLAP_COUNT> results{};
 		const int count = m_attackCollider->Overlap(results);
 		for (int i = 0; i < count; ++i)
 		{
-			if (results[i].owner == nullptr) continue;
+			Character* target = dynamic_cast<Character*>(results[i].owner);
+			if (target == nullptr || target->IsDead()) continue;
 			m_hasAttackHit = true;
-			core::LogInfo(L"攻撃が当たりました。");
+			target->Damage(m_status.GetCurrent().attackPower);
 			return;
 		}
 	}

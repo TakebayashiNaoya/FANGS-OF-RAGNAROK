@@ -18,6 +18,7 @@ namespace game
 		, m_thirdAttackState(*this)
 		, m_jumpAttackState(*this)
 		, m_dodgeState(*this)
+		, m_deadState(*this)
 	{
 	}
 
@@ -31,7 +32,7 @@ namespace game
 		m_isAttackBuffered = BufferAttackRequest(currentState, m_isAttackBuffered, command);
 		command.isAttackRequested = command.isAttackRequested || m_isAttackBuffered;
 
-		const std::optional<EnWolfState> changeState = SelectChangeState(currentState, command, IsPlayingAnimation(), IsIntervalEventActive("Cancel"), IsIntervalEventActive("Combo"));
+		const std::optional<EnWolfState> changeState = SelectChangeState(currentState, command, IsPlayingAnimation(), IsIntervalEventActive("Cancel"), IsIntervalEventActive("Combo"), IsDead());
 		if (changeState.has_value() == false) return std::nullopt;
 
 		// 次のステートへは、覚えた攻撃を持ち越さない

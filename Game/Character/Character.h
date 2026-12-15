@@ -15,6 +15,7 @@
 #include "Physics/Collider.h"
 #include "Render/Scene/ModelRender.h"
 #include "CharacterStateMachine.h"
+#include "CharacterStatus.h"
 #include "ICharacterController.h"
 
 
@@ -32,13 +33,19 @@ namespace game
 	public:
 		/** @brief キャラクターの位置を返す */
 		const fangEngine::core::Vector3& GetPosition() const { return m_mover->GetPosition(); }
+		/** @brief 攻撃を受けて、今のHPを減らす */
+		void Damage(int damage);
+		/** @brief 今のHPが0か */
+		bool IsDead() const { return m_status.IsDead(); }
+		/** @brief 攻撃中か */
+		bool IsAttacking() const { return m_stateMachine->IsAttacking(); }
 
 
 	protected:
 		/**
 		 * @param capsuleHeight	半球を含めた全高
 		 */
-		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition);
+		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition);
 
 		void Start() override;
 		void Update() override final;
@@ -101,6 +108,7 @@ namespace game
 		std::unique_ptr<ICharacterController>	m_controller;
 		std::filesystem::path					m_modelFilePath;
 		std::filesystem::path					m_animationSetFilePath;
+		std::filesystem::path					m_parameterFilePath;
 		std::uint8_t							m_collisionLayer;
 		std::uint8_t							m_attackCollisionLayer;
 		const char*								m_attackBoneName; // 攻撃の球を付ける骨
@@ -115,6 +123,9 @@ namespace game
 		std::unique_ptr<fangEngine::render::ModelRender>		m_modelRender;
 		std::unique_ptr<fangEngine::animation::Animator>		m_animator; // ModelRenderに骨の行列を書くため、ModelRenderより先に壊れるように下に置く
 		std::unique_ptr<CharacterStateMachine>					m_stateMachine; // Animatorを使うため、Animatorより先に壊れるように下に置く
+
+		// Startでjsonから写す
+		CharacterStatus m_status;
 
 		// 動き
 		fangEngine::core::Quaternion	m_rotation{};

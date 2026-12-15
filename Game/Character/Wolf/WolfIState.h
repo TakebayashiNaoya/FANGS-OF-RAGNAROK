@@ -24,6 +24,7 @@ namespace game
 		enWolfState_ThirdAttack,
 		enWolfState_JumpAttack,
 		enWolfState_Dodge,
+		enWolfState_Dead,
 		enWolfState_Num,
 	};
 
@@ -62,6 +63,11 @@ namespace game
 	};
 
 
+
+
+	/*************************************************************/
+
+
 	/**
 	 * @brief 歩き
 	 */
@@ -74,6 +80,11 @@ namespace game
 		void Update() override;
 		void Exit() override;
 	};
+
+
+
+
+	/*************************************************************/
 
 
 	/**
@@ -90,6 +101,11 @@ namespace game
 	};
 
 
+
+
+	/*************************************************************/
+
+
 	/**
 	 * @brief 走り
 	 */
@@ -102,6 +118,11 @@ namespace game
 		void Update() override;
 		void Exit() override;
 	};
+
+
+
+
+	/*************************************************************/
 
 
 	/**
@@ -123,6 +144,11 @@ namespace game
 	};
 
 
+
+
+	/*************************************************************/
+
+
 	/**
 	 * @brief コンボの2段目のかみつき
 	 * @details 動かし方は1段目と同じ。
@@ -140,6 +166,11 @@ namespace game
 	private:
 		float m_elapsedSeconds = 0.0f; // 入ってからの秒。入ってすぐだけ速く回すため
 	};
+
+
+
+
+	/*************************************************************/
 
 
 	/**
@@ -161,6 +192,11 @@ namespace game
 	};
 
 
+
+
+	/*************************************************************/
+
+
 	/**
 	 * @brief 走りからの跳びかかり
 	 * @details 動かし方はかみつきと同じ。
@@ -180,6 +216,11 @@ namespace game
 	};
 
 
+
+
+	/*************************************************************/
+
+
 	/**
 	 * @brief 横への回避
 	 * @details 横へ跳ぶクリップしかないため、体はカメラの正面へ回し、進む向きは体と分けてスティックの向きへ向ける。
@@ -196,5 +237,25 @@ namespace game
 
 	private:
 		fangEngine::core::Quaternion m_travelRotation{}; // クリップの動きをワールドへ向ける回転。Enterで決め、跳ぶ間は変えない
+	};
+
+
+
+
+	/*************************************************************/
+
+
+	/**
+	 * @brief 死亡
+	 * @details アニメーションを流し終えたら、倒れた姿勢のまま残る。
+	 */
+	class WolfDeadState : public WolfIState
+	{
+	public:
+		explicit WolfDeadState(WolfStateMachine& owner) : WolfIState(owner, enWolfState_Dead) {}
+
+		void Enter() override;
+		void Update() override;
+		void Exit() override;
 	};
 } // namespace game
