@@ -17,6 +17,7 @@
 #include "Resource/Animation/AnimationSet.h"
 #include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
+#include "Json/JsonFile.h"
 #include "CharacterCommand.h"
 
 
@@ -46,10 +47,11 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
 		: m_controller(std::move(controller))
 		, m_modelFilePath(modelFilePath)
 		, m_animationSetFilePath(animationSetFilePath)
+		, m_parameterFilePath(parameterFilePath)
 		, m_collisionLayer(collisionLayer)
 		, m_attackCollisionLayer(attackCollisionLayer)
 		, m_attackBoneName(attackBoneName)
@@ -62,6 +64,9 @@ namespace game
 
 	void Character::Start()
 	{
+		// 読んだ値は写したあと使わないため、ResourceManagerに持たせず、ここで読む
+		m_status.Setup(LoadJsonFile<CharacterParameter>(m_parameterFilePath));
+
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, m_startPosition);
 		m_attackCollider = GetPhysicsWorld().CreateStaticSensorSphere(m_attackCollisionLayer, m_startPosition, ATTACK_SPHERE_RADIUS);
 

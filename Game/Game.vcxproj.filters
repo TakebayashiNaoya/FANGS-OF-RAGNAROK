@@ -22,6 +22,9 @@
     <ClCompile Include="Character\Wolf\WolfStateMachine.cpp">
       <Filter>Character\Wolf</Filter>
     </ClCompile>
+    <ClCompile Include="Json\JsonFile.cpp">
+      <Filter>Json</Filter>
+    </ClCompile>
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Stage\Room.cpp">
       <Filter>Stage</Filter>
@@ -38,6 +41,9 @@
       <Filter>Character</Filter>
     </ClInclude>
     <ClInclude Include="Character\CharacterStateMachine.h">
+      <Filter>Character</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\CharacterStatus.h">
       <Filter>Character</Filter>
     </ClInclude>
     <ClInclude Include="Character\EnemyController.h">
@@ -59,6 +65,9 @@
       <Filter>Character\Wolf</Filter>
     </ClInclude>
     <ClInclude Include="CollisionLayer.h" />
+    <ClInclude Include="Json\JsonFile.h">
+      <Filter>Json</Filter>
+    </ClInclude>
     <ClInclude Include="Stage\Room.h">
       <Filter>Stage</Filter>
     </ClInclude>
@@ -69,6 +78,9 @@
   <ItemGroup>
     <Filter Include="Camera">
       <UniqueIdentifier>{4d6f1c2a-8b3e-4f7a-9c5d-2e1b0a9f8c37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Json">
+      <UniqueIdentifier>{3f8a2c71-5d4e-4b9a-8e06-7c1d2b9f4a53}</UniqueIdentifier>
     </Filter>
     <Filter Include="Character">
       <UniqueIdentifier>{b871ea62-29f0-4944-a370-b41e31dfbf5b}</UniqueIdentifier>
