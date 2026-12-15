@@ -10,6 +10,15 @@
     <ClCompile Include="Character\CharacterStateMachine.cpp">
       <Filter>Character</Filter>
     </ClCompile>
+    <ClCompile Include="Character\Enemy\EnemyAIIState.cpp">
+      <Filter>Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Enemy\EnemyAIStateMachine.cpp">
+      <Filter>Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Enemy\EnemyController.cpp">
+      <Filter>Character\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Character\Player\PlayerController.cpp">
       <Filter>Character\Player</Filter>
     </ClCompile>
@@ -46,8 +55,14 @@
     <ClInclude Include="Character\CharacterStatus.h">
       <Filter>Character</Filter>
     </ClInclude>
-    <ClInclude Include="Character\EnemyController.h">
-      <Filter>Character</Filter>
+    <ClInclude Include="Character\Enemy\EnemyAIIState.h">
+      <Filter>Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Enemy\EnemyAIStateMachine.h">
+      <Filter>Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Enemy\EnemyController.h">
+      <Filter>Character\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Character\ICharacterController.h">
       <Filter>Character</Filter>
@@ -84,6 +99,9 @@
     </Filter>
     <Filter Include="Character">
       <UniqueIdentifier>{b871ea62-29f0-4944-a370-b41e31dfbf5b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Character\Enemy">
+      <UniqueIdentifier>{6a3e9d14-7c2b-4f85-b0e1-9d4c7a2f5e68}</UniqueIdentifier>
     </Filter>
     <Filter Include="Character\Player">
       <UniqueIdentifier>{80d4b1d3-3d5d-412a-99e2-e8b149ca8fe9}</UniqueIdentifier>

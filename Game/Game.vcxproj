@@ -18,6 +18,9 @@
     <ClCompile Include="Camera\FreeLookCamera.cpp" />
     <ClCompile Include="Character\Character.cpp" />
     <ClCompile Include="Character\CharacterStateMachine.cpp" />
+    <ClCompile Include="Character\Enemy\EnemyAIIState.cpp" />
+    <ClCompile Include="Character\Enemy\EnemyAIStateMachine.cpp" />
+    <ClCompile Include="Character\Enemy\EnemyController.cpp" />
     <ClCompile Include="Character\Player\PlayerController.cpp" />
     <ClCompile Include="Character\Wolf\Wolf.cpp" />
     <ClCompile Include="Character\Wolf\WolfIState.cpp" />
@@ -32,7 +35,9 @@
     <ClInclude Include="Character\CharacterCommand.h" />
     <ClInclude Include="Character\CharacterStateMachine.h" />
     <ClInclude Include="Character\CharacterStatus.h" />
-    <ClInclude Include="Character\EnemyController.h" />
+    <ClInclude Include="Character\Enemy\EnemyAIIState.h" />
+    <ClInclude Include="Character\Enemy\EnemyAIStateMachine.h" />
+    <ClInclude Include="Character\Enemy\EnemyController.h" />
     <ClInclude Include="Character\ICharacterController.h" />
     <ClInclude Include="Character\Player\PlayerController.h" />
     <ClInclude Include="Character\Wolf\Wolf.h" />
