@@ -75,6 +75,9 @@
     <ClCompile Include="UI\Screen\UIScreen.cpp" />
     <ClCompile Include="UI\Screen\UIScreenManager.cpp" />
     <ClCompile Include="UI\UIContext.cpp" />
+    <ClCompile Include="Resource\UI\UILayoutJson.cpp" />
+    <ClCompile Include="Resource\UI\UILayout.cpp" />
+    <ClCompile Include="UI\Layout\UILayoutBuilder.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
@@ -172,6 +175,9 @@
     <ClInclude Include="UI\Screen\UIScreen.h" />
     <ClInclude Include="UI\Screen\UIScreenManager.h" />
     <ClInclude Include="UI\UIContext.h" />
+    <ClInclude Include="Resource\UI\UILayoutJson.h" />
+    <ClInclude Include="Resource\UI\UILayout.h" />
+    <ClInclude Include="UI\Layout\UILayoutBuilder.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">

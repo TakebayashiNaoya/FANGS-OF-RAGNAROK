@@ -3,8 +3,13 @@
  * @brief UI全体の入口。画面の開け閉めと、描くQuadの収集を毎フレーム回す
  */
 #pragma once
+#include <filesystem>
+#include <utility>
+#include "Core/IResourceFinder.h"
 #include "Core/Noncopyable.h"
+#include "Layout/UILayoutBuilder.h"
 #include "Render/UI/UIDrawList.h"
+#include "Resource/UI/UILayout.h"
 #include "Screen/UIScreenManager.h"
 
 
@@ -18,7 +23,16 @@ namespace fangEngine::ui
 	class UIContext : private core::Noncopyable
 	{
 	public:
-		explicit UIContext(core::Memory& memory);
+		/**
+		 * @param finder レイアウトを引く口
+		 */
+		UIContext(core::Memory& memory, const core::IResourceFinder& finder);
+
+		/**
+		 * @brief 画面を作り、読んであるレイアウトから階層を組んで足す。まだ開かない
+		 * @param layoutPath 先に読んでおいた.layout.jsonのパス
+		 */
+		template <typename T, typename... Args> T& AddUIScreen(const std::filesystem::path& layoutPath, Args&&... args);
 
 		/**
 		 * @brief 予約した開く・閉じるを反映し、開いている画面を更新して、描くQuadを集め直す
@@ -38,8 +52,21 @@ namespace fangEngine::ui
 
 
 	private:
+		const core::IResourceFinder&	m_finder;
+
 		// 管理対象
 		UIScreenManager		m_screens;
 		render::UIDrawList	m_drawList;
 	};
+
+
+	template <typename T, typename... Args> T& UIContext::AddUIScreen(const std::filesystem::path& layoutPath, Args&&... args)
+	{
+		const resource::UILayout& layout = m_finder.Get(layoutPath);
+		T& screen = m_screens.AddUIScreen<T>(std::forward<Args>(args)...);
+		BuildUIObjectTree(layout, screen);
+		screen.CollectUIParts();
+		screen.OnCreate();
+		return screen;
+	}
 } // namespace fangEngine::ui

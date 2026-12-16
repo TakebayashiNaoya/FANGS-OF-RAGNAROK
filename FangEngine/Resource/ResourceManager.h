@@ -31,7 +31,7 @@ namespace fangEngine::resource
 
 		/**
 		 * @brief フォルダの下にある物を、拡張子で種類を決めて全部読む
-		 * @details アニメーションセットは骨格とクリップをパスで引くため、ほかを全部読んでから読む。
+		 * @details アニメーションセットとレイアウトはほかの物をパスで引くため、ほかを全部読んでから読む。
 		 */
 		void LoadAll(const std::filesystem::path& folder);
 

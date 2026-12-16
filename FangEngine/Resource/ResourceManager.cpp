@@ -11,6 +11,7 @@
 #include "Resource/Animation/Skeleton.h"
 #include "Resource/Model/Model.h"
 #include "Resource/Texture/Texture.h"
+#include "Resource/UI/UILayout.h"
 
 
 namespace fangEngine::resource
@@ -60,6 +61,10 @@ namespace fangEngine::resource
 			// 骨格とクリップをパスで引くため、ほかを全部読んだあとに読む
 			{ L".animset.json", 2, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
 				return new (memory, core::enMemoryCategory_Animation, "AnimationSet") AnimationSet(memory);
+			} },
+			// テクスチャなどほかの物をパスで引くため、ほかを全部読んだあとに読む
+			{ L".layout.json", 2, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
+				return new (memory, core::enMemoryCategory_Asset, "UILayout") UILayout(memory);
 			} },
 		};
 		constexpr int PASS_COUNT = 3;

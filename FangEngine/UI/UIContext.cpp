@@ -8,8 +8,9 @@
 
 namespace fangEngine::ui
 {
-	UIContext::UIContext(core::Memory& memory)
-		: m_screens(memory)
+	UIContext::UIContext(core::Memory& memory, const core::IResourceFinder& finder)
+		: m_finder(finder)
+		, m_screens(memory)
 		, m_drawList(memory)
 	{
 	}

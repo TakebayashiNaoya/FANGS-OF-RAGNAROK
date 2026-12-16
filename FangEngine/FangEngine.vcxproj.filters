@@ -179,8 +179,23 @@
     <ClCompile Include="UI\UIContext.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="Resource\UI\UILayoutJson.cpp">
+      <Filter>Resource\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\UI\UILayout.cpp">
+      <Filter>Resource\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Layout\UILayoutBuilder.cpp">
+      <Filter>UI\Layout</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="UI\Layout">
+      <UniqueIdentifier>{5e365f32-4112-4aef-817c-6b45922eb9a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\UI">
+      <UniqueIdentifier>{3428acbf-e3a1-47fa-9252-903fe2e8a161}</UniqueIdentifier>
+    </Filter>
     <Filter Include="UI\Screen">
       <UniqueIdentifier>{99b15715-df9b-4a02-8458-11217d400e91}</UniqueIdentifier>
     </Filter>
@@ -552,6 +567,15 @@
     </ClInclude>
     <ClInclude Include="UI\UIContext.h">
       <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\UI\UILayoutJson.h">
+      <Filter>Resource\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\UI\UILayout.h">
+      <Filter>Resource\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Layout\UILayoutBuilder.h">
+      <Filter>UI\Layout</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

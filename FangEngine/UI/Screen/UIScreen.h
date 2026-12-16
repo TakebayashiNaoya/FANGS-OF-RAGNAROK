@@ -99,6 +99,11 @@ namespace fangEngine::ui
 		/** @brief 覚えたパーツを、描く順に描く。表示しないオブジェクトのパーツは飛ばす */
 		void Render(render::UIDrawList& drawList) const;
 
+		/**
+		 * @brief レイアウトから階層を組んだ後に1回だけ呼ばれる
+		 */
+		virtual void OnCreate() {}
+
 		/** @brief 開いている間、毎フレーム呼ばれる */
 		virtual void OnUpdate() {}
 
