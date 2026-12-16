@@ -18,6 +18,8 @@ namespace fangEngine::ui
 {
 	/**
 	 * @brief UIの画面を持ち、開いている画面を重なる順に並べる
+	 * 持ち主: UIContext
+	 * 持つもの: UIScreen
 	 */
 	class UIScreenManager : private core::Noncopyable
 	{
@@ -25,23 +27,19 @@ namespace fangEngine::ui
 		explicit UIScreenManager(core::Memory& memory);
 		~UIScreenManager();
 
-		/**
-		 * @brief 画面を作って登録する。まだ開かない
-		 * @tparam T UIScreenの派生クラス。コンストラクタの最初の引数でMemoryを受ける
-		 */
-		template <typename T, typename... Args> T& Register(Args&&... args);
+		/** @brief 画面を作って足す。まだ開かない */
+		template <typename T, typename... Args> T& AddUIScreen(Args&&... args);
 
 		/**
-		 * @brief 登録した画面を探す
-		 * @details 閉じている間も引ける。
+		 * @brief 足した画面を探す
 		 */
-		template <typename T> T& Find() const;
+		template <typename T> T& FindUIScreen() const;
 
 		/**
 		 * @brief 開く・閉じるの予約
 		 */
-		template <typename T> void Open() { m_pendingOperations.push_back({ enScreenOperation_Open, &Find<T>() }); }
-		template <typename T> void Close() { m_pendingOperations.push_back({ enScreenOperation_Close, &Find<T>() }); }
+		template <typename T> void Open() { m_pendingOperations.push_back({ enScreenOperation_Open, &FindUIScreen<T>() }); }
+		template <typename T> void Close() { m_pendingOperations.push_back({ enScreenOperation_Close, &FindUIScreen<T>() }); }
 
 		/**
 		 * @brief 予約した開く・閉じるを、予約した順に反映する
@@ -64,11 +62,11 @@ namespace fangEngine::ui
 
 		struct PendingOperation
 		{
-			EnScreenOperation operation;
-			UIScreen*         screen;
+			EnScreenOperation	operation;
+			UIScreen*			screen;
 		};
 
-		template <typename T> T* Search() const; // なければnullptr
+		template <typename T> T* SearchUIScreen() const; // なければnullptr
 		void CheckSortOrder(const UIScreen& screen) const;
 		bool IsOpen(const UIScreen& screen) const;
 		void OpenNow(UIScreen& screen);
@@ -76,23 +74,25 @@ namespace fangEngine::ui
 
 
 	private:
-		core::Memory& m_memory;
+		core::Memory&	m_memory;
 
-		core::Vector<std::unique_ptr<UIScreen>> m_screens;            // 登録した画面
-		core::Vector<UIScreen*>                 m_openScreens;        // 開いている画面。sortOrderの小さい順
-		core::Vector<PendingOperation>          m_pendingOperations;  // 次に反映する予約
-		core::Vector<PendingOperation>          m_applyingOperations; // 反映中の予約。毎回確保しないよう、入れ替えて使い回す
+		// 管理対象
+		core::Vector<std::unique_ptr<UIScreen>>	m_screens;
+
+		core::Vector<UIScreen*>			m_openScreens;			// 奥から手前の順
+		core::Vector<PendingOperation>	m_pendingOperations;	// 次に反映する予約
+		core::Vector<PendingOperation>	m_applyingOperations;	// 毎回確保しないよう、入れ替えて使い回す
 	};
 
 
-	template <typename T, typename... Args> T& UIScreenManager::Register(Args&&... args)
+	template <typename T, typename... Args> T& UIScreenManager::AddUIScreen(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<UIScreen, T>, "UIScreenの派生クラスを指定してください");
 
-		// 同じ型を2つ登録すると、Findでどちらを引くか決まらない
-		if (Search<T>() != nullptr) {
+		// 同じ型を2つ足すと、FindUIScreenでどちらを引くか決まらない
+		if (SearchUIScreen<T>() != nullptr) {
 			const std::string name = typeid(T).name();
-			const std::wstring text = L"同じ画面を2回登録しています: " + std::wstring(name.begin(), name.end());
+			const std::wstring text = L"同じ画面を2回足しています: " + std::wstring(name.begin(), name.end());
 			core::Fatal(text.c_str());
 		}
 
@@ -104,19 +104,19 @@ namespace fangEngine::ui
 	}
 
 
-	template <typename T> T& UIScreenManager::Find() const
+	template <typename T> T& UIScreenManager::FindUIScreen() const
 	{
-		T* found = Search<T>();
+		T* found = SearchUIScreen<T>();
 		if (found == nullptr) {
 			const std::string name = typeid(T).name();
-			const std::wstring text = L"登録していない画面です: " + std::wstring(name.begin(), name.end());
+			const std::wstring text = L"足していない画面です: " + std::wstring(name.begin(), name.end());
 			core::Fatal(text.c_str());
 		}
 		return *found;
 	}
 
 
-	template <typename T> T* UIScreenManager::Search() const
+	template <typename T> T* UIScreenManager::SearchUIScreen() const
 	{
 		static_assert(std::is_base_of_v<UIScreen, T>, "UIScreenの派生クラスを指定してください");
 		for (const std::unique_ptr<UIScreen>& screen : m_screens) {

@@ -50,10 +50,9 @@ namespace fangEngine::ui
 
 	void UIScreenManager::CheckSortOrder(const UIScreen& screen) const
 	{
-		// 同じ数だと、どちらが手前か決まらない
-		for (const std::unique_ptr<UIScreen>& registered : m_screens) {
-			if (registered->GetSortOrder() == screen.GetSortOrder()) {
-				const std::wstring text = L"同じsortOrderの画面を2つ登録しています: " + std::to_wstring(screen.GetSortOrder());
+		for (const std::unique_ptr<UIScreen>& added : m_screens) {
+			if (added->GetSortOrder() == screen.GetSortOrder()) {
+				const std::wstring text = L"同じsortOrderの画面を2つ足しています: " + std::to_wstring(screen.GetSortOrder());
 				core::Fatal(text.c_str());
 			}
 		}
@@ -87,7 +86,7 @@ namespace fangEngine::ui
 	{
 		if (!IsOpen(screen)) core::Fatal(L"開いていない画面を閉じようとしています。");
 
-		// いちばん手前が閉じたなら、次に手前になった画面を再び動かす
+		// いちばん手前が閉じたなら、次に手前になった画面を動かす
 		const bool wasFront = m_openScreens.back() == &screen;
 		screen.OnClose();
 		m_openScreens.erase(std::find(m_openScreens.begin(), m_openScreens.end(), &screen));

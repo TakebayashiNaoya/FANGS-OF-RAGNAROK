@@ -1,6 +1,6 @@
 ﻿/**
  * @file UITransform.cpp
- * @brief UIの置き方から四角を出す計算の実装
+ * @brief UIの置き方からRectを出す計算の実装
  */
 #include "UITransform.h"
 
@@ -15,7 +15,7 @@ namespace fangEngine::ui
 
 	UIRect CalculateRect(const UITransform& transform, const UIRect& parentRect, float scale)
 	{
-		// 親の四角の中で、アンカーが指す2つの点
+		// 親のRectの中で、アンカーが指す2つの点
 		const core::Vector2 anchorMinPoint = parentRect.GetPoint(transform.anchorMin);
 		const core::Vector2 anchorMaxPoint = parentRect.GetPoint(transform.anchorMax);
 

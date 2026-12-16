@@ -1,6 +1,6 @@
 ﻿/**
  * @file UIDrawList.h
- * @brief 1フレームに描くUIの四角を、描く順に集める入れ物
+ * @brief 1フレームに描くUIのQuadを、描く順に集める入れ物
  */
 #pragma once
 #include "Core/Memory/StlAllocator.h"
@@ -11,7 +11,7 @@
 namespace fangEngine::render
 {
 	/**
-	 * @brief 描くUIの四角の並び
+	 * @brief 描くUIのQuadの並び
 	 * @details 足した順がそのまま描く順になる。
 	 * GPUには触らないため、UIPassがなくても中身を確かめられる。
 	 */
@@ -23,7 +23,7 @@ namespace fangEngine::render
 		void AddQuad(const UIQuad& quad);
 		const core::Vector<UIQuad>& GetQuads() const { return m_quads; }
 
-		/** @brief 描き終わったフレームの四角を捨てる */
+		/** @brief 描き終わったフレームのQuadを捨てる */
 		void Clear();
 
 

@@ -1,6 +1,6 @@
 ﻿/**
  * @file UIQuad.h
- * @brief UIPassが描くUIの四角1つ
+ * @brief UIPassが描くUIのQuad1つ
  */
 #pragma once
 #include "Core/Math/Vector.h"
@@ -14,7 +14,7 @@ namespace fangEngine::resource
 
 namespace fangEngine::render
 {
-	/** @brief 四角の塗り方。種類ごとにピクセルシェーダーが違う */
+	/** @brief Quadの塗り方。種類ごとにピクセルシェーダーが違う */
 	enum EnUIQuadType
 	{
 		enUIQuadType_Solid, // 色だけで塗る
@@ -24,7 +24,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief 描く四角1つ
+	 * @brief 描くQuad1つ
 	 * @details 座標はバックバッファのピクセルで、原点は左上。
 	 * 色はsRGBの値で、アルファは乗算済みにしない。
 	 */

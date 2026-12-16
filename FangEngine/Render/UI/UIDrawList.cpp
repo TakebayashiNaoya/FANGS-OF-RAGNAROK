@@ -1,6 +1,6 @@
 ﻿/**
  * @file UIDrawList.cpp
- * @brief 描くUIの四角の並びの実装
+ * @brief 描くUIのQuadの並びの実装
  */
 #include "UIDrawList.h"
 
