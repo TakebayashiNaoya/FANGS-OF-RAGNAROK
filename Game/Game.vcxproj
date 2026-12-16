@@ -25,6 +25,7 @@
     <ClCompile Include="Character\Wolf\Wolf.cpp" />
     <ClCompile Include="Character\Wolf\WolfIState.cpp" />
     <ClCompile Include="Character\Wolf\WolfStateMachine.cpp" />
+    <ClCompile Include="StateMachine\StateMachineBase.cpp" />
     <ClCompile Include="Json\JsonFile.cpp" />
     <ClCompile Include="Stage\Room.cpp" />
     <ClCompile Include="Main.cpp" />

@@ -36,7 +36,7 @@ namespace game
 	protected:
 		/**
 		 * @brief 作られたときに、自分の番号で持ち主のステートマシンへ登録する
-		 * @details 登録の書き忘れをなくすため。中身はStateMachineBaseの中を使うため、下に置く。
+		 * @details 登録の書き忘れをなくすため。
 		 */
 		IState(StateMachineBase& owner, std::uint32_t stateId);
 	};
@@ -171,10 +171,4 @@ namespace game
 		std::uint32_t							m_previousStateId = MAX_STATE_COUNT; // 1つ前のステートの番号
 	};
 
-
-	// StateMachineBaseの中を使うため、IStateのコンストラクタは両方のクラスのあとに置く
-	inline IState::IState(StateMachineBase& owner, std::uint32_t stateId)
-	{
-		owner.AddState(stateId, *this);
-	}
 } // namespace game

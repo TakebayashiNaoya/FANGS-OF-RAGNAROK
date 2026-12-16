@@ -31,6 +31,9 @@
     <ClCompile Include="Character\Wolf\WolfStateMachine.cpp">
       <Filter>Character\Wolf</Filter>
     </ClCompile>
+    <ClCompile Include="StateMachine\StateMachineBase.cpp">
+      <Filter>StateMachine</Filter>
+    </ClCompile>
     <ClCompile Include="Json\JsonFile.cpp">
       <Filter>Json</Filter>
     </ClCompile>
