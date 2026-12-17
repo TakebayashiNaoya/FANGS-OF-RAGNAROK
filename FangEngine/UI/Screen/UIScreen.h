@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <typeinfo>
 #include <utility>
 #include "Core/Log.h"
 #include "Core/Math/Vector.h"
@@ -192,7 +193,8 @@ namespace fangEngine::ui
 		 * @brief パーツの追加と検索
 		 */
 		template <typename T, typename... Args> T& AddUIParts(Args&&... args);
-		template <typename T> T* FindUIParts() const;
+		template <typename T> T& FindUIParts() const;	// なければ止める
+		template <typename T> T* SearchUIParts() const;	// なければnullptr
 
 
 	private:
@@ -323,7 +325,19 @@ namespace fangEngine::ui
 	}
 
 
-	template <typename T> T* UIObject::FindUIParts() const
+	template <typename T> T& UIObject::FindUIParts() const
+	{
+		T* found = SearchUIParts<T>();
+		if (found == nullptr) {
+			const std::string typeName = typeid(T).name();
+			const std::wstring text = L"パーツが見つかりません: " + std::wstring(m_name.begin(), m_name.end()) + L" の " + std::wstring(typeName.begin(), typeName.end());
+			core::Fatal(text.c_str());
+		}
+		return *found;
+	}
+
+
+	template <typename T> T* UIObject::SearchUIParts() const
 	{
 		static_assert(std::is_base_of_v<IUIParts, T>, "IUIPartsの派生クラスを指定してください");
 		for (const std::unique_ptr<IUIParts>& uiParts : m_uiParts) {
