@@ -47,7 +47,7 @@ namespace game
 		/**
 		 * @param capsuleHeight	半球を含めた全高
 		 */
-		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition);
+		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition);
 
 		void Start() override;
 		void Update() override final;
@@ -108,8 +108,6 @@ namespace game
 	private:
 		// 作るときに受け取る設定
 		std::unique_ptr<ICharacterController>	m_controller;
-		std::filesystem::path					m_modelFilePath;
-		std::filesystem::path					m_animationSetFilePath;
 		std::filesystem::path					m_parameterFilePath;
 		std::uint8_t							m_collisionLayer;
 		std::uint8_t							m_attackCollisionLayer;
