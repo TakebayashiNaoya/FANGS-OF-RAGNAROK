@@ -1,16 +1,20 @@
 ﻿/**
  * @file CharacterStatus.h
- * @brief .parameter.jsonと同じ形のキャラクターの値と、それを持つステータス
+ * @brief .character.jsonと同じ形のキャラクターの値と、それを持つバンクとステータス
  */
 #pragma once
 #include <algorithm>
+#include <filesystem>
+#include <memory>
 #include <nlohmann/json.hpp>
+#include "Resource/ResourceBank.h"
+#include "Json/JsonFile.h"
 
 
 namespace game
 {
 	/**
-	 * @brief .parameter.jsonと同じ形の、キャラクターの値の組
+	 * @brief .character.jsonと同じ形の、キャラクターの値の組
 	 */
 	struct CharacterParameter
 	{
@@ -21,6 +25,24 @@ namespace game
 
 	// jsonのキーとメンバの名前をそろえ、値を足したら名前もここに足す
 	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(CharacterParameter, maxHp, hp, attackPower)
+
+
+
+
+	/*************************************************************/
+
+
+	/**
+	 * @brief .character.jsonを読んで持つバンク
+	 */
+	class CharacterParameterBank : public fangEngine::resource::ResourceBank<CharacterParameter>
+	{
+	public:
+		explicit CharacterParameterBank(fangEngine::core::Memory& memory) : ResourceBank(memory) {}
+
+		const wchar_t* GetExtension() const override { return L".character.json"; }
+		void Load(const std::filesystem::path& path) override { Register(path, std::make_unique<CharacterParameter>(LoadJsonFile<CharacterParameter>(path))); }
+	};
 
 
 

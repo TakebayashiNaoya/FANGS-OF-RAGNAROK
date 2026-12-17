@@ -17,7 +17,6 @@
 #include "Resource/Animation/AnimationResource.h"
 #include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
-#include "Json/JsonFile.h"
 #include "CharacterCommand.h"
 
 
@@ -65,8 +64,7 @@ namespace game
 
 	void Character::Start()
 	{
-		// 読んだ値は写したあと使わないため、ResourceManagerに持たせず、ここで読む
-		m_status.Setup(LoadJsonFile<CharacterParameter>(m_parameterFilePath));
+		m_status.Setup(GetResourceManager().FindResourceBank<CharacterParameterBank>().Find(m_parameterFilePath));
 
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, m_startPosition);
 		m_attackCollider = GetPhysicsWorld().CreateStaticSensorSphere(m_attackCollisionLayer, m_startPosition, ATTACK_SPHERE_RADIUS);
