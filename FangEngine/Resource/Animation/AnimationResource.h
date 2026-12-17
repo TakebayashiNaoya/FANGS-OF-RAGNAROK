@@ -55,6 +55,32 @@ namespace fangEngine::resource
 	constexpr size_t MAX_INSTANT_EVENT_COUNT = 16; // 1クリップの瞬間イベントの数
 
 
+	/** @brief 足音のように、一瞬だけ起きるイベント */
+	struct AnimationInstantEvent
+	{
+		char  name[MAX_EVENT_NAME_LENGTH + 1]{};
+		float ratio = 0.0f;
+	};
+
+
+	/** @brief Hitのように、始まりから終わりまで続くイベント */
+	struct AnimationIntervalEvent
+	{
+		char  name[MAX_EVENT_NAME_LENGTH + 1]{};
+		float startRatio = 0.0f;
+		float endRatio   = 0.0f;
+	};
+
+
+	/** @brief 噛んだあとの硬直のように、その間だけ再生の速さを変える区間 */
+	struct AnimationSpeedSection
+	{
+		float startRatio = 0.0f;
+		float endRatio   = 0.0f;
+		float speed      = 1.0f; // ステートの再生の速さに掛ける倍率
+	};
+
+
 	/**
 	 * @brief クリップの.jsonから読んだ、クリップの再生の設定
 	 * @details クリップの.jsonと同じ並びで、2か所だけ直して持つ。JSONの写しの構造体は挟まず、ここへ直接読む。
@@ -68,31 +94,11 @@ namespace fangEngine::resource
 			, intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
 			, speedSections(memory, core::enMemoryCategory_Animation, "AnimationClip") {}
 
-		bool loop       = false; // 最後まで行ったら頭に戻る
-		bool rootMotion = false; // Rootの動きを.motionから読む
-
-		struct InstantEvent
-		{
-			char  name[MAX_EVENT_NAME_LENGTH + 1]{};
-			float ratio = 0.0f;
-		};
-		core::Vector<InstantEvent> instantEvents; // 足音のように、一瞬だけ起きる物
-
-		struct IntervalEvent
-		{
-			char  name[MAX_EVENT_NAME_LENGTH + 1]{};
-			float startRatio = 0.0f;
-			float endRatio   = 0.0f;
-		};
-		core::Vector<IntervalEvent> intervalEvents; // Hitのように、始まりから終わりまで続く物
-
-		struct SpeedSection
-		{
-			float startRatio = 0.0f;
-			float endRatio   = 0.0f;
-			float speed      = 1.0f; // ステートの再生の速さに掛ける倍率
-		};
-		core::Vector<SpeedSection> speedSections; // 噛んだあとの硬直のように、その間だけ再生の速さを変える区間。始まりの順で、重ならない
+		bool                                 loop       = false; // 最後まで行ったら頭に戻る
+		bool                                 rootMotion = false; // Rootの動きを.motionから読む
+		core::Vector<AnimationInstantEvent>  instantEvents;
+		core::Vector<AnimationIntervalEvent> intervalEvents;
+		core::Vector<AnimationSpeedSection>  speedSections;      // 始まりの順で、重ならない
 	};
 
 
@@ -102,11 +108,6 @@ namespace fangEngine::resource
 	 * 形が違うか、時刻がクリップの長さを越えていれば空を返す。
 	 */
 	std::optional<AnimationClipJson> ParseAnimationClipJson(std::string_view text, float duration, core::Memory& memory);
-
-
-
-
-	/************************************/
 
 
 	/**
@@ -143,11 +144,11 @@ namespace fangEngine::resource
 		RootTransform SampleRootTransform(float ratio) const;
 
 		// クリップの.jsonから読んだ物
-		bool IsLoop() const { return m_json.loop; }
-		bool HasRootMotion() const { return m_json.rootMotion; }
-		std::span<const AnimationClipJson::InstantEvent> GetInstantEvents() const { return std::span<const AnimationClipJson::InstantEvent>(m_json.instantEvents.data(), m_json.instantEvents.size()); }
-		std::span<const AnimationClipJson::IntervalEvent> GetIntervalEvents() const { return std::span<const AnimationClipJson::IntervalEvent>(m_json.intervalEvents.data(), m_json.intervalEvents.size()); }
-		std::span<const AnimationClipJson::SpeedSection> GetSpeedSections() const { return std::span<const AnimationClipJson::SpeedSection>(m_json.speedSections.data(), m_json.speedSections.size()); }
+		bool IsLoop() const { return m_isLoop; }
+		bool HasRootMotion() const { return m_hasRootMotion; }
+		std::span<const AnimationInstantEvent> GetInstantEvents() const { return std::span<const AnimationInstantEvent>(m_instantEvents.data(), m_instantEvents.size()); }
+		std::span<const AnimationIntervalEvent> GetIntervalEvents() const { return std::span<const AnimationIntervalEvent>(m_intervalEvents.data(), m_intervalEvents.size()); }
+		std::span<const AnimationSpeedSection> GetSpeedSections() const { return std::span<const AnimationSpeedSection>(m_speedSections.data(), m_speedSections.size()); }
 
 
 	private:
@@ -156,9 +157,13 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&         m_memory;
-		std::unique_ptr<Impl> m_impl;     // ozzのクリップとルートモーションのトラック
-		AnimationClipJson     m_json;     // クリップの.jsonから読んだ物
+		core::Memory&                        m_memory;
+		std::unique_ptr<Impl>                m_impl;                  // ozzのクリップとルートモーションのトラック
+		bool                                 m_isLoop        = false;
+		bool                                 m_hasRootMotion = false;
+		core::Vector<AnimationInstantEvent>  m_instantEvents;
+		core::Vector<AnimationIntervalEvent> m_intervalEvents;
+		core::Vector<AnimationSpeedSection>  m_speedSections;
 	};
 
 

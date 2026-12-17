@@ -105,7 +105,7 @@ namespace fangEngine::resource
 
 
 		/** @brief instantEventsを読む。足音のように一瞬だけ起きる物で、nameとtimeを持つ */
-		bool ReadInstantEvents(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::InstantEvent>& instantEvents)
+		bool ReadInstantEvents(const nlohmann::json& json, float duration, core::Vector<AnimationInstantEvent>& instantEvents)
 		{
 			const auto events = json.find("instantEvents");
 			if (events == json.end() || events->is_array() == false) return false;
@@ -115,7 +115,7 @@ namespace fangEngine::resource
 			for (const nlohmann::json& event : *events)
 			{
 				if (event.is_object() == false) return false;
-				AnimationClipJson::InstantEvent& instantEvent = instantEvents.emplace_back();
+				AnimationInstantEvent& instantEvent = instantEvents.emplace_back();
 				if (ReadName(event, instantEvent.name) == false) return false;
 
 				float time = 0.0f;
@@ -127,7 +127,7 @@ namespace fangEngine::resource
 
 
 		/** @brief intervalEventsを読む。Hitのように始まりから終わりまで続く物で、nameとstartとendを持つ */
-		bool ReadIntervalEvents(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::IntervalEvent>& intervalEvents)
+		bool ReadIntervalEvents(const nlohmann::json& json, float duration, core::Vector<AnimationIntervalEvent>& intervalEvents)
 		{
 			const auto events = json.find("intervalEvents");
 			if (events == json.end() || events->is_array() == false) return false;
@@ -136,7 +136,7 @@ namespace fangEngine::resource
 			for (const nlohmann::json& event : *events)
 			{
 				if (event.is_object() == false) return false;
-				AnimationClipJson::IntervalEvent& intervalEvent = intervalEvents.emplace_back();
+				AnimationIntervalEvent& intervalEvent = intervalEvents.emplace_back();
 				if (ReadName(event, intervalEvent.name) == false) return false;
 
 				float start = 0.0f;
@@ -151,7 +151,7 @@ namespace fangEngine::resource
 
 
 		/** @brief speedSectionsを読む。startからendまで再生の速さにspeedを掛ける区間で、書かなければ区間はない */
-		bool ReadSpeedSections(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::SpeedSection>& speedSections)
+		bool ReadSpeedSections(const nlohmann::json& json, float duration, core::Vector<AnimationSpeedSection>& speedSections)
 		{
 			const auto sections = json.find("speedSections");
 			if (sections == json.end()) return true;
@@ -173,7 +173,7 @@ namespace fangEngine::resource
 				if (start < previousEnd) return false;
 				previousEnd = end;
 
-				AnimationClipJson::SpeedSection& speedSection = speedSections.emplace_back();
+				AnimationSpeedSection& speedSection = speedSections.emplace_back();
 				speedSection.startRatio = ToRatio(start, duration);
 				speedSection.endRatio = ToRatio(end, duration);
 				speedSection.speed = speed;
@@ -214,13 +214,12 @@ namespace fangEngine::resource
 	}
 
 
-	/************************************/
-
-
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
 	AnimationClip::AnimationClip(core::Memory& memory)
 		: m_memory(memory)
-		, m_json(memory)
+		, m_instantEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
+		, m_intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
+		, m_speedSections(memory, core::enMemoryCategory_Animation, "AnimationClip")
 	{
 	}
 	AnimationClip::~AnimationClip() = default;
@@ -257,13 +256,17 @@ namespace fangEngine::resource
 		if (clipJson.has_value() == false) {
 			core::Fatal((L"クリップの設定を読めないか、イベントの時刻がクリップの長さを越えています: " + settingsPath.native()).c_str());
 		}
-		m_json = std::move(*clipJson);
+		m_isLoop         = clipJson->loop;
+		m_hasRootMotion  = clipJson->rootMotion;
+		m_instantEvents  = std::move(clipJson->instantEvents);
+		m_intervalEvents = std::move(clipJson->intervalEvents);
+		m_speedSections  = std::move(clipJson->speedSections);
 
 		// ループの継ぎ目では、Rootが始めの位置へ飛ぶ。その差を扱わないため、ループするクリップのルートモーションは止める
-		if (m_json.loop && m_json.rootMotion) {
+		if (m_isLoop && m_hasRootMotion) {
 			core::Fatal((L"ループするクリップのルートモーションは扱えません: " + settingsPath.native()).c_str());
 		}
-		if (m_json.rootMotion) LoadRootMotion(path);
+		if (m_hasRootMotion) LoadRootMotion(path);
 	}
 
 
@@ -281,7 +284,7 @@ namespace fangEngine::resource
 
 	RootTransform AnimationClip::SampleRootTransform(float ratio) const
 	{
-		if (m_json.rootMotion == false) return RootTransform{};
+		if (m_hasRootMotion == false) return RootTransform{};
 
 		ozz::math::Float3 position;
 		ozz::animation::Float3TrackSamplingJob positionJob;
