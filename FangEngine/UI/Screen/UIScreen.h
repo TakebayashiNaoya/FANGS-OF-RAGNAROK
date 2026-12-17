@@ -91,13 +91,7 @@ namespace fangEngine::ui
 		/** @brief 描き先のRectから、直下から下のすべてのRectを出し直す */
 		void UpdateRect(const UIRect& backBufferRect, float scale);
 
-		/**
-		 * @brief 直下から下のパーツを、描く順に並べて覚える
-		 * @details この後はパーツもUIObjectも足せない。
-		 */
-		void CollectUIParts();
-
-		/** @brief 覚えたパーツを、描く順に描く。表示しないオブジェクトのパーツは飛ばす */
+		/** @brief 直下のUIObjectを足した順に描く */
 		void Render(render::UIDrawList& drawList) const;
 
 		/**
@@ -132,17 +126,11 @@ namespace fangEngine::ui
 
 
 	private:
-		void CheckCanAdd(std::string_view name) const; // パーツの並びを作った後なら止める
-
-
-	private:
 		// 管理対象
 		UIObjectList	m_uiObjects;	// 画面の直下のUIObject
 
-		core::Vector<IUIParts*>	m_uiParts;				// 描く順。持ち主はUIObject
-		int						m_sortOrder;
-		bool					m_isCapturingInput;
-		bool					m_isCollected = false;	// パーツの並びを作ったか
+		int		m_sortOrder;
+		bool	m_isCapturingInput;
 	};
 
 
@@ -168,10 +156,8 @@ namespace fangEngine::ui
 		/** @brief 親のRectから、自分とパーツと子のRectを出し直す */
 		void UpdateRect(const UIRect& parentRect, float scale);
 
-		/**
-		 * @brief 自分と子孫のパーツを、描く順に足す
-		 */
-		void CollectUIParts(core::Vector<IUIParts*>& uiParts);
+		/** @brief 自分のパーツを足した順に描いてから、子へ下りる。表示しないなら子ごと飛ばす */
+		void Render(render::UIDrawList& drawList) const;
 
 		const std::string& GetName() const { return m_name; }
 		UITransform& GetTransform() { return m_transform; }
@@ -198,10 +184,6 @@ namespace fangEngine::ui
 
 
 	private:
-		void CheckCanAdd() const; // パーツの並びを作った後なら止める
-
-
-	private:
 		core::Memory&	m_memory;
 
 		std::string		m_name;
@@ -209,7 +191,6 @@ namespace fangEngine::ui
 		UITransform		m_transform;				// 親のRectに対する置き方
 		UIRect			m_rect;						// 単位はバックバッファのピクセル
 		bool			m_isVisible = true;			// 親が非表示なら描かない
-		bool			m_isCollected = false;		// パーツの並びを作ったか
 
 		// 管理対象
 		UIObjectList					m_uiObjects;	// 子
@@ -316,7 +297,6 @@ namespace fangEngine::ui
 	template <typename T, typename... Args> T& UIObject::AddUIParts(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<IUIParts, T>, "IUIPartsの派生クラスを指定してください");
-		CheckCanAdd();
 		std::unique_ptr<IUIParts> uiParts(new (m_memory, core::enMemoryCategory_Other, "UI") T(std::forward<Args>(args)...));
 		T* ptr = static_cast<T*>(uiParts.get());
 		uiParts->m_owner = this;

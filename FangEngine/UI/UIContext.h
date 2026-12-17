@@ -65,7 +65,6 @@ namespace fangEngine::ui
 		const resource::UILayout& layout = m_finder.Get(layoutPath);
 		T& screen = m_screens.AddUIScreen<T>(std::forward<Args>(args)...);
 		BuildUIObjectTree(layout, screen);
-		screen.CollectUIParts();
 		screen.OnCreate();
 		return screen;
 	}

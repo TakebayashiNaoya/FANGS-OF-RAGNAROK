@@ -59,7 +59,6 @@ namespace fangEngine::ui
 
 	UIScreen::UIScreen(core::Memory& memory, int sortOrder, bool isCapturingInput)
 		: m_uiObjects(memory, nullptr)
-		, m_uiParts(memory, core::enMemoryCategory_Other, "UI")
 		, m_sortOrder(sortOrder)
 		, m_isCapturingInput(isCapturingInput)
 	{
@@ -77,27 +76,16 @@ namespace fangEngine::ui
 	}
 
 
-	void UIScreen::CollectUIParts()
-	{
-		if (m_isCollected) core::Fatal(L"描くパーツの並びを2回作ろうとしています。");
-		for (const std::unique_ptr<UIObject>& uiObject : m_uiObjects) {
-			uiObject->CollectUIParts(m_uiParts);
-		}
-		m_isCollected = true;
-	}
-
-
 	void UIScreen::Render(render::UIDrawList& drawList) const
 	{
-		for (const IUIParts* uiParts : m_uiParts) {
-			if (uiParts->GetOwner().IsVisibleInHierarchy()) uiParts->Render(drawList);
+		for (const std::unique_ptr<UIObject>& uiObject : m_uiObjects) {
+			uiObject->Render(drawList);
 		}
 	}
 
 
 	UIObject& UIScreen::AddUIObject(std::string_view name)
 	{
-		CheckCanAdd(name);
 		return m_uiObjects.Add(name);
 	}
 
@@ -105,15 +93,6 @@ namespace fangEngine::ui
 	UIObject& UIScreen::FindUIObject(std::string_view name) const
 	{
 		return m_uiObjects.Find(name);
-	}
-
-
-	void UIScreen::CheckCanAdd(std::string_view name) const
-	{
-		if (m_isCollected) {
-			const std::wstring text = L"描くパーツの並びを作った後に、画面の直下へUIObjectを足しています: " + std::wstring(name.begin(), name.end());
-			core::Fatal(text.c_str());
-		}
 	}
 
 
@@ -148,16 +127,15 @@ namespace fangEngine::ui
 	}
 
 
-	void UIObject::CollectUIParts(core::Vector<IUIParts*>& uiParts)
+	void UIObject::Render(render::UIDrawList& drawList) const
 	{
-		// 自分のパーツを足した順に並べ、そのあと子を足した順に下りる
-		for (const std::unique_ptr<IUIParts>& owned : m_uiParts) {
-			uiParts.push_back(owned.get());
+		if (!m_isVisible) return;
+		for (const std::unique_ptr<IUIParts>& uiParts : m_uiParts) {
+			uiParts->Render(drawList);
 		}
 		for (const std::unique_ptr<UIObject>& child : m_uiObjects) {
-			child->CollectUIParts(uiParts);
+			child->Render(drawList);
 		}
-		m_isCollected = true;
 	}
 
 
@@ -172,7 +150,6 @@ namespace fangEngine::ui
 
 	UIObject& UIObject::AddUIObject(std::string_view name)
 	{
-		CheckCanAdd();
 		return m_uiObjects.Add(name);
 	}
 
@@ -180,15 +157,6 @@ namespace fangEngine::ui
 	UIObject& UIObject::FindUIObject(std::string_view name) const
 	{
 		return m_uiObjects.Find(name);
-	}
-
-
-	void UIObject::CheckCanAdd() const
-	{
-		if (m_isCollected) {
-			const std::wstring text = L"描くパーツの並びを作った後に、パーツか子を足しています: " + std::wstring(m_name.begin(), m_name.end());
-			core::Fatal(text.c_str());
-		}
 	}
 
 
