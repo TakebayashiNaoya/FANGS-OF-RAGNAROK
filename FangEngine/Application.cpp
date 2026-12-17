@@ -62,6 +62,9 @@ namespace fangEngine
 		// ModelPassを作る
 		m_modelPass.Initialize(m_renderContext);
 
+		// UIPassを作る
+		m_uiPass.Initialize(m_renderContext);
+
 		// 当たり判定の形を描く線を作る
 		m_debugLineRenderer.Initialize(m_renderContext);
 
@@ -154,6 +157,15 @@ namespace fangEngine
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetBackBufferIndex(),
 				m_mainView.GetViewProjection()
+			);
+			// UIの描画。当たり判定の線の上、デバッグ情報の下に出す
+			m_uiPass.Render(
+				m_renderContext.GetCommandList(),
+				m_renderContext.GetShaderResourceViewDescriptorHeap(),
+				m_renderContext.GetBackBufferIndex(),
+				m_uiContext.GetDrawList(),
+				m_renderContext.GetBackBufferWidth(),
+				m_renderContext.GetBackBufferHeight()
 			);
 			// デバッグ情報の描画
 			m_debugOverlay.Render(

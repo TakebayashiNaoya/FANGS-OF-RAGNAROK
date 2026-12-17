@@ -71,7 +71,9 @@
     <ClCompile Include="Resource\Texture\TextureData.cpp" />
     <ClCompile Include="Render\Buffer\VertexBuffer.cpp" />
     <ClCompile Include="UI\UITransform.cpp" />
+    <ClCompile Include="Render\UI\UIBatch.cpp" />
     <ClCompile Include="Render\UI\UIDrawList.cpp" />
+    <ClCompile Include="Render\UI\UIPass.cpp" />
     <ClCompile Include="UI\Screen\UIScreen.cpp" />
     <ClCompile Include="UI\Screen\UIScreenManager.cpp" />
     <ClCompile Include="UI\UIContext.cpp" />
@@ -172,6 +174,8 @@
     <ClInclude Include="UI\UITransform.h" />
     <ClInclude Include="Render\UI\UIQuad.h" />
     <ClInclude Include="Render\UI\UIDrawList.h" />
+    <ClInclude Include="Render\UI\UIBatch.h" />
+    <ClInclude Include="Render\UI\UIPass.h" />
     <ClInclude Include="UI\Screen\UIScreen.h" />
     <ClInclude Include="UI\Screen\UIScreenManager.h" />
     <ClInclude Include="UI\UIContext.h" />
@@ -195,6 +199,15 @@
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIImagePixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\UISolidPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
   </ItemGroup>

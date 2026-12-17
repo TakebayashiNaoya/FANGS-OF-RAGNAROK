@@ -167,7 +167,13 @@
     <ClCompile Include="UI\UITransform.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="Render\UI\UIBatch.cpp">
+      <Filter>Render\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Render\UI\UIDrawList.cpp">
+      <Filter>Render\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\UI\UIPass.cpp">
       <Filter>Render\UI</Filter>
     </ClCompile>
     <ClCompile Include="UI\Screen\UIScreen.cpp">
@@ -559,6 +565,12 @@
     <ClInclude Include="Render\UI\UIDrawList.h">
       <Filter>Render\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Render\UI\UIBatch.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\UI\UIPass.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
     <ClInclude Include="UI\Screen\UIScreen.h">
       <Filter>UI\Screen</Filter>
     </ClInclude>
@@ -592,6 +604,15 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIImagePixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\UISolidPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>

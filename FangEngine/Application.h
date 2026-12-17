@@ -16,6 +16,7 @@
 #include "Render/Scene/ModelPass.h"
 #include "Render/Scene/RenderScene.h"
 #include "Render/Scene/RenderView.h"
+#include "Render/UI/UIPass.h"
 #include "Resource/ResourceManager.h"
 #include "UI/UIContext.h"
 
@@ -59,6 +60,7 @@ namespace fangEngine
 		resource::ResourceManager m_resourceManager{ m_renderContext, m_memory }; // モデルのGPUの物をRenderContextより先に捨てるため、下に置く
 		render::RenderScene       m_renderScene{ m_memory }; // GameObjectのModelRenderが枠を返すため、GameObjectより後に壊れるように上に置く
 		render::ModelPass         m_modelPass{ m_memory };
+		render::UIPass            m_uiPass{ m_memory };
 		render::RenderView        m_mainView;
 		render::SceneLight        m_sceneLight{}; // シーンの光。シーンの段まで仮に持つ
 
