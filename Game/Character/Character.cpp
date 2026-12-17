@@ -9,6 +9,7 @@
 #include <utility>
 #include "Animation/AnimationSystem.h"
 #include "Animation/RootMotion.h"
+#include "Audio/AudioSystem.h"
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
@@ -36,6 +37,7 @@ namespace game
 		constexpr float       ATTACK_SPHERE_RADIUS = 0.4f;  // m。仮の値
 		constexpr const char* HIT_EVENT_NAME       = "Hit";
 		constexpr int         MAX_OVERLAP_COUNT    = 8;     // 1フレームで調べる重なりの数
+		constexpr const char* HIT_SOUND_PATH       = "Assets/Sounds/Hit.wav"; // Cueを作るまで、どのキャラクターも同じ音
 
 
 		/** @brief Y軸だけで回した回転から、向きの角度を取り出す */
@@ -134,6 +136,7 @@ namespace game
 			if (target == nullptr || target->IsDead()) continue;
 			m_hasAttackHit = true;
 			target->Damage(m_status.GetCurrent().attackPower);
+			audio::AudioSystem::GetInstance().Play(HIT_SOUND_PATH);
 			return;
 		}
 	}

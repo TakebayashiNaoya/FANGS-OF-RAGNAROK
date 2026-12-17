@@ -6,6 +6,7 @@
 #include <memory>
 #include <utility>
 #include "Application.h"
+#include "Audio/AudioSystem.h"
 #include "Camera/FreeLookCamera.h"
 #include "Character/Enemy/EnemyController.h"
 #include "Character/Player/PlayerController.h"
@@ -27,6 +28,7 @@ int main()
 
 	// ゲーム中に読まないよう、アセットを起動のときに全部読む
 	application.GetResourceManager().LoadAll(L"Assets");
+	fangEngine::audio::AudioSystem::GetInstance().LoadAll(L"Assets/Sounds");
 
 	// 画面は起動のときに全部作り、終了まで持つ
 	fangEngine::ui::UIContext& uiContext = application.GetUIContext();

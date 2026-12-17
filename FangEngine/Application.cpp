@@ -4,6 +4,7 @@
  */
 #include "Application.h"
 #include <chrono>
+#include "Audio/AudioSystem.h"
 #include "Core/Log.h"
 #include "Core/GameTime.h"
 
@@ -45,6 +46,7 @@ namespace fangEngine
 		// DebugOverlayとモデルが捨てるものを、GPUが読み終えるのを待つ
 		m_renderContext.WaitForGpu();
 
+		audio::AudioSystem::DeleteInstance();
 		core::GameTime::DeleteInstance();
 	}
 
@@ -52,6 +54,7 @@ namespace fangEngine
 	void Application::Initialize()
 	{
 		core::GameTime::CreateInstance(m_memory);
+		audio::AudioSystem::CreateInstance(m_memory);
 
 		// ウィンドウを作る
 		HWND window = CreateMainWindow();

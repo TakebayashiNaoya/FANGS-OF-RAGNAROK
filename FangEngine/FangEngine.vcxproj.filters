@@ -16,6 +16,12 @@
     <ClCompile Include="Input\Gamepad\SdlGamepadReader.cpp">
       <Filter>Input\Gamepad</Filter>
     </ClCompile>
+    <ClCompile Include="Audio\AudioSystem.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\Miniaudio.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Input\Gamepad\SdlMemory.cpp">
       <Filter>Input\Gamepad</Filter>
     </ClCompile>
@@ -226,6 +232,12 @@
     <Filter Include="GameObject">
       <UniqueIdentifier>{0bf3483d-50d2-4ea7-8a18-647d3a3adbda}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{2705ca2c-8e3e-4887-8ddb-415119e5ff96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\miniaudio">
+      <UniqueIdentifier>{fc43bf1b-5c19-409f-88d9-d7bcaa8c9167}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Input">
       <UniqueIdentifier>{47970746-9390-4d18-b115-3e774ac1e928}</UniqueIdentifier>
     </Filter>
@@ -329,6 +341,12 @@
     </ClInclude>
     <ClInclude Include="Input\Gamepad\SdlGamepadReader.h">
       <Filter>Input\Gamepad</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AudioSystem.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\miniaudio\miniaudio.h">
+      <Filter>ThirdParty\miniaudio</Filter>
     </ClInclude>
     <ClInclude Include="Input\Gamepad\SdlMemory.h">
       <Filter>Input\Gamepad</Filter>
