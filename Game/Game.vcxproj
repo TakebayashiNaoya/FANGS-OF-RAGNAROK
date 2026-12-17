@@ -29,6 +29,8 @@
     <ClCompile Include="Json\JsonFile.cpp" />
     <ClCompile Include="Stage\Room.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="UI\InGameScreen.cpp" />
+    <ClCompile Include="UI\InGameUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera\FreeLookCamera.h" />
@@ -48,6 +50,8 @@
     <ClInclude Include="Json\JsonFile.h" />
     <ClInclude Include="Stage\Room.h" />
     <ClInclude Include="StateMachine\StateMachineBase.h" />
+    <ClInclude Include="UI\InGameScreen.h" />
+    <ClInclude Include="UI\InGameUI.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FangEngine\FangEngine.vcxproj">

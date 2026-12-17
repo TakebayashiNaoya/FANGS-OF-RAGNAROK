@@ -6,12 +6,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <string>
 #include <utility>
 #include "Animation/AnimationSystem.h"
 #include "Animation/RootMotion.h"
 #include "Core/GameTime.h"
-#include "Core/Log.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
 #include "Render/Scene/RenderScene.h"
@@ -100,9 +98,6 @@ namespace game
 	void Character::Damage(int damage)
 	{
 		m_status.Damage(damage);
-
-		// HPバーができるまでログで見る
-		core::LogInfo((L"残りのHP: " + std::to_wstring(m_status.GetCurrent().hp)).c_str());
 	}
 
 
