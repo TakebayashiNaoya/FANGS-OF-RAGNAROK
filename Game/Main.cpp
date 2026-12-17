@@ -6,12 +6,15 @@
 #include <memory>
 #include <utility>
 #include "Application.h"
+#include "Audio/AudioSystem.h"
 #include "Camera/FreeLookCamera.h"
 #include "Character/Enemy/EnemyController.h"
 #include "Character/Player/PlayerController.h"
 #include "Character/Wolf/Wolf.h"
 #include "CollisionLayer.h"
 #include "Stage/Room.h"
+#include "UI/InGameScreen.h"
+#include "UI/InGameUI.h"
 
 
 int main()
@@ -25,6 +28,12 @@ int main()
 
 	// ゲーム中に読まないよう、アセットを起動のときに全部読む
 	application.GetResourceManager().LoadAll(L"Assets");
+	fangEngine::audio::AudioSystem::GetInstance().LoadAll(L"Assets/Sounds");
+
+	// 画面は起動のときに全部作り、終了まで持つ
+	fangEngine::ui::UIContext& uiContext = application.GetUIContext();
+	uiContext.AddUIScreen<game::InGameScreen>(L"Assets/UI/InGame.layout.json");
+	uiContext.Screens().Open<game::InGameScreen>();
 
 	// 部屋と、プレイヤーの狼と、それを追うカメラを作る
 	fangEngine::gameObject::GameObjectManager& gameObjectManager = application.GetGameObjectManager();
@@ -39,6 +48,9 @@ int main()
 
 	// カメラに、入力、描画ビュー、追う対象を渡す
 	gameObjectManager.CreateObject<game::FreeLookCamera>(application.GetActions(), application.GetMainView(), *playerWolf);
+
+	// プレイヤーのHPをHPバーへ押し込む
+	gameObjectManager.CreateObject<game::InGameUI>(uiContext, *playerWolf);
 
 	if (application.Run() == false) return EXIT_FAILURE;
 

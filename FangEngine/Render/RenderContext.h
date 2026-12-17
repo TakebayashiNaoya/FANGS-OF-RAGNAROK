@@ -72,6 +72,10 @@ namespace fangEngine::render
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
+		/** @brief バックバッファの幅と高さ。ピクセル */
+		inline float GetBackBufferWidth() const { return m_viewport.Width; }
+		inline float GetBackBufferHeight() const { return m_viewport.Height; }
+
 		/** @brief GPUのリソースの量を種類ごとに数えたカウンタ */
 		inline const core::MemoryCounter& GetGpuMemoryCounter() const { return m_gpuMemoryCounter; }
 

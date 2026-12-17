@@ -31,12 +31,21 @@
     <ClCompile Include="Character\Wolf\WolfStateMachine.cpp">
       <Filter>Character\Wolf</Filter>
     </ClCompile>
+    <ClCompile Include="StateMachine\StateMachineBase.cpp">
+      <Filter>StateMachine</Filter>
+    </ClCompile>
     <ClCompile Include="Json\JsonFile.cpp">
       <Filter>Json</Filter>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Stage\Room.cpp">
       <Filter>Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\InGameScreen.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\InGameUI.cpp">
+      <Filter>UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -86,6 +95,12 @@
     <ClInclude Include="Stage\Room.h">
       <Filter>Stage</Filter>
     </ClInclude>
+    <ClInclude Include="UI\InGameScreen.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\InGameUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
     <ClInclude Include="StateMachine\StateMachineBase.h">
       <Filter>StateMachine</Filter>
     </ClInclude>
@@ -114,6 +129,9 @@
     </Filter>
     <Filter Include="StateMachine">
       <UniqueIdentifier>{0f12d94b-bac5-446e-bb7f-0d1282746906}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{bbf2bffa-26d5-48cd-a0b7-a4f7376cdc09}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

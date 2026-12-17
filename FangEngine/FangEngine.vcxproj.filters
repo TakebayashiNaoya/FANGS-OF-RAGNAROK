@@ -16,6 +16,12 @@
     <ClCompile Include="Input\Gamepad\SdlGamepadReader.cpp">
       <Filter>Input\Gamepad</Filter>
     </ClCompile>
+    <ClCompile Include="Audio\AudioSystem.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\Miniaudio.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Input\Gamepad\SdlMemory.cpp">
       <Filter>Input\Gamepad</Filter>
     </ClCompile>
@@ -164,8 +170,53 @@
     <ClCompile Include="Render\Scene\ModelPass.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="UI\UITransform.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\UI\UIBatch.cpp">
+      <Filter>Render\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\UI\UIDrawList.cpp">
+      <Filter>Render\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\UI\UIPass.cpp">
+      <Filter>Render\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Screen\UIScreen.cpp">
+      <Filter>UI\Screen</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Screen\UIScreenManager.cpp">
+      <Filter>UI\Screen</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UIContext.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\UI\UILayoutJson.cpp">
+      <Filter>Resource\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\UI\UILayout.cpp">
+      <Filter>Resource\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Layout\UILayoutBuilder.cpp">
+      <Filter>UI\Layout</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="UI\Layout">
+      <UniqueIdentifier>{5e365f32-4112-4aef-817c-6b45922eb9a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\UI">
+      <UniqueIdentifier>{3428acbf-e3a1-47fa-9252-903fe2e8a161}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI\Screen">
+      <UniqueIdentifier>{99b15715-df9b-4a02-8458-11217d400e91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\UI">
+      <UniqueIdentifier>{b8c20d8e-99ce-4ec4-b864-81915688e095}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{eb61235d-9caa-4bd4-8712-f9a00b1b1f39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Core">
       <UniqueIdentifier>{2cd020fb-c60f-4a57-8a63-e3e12942e463}</UniqueIdentifier>
     </Filter>
@@ -180,6 +231,12 @@
     </Filter>
     <Filter Include="GameObject">
       <UniqueIdentifier>{0bf3483d-50d2-4ea7-8a18-647d3a3adbda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{2705ca2c-8e3e-4887-8ddb-415119e5ff96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\miniaudio">
+      <UniqueIdentifier>{fc43bf1b-5c19-409f-88d9-d7bcaa8c9167}</UniqueIdentifier>
     </Filter>
     <Filter Include="Input">
       <UniqueIdentifier>{47970746-9390-4d18-b115-3e774ac1e928}</UniqueIdentifier>
@@ -284,6 +341,12 @@
     </ClInclude>
     <ClInclude Include="Input\Gamepad\SdlGamepadReader.h">
       <Filter>Input\Gamepad</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AudioSystem.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\miniaudio\miniaudio.h">
+      <Filter>ThirdParty\miniaudio</Filter>
     </ClInclude>
     <ClInclude Include="Input\Gamepad\SdlMemory.h">
       <Filter>Input\Gamepad</Filter>
@@ -511,6 +574,39 @@
     <ClInclude Include="Render\Scene\SceneLight.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="UI\UITransform.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\UI\UIQuad.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\UI\UIDrawList.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\UI\UIBatch.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\UI\UIPass.h">
+      <Filter>Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Screen\UIScreen.h">
+      <Filter>UI\Screen</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Screen\UIScreenManager.h">
+      <Filter>UI\Screen</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UIContext.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\UI\UILayoutJson.h">
+      <Filter>Resource\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\UI\UILayout.h">
+      <Filter>Resource\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Layout\UILayoutBuilder.h">
+      <Filter>UI\Layout</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">
@@ -526,6 +622,15 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIImagePixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\UISolidPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>

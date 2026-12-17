@@ -4,6 +4,7 @@
  */
 #include "Application.h"
 #include <chrono>
+#include "Audio/AudioSystem.h"
 #include "Core/Log.h"
 #include "Core/GameTime.h"
 
@@ -45,6 +46,7 @@ namespace fangEngine
 		// DebugOverlayとモデルが捨てるものを、GPUが読み終えるのを待つ
 		m_renderContext.WaitForGpu();
 
+		audio::AudioSystem::DeleteInstance();
 		core::GameTime::DeleteInstance();
 	}
 
@@ -52,6 +54,7 @@ namespace fangEngine
 	void Application::Initialize()
 	{
 		core::GameTime::CreateInstance(m_memory);
+		audio::AudioSystem::CreateInstance(m_memory);
 
 		// ウィンドウを作る
 		HWND window = CreateMainWindow();
@@ -61,6 +64,9 @@ namespace fangEngine
 
 		// ModelPassを作る
 		m_modelPass.Initialize(m_renderContext);
+
+		// UIPassを作る
+		m_uiPass.Initialize(m_renderContext);
 
 		// 当たり判定の形を描く線を作る
 		m_debugLineRenderer.Initialize(m_renderContext);
@@ -131,6 +137,9 @@ namespace fangEngine
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Camera);
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_Late);
 
+			// UIの更新。ゲームオブジェクトが押し込んだ値をこのフレームに描くため、全グループの後に置く
+			m_uiContext.Update(m_renderContext.GetBackBufferWidth(), m_renderContext.GetBackBufferHeight());
+
 			// 破棄予約したオブジェクトが描画されないように、描画前に破棄する
 			m_gameObjectManager.DestroyRequestedObjects();
 
@@ -151,6 +160,15 @@ namespace fangEngine
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetBackBufferIndex(),
 				m_mainView.GetViewProjection()
+			);
+			// UIの描画。当たり判定の線の上、デバッグ情報の下に出す
+			m_uiPass.Render(
+				m_renderContext.GetCommandList(),
+				m_renderContext.GetShaderResourceViewDescriptorHeap(),
+				m_renderContext.GetBackBufferIndex(),
+				m_uiContext.GetDrawList(),
+				m_renderContext.GetBackBufferWidth(),
+				m_renderContext.GetBackBufferHeight()
 			);
 			// デバッグ情報の描画
 			m_debugOverlay.Render(

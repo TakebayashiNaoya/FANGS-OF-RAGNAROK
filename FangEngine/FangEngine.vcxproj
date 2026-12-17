@@ -22,6 +22,8 @@
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Input\Gamepad\SdlGamepadReader.cpp" />
+    <ClCompile Include="Audio\AudioSystem.cpp" />
+    <ClCompile Include="Audio\Miniaudio.cpp" />
     <ClCompile Include="Input\Gamepad\SdlMemory.cpp" />
     <ClCompile Include="Input\KeyboardMouse\Win32KeyboardMouseReader.cpp" />
     <ClCompile Include="Physics\CharacterMover.cpp" />
@@ -70,6 +72,16 @@
     <ClCompile Include="Resource\Texture\Texture.cpp" />
     <ClCompile Include="Resource\Texture\TextureData.cpp" />
     <ClCompile Include="Render\Buffer\VertexBuffer.cpp" />
+    <ClCompile Include="UI\UITransform.cpp" />
+    <ClCompile Include="Render\UI\UIBatch.cpp" />
+    <ClCompile Include="Render\UI\UIDrawList.cpp" />
+    <ClCompile Include="Render\UI\UIPass.cpp" />
+    <ClCompile Include="UI\Screen\UIScreen.cpp" />
+    <ClCompile Include="UI\Screen\UIScreenManager.cpp" />
+    <ClCompile Include="UI\UIContext.cpp" />
+    <ClCompile Include="Resource\UI\UILayoutJson.cpp" />
+    <ClCompile Include="Resource\UI\UILayout.cpp" />
+    <ClCompile Include="UI\Layout\UILayoutBuilder.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
@@ -86,6 +98,8 @@
     <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Input\KeyboardMouse\KeyboardMouseState.h" />
     <ClInclude Include="Input\Gamepad\SdlGamepadReader.h" />
+    <ClInclude Include="Audio\AudioSystem.h" />
+    <ClInclude Include="..\ThirdParty\miniaudio\miniaudio.h" />
     <ClInclude Include="Input\Gamepad\SdlMemory.h" />
     <ClInclude Include="Input\KeyboardMouse\Win32KeyboardMouseReader.h" />
     <ClInclude Include="Physics\CharacterMover.h" />
@@ -161,6 +175,17 @@
     <ClInclude Include="Resource\Texture\Texture.h" />
     <ClInclude Include="Resource\Texture\TextureData.h" />
     <ClInclude Include="Render\Buffer\VertexBuffer.h" />
+    <ClInclude Include="UI\UITransform.h" />
+    <ClInclude Include="Render\UI\UIQuad.h" />
+    <ClInclude Include="Render\UI\UIDrawList.h" />
+    <ClInclude Include="Render\UI\UIBatch.h" />
+    <ClInclude Include="Render\UI\UIPass.h" />
+    <ClInclude Include="UI\Screen\UIScreen.h" />
+    <ClInclude Include="UI\Screen\UIScreenManager.h" />
+    <ClInclude Include="UI\UIContext.h" />
+    <ClInclude Include="Resource\UI\UILayoutJson.h" />
+    <ClInclude Include="Resource\UI\UILayout.h" />
+    <ClInclude Include="UI\Layout\UILayoutBuilder.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\DebugLinePixelShader.hlsl">
@@ -178,6 +203,15 @@
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIImagePixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\UISolidPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
   </ItemGroup>
@@ -238,7 +272,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\SDL3\include;$(ProjectDir)..\ThirdParty\nlohmann\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\ThirdParty\imgui;$(ProjectDir)..\ThirdParty\miniaudio;$(ProjectDir)..\ThirdParty\SDL3\include;$(ProjectDir)..\ThirdParty\nlohmann\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup>
