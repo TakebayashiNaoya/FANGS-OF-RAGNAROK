@@ -6,9 +6,7 @@
 #include <system_error>
 #include <vector>
 #include "Core/Log.h"
-#include "Resource/Animation/AnimationClip.h"
-#include "Resource/Animation/AnimationSet.h"
-#include "Resource/Animation/Skeleton.h"
+#include "Resource/Animation/AnimationResource.h"
 #include "Resource/Model/Model.h"
 #include "Resource/Texture/Texture.h"
 #include "Resource/UI/UILayout.h"

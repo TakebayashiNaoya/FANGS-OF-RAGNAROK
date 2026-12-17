@@ -37,10 +37,7 @@
     <ClCompile Include="Physics\Jolt\JoltQuery.cpp">
       <Filter>Physics\Jolt</Filter>
     </ClCompile>
-    <ClCompile Include="Resource\Animation\AnimationClip.cpp">
-      <Filter>Resource\Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Resource\Animation\AnimationSet.cpp">
+    <ClCompile Include="Resource\Animation\AnimationResource.cpp">
       <Filter>Resource\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Resource\Animation\AnimationSetJson.cpp">
@@ -54,9 +51,6 @@
     </ClCompile>
     <ClCompile Include="Animation\PoseSampler.cpp">
       <Filter>Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Resource\Animation\Skeleton.cpp">
-      <Filter>Resource\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Animation\Ozz\OzzMemory.cpp">
       <Filter>Animation\Ozz</Filter>
@@ -363,10 +357,7 @@
     <ClInclude Include="Physics\Jolt\JoltQuery.h">
       <Filter>Physics\Jolt</Filter>
     </ClInclude>
-    <ClInclude Include="Resource\Animation\AnimationClip.h">
-      <Filter>Resource\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Resource\Animation\AnimationSet.h">
+    <ClInclude Include="Resource\Animation\AnimationResource.h">
       <Filter>Resource\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Resource\Animation\AnimationSetJson.h">
@@ -395,9 +386,6 @@
     </ClInclude>
     <ClInclude Include="Animation\AnimationPlayback.h">
       <Filter>Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Resource\Animation\Skeleton.h">
-      <Filter>Resource\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Animation\Ozz\OzzMemory.h">
       <Filter>Animation\Ozz</Filter>

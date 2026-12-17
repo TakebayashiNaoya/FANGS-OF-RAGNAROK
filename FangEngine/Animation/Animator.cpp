@@ -9,8 +9,7 @@
 #include <string_view>
 #include "Core/Log.h"
 #include "Render/Scene/ModelRender.h"
-#include "Resource/Animation/AnimationClip.h"
-#include "Resource/Animation/Skeleton.h"
+#include "Resource/Animation/AnimationResource.h"
 #include "Resource/Model/Model.h"
 #include "AnimationEvent.h"
 #include "BlendSpace.h"

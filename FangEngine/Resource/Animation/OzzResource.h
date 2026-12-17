@@ -6,8 +6,7 @@
 #include <ozz/animation/runtime/animation.h>
 #include <ozz/animation/runtime/skeleton.h>
 #include <ozz/animation/runtime/track.h>
-#include "Resource/Animation/AnimationClip.h"
-#include "Resource/Animation/Skeleton.h"
+#include "Resource/Animation/AnimationResource.h"
 #include "Core/Memory/MemoryObject.h"
 
 

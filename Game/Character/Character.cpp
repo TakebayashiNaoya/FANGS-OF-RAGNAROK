@@ -14,7 +14,7 @@
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
 #include "Render/Scene/RenderScene.h"
-#include "Resource/Animation/AnimationSet.h"
+#include "Resource/Animation/AnimationResource.h"
 #include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
 #include "Json/JsonFile.h"

@@ -5,7 +5,7 @@
 #pragma once
 #include <span>
 #include <string_view>
-#include "Resource/Animation/AnimationClip.h"
+#include "Resource/Animation/AnimationResource.h"
 
 
 namespace fangEngine::animation
