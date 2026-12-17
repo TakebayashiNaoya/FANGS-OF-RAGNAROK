@@ -3,10 +3,11 @@
  * @brief テクスチャを管理するクラス
  */
 #pragma once
-#include "Core/IResource.h"
+#include <filesystem>
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
+#include "Resource/ResourceBank.h"
 #include "Resource/Texture/TextureData.h"
 #include "Render/GpuResource.h"
 
@@ -22,7 +23,7 @@ namespace fangEngine::resource
 	/**
 	 * @brief テクスチャを管理するクラス
 	 */
-	class Texture : public core::IResource, public core::MemoryObject, private core::Noncopyable
+	class Texture : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		/**
@@ -32,7 +33,7 @@ namespace fangEngine::resource
 		Texture(core::Memory& memory, render::RenderContext& renderContext) : m_memory(memory), m_renderContext(renderContext) {}
 
 		/** @brief .ddsを読み、GPUに送り終えるまで待つ */
-		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
+		void Load(const std::filesystem::path& path);
 
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetGpuHandle() const { return m_gpuHandle; }
 
@@ -64,5 +65,22 @@ namespace fangEngine::resource
 		render::RenderContext&      m_renderContext;
 		render::GpuResource         m_resource;    // 色のデータを入れるテクスチャ
 		D3D12_GPU_DESCRIPTOR_HANDLE m_gpuHandle{}; // シェーダーがSRVを探す場所
+	};
+
+
+	/**
+	 * @brief .ddsのテクスチャを持つバンク
+	 */
+	class TextureBank : public ResourceBank<Texture>
+	{
+	public:
+		TextureBank(core::Memory& memory, render::RenderContext& renderContext) : ResourceBank(memory), m_renderContext(renderContext) {}
+
+		const wchar_t* GetExtension() const override { return L".dds"; }
+		void Load(const std::filesystem::path& path) override;
+
+
+	private:
+		render::RenderContext& m_renderContext;
 	};
 } // namespace fangEngine::resource

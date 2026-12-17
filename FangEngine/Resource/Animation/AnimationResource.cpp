@@ -15,7 +15,6 @@
 #include <ozz/base/io/archive.h>
 #include <ozz/base/io/stream.h>
 #include <ozz/animation/runtime/track_sampling_job.h>
-#include "Core/IResourceFinder.h"
 #include "Core/Log.h"
 #include "OzzResource.h"
 
@@ -27,7 +26,7 @@ namespace fangEngine::resource
 	Skeleton::~Skeleton() = default;
 
 
-	void Skeleton::Load(const std::filesystem::path& path, const core::IResourceFinder&)
+	void Skeleton::Load(const std::filesystem::path& path)
 	{
 		ozz::io::File file(path.string().c_str(), "rb");
 		if (file.opened() == false) {
@@ -56,6 +55,14 @@ namespace fangEngine::resource
 	std::string_view Skeleton::GetJointName(int jointIndex) const
 	{
 		return m_impl->skeleton.joint_names()[jointIndex];
+	}
+
+
+	void SkeletonBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<Skeleton> skeleton(new (GetMemory(), core::enMemoryCategory_Animation, "Skeleton") Skeleton(GetMemory()));
+		skeleton->Load(path);
+		Register(path, std::move(skeleton));
 	}
 
 
@@ -225,7 +232,7 @@ namespace fangEngine::resource
 	AnimationClip::~AnimationClip() = default;
 
 
-	void AnimationClip::Load(const std::filesystem::path& path, const core::IResourceFinder&)
+	void AnimationClip::Load(const std::filesystem::path& path)
 	{
 		// クリップを読む
 		// ozzは版の違うファイルを読むと、止まらずに空のクリップを返すため、トラックの数で確かめる
@@ -332,10 +339,18 @@ namespace fangEngine::resource
 	}
 
 
+	void AnimationClipBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<AnimationClip> clip(new (GetMemory(), core::enMemoryCategory_Animation, "AnimationClip") AnimationClip(GetMemory()));
+		clip->Load(path);
+		Register(path, std::move(clip));
+	}
+
+
 	/************************************/
 
 
-	void AnimationSet::Load(const std::filesystem::path& path, const core::IResourceFinder& finder)
+	void AnimationSet::Load(const std::filesystem::path& path, const SkeletonBank& skeletonBank, const AnimationClipBank& animationClipBank)
 	{
 		// .animset.jsonを読む
 		std::ifstream file(path, std::ios::binary);
@@ -350,12 +365,12 @@ namespace fangEngine::resource
 
 		// 骨格とクリップを、先に読んだ物から引く。パスは.animset.jsonのフォルダからの相対パス
 		const std::filesystem::path folder = path.parent_path();
-		const Skeleton& skeleton = finder.Get(folder / std::filesystem::path(animationSetJson->skeleton));
+		const Skeleton& skeleton = skeletonBank.Find(folder / std::filesystem::path(animationSetJson->skeleton));
 		std::vector<std::vector<const AnimationClip*>> clips;
 		for (const AnimationSetJson::State& state : animationSetJson->states) {
 			std::vector<const AnimationClip*>& stateClips = clips.emplace_back();
 			for (const AnimationSetJson::Sample& sample : state.samples) {
-				const AnimationClip& clip = finder.Get(folder / std::filesystem::path(sample.clip));
+				const AnimationClip& clip = animationClipBank.Find(folder / std::filesystem::path(sample.clip));
 				stateClips.push_back(&clip);
 			}
 		}
@@ -393,5 +408,13 @@ namespace fangEngine::resource
 			if (name == m_states[stateId].name) return stateId;
 		}
 		core::Fatal(L"アニメーションセットにないステートです。");
+	}
+
+
+	void AnimationSetBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<AnimationSet> animationSet(new (GetMemory(), core::enMemoryCategory_Animation, "AnimationSet") AnimationSet(GetMemory()));
+		animationSet->Load(path, m_skeletonBank, m_animationClipBank);
+		Register(path, std::move(animationSet));
 	}
 } // namespace fangEngine::resource

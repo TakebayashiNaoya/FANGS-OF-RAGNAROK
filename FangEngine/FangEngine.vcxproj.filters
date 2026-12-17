@@ -297,6 +297,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Resource\ResourceBank.h">
+      <Filter>Resource</Filter>
+    </ClInclude>
     <ClInclude Include="Resource\ResourceManager.h">
       <Filter>Resource</Filter>
     </ClInclude>
@@ -519,12 +522,6 @@
     </ClInclude>
     <ClInclude Include="Render\GpuResource.h">
       <Filter>Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\IResource.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\IResourceFinder.h">
-      <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\Log.h">
       <Filter>Core</Filter>

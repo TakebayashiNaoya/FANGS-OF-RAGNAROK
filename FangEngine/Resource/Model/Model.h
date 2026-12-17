@@ -3,13 +3,14 @@
  * @brief モデルを管理するクラスのヘッダ
  */
 #pragma once
-#include "Core/IResource.h"
+#include <filesystem>
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
 #include "Render/Buffer/VertexBuffer.h"
 #include "Render/Buffer/IndexBuffer.h"
 #include "ModelData.h"
+#include "Resource/ResourceBank.h"
 #include "Resource/Texture/Texture.h"
 
 
@@ -35,7 +36,7 @@ namespace fangEngine::resource
 	/**
 	 * @brief モデルを管理するクラス
 	 */
-	class Model : public core::IResource, public core::MemoryObject, private core::Noncopyable
+	class Model : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		/**
@@ -49,7 +50,7 @@ namespace fangEngine::resource
 			, m_bones(memory, core::enMemoryCategory_Asset, "Model") {}
 
 		/** @brief .fmodelを読んでバッファを作り、テクスチャを先に読んだ物から引く */
-		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
+		void Load(const std::filesystem::path& path, const TextureBank& textureBank);
 
 		/** @brief 読んだモデルのデータからバッファを作る。Loadが呼ぶ */
 		void Initialize(const ModelData& modelData);
@@ -64,5 +65,24 @@ namespace fangEngine::resource
 
 		core::Vector<Mesh>      m_meshes; // メッシュの配列
 		core::Vector<ModelBone> m_bones;  // 骨の配列（骨のないモデルは空）
+	};
+
+
+	/**
+	 * @brief .fmodelのモデルを持つバンク
+	 */
+	class ModelBank : public ResourceBank<Model>
+	{
+	public:
+		ModelBank(core::Memory& memory, render::RenderContext& renderContext, const TextureBank& textureBank)
+			: ResourceBank(memory), m_renderContext(renderContext), m_textureBank(textureBank) {}
+
+		const wchar_t* GetExtension() const override { return L".fmodel"; }
+		void Load(const std::filesystem::path& path) override;
+
+
+	private:
+		render::RenderContext& m_renderContext;
+		const TextureBank&     m_textureBank;
 	};
 } // namespace fangEngine::resource

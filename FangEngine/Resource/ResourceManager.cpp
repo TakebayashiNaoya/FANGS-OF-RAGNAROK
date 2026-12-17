@@ -1,28 +1,17 @@
 ﻿/**
  * @file ResourceManager.cpp
- * @brief ファイルから読んだ物を持ち、パスで引くクラスの実装
+ * @brief 種類ごとのバンクを並べて持ち、ファイルを読ませるクラスの実装
  */
 #include "ResourceManager.h"
+#include <cwchar>
 #include <system_error>
 #include <vector>
-#include "Core/Log.h"
-#include "Resource/Animation/AnimationResource.h"
-#include "Resource/Model/Model.h"
-#include "Resource/Texture/Texture.h"
-#include "Resource/UI/UILayout.h"
 
 
 namespace fangEngine::resource
 {
 	namespace
 	{
-		// 「Assets/Models」と「Assets\Models」を同じキーにする
-		std::wstring ToKey(const std::filesystem::path& path)
-		{
-			return path.lexically_normal().make_preferred().native();
-		}
-
-
 		// ファイル名の最初の点から後ろ全部を拡張子とみなす（Wolf.animset.jsonなら.animset.json）
 		// extension()は最後の「.json」しか返さないため。
 		std::wstring GetExtension(const std::filesystem::path& path)
@@ -31,55 +20,29 @@ namespace fangEngine::resource
 			const size_t dot = name.find(L'.');
 			return dot == std::wstring::npos ? std::wstring() : name.substr(dot);
 		}
-
-
-		// 読む物の種類
-		// 種類を足すときは、そのクラスにLoadを書き、ここに1行足す。
-		struct ResourceType
-		{
-			const wchar_t* extension;
-			int            pass;                                                                   // 何回目に読むか
-			core::IResource* (*create)(core::Memory& memory, render::RenderContext& renderContext); // 種類ごとに要る物を渡して作る
-		};
-
-		constexpr ResourceType RESOURCE_TYPES[] = {
-			{ L".dds", 0, [](core::Memory& memory, render::RenderContext& renderContext) -> core::IResource* {
-				return new (memory, core::enMemoryCategory_Asset, "Texture") Texture(memory, renderContext);
-			} },
-			// テクスチャをパスで引くため、テクスチャのあとに読む
-			{ L".fmodel", 1, [](core::Memory& memory, render::RenderContext& renderContext) -> core::IResource* {
-				return new (memory, core::enMemoryCategory_Asset, "Model") Model(memory, renderContext);
-			} },
-			{ L".skeleton", 1, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
-				return new (memory, core::enMemoryCategory_Animation, "Skeleton") Skeleton(memory);
-			} },
-			{ L".anim", 1, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
-				return new (memory, core::enMemoryCategory_Animation, "AnimationClip") AnimationClip(memory);
-			} },
-			// 骨格とクリップをパスで引くため、ほかを全部読んだあとに読む
-			{ L".animset.json", 2, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
-				return new (memory, core::enMemoryCategory_Animation, "AnimationSet") AnimationSet(memory);
-			} },
-			// テクスチャなどほかの物をパスで引くため、ほかを全部読んだあとに読む
-			{ L".layout.json", 2, [](core::Memory& memory, render::RenderContext&) -> core::IResource* {
-				return new (memory, core::enMemoryCategory_Asset, "UILayout") UILayout(memory);
-			} },
-		};
-		constexpr int PASS_COUNT = 3;
 	} // namespace
 
 
 	ResourceManager::ResourceManager(render::RenderContext& renderContext, core::Memory& memory)
-		: m_renderContext(renderContext)
-		, m_memory(memory)
-		, m_resources(memory, core::enMemoryCategory_Asset, "ResourceManager")
+		: m_memory(memory)
+		, m_textureBank(memory, renderContext)
+		, m_modelBank(memory, renderContext, m_textureBank)
+		, m_skeletonBank(memory)
+		, m_animationClipBank(memory)
+		, m_animationSetBank(memory, m_skeletonBank, m_animationClipBank)
+		, m_uiLayoutBank(memory, m_textureBank)
+		, m_gameBanks(memory, core::enMemoryCategory_Asset, "ResourceManager")
 	{
 	}
 
 
-	// 表が1つのため、アニメーションセットより先に骨格やクリップが壊れることがある。
-	// アニメーションセットは壊れるときに骨格もクリップもさわらないため、順番は問わない。
-	ResourceManager::~ResourceManager() = default;
+	// std::vectorは要素を壊す順を決めていないため、後ろから1つずつ壊す。メンバのバンクはこのあと宣言の逆の順に壊れる
+	ResourceManager::~ResourceManager()
+	{
+		while (m_gameBanks.empty() == false) {
+			m_gameBanks.pop_back();
+		}
+	}
 
 
 	void ResourceManager::LoadAll(const std::filesystem::path& folder)
@@ -95,30 +58,42 @@ namespace fangEngine::resource
 			paths.push_back(entry.path());
 		}
 
-		// 種類の表の回の順に読む
-		// どの種類にも当たらないファイル（クリップの.jsonや.motionなど）は、読む物が自分で読むか、使わない物のため飛ばす。
-		for (int pass = 0; pass < PASS_COUNT; ++pass) {
+		// エンジンのバンク ➡ ゲームのバンクの順に回し、拡張子の合うファイルを全部読ませる
+		// どのバンクにも当たらないファイル（クリップの.jsonや.motionなど）は、読む物が自分で読むか、使わない物のため飛ばす。
+		const auto loadMatchingFiles = [&paths](IResourceBank& bank) {
 			for (const std::filesystem::path& path : paths) {
-				const std::wstring extension = GetExtension(path);
-				for (const ResourceType& type : RESOURCE_TYPES) {
-					if (type.pass != pass || extension != type.extension) continue;
-
-					std::unique_ptr<core::IResource> resource(type.create(m_memory, m_renderContext));
-					resource->Load(path, *this);
-					m_resources.emplace(ToKey(path), std::move(resource));
-					break;
+				if (GetExtension(path) == bank.GetExtension()) {
+					bank.Load(path);
 				}
 			}
+		};
+		for (IResourceBank* bank : GetEngineBanks()) {
+			loadMatchingFiles(*bank);
+		}
+		for (const std::unique_ptr<IResourceBank>& bank : m_gameBanks) {
+			loadMatchingFiles(*bank);
 		}
 	}
 
 
-	core::ResourceReference ResourceManager::Get(const std::filesystem::path& path) const
+	std::array<IResourceBank*, 6> ResourceManager::GetEngineBanks()
 	{
-		const auto found = m_resources.find(ToKey(path));
-		if (found == m_resources.end()) {
-			core::Fatal((L"読んでいないリソースです: " + path.native()).c_str());
+		return { &m_textureBank, &m_modelBank, &m_skeletonBank, &m_animationClipBank, &m_animationSetBank, &m_uiLayoutBank };
+	}
+
+
+	void ResourceManager::CheckExtension(const IResourceBank& bank)
+	{
+		const auto fatalIfSame = [&bank](const IResourceBank& added) {
+			if (std::wcscmp(added.GetExtension(), bank.GetExtension()) == 0) {
+				core::Fatal((L"同じ拡張子のバンクを2回足しています: " + std::wstring(bank.GetExtension())).c_str());
+			}
+		};
+		for (IResourceBank* added : GetEngineBanks()) {
+			fatalIfSame(*added);
 		}
-		return core::ResourceReference(*found->second, found->first);
+		for (const std::unique_ptr<IResourceBank>& added : m_gameBanks) {
+			fatalIfSame(*added);
+		}
 	}
 } // namespace fangEngine::resource

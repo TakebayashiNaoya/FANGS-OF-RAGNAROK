@@ -71,10 +71,10 @@ namespace game
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, m_startPosition);
 		m_attackCollider = GetPhysicsWorld().CreateStaticSensorSphere(m_attackCollisionLayer, m_startPosition, ATTACK_SPHERE_RADIUS);
 
-		const resource::Model& model = GetResourceManager().Get(m_modelFilePath);
+		const resource::Model& model = GetResourceManager().GetModel(m_modelFilePath);
 		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
 
-		const resource::AnimationSet& animationSet = GetResourceManager().Get(m_animationSetFilePath);
+		const resource::AnimationSet& animationSet = GetResourceManager().GetAnimationSet(m_animationSetFilePath);
 		m_animator = GetAnimationSystem().CreateAnimator(animationSet, model, *m_modelRender);
 		m_attackBone = m_animator->FindBone(m_attackBoneName);
 

@@ -12,11 +12,11 @@
 #include <string_view>
 #include <vector>
 #include "AnimationSetJson.h"
-#include "Core/IResource.h"
 #include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+#include "Resource/ResourceBank.h"
 
 
 namespace fangEngine::resource
@@ -24,7 +24,7 @@ namespace fangEngine::resource
 	/**
 	 * @brief .skeletonから読んだ骨格。関節の名前と親子と休みの姿勢を持つ
 	 */
-	class Skeleton : public core::IResource, public core::MemoryObject, private core::Noncopyable
+	class Skeleton : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		struct Impl;
@@ -33,7 +33,7 @@ namespace fangEngine::resource
 		~Skeleton();
 
 		/** @brief .skeletonを読む。読めなければ止める */
-		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
+		void Load(const std::filesystem::path& path);
 
 		int GetJointCount() const;
 		std::string_view GetJointName(int jointIndex) const;
@@ -43,6 +43,19 @@ namespace fangEngine::resource
 	private:
 		core::Memory&         m_memory;
 		std::unique_ptr<Impl> m_impl;
+	};
+
+
+	/**
+	 * @brief .skeletonの骨格を持つバンク
+	 */
+	class SkeletonBank : public ResourceBank<Skeleton>
+	{
+	public:
+		explicit SkeletonBank(core::Memory& memory) : ResourceBank(memory) {}
+
+		const wchar_t* GetExtension() const override { return L".skeleton"; }
+		void Load(const std::filesystem::path& path) override;
 	};
 
 
@@ -124,7 +137,7 @@ namespace fangEngine::resource
 	/**
 	 * @brief .animから読んだクリップ1本
 	 */
-	class AnimationClip : public core::IResource, public core::MemoryObject, private core::Noncopyable
+	class AnimationClip : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		struct Impl;
@@ -133,7 +146,7 @@ namespace fangEngine::resource
 		~AnimationClip();
 
 		/** @brief .animと、同じ名前の.jsonを読む。ルートモーションのクリップは.motionも読む。読めないか、イベントがクリップの長さを越えていれば止める */
-		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
+		void Load(const std::filesystem::path& path);
 
 		// .animと.motionから読んだ物
 		const Impl& GetImpl() const { return *m_impl; }
@@ -167,6 +180,19 @@ namespace fangEngine::resource
 	};
 
 
+	/**
+	 * @brief .animのクリップを持つバンク
+	 */
+	class AnimationClipBank : public ResourceBank<AnimationClip>
+	{
+	public:
+		explicit AnimationClipBank(core::Memory& memory) : ResourceBank(memory) {}
+
+		const wchar_t* GetExtension() const override { return L".anim"; }
+		void Load(const std::filesystem::path& path) override;
+	};
+
+
 
 
 	/************************************/
@@ -191,7 +217,7 @@ namespace fangEngine::resource
 	/**
 	 * @brief ステートの名前とクリップの対応。ゲームはステートの名前でPlayを頼む
 	 */
-	class AnimationSet : public core::IResource, public core::MemoryObject, private core::Noncopyable
+	class AnimationSet : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
 		static constexpr size_t MAX_STATE_NAME_LENGTH = 31;
@@ -207,7 +233,7 @@ namespace fangEngine::resource
 			: m_memory(memory), m_states(memory, core::enMemoryCategory_Animation, "AnimationSet") {}
 
 		/** @brief .animset.jsonを読み、骨格とクリップを先に読んだ物から引く */
-		void Load(const std::filesystem::path& path, const core::IResourceFinder& finder) override;
+		void Load(const std::filesystem::path& path, const SkeletonBank& skeletonBank, const AnimationClipBank& animationClipBank);
 
 		/** @brief 名前のステートを返す。なければ止める */
 		StateId GetStateId(std::string_view name) const;
@@ -225,5 +251,24 @@ namespace fangEngine::resource
 		core::Memory&       m_memory;
 		const Skeleton*     m_skeleton = nullptr;
 		core::Vector<State> m_states;
+	};
+
+
+	/**
+	 * @brief .animset.jsonのアニメーションセットを持つバンク
+	 */
+	class AnimationSetBank : public ResourceBank<AnimationSet>
+	{
+	public:
+		AnimationSetBank(core::Memory& memory, const SkeletonBank& skeletonBank, const AnimationClipBank& animationClipBank)
+			: ResourceBank(memory), m_skeletonBank(skeletonBank), m_animationClipBank(animationClipBank) {}
+
+		const wchar_t* GetExtension() const override { return L".animset.json"; }
+		void Load(const std::filesystem::path& path) override;
+
+
+	private:
+		const SkeletonBank&      m_skeletonBank;
+		const AnimationClipBank& m_animationClipBank;
 	};
 } // namespace fangEngine::resource

@@ -3,13 +3,12 @@
  * @brief モデルの実装
  */
 #include "Model.h"
-#include "Core/IResourceFinder.h"
 #include "Render/RenderContext.h"
 
 
 namespace fangEngine::resource
 {
-	void Model::Load(const std::filesystem::path& path, const core::IResourceFinder& finder)
+	void Model::Load(const std::filesystem::path& path, const TextureBank& textureBank)
 	{
 		ModelData modelData(m_memory);
 		LoadModel(path, modelData);
@@ -19,9 +18,9 @@ namespace fangEngine::resource
 		for (size_t i = 0; i < modelData.meshes.size(); ++i) {
 			const MeshData& meshData = modelData.meshes[i];
 			Mesh& mesh = m_meshes[i];
-			const Texture& baseColorTexture = finder.Get(meshData.baseColorTexturePath);
-			const Texture& alphaTexture     = finder.Get(meshData.alphaTexturePath);
-			const Texture& normalTexture    = finder.Get(meshData.normalTexturePath);
+			const Texture& baseColorTexture = textureBank.Find(meshData.baseColorTexturePath);
+			const Texture& alphaTexture     = textureBank.Find(meshData.alphaTexturePath);
+			const Texture& normalTexture    = textureBank.Find(meshData.normalTexturePath);
 			mesh.baseColorTexture = &baseColorTexture;
 			mesh.alphaTexture     = &alphaTexture;
 			mesh.normalTexture    = &normalTexture;
@@ -87,4 +86,13 @@ namespace fangEngine::resource
 	}
 
 
+	/************************************/
+
+
+	void ModelBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<Model> model(new (GetMemory(), core::enMemoryCategory_Asset, "Model") Model(GetMemory(), m_renderContext));
+		model->Load(path, m_textureBank);
+		Register(path, std::move(model));
+	}
 } // namespace fangEngine::resource
