@@ -15,6 +15,12 @@
       <PreprocessorDefinitions>NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
+  <!-- /Z7は型の情報を.objに持つため、前回のリンク結果(.iobj)を使い回すと、ヘッダーを変えたときに型が食い違って止まる(LNK1103) -->
+  <ItemDefinitionGroup Condition="'$(WholeProgramOptimization)'=='true'">
+    <Link>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile>
       <PreprocessorDefinitions>_DEBUG;FANG_DEBUG_OR_PROFILE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
