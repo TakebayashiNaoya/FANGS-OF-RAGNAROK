@@ -13,6 +13,8 @@
       <!-- 本体とテストの2つのソリューションが同じ.libを作るため、壊れる共有の.pdbを持たないよう.objに入れる -->
       <DebugInformationFormat>OldStyle</DebugInformationFormat>
       <PreprocessorDefinitions>NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- メンバを作る順は宣言の順で決まり、初期化子リストの順では決まらない。2つが食い違ったら止める -->
+      <AdditionalOptions>/we5038 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
   </ItemDefinitionGroup>
   <!-- /Z7は型の情報を.objに持つため、前回のリンク結果(.iobj)を使い回すと、ヘッダーを変えたときに型が食い違って止まる(LNK1103) -->
