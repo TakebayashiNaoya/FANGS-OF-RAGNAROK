@@ -5,10 +5,10 @@
 #pragma once
 #include <filesystem>
 #include <utility>
-#include "Core/IResourceFinder.h"
 #include "Core/Noncopyable.h"
 #include "Layout/UILayoutBuilder.h"
 #include "Render/UI/UIDrawList.h"
+#include "Resource/ResourceManager.h"
 #include "Resource/UI/UILayout.h"
 #include "Screen/UIScreenManager.h"
 
@@ -24,9 +24,9 @@ namespace fangEngine::ui
 	{
 	public:
 		/**
-		 * @param finder レイアウトを引く口
+		 * @param resourceManager レイアウトを引く口
 		 */
-		UIContext(core::Memory& memory, const core::IResourceFinder& finder);
+		UIContext(core::Memory& memory, const resource::ResourceManager& resourceManager);
 
 		/**
 		 * @brief 画面を作り、読んであるレイアウトから階層を組んで足す。まだ開かない
@@ -52,7 +52,7 @@ namespace fangEngine::ui
 
 
 	private:
-		const core::IResourceFinder&	m_finder;
+		const resource::ResourceManager&	m_resourceManager;
 
 		// 管理対象
 		UIScreenManager		m_screens;
@@ -62,7 +62,7 @@ namespace fangEngine::ui
 
 	template <typename T, typename... Args> T& UIContext::AddUIScreen(const std::filesystem::path& layoutPath, Args&&... args)
 	{
-		const resource::UILayout& layout = m_finder.Get(layoutPath);
+		const resource::UILayout& layout = m_resourceManager.GetUILayout(layoutPath);
 		T& screen = m_screens.AddUIScreen<T>(std::forward<Args>(args)...);
 		BuildUIObjectTree(layout, screen);
 		screen.OnCreate();

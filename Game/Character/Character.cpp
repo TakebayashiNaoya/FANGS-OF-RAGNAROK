@@ -14,10 +14,9 @@
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
 #include "Render/Scene/RenderScene.h"
-#include "Resource/Animation/AnimationSet.h"
+#include "Resource/Animation/AnimationResource.h"
 #include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
-#include "Json/JsonFile.h"
 #include "CharacterCommand.h"
 
 
@@ -37,7 +36,6 @@ namespace game
 		constexpr float       ATTACK_SPHERE_RADIUS = 0.4f;  // m。仮の値
 		constexpr const char* HIT_EVENT_NAME       = "Hit";
 		constexpr int         MAX_OVERLAP_COUNT    = 8;     // 1フレームで調べる重なりの数
-		constexpr const char* HIT_SOUND_PATH       = "Assets/Sounds/Hit.wav"; // Cueを作るまで、どのキャラクターも同じ音
 
 
 		/** @brief Y軸だけで回した回転から、向きの角度を取り出す */
@@ -48,10 +46,8 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& modelFilePath, const std::filesystem::path& animationSetFilePath, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
 		: m_controller(std::move(controller))
-		, m_modelFilePath(modelFilePath)
-		, m_animationSetFilePath(animationSetFilePath)
 		, m_parameterFilePath(parameterFilePath)
 		, m_collisionLayer(collisionLayer)
 		, m_attackCollisionLayer(attackCollisionLayer)
@@ -65,16 +61,15 @@ namespace game
 
 	void Character::Start()
 	{
-		// 読んだ値は写したあと使わないため、ResourceManagerに持たせず、ここで読む
-		m_status.Setup(LoadJsonFile<CharacterParameter>(m_parameterFilePath));
+		m_status.Setup(GetResourceManager().FindResourceBank<CharacterParameterBank>().Find(m_parameterFilePath));
 
 		m_mover = GetPhysicsWorld().CreateCharacterMover(m_collisionLayer, this, m_capsuleRadius, m_capsuleHeight, m_startPosition);
 		m_attackCollider = GetPhysicsWorld().CreateStaticSensorSphere(m_attackCollisionLayer, m_startPosition, ATTACK_SPHERE_RADIUS);
 
-		const resource::Model& model = GetResourceManager().Get(m_modelFilePath);
+		const resource::Model& model = GetResourceManager().GetModel(m_status.GetMaster().modelFilePath);
 		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
 
-		const resource::AnimationSet& animationSet = GetResourceManager().Get(m_animationSetFilePath);
+		const resource::AnimationSet& animationSet = GetResourceManager().GetAnimationSet(m_status.GetMaster().animationSetFilePath);
 		m_animator = GetAnimationSystem().CreateAnimator(animationSet, model, *m_modelRender);
 		m_attackBone = m_animator->FindBone(m_attackBoneName);
 
@@ -136,7 +131,7 @@ namespace game
 			if (target == nullptr || target->IsDead()) continue;
 			m_hasAttackHit = true;
 			target->Damage(m_status.GetCurrent().attackPower);
-			audio::AudioSystem::GetInstance().Play(HIT_SOUND_PATH);
+			audio::AudioSystem::GetInstance().Play(m_status.GetMaster().hitSoundFilePath);
 			return;
 		}
 	}

@@ -21,7 +21,7 @@ namespace fangEngine::resource
 	};
 
 
-	void Texture::Load(const std::filesystem::path& path, const core::IResourceFinder&)
+	void Texture::Load(const std::filesystem::path& path)
 	{
 		TextureData textureData(m_memory);
 		LoadTexture(path, textureData);
@@ -169,6 +169,17 @@ namespace fangEngine::resource
 		shaderResourceViewDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		shaderResourceViewDesc.Texture2D.MipLevels     = textureData.mipCount;
 		m_renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &shaderResourceViewDesc, cpuHandle);
+	}
+
+
+	/************************************/
+
+
+	void TextureBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<Texture> texture(new (GetMemory(), core::enMemoryCategory_Asset, "Texture") Texture(GetMemory(), m_renderContext));
+		texture->Load(path);
+		Register(path, std::move(texture));
 	}
 } // namespace fangEngine::resource
 

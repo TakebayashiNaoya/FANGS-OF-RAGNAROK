@@ -30,13 +30,11 @@
     <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\Jolt\JoltQuery.cpp" />
     <ClCompile Include="Physics\Jolt\JoltMemory.cpp" />
-    <ClCompile Include="Resource\Animation\AnimationClip.cpp" />
-    <ClCompile Include="Resource\Animation\AnimationSet.cpp" />
+    <ClCompile Include="Resource\Animation\AnimationResource.cpp" />
     <ClCompile Include="Resource\Animation\AnimationSetJson.cpp" />
     <ClCompile Include="Animation\AnimationSystem.cpp" />
     <ClCompile Include="Animation\Animator.cpp" />
     <ClCompile Include="Animation\PoseSampler.cpp" />
-    <ClCompile Include="Resource\Animation\Skeleton.cpp" />
     <ClCompile Include="Animation\Ozz\OzzMemory.cpp" />
     <ClCompile Include="Physics\Jolt\JoltShape.cpp" />
     <ClCompile Include="Physics\PhysicsDebugDraw.cpp" />
@@ -85,6 +83,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
+    <ClInclude Include="Resource\ResourceBank.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Render\Scene\CameraData.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
@@ -106,8 +105,7 @@
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\Jolt\JoltQuery.h" />
     <ClInclude Include="Physics\Jolt\JoltMemory.h" />
-    <ClInclude Include="Resource\Animation\AnimationClip.h" />
-    <ClInclude Include="Resource\Animation\AnimationSet.h" />
+    <ClInclude Include="Resource\Animation\AnimationResource.h" />
     <ClInclude Include="Resource\Animation\AnimationSetJson.h" />
     <ClInclude Include="Animation\AnimationPlayback.h" />
     <ClInclude Include="Animation\AnimationSystem.h" />
@@ -117,15 +115,12 @@
     <ClInclude Include="Animation\CrossFade.h" />
     <ClInclude Include="Animation\PoseSampler.h" />
     <ClInclude Include="Animation\RootMotion.h" />
-    <ClInclude Include="Resource\Animation\Skeleton.h" />
     <ClInclude Include="Animation\Ozz\OzzMath.h" />
     <ClInclude Include="Animation\Ozz\OzzMemory.h" />
     <ClInclude Include="Resource\Animation\OzzResource.h" />
     <ClInclude Include="Physics\Jolt\JoltShape.h" />
     <ClInclude Include="Physics\PhysicsWorld.h" />
     <ClInclude Include="Physics\Jolt\PhysicsWorldImpl.h" />
-    <ClInclude Include="Core\IResource.h" />
-    <ClInclude Include="Core\IResourceFinder.h" />
     <ClInclude Include="Core\Log.h" />
     <ClInclude Include="Core\Math\Math.h" />
     <ClInclude Include="Core\Math\Matrix.h" />

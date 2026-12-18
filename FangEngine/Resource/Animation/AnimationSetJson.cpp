@@ -5,7 +5,7 @@
 #include "AnimationSetJson.h"
 #include <algorithm>
 #include <nlohmann/json.hpp>
-#include "AnimationSet.h"
+#include "AnimationResource.h"
 
 
 namespace fangEngine::resource

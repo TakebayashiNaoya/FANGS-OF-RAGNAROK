@@ -6,7 +6,7 @@
 #include <cmath>
 #include <cstddef>
 #include <span>
-#include "Resource/Animation/AnimationSet.h"
+#include "Resource/Animation/AnimationResource.h"
 
 
 namespace fangEngine::animation

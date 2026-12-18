@@ -10,7 +10,7 @@
 #include "Core/Memory/FixedArray.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
-#include "Resource/Animation/AnimationSet.h"
+#include "Resource/Animation/AnimationResource.h"
 #include "Resource/Model/ModelData.h"
 #include "AnimationSystem.h"
 #include "CrossFade.h"

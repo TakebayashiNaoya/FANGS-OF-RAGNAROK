@@ -1,8 +1,8 @@
 ﻿/**
- * @file AnimationClip.cpp
- * @brief クリップの.jsonを読む関数と、.animから読んだクリップ1本の実装
+ * @file AnimationResource.cpp
+ * @brief 骨格、クリップ、アニメーションセットの実装
  */
-#include "AnimationClip.h"
+#include "AnimationResource.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -21,6 +21,54 @@
 
 namespace fangEngine::resource
 {
+	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
+	Skeleton::Skeleton(core::Memory& memory) : m_memory(memory) {}
+	Skeleton::~Skeleton() = default;
+
+
+	void Skeleton::Load(const std::filesystem::path& path)
+	{
+		ozz::io::File file(path.string().c_str(), "rb");
+		if (file.opened() == false) {
+			core::Fatal((L"骨格のファイルを開けませんでした: " + path.native()).c_str());
+		}
+
+		// ozzは版の違うファイルを読むと、止まらずに空の骨格を返すため、関節の数で確かめる
+		m_impl.reset(new (m_memory, core::enMemoryCategory_Animation, "Skeleton") Impl());
+		ozz::io::IArchive archive(&file);
+		if (archive.TestTag<ozz::animation::Skeleton>() == false) {
+			core::Fatal((L"骨格の形式ではありません: " + path.native()).c_str());
+		}
+		archive >> m_impl->skeleton;
+		if (m_impl->skeleton.num_joints() == 0) {
+			core::Fatal((L"骨格に関節がありません: " + path.native()).c_str());
+		}
+	}
+
+
+	int Skeleton::GetJointCount() const
+	{
+		return m_impl->skeleton.num_joints();
+	}
+
+
+	std::string_view Skeleton::GetJointName(int jointIndex) const
+	{
+		return m_impl->skeleton.joint_names()[jointIndex];
+	}
+
+
+	void SkeletonBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<Skeleton> skeleton(new (GetMemory(), core::enMemoryCategory_Animation, "Skeleton") Skeleton(GetMemory()));
+		skeleton->Load(path);
+		Register(path, std::move(skeleton));
+	}
+
+
+	/************************************/
+
+
 	namespace
 	{
 		// 終わりちょうどに書いた時刻は、書き出しの丸めで長さをわずかに越えることがあるため、ここまでは許す
@@ -64,7 +112,7 @@ namespace fangEngine::resource
 
 
 		/** @brief instantEventsを読む。足音のように一瞬だけ起きる物で、nameとtimeを持つ */
-		bool ReadInstantEvents(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::InstantEvent>& instantEvents)
+		bool ReadInstantEvents(const nlohmann::json& json, float duration, core::Vector<AnimationInstantEvent>& instantEvents)
 		{
 			const auto events = json.find("instantEvents");
 			if (events == json.end() || events->is_array() == false) return false;
@@ -74,7 +122,7 @@ namespace fangEngine::resource
 			for (const nlohmann::json& event : *events)
 			{
 				if (event.is_object() == false) return false;
-				AnimationClipJson::InstantEvent& instantEvent = instantEvents.emplace_back();
+				AnimationInstantEvent& instantEvent = instantEvents.emplace_back();
 				if (ReadName(event, instantEvent.name) == false) return false;
 
 				float time = 0.0f;
@@ -86,7 +134,7 @@ namespace fangEngine::resource
 
 
 		/** @brief intervalEventsを読む。Hitのように始まりから終わりまで続く物で、nameとstartとendを持つ */
-		bool ReadIntervalEvents(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::IntervalEvent>& intervalEvents)
+		bool ReadIntervalEvents(const nlohmann::json& json, float duration, core::Vector<AnimationIntervalEvent>& intervalEvents)
 		{
 			const auto events = json.find("intervalEvents");
 			if (events == json.end() || events->is_array() == false) return false;
@@ -95,7 +143,7 @@ namespace fangEngine::resource
 			for (const nlohmann::json& event : *events)
 			{
 				if (event.is_object() == false) return false;
-				AnimationClipJson::IntervalEvent& intervalEvent = intervalEvents.emplace_back();
+				AnimationIntervalEvent& intervalEvent = intervalEvents.emplace_back();
 				if (ReadName(event, intervalEvent.name) == false) return false;
 
 				float start = 0.0f;
@@ -110,7 +158,7 @@ namespace fangEngine::resource
 
 
 		/** @brief speedSectionsを読む。startからendまで再生の速さにspeedを掛ける区間で、書かなければ区間はない */
-		bool ReadSpeedSections(const nlohmann::json& json, float duration, core::Vector<AnimationClipJson::SpeedSection>& speedSections)
+		bool ReadSpeedSections(const nlohmann::json& json, float duration, core::Vector<AnimationSpeedSection>& speedSections)
 		{
 			const auto sections = json.find("speedSections");
 			if (sections == json.end()) return true;
@@ -132,7 +180,7 @@ namespace fangEngine::resource
 				if (start < previousEnd) return false;
 				previousEnd = end;
 
-				AnimationClipJson::SpeedSection& speedSection = speedSections.emplace_back();
+				AnimationSpeedSection& speedSection = speedSections.emplace_back();
 				speedSection.startRatio = ToRatio(start, duration);
 				speedSection.endRatio = ToRatio(end, duration);
 				speedSection.speed = speed;
@@ -173,19 +221,18 @@ namespace fangEngine::resource
 	}
 
 
-	/************************************/
-
-
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
 	AnimationClip::AnimationClip(core::Memory& memory)
 		: m_memory(memory)
-		, m_json(memory)
+		, m_instantEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
+		, m_intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
+		, m_speedSections(memory, core::enMemoryCategory_Animation, "AnimationClip")
 	{
 	}
 	AnimationClip::~AnimationClip() = default;
 
 
-	void AnimationClip::Load(const std::filesystem::path& path, const core::IResourceFinder&)
+	void AnimationClip::Load(const std::filesystem::path& path)
 	{
 		// クリップを読む
 		// ozzは版の違うファイルを読むと、止まらずに空のクリップを返すため、トラックの数で確かめる
@@ -216,13 +263,17 @@ namespace fangEngine::resource
 		if (clipJson.has_value() == false) {
 			core::Fatal((L"クリップの設定を読めないか、イベントの時刻がクリップの長さを越えています: " + settingsPath.native()).c_str());
 		}
-		m_json = std::move(*clipJson);
+		m_isLoop         = clipJson->loop;
+		m_hasRootMotion  = clipJson->rootMotion;
+		m_instantEvents  = std::move(clipJson->instantEvents);
+		m_intervalEvents = std::move(clipJson->intervalEvents);
+		m_speedSections  = std::move(clipJson->speedSections);
 
 		// ループの継ぎ目では、Rootが始めの位置へ飛ぶ。その差を扱わないため、ループするクリップのルートモーションは止める
-		if (m_json.loop && m_json.rootMotion) {
+		if (m_isLoop && m_hasRootMotion) {
 			core::Fatal((L"ループするクリップのルートモーションは扱えません: " + settingsPath.native()).c_str());
 		}
-		if (m_json.rootMotion) LoadRootMotion(path);
+		if (m_hasRootMotion) LoadRootMotion(path);
 	}
 
 
@@ -240,7 +291,7 @@ namespace fangEngine::resource
 
 	RootTransform AnimationClip::SampleRootTransform(float ratio) const
 	{
-		if (m_json.rootMotion == false) return RootTransform{};
+		if (m_hasRootMotion == false) return RootTransform{};
 
 		ozz::math::Float3 position;
 		ozz::animation::Float3TrackSamplingJob positionJob;
@@ -285,5 +336,85 @@ namespace fangEngine::resource
 		if (m_impl->rootPositionTrack.ratios().empty()) {
 			core::Fatal((L"ルートモーションの位置のトラックにキーがありません: " + motionPath.native()).c_str());
 		}
+	}
+
+
+	void AnimationClipBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<AnimationClip> clip(new (GetMemory(), core::enMemoryCategory_Animation, "AnimationClip") AnimationClip(GetMemory()));
+		clip->Load(path);
+		Register(path, std::move(clip));
+	}
+
+
+	/************************************/
+
+
+	void AnimationSet::Load(const std::filesystem::path& path, const SkeletonBank& skeletonBank, const AnimationClipBank& animationClipBank)
+	{
+		// .animset.jsonを読む
+		std::ifstream file(path, std::ios::binary);
+		if (file.is_open() == false) {
+			core::Fatal((L"アニメーションセットのファイルを開けませんでした: " + path.native()).c_str());
+		}
+		const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		const std::optional<AnimationSetJson> animationSetJson = ParseAnimationSetJson(text);
+		if (animationSetJson.has_value() == false) {
+			core::Fatal((L"アニメーションセットを読めませんでした: " + path.native()).c_str());
+		}
+
+		// 骨格とクリップを、先に読んだ物から引く。パスは.animset.jsonのフォルダからの相対パス
+		const std::filesystem::path folder = path.parent_path();
+		const Skeleton& skeleton = skeletonBank.Find(folder / std::filesystem::path(animationSetJson->skeleton));
+		std::vector<std::vector<const AnimationClip*>> clips;
+		for (const AnimationSetJson::State& state : animationSetJson->states) {
+			std::vector<const AnimationClip*>& stateClips = clips.emplace_back();
+			for (const AnimationSetJson::Sample& sample : state.samples) {
+				const AnimationClip& clip = animationClipBank.Find(folder / std::filesystem::path(sample.clip));
+				stateClips.push_back(&clip);
+			}
+		}
+		Initialize(skeleton, *animationSetJson, clips);
+	}
+
+
+	void AnimationSet::Initialize(const Skeleton& skeleton, const AnimationSetJson& animationSetJson, const std::vector<std::vector<const AnimationClip*>>& clips)
+	{
+		m_skeleton = &skeleton;
+		m_states.reserve(animationSetJson.states.size());
+		for (size_t stateIndex = 0; stateIndex < animationSetJson.states.size(); ++stateIndex)
+		{
+			const AnimationSetJson::State& source = animationSetJson.states[stateIndex];
+			State& state = m_states.emplace_back(State{ {}, core::Vector<AnimationSample>(m_memory, core::enMemoryCategory_Animation, "AnimationSet") });
+			std::memcpy(state.name, source.name.data(), source.name.size());
+			state.speed = source.speed;
+
+			for (size_t sampleIndex = 0; sampleIndex < source.samples.size(); ++sampleIndex)
+			{
+				// 骨の並びは骨格とクリップで同じ決まりのため、トラックの数が違えば別の骨格から作ったクリップになる
+				const AnimationClip* clip = clips[stateIndex][sampleIndex];
+				if (clip->GetTrackCount() != skeleton.GetJointCount()) {
+					core::Fatal(L"クリップのトラックの数が骨格の関節の数と違います。");
+				}
+				state.samples.push_back({ clip, source.samples[sampleIndex].value, source.samples[sampleIndex].phase, source.samples[sampleIndex].distanceScale });
+			}
+		}
+	}
+
+
+	StateId AnimationSet::GetStateId(std::string_view name) const
+	{
+		for (StateId stateId = 0; stateId < m_states.size(); ++stateId) {
+			if (name == m_states[stateId].name) return stateId;
+		}
+		core::Fatal(L"アニメーションセットにないステートです。");
+	}
+
+
+	void AnimationSetBank::Load(const std::filesystem::path& path)
+	{
+		std::unique_ptr<AnimationSet> animationSet(new (GetMemory(), core::enMemoryCategory_Animation, "AnimationSet") AnimationSet(GetMemory()));
+		animationSet->Load(path, m_skeletonBank, m_animationClipBank);
+		Register(path, std::move(animationSet));
 	}
 } // namespace fangEngine::resource
