@@ -7,6 +7,7 @@
 #include "Audio/AudioSystem.h"
 #include "Core/Log.h"
 #include "Core/GameTime.h"
+#include "Win32Window.h"
 
 
 namespace fangEngine
@@ -15,8 +16,8 @@ namespace fangEngine
 	{
 		constexpr const wchar_t* WINDOW_CLASS_NAME   = L"FangsOfRagnarok_MainWindow"; // ウィンドウクラス名
 		constexpr const wchar_t* WINDOW_TITLE        = L"Fangs of Ragnarok";          // ウィンドウ上部に表示されるタイトル
-		constexpr int            WINDOW_WIDTH        = 800;
-		constexpr int            WINDOW_HEIGHT       = 600;
+		constexpr int            CLIENT_WIDTH        = 1280;                          // 起動したときの描く領域の幅(実ピクセル)
+		constexpr int            CLIENT_HEIGHT       = 720;                           // 起動したときの描く領域の高さ(実ピクセル)
 
 		constexpr float MAX_DELTA_TIME = 1.0f / 30.0f;
 
@@ -72,7 +73,7 @@ namespace fangEngine
 		m_debugLineRenderer.Initialize(m_renderContext);
 
 		// 画面の縦横比をカメラに伝える
-		m_mainView.SetAspectRatio(static_cast<float>(WINDOW_WIDTH) / WINDOW_HEIGHT);
+		m_mainView.SetAspectRatio(m_renderContext.GetBackBufferWidth() / m_renderContext.GetBackBufferHeight());
 
 		// シーンの光を作る
 		m_sceneLight.directionLight.direction = core::Normalize(core::Vector3(0.0f, -1.0f, 0.0f));
@@ -207,8 +208,8 @@ namespace fangEngine
 			WS_OVERLAPPEDWINDOW,
 			CW_USEDEFAULT,
 			CW_USEDEFAULT,
-			WINDOW_WIDTH,
-			WINDOW_HEIGHT,
+			CW_USEDEFAULT,
+			CW_USEDEFAULT,
 			nullptr,
 			nullptr,
 			instance,
@@ -219,6 +220,7 @@ namespace fangEngine
 			core::Fatal(L"ウィンドウの作成に失敗しました。");
 		}
 
+		SetClientSize(window, CLIENT_WIDTH, CLIENT_HEIGHT);
 		ShowWindow(window, SW_SHOW);
 
 		return window;

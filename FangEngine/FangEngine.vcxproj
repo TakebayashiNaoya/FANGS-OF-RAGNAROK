@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Application.cpp" />
+    <ClCompile Include="Win32Window.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
@@ -83,6 +84,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
+    <ClInclude Include="Win32Window.h" />
     <ClInclude Include="Resource\ResourceBank.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Render\Scene\CameraData.h" />

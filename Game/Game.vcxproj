@@ -33,6 +33,9 @@
     <ClCompile Include="UI\InGameUI.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <Manifest Include="DpiAwareness.manifest" />
+  </ItemGroup>
+  <ItemGroup>
     <ClInclude Include="Camera\FreeLookCamera.h" />
     <ClInclude Include="Character\Character.h" />
     <ClInclude Include="Character\CharacterCommand.h" />
