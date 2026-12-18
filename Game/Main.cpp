@@ -29,6 +29,7 @@ int main()
 
 	// ゲーム中に読まないよう、アセットを起動のときに全部読む
 	application.GetResourceManager().AddResourceBank<game::CharacterParameterBank>();
+	application.GetResourceManager().AddResourceBank<game::StageParameterBank>();
 	application.GetResourceManager().LoadAll(L"Assets");
 	fangEngine::audio::AudioSystem::GetInstance().LoadAll(L"Assets/Sounds");
 
@@ -39,7 +40,7 @@ int main()
 
 	// 部屋と、プレイヤーの狼と、それを追うカメラを作る
 	fangEngine::gameObject::GameObjectManager& gameObjectManager = application.GetGameObjectManager();
-	gameObjectManager.CreateObject<game::Room>();
+	gameObjectManager.CreateObject<game::Room>(L"Assets/Parameters/Stage/Room.stage.json");
 
 	// プレイヤーの狼を作る。PlayerControllerを渡すことで、入力で操作できるようになる
 	std::unique_ptr<game::PlayerController> playerController = std::make_unique<game::PlayerController>(application.GetActions(), application.GetMainView());

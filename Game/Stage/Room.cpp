@@ -20,8 +20,6 @@ namespace game
 
 	namespace
 	{
-		constexpr const wchar_t* BOX_MODEL_FILE_PATH = L"Assets/Models/Box/Box.fmodel";	// 1辺1mの箱
-
 		constexpr float INNER_SIZE	= 20.0f;
 		constexpr float WALL_HEIGHT	= 2.0f;
 		constexpr float THICKNESS	= 0.5f;
@@ -50,7 +48,9 @@ namespace game
 		static_assert(std::size(BOX_PLACEMENTS) == BOX_COUNT);
 
 		physics::PhysicsWorld& physicsWorld = GetPhysicsWorld();
-		const resource::Model& boxModel = GetResourceManager().GetModel(BOX_MODEL_FILE_PATH);
+		const resource::ResourceManager& resourceManager = GetResourceManager();
+		const StageParameter& parameter = resourceManager.FindResourceBank<StageParameterBank>().Find(m_parameterFilePath);
+		const resource::Model& boxModel = resourceManager.GetModel(parameter.boxModelFilePath);
 		for (std::size_t i = 0; i < BOX_COUNT; ++i) {
 			const BoxPlacement& placement = BOX_PLACEMENTS[i];
 			m_colliders[i] = physicsWorld.CreateStaticBox(enCollisionLayer_Stage, placement.center, core::Quaternion::IDENTITY, placement.size);
