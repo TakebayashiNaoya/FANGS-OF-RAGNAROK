@@ -79,6 +79,7 @@ namespace fangEngine
 		gameObject::GameObjectManager m_gameObjectManager{ m_memory, m_physicsWorld, m_renderScene, m_resourceManager, m_animationSystem }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
 
 		// ウィンドウ
-		HWND m_window = nullptr;
+		HWND            m_window = nullptr;
+		WINDOWPLACEMENT m_windowedPlacement{}; // 全画面から戻るときの位置
 	};
 } // namespace fangEngine

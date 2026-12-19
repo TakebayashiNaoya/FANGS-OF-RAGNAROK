@@ -23,6 +23,7 @@ namespace fangEngine
 
 		/**
 		 * @brief WM_DESTROYの場合はループを抜ける指示を出し、それ以外の場合はWindowsの既定の処理に任せる
+		 * Alt+Enterで鳴る警告音だけは、WM_MENUCHARで止める。
 		 * @return WM_DESTROYの場合は0を返し、それ以外の場合はDefWindowProcWの戻り値を返す
 		 */
 		LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
@@ -35,6 +36,8 @@ namespace fangEngine
 			case WM_DESTROY:
 				PostQuitMessage(0);
 				return 0;
+			case WM_MENUCHAR:
+				return MAKELRESULT(0, MNC_CLOSE);
 			default:
 				return DefWindowProcW(window, message, wParam, lParam);
 			}
@@ -98,6 +101,9 @@ namespace fangEngine
 				if (message.message == WM_QUIT) {
 					running = false;
 					break;
+				}
+				if (IsAltEnterPressed(message)) {
+					ToggleBorderlessFullscreen(m_window, m_windowedPlacement);
 				}
 				m_inputManager.HandleMessage(message);
 				TranslateMessage(&message);

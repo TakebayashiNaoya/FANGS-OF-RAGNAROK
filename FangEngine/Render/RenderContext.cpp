@@ -302,6 +302,10 @@ namespace fangEngine::render
 		);
 		core::FatalIfFailed(createSwapChainResult, L"DXGIスワップチェーンの作成に失敗しました。");
 
+		// DXGIのAlt+Enterは排他的な全画面に入るため止め、枠なしの全画面はApplicationが切り替える
+		HRESULT makeWindowAssociationResult = factory->MakeWindowAssociation(window, DXGI_MWA_NO_ALT_ENTER);
+		core::FatalIfFailed(makeWindowAssociationResult, L"DXGIのAlt+Enterを止められませんでした。");
+
 		// CreateSwapChainForHwndの引数はIDXGISwapChain1だが、GetCurrentBackBufferIndexを使うためにIDXGISwapChain3に変換する
 		HRESULT asResult = createdSwapChain.As(&m_swapChain);
 		core::FatalIfFailed(asResult, L"DXGIスワップチェーンの変換に失敗しました。");
