@@ -141,6 +141,10 @@ namespace fangEngine
 			m_inputManager.SetRelativeMouseMode(m_debugOverlay.IsUsingMouse() == false);
 			m_inputManager.Update();
 
+			// 進行の更新。作り終えた物の登録を先にして、古い物と同じフレームに入れない
+			m_levelManager.Update();
+			m_sceneManager.Update();
+
 			// ゲームオブジェクトの更新
 			m_gameObjectManager.StartPendingObjects();
 			m_gameObjectManager.Update(gameObject::EnUpdateGroup::enUpdateGroup_PreUpdate);

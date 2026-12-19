@@ -9,6 +9,7 @@
 #include "Render/Debug/DebugLineRenderer.h"
 #include "Render/Debug/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
+#include "GameObject/GameObjectRegistry.h"
 #include "Input/Action/ActionSet.h"
 #include "Input/InputManager.h"
 #include "Physics/PhysicsWorld.h"
@@ -17,7 +18,9 @@
 #include "Render/Scene/RenderScene.h"
 #include "Render/Scene/RenderView.h"
 #include "Render/UI/UIPass.h"
+#include "Level/LevelManager.h"
 #include "Resource/ResourceManager.h"
+#include "Scene/SceneManager.h"
 #include "UI/UIContext.h"
 
 
@@ -36,6 +39,8 @@ namespace fangEngine
 		bool Run();
 
 		gameObject::GameObjectManager& GetGameObjectManager() { return m_gameObjectManager; }
+		gameObject::GameObjectRegistry& GetGameObjectRegistry() { return m_gameObjectRegistry; }
+		scene::SceneManager& GetSceneManager() { return m_sceneManager; }
 		const input::ActionSet& GetActions() const { return m_inputManager.GetActions(); }
 		physics::PhysicsWorld& GetPhysicsWorld() { return m_physicsWorld; }
 		resource::ResourceManager& GetResourceManager() { return m_resourceManager; }
@@ -77,6 +82,11 @@ namespace fangEngine
 
 		// ゲーム
 		gameObject::GameObjectManager m_gameObjectManager{ m_memory, m_physicsWorld, m_renderScene, m_resourceManager, m_animationSystem }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
+
+		// 進行
+		gameObject::GameObjectRegistry m_gameObjectRegistry{ m_memory };
+		level::LevelManager            m_levelManager{ m_memory, m_gameObjectManager, m_gameObjectRegistry };
+		scene::SceneManager            m_sceneManager{ m_memory, m_levelManager, m_uiContext, m_inputManager.GetActions() }; // シーンが画面を閉じてレベルを捨てるため、いちばん先に壊れるよう最後に置く
 
 		// ウィンドウ
 		HWND            m_window = nullptr;
