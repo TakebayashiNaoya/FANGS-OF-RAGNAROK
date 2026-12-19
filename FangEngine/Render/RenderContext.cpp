@@ -30,6 +30,8 @@ namespace fangEngine::render
 		CreateDevice();
 		CreateCommandQueue();
 		CreateSwapChain(window);
+		CreateRenderTargetViewDescriptorHeap();
+		CreateDepthStencilViewDescriptorHeap();
 		CreateRenderTargetViews();
 		CreateDepthStencilView();
 		CreateCommandAllocatorAndList();
@@ -37,6 +39,25 @@ namespace fangEngine::render
 		CreateShaderResourceViewDescriptorHeap();
 
 		m_gpuProfiler.Initialize(*this);
+	}
+
+
+	void RenderContext::SetBackBufferSize(UINT width, UINT height)
+	{
+		if (width == static_cast<UINT>(m_scissorRectangle.right) && height == static_cast<UINT>(m_scissorRectangle.bottom)) return;
+
+		// 前のフレームのコマンドも今のバッファを使っているかもしれないため、全部終わるまで待つ
+		WaitForGpu();
+
+		// 参照が1つでも残っているとResizeBuffersが失敗するため、先に手放す
+		ReleaseSwapChainBuffers();
+		HRESULT resizeBuffersResult = m_swapChain->ResizeBuffers(RENDER_TARGET_COUNT, width, height, RENDER_TARGET_FORMAT, 0);
+		core::FatalIfFailed(resizeBuffersResult, L"スワップチェーンのバッファの作り直しに失敗しました。");
+
+		// ヒープはそのままにし、同じ場所にビューを書き直す
+		CreateRenderTargetViews();
+		CreateDepthStencilView();
+		SetViewportAndScissorRectangle(width, height);
 	}
 
 
@@ -198,6 +219,18 @@ namespace fangEngine::render
 	}
 
 
+	core::VideoMemory RenderContext::QueryVideoMemory() const
+	{
+		DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo{};
+		m_adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &videoMemoryInfo);
+
+		core::VideoMemory videoMemory;
+		videoMemory.usedSize  = static_cast<size_t>(videoMemoryInfo.CurrentUsage);
+		videoMemory.limitSize = static_cast<size_t>(videoMemoryInfo.Budget);
+		return videoMemory;
+	}
+
+
 	void RenderContext::CreateDevice()
 	{
 #ifdef _DEBUG
@@ -215,18 +248,6 @@ namespace fangEngine::render
 			IID_PPV_ARGS(&m_device)
 		);
 		core::FatalIfFailed(createDeviceResult, L"D3D12デバイスの作成に失敗しました。");
-	}
-
-
-	core::VideoMemory RenderContext::QueryVideoMemory() const
-	{
-		DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo{};
-		m_adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &videoMemoryInfo);
-
-		core::VideoMemory videoMemory;
-		videoMemory.usedSize  = static_cast<size_t>(videoMemoryInfo.CurrentUsage);
-		videoMemory.limitSize = static_cast<size_t>(videoMemoryInfo.Budget);
-		return videoMemory;
 	}
 
 
@@ -285,20 +306,12 @@ namespace fangEngine::render
 		HRESULT asResult = createdSwapChain.As(&m_swapChain);
 		core::FatalIfFailed(asResult, L"DXGIスワップチェーンの変換に失敗しました。");
 
-		// ビューポートとシザー矩形の設定
-		// ビューポート : 頂点の座標(-1〜1)を、描き先のどのピクセルの範囲に広げるか。
-		// シザー : その中で、どの四角の外を描かずに切るか。
-		m_viewport.Width          = static_cast<float>(swapChainDesc.Width);
-		m_viewport.Height         = static_cast<float>(swapChainDesc.Height);
-		m_viewport.MaxDepth       = 1.0f;
-		m_scissorRectangle.right  = static_cast<LONG>(swapChainDesc.Width);
-		m_scissorRectangle.bottom = static_cast<LONG>(swapChainDesc.Height);
+		SetViewportAndScissorRectangle(swapChainDesc.Width, swapChainDesc.Height);
 	}
 
 
-	void RenderContext::CreateRenderTargetViews()
+	void RenderContext::CreateRenderTargetViewDescriptorHeap()
 	{
-		// レンダーターゲットビュー用のディスクリプタヒープの作成
 		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
 		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
 		descriptorHeapDesc.NumDescriptors = RENDER_TARGET_COUNT;
@@ -310,9 +323,28 @@ namespace fangEngine::render
 		);
 		core::FatalIfFailed(createDescriptorHeapResult, L"レンダーターゲットビュー用のディスクリプタヒープの作成に失敗しました。");
 
-		// レンダーターゲットビューの作成
 		m_renderTargetViewDescriptorHeapHandle = m_renderTargetViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
 		m_descriptorHandleIncrementSize = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	}
+
+
+	void RenderContext::CreateDepthStencilViewDescriptorHeap()
+	{
+		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
+		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+		descriptorHeapDesc.NumDescriptors = 1;
+		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+
+		HRESULT createDescriptorHeapResult = m_device->CreateDescriptorHeap(
+			&descriptorHeapDesc,
+			IID_PPV_ARGS(&m_depthStencilViewDescriptorHeap)
+		);
+		core::FatalIfFailed(createDescriptorHeapResult, L"デプスステンシルビュー用のディスクリプタヒープの作成に失敗しました。");
+	}
+
+
+	void RenderContext::CreateRenderTargetViews()
+	{
 		for (int renderTargetIndex = 0; renderTargetIndex < RENDER_TARGET_COUNT; ++renderTargetIndex)
 		{
 			HRESULT getBufferResult = m_swapChain->GetBuffer(renderTargetIndex, IID_PPV_ARGS(&m_swapChainBufferResources[renderTargetIndex]));
@@ -333,18 +365,6 @@ namespace fangEngine::render
 		DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
 		HRESULT getSwapChainDescResult = m_swapChain->GetDesc1(&swapChainDesc);
 		core::FatalIfFailed(getSwapChainDescResult, L"スワップチェーンの記述の取得に失敗しました。");
-
-		// デプスステンシルビュー用のディスクリプタヒープの作成
-		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
-		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-		descriptorHeapDesc.NumDescriptors = 1;
-		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-		HRESULT createDescriptorHeapResult = m_device->CreateDescriptorHeap(
-			&descriptorHeapDesc,
-			IID_PPV_ARGS(&m_depthStencilViewDescriptorHeap)
-		);
-		core::FatalIfFailed(createDescriptorHeapResult, L"デプスステンシルビュー用のディスクリプタヒープの作成に失敗しました。");
 
 		// デプスステンシルバッファの作成
 		D3D12_RESOURCE_DESC resourceDesc{};
@@ -411,6 +431,47 @@ namespace fangEngine::render
 	}
 
 
+	void RenderContext::CreateShaderResourceViewDescriptorHeap()
+	{
+		// シェーダーリソースビュー用のディスクリプタヒープの作成
+		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
+		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
+		descriptorHeapDesc.NumDescriptors = SHADER_RESOURCE_VIEW_COUNT;
+		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+
+		HRESULT result = m_device->CreateDescriptorHeap(
+			&descriptorHeapDesc,
+			IID_PPV_ARGS(&m_shaderResourceViewDescriptorHeap)
+		);
+		core::FatalIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。");
+
+		// ディスクリプタの増分サイズを取得
+		m_shaderResourceViewDescriptorHandleIncrementSize = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	}
+
+
+	void RenderContext::ReleaseSwapChainBuffers()
+	{
+		for (Microsoft::WRL::ComPtr<ID3D12Resource>& swapChainBufferResource : m_swapChainBufferResources)
+		{
+			m_gpuMemoryCounter.Subtract(core::enMemoryCategory_Render, QueryGpuMemorySize(swapChainBufferResource.Get()));
+			swapChainBufferResource.Reset();
+		}
+	}
+
+
+	void RenderContext::SetViewportAndScissorRectangle(UINT width, UINT height)
+	{
+		// ビューポート : 頂点の座標(-1〜1)を、描き先のどのピクセルの範囲に広げるか。
+		// シザー : その中で、どの四角の外を描かずに切るか。
+		m_viewport.Width          = static_cast<float>(width);
+		m_viewport.Height         = static_cast<float>(height);
+		m_viewport.MaxDepth       = 1.0f;
+		m_scissorRectangle.right  = static_cast<LONG>(width);
+		m_scissorRectangle.bottom = static_cast<LONG>(height);
+	}
+
+
 	bool RenderContext::SignalFence()
 	{
 		// 新しい番号を発行して、Queueの最後に積む。GPUが前の処理を全部終えるとここへ届く。
@@ -447,24 +508,5 @@ namespace fangEngine::render
 		resourceBarrier.Transition.StateBefore = before;
 		resourceBarrier.Transition.StateAfter  = after;
 		m_commandList->ResourceBarrier(1, &resourceBarrier);
-	}
-
-
-	void RenderContext::CreateShaderResourceViewDescriptorHeap()
-	{
-		// シェーダーリソースビュー用のディスクリプタヒープの作成
-		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
-		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-		descriptorHeapDesc.NumDescriptors = SHADER_RESOURCE_VIEW_COUNT;
-		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-
-		HRESULT result = m_device->CreateDescriptorHeap(
-			&descriptorHeapDesc,
-			IID_PPV_ARGS(&m_shaderResourceViewDescriptorHeap)
-		);
-		core::FatalIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。");
-
-		// ディスクリプタの増分サイズを取得
-		m_shaderResourceViewDescriptorHandleIncrementSize = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	}
 } // namespace fangEngine::render

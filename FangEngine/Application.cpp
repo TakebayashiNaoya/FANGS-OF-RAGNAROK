@@ -58,22 +58,17 @@ namespace fangEngine
 		audio::AudioSystem::CreateInstance(m_memory);
 
 		// ウィンドウを作る
-		HWND window = CreateMainWindow();
+		m_window = CreateMainWindow();
 
 		// RenderContextを作る
-		m_renderContext.Initialize(window);
+		m_renderContext.Initialize(m_window);
 
 		// ModelPassを作る
 		m_modelPass.Initialize(m_renderContext);
-
 		// UIPassを作る
 		m_uiPass.Initialize(m_renderContext);
-
 		// 当たり判定の形を描く線を作る
 		m_debugLineRenderer.Initialize(m_renderContext);
-
-		// 画面の縦横比をカメラに伝える
-		m_mainView.SetAspectRatio(m_renderContext.GetBackBufferWidth() / m_renderContext.GetBackBufferHeight());
 
 		// シーンの光を作る
 		m_sceneLight.directionLight.direction = core::Normalize(core::Vector3(0.0f, -1.0f, 0.0f));
@@ -81,13 +76,13 @@ namespace fangEngine
 		m_sceneLight.ambientColor             = core::Vector3(0.2f, 0.2f, 0.2f);
 
 		// DebugOverlayを作る
-		m_debugOverlay.Initialize(window, m_renderContext, m_memory);
+		m_debugOverlay.Initialize(m_window, m_renderContext, m_memory);
 		m_debugOverlay.AddSlotView("RenderScene", m_renderScene.GetRenderObjects().GetIds());
 		m_debugOverlay.AddSlotView("RenderScene BoneMatrices", m_renderScene.GetBoneMatrices().GetIds());
 		m_debugOverlay.AddSlotView("AnimationSystem", m_animationSystem.GetAnimators().GetIds());
 
 		// InputManagerを作る
-		m_inputManager.Initialize(window, m_memory);
+		m_inputManager.Initialize(m_window, m_memory);
 	}
 
 
@@ -111,6 +106,20 @@ namespace fangEngine
 
 			// ウィンドウが閉じられた場合はループを抜ける
 			if (running == false) break;
+
+			// 最小化している間は描く領域が0になるため、更新も描画もせず次のメッセージを待つ
+			RECT clientRectangle{};
+			GetClientRect(m_window, &clientRectangle);
+			const UINT clientWidth  = static_cast<UINT>(clientRectangle.right - clientRectangle.left);
+			const UINT clientHeight = static_cast<UINT>(clientRectangle.bottom - clientRectangle.top);
+			if (clientWidth == 0 || clientHeight == 0) {
+				WaitMessage();
+				continue;
+			}
+
+			// 大きさが変わっていたらバックバッファを作り直し、カメラの縦横比もそろえる
+			m_renderContext.SetBackBufferSize(clientWidth, clientHeight);
+			m_mainView.SetAspectRatio(static_cast<float>(clientWidth) / clientHeight);
 
 			// 時間の更新処理
 			auto currentFrameTime = std::chrono::steady_clock::now();
