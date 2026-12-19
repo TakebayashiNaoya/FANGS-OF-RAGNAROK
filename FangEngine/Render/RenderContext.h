@@ -37,12 +37,16 @@ namespace fangEngine::render
 		~RenderContext();
 		void Initialize(HWND window);
 
+		/** @brief バックバッファと深度バッファを引数の大きさで作り直す */
+		void SetBackBufferSize(UINT width, UINT height);
+
 		/** @brief 1フレームの描画の始めと終わり */
 		bool BeginFrame();
 		bool EndFrame();
 
 		/** @brief GPUが今の処理を終えるまで待つ */
 		bool WaitForGpu();
+
 
 		/** @brief 起動のときだけ使うアップロードの始めと終わり */
 		bool BeginUpload();
@@ -60,50 +64,65 @@ namespace fangEngine::render
 		 */
 		HRESULT CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource);
 
+
+		/** @brief GPUのメモリの使用量と予算をDXGIに聞く */
+		core::VideoMemory QueryVideoMemory() const;
+
 		inline ID3D12Device* GetDevice() const { return m_device.Get(); }
 		inline ID3D12CommandQueue* GetCommandQueue() const { return m_commandQueue.Get(); }
 		inline ID3D12GraphicsCommandList* GetCommandList() const { return m_commandList.Get(); }
-		inline float GetCpuFrameMilliseconds() const { return m_cpuProfiler.GetFrameMilliseconds(); }
-		inline float GetGpuFrameMilliseconds() const { return m_gpuProfiler.GetFrameMilliseconds(); }
 		inline ID3D12DescriptorHeap* GetShaderResourceViewDescriptorHeap() const { return m_shaderResourceViewDescriptorHeap.Get(); }
+
 		/**
 		 * @brief 今描いているバックバッファの番号
-		 * BeginFrameの前だと前のフレームの番号が返るため、あとで呼ぶ
+		 * @details BeginFrameの前だと前のフレームの番号が返るため、BeginFrameの後に呼ぶこと
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
-		/** @brief バックバッファの幅と高さ。ピクセル */
+		/** @brief バックバッファの幅 */
 		inline float GetBackBufferWidth() const { return m_viewport.Width; }
+		/** @brief バックバッファの高さ */
 		inline float GetBackBufferHeight() const { return m_viewport.Height; }
 
 		/** @brief GPUのリソースの量を種類ごとに数えたカウンタ */
 		inline const core::MemoryCounter& GetGpuMemoryCounter() const { return m_gpuMemoryCounter; }
 
-		/** @brief GPUのメモリの使用量と予算をDXGIに聞く */
-		core::VideoMemory QueryVideoMemory() const;
+		/** @brief CPUの処理時間 */
+		inline float GetCpuFrameMilliseconds() const { return m_cpuProfiler.GetFrameMilliseconds(); }
+		/** @brief GPUの処理時間 */
+		inline float GetGpuFrameMilliseconds() const { return m_gpuProfiler.GetFrameMilliseconds(); }
 
 
 	private:
 		/** @brief デバイスを作る */
 		void CreateDevice();
-
 		/** @brief コマンドキューを作る */
 		void CreateCommandQueue();
-
 		/** @brief スワップチェーンを作る */
 		void CreateSwapChain(HWND window);
-
+		/** @brief レンダーターゲットビューのディスクリプタヒープを作る */
+		void CreateRenderTargetViewDescriptorHeap();
+		/** @brief デプスステンシルビューのディスクリプタヒープを作る */
+		void CreateDepthStencilViewDescriptorHeap();
 		/** @brief レンダーターゲットビューを作る */
 		void CreateRenderTargetViews();
-
 		/** @brief デプスステンシルビューを作る */
 		void CreateDepthStencilView();
-
 		/** @brief コマンドアロケータとリストを作る */
 		void CreateCommandAllocatorAndList();
-
 		/** @brief フェンスを作る */
 		void CreateFence();
+		/** @brief SRVのディスクリプタヒープを作る */
+		void CreateShaderResourceViewDescriptorHeap();
+
+
+	private:
+		/** @brief ResizeBuffersの前に、バックバッファへの参照を手放す */
+		void ReleaseSwapChainBuffers();
+
+		/** @brief ビューポートとシザー矩形を、描き先の大きさに合わせる */
+		void SetViewportAndScissorRectangle(UINT width, UINT height);
+
 
 		/** @brief 新しい番号を発行してQueueの最後に積む */
 		bool SignalFence();
@@ -113,9 +132,6 @@ namespace fangEngine::render
 
 		/** @brief バックバッファの状態を切り替える */
 		void TransitionBackBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
-
-		/** @brief SRVのディスクリプタヒープを作る */
-		void CreateShaderResourceViewDescriptorHeap();
 
 
 	private:

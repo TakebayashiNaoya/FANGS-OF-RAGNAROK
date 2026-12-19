@@ -7,6 +7,7 @@
 #include "Audio/AudioSystem.h"
 #include "Core/Log.h"
 #include "Core/GameTime.h"
+#include "Win32Window.h"
 
 
 namespace fangEngine
@@ -15,13 +16,14 @@ namespace fangEngine
 	{
 		constexpr const wchar_t* WINDOW_CLASS_NAME   = L"FangsOfRagnarok_MainWindow"; // ウィンドウクラス名
 		constexpr const wchar_t* WINDOW_TITLE        = L"Fangs of Ragnarok";          // ウィンドウ上部に表示されるタイトル
-		constexpr int            WINDOW_WIDTH        = 800;
-		constexpr int            WINDOW_HEIGHT       = 600;
+		constexpr int            CLIENT_WIDTH        = 1280;                          // 起動したときの描く領域の幅(実ピクセル)
+		constexpr int            CLIENT_HEIGHT       = 720;                           // 起動したときの描く領域の高さ(実ピクセル)
 
 		constexpr float MAX_DELTA_TIME = 1.0f / 30.0f;
 
 		/**
 		 * @brief WM_DESTROYの場合はループを抜ける指示を出し、それ以外の場合はWindowsの既定の処理に任せる
+		 * Alt+Enterで鳴る警告音だけは、WM_MENUCHARで止める。
 		 * @return WM_DESTROYの場合は0を返し、それ以外の場合はDefWindowProcWの戻り値を返す
 		 */
 		LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
@@ -34,6 +36,8 @@ namespace fangEngine
 			case WM_DESTROY:
 				PostQuitMessage(0);
 				return 0;
+			case WM_MENUCHAR:
+				return MAKELRESULT(0, MNC_CLOSE);
 			default:
 				return DefWindowProcW(window, message, wParam, lParam);
 			}
@@ -57,22 +61,17 @@ namespace fangEngine
 		audio::AudioSystem::CreateInstance(m_memory);
 
 		// ウィンドウを作る
-		HWND window = CreateMainWindow();
+		m_window = CreateMainWindow();
 
 		// RenderContextを作る
-		m_renderContext.Initialize(window);
+		m_renderContext.Initialize(m_window);
 
 		// ModelPassを作る
 		m_modelPass.Initialize(m_renderContext);
-
 		// UIPassを作る
 		m_uiPass.Initialize(m_renderContext);
-
 		// 当たり判定の形を描く線を作る
 		m_debugLineRenderer.Initialize(m_renderContext);
-
-		// 画面の縦横比をカメラに伝える
-		m_mainView.SetAspectRatio(static_cast<float>(WINDOW_WIDTH) / WINDOW_HEIGHT);
 
 		// シーンの光を作る
 		m_sceneLight.directionLight.direction = core::Normalize(core::Vector3(0.0f, -1.0f, 0.0f));
@@ -80,13 +79,13 @@ namespace fangEngine
 		m_sceneLight.ambientColor             = core::Vector3(0.2f, 0.2f, 0.2f);
 
 		// DebugOverlayを作る
-		m_debugOverlay.Initialize(window, m_renderContext, m_memory);
+		m_debugOverlay.Initialize(m_window, m_renderContext, m_memory);
 		m_debugOverlay.AddSlotView("RenderScene", m_renderScene.GetRenderObjects().GetIds());
 		m_debugOverlay.AddSlotView("RenderScene BoneMatrices", m_renderScene.GetBoneMatrices().GetIds());
 		m_debugOverlay.AddSlotView("AnimationSystem", m_animationSystem.GetAnimators().GetIds());
 
 		// InputManagerを作る
-		m_inputManager.Initialize(window, m_memory);
+		m_inputManager.Initialize(m_window, m_memory);
 	}
 
 
@@ -103,6 +102,9 @@ namespace fangEngine
 					running = false;
 					break;
 				}
+				if (IsAltEnterPressed(message)) {
+					ToggleBorderlessFullscreen(m_window, m_windowedPlacement);
+				}
 				m_inputManager.HandleMessage(message);
 				TranslateMessage(&message);
 				DispatchMessageW(&message);
@@ -110,6 +112,20 @@ namespace fangEngine
 
 			// ウィンドウが閉じられた場合はループを抜ける
 			if (running == false) break;
+
+			// 最小化している間は描く領域が0になるため、更新も描画もせず次のメッセージを待つ
+			RECT clientRectangle{};
+			GetClientRect(m_window, &clientRectangle);
+			const UINT clientWidth  = static_cast<UINT>(clientRectangle.right - clientRectangle.left);
+			const UINT clientHeight = static_cast<UINT>(clientRectangle.bottom - clientRectangle.top);
+			if (clientWidth == 0 || clientHeight == 0) {
+				WaitMessage();
+				continue;
+			}
+
+			// 大きさが変わっていたらバックバッファを作り直し、カメラの縦横比もそろえる
+			m_renderContext.SetBackBufferSize(clientWidth, clientHeight);
+			m_mainView.SetAspectRatio(static_cast<float>(clientWidth) / clientHeight);
 
 			// 時間の更新処理
 			auto currentFrameTime = std::chrono::steady_clock::now();
@@ -207,8 +223,8 @@ namespace fangEngine
 			WS_OVERLAPPEDWINDOW,
 			CW_USEDEFAULT,
 			CW_USEDEFAULT,
-			WINDOW_WIDTH,
-			WINDOW_HEIGHT,
+			CW_USEDEFAULT,
+			CW_USEDEFAULT,
 			nullptr,
 			nullptr,
 			instance,
@@ -219,6 +235,7 @@ namespace fangEngine
 			core::Fatal(L"ウィンドウの作成に失敗しました。");
 		}
 
+		SetClientSize(window, CLIENT_WIDTH, CLIENT_HEIGHT);
 		ShowWindow(window, SW_SHOW);
 
 		return window;

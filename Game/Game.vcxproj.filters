@@ -134,4 +134,7 @@
       <UniqueIdentifier>{bbf2bffa-26d5-48cd-a0b7-a4f7376cdc09}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="DpiAwareness.manifest" />
+  </ItemGroup>
 </Project>

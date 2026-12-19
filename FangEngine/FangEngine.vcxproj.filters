@@ -95,6 +95,7 @@
       <Filter>Render\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Application.cpp" />
+    <ClCompile Include="Win32Window.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
@@ -469,6 +470,7 @@
       <Filter>Render\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Application.h" />
+    <ClInclude Include="Win32Window.h" />
     <ClInclude Include="Core\GameTime.h">
       <Filter>Core</Filter>
     </ClInclude>
