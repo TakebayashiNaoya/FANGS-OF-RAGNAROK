@@ -141,6 +141,7 @@
     <ClInclude Include="Core\Memory\Stats\VideoMemory.h" />
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />
+    <ClInclude Include="GameObject\ObjectRef.h" />
     <ClInclude Include="GameObject\UpdateGroup.h" />
     <ClInclude Include="Core\GameTime.h" />
     <ClInclude Include="GameObject\GameObjectManager.h" />

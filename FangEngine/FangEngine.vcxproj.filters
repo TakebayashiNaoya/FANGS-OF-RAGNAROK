@@ -480,6 +480,9 @@
     <ClInclude Include="GameObject\IGameObject.h">
       <Filter>GameObject</Filter>
     </ClInclude>
+    <ClInclude Include="GameObject\ObjectRef.h">
+      <Filter>GameObject</Filter>
+    </ClInclude>
     <ClInclude Include="GameObject\UpdateGroup.h">
       <Filter>GameObject</Filter>
     </ClInclude>

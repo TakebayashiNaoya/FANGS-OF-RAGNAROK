@@ -83,6 +83,7 @@ namespace fangEngine
 		m_debugOverlay.AddSlotView("RenderScene", m_renderScene.GetRenderObjects().GetIds());
 		m_debugOverlay.AddSlotView("RenderScene BoneMatrices", m_renderScene.GetBoneMatrices().GetIds());
 		m_debugOverlay.AddSlotView("AnimationSystem", m_animationSystem.GetAnimators().GetIds());
+		m_debugOverlay.AddSlotView("GameObject", m_gameObjectManager.GetObjectIds());
 
 		// InputManagerを作る
 		m_inputManager.Initialize(m_window, m_memory);
