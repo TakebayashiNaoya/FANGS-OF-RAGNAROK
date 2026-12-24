@@ -46,7 +46,7 @@ namespace game
 	}
 
 
-	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition)
+	Character::Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const core::Vector3& startPosition, const core::Quaternion& startRotation, const Character* target)
 		: m_controller(std::move(controller))
 		, m_parameterFilePath(parameterFilePath)
 		, m_collisionLayer(collisionLayer)
@@ -55,7 +55,11 @@ namespace game
 		, m_capsuleRadius(capsuleRadius)
 		, m_capsuleHeight(capsuleHeight)
 		, m_startPosition(startPosition)
+		, m_rotation(startRotation)
 	{
+		if (target != nullptr) {
+			m_target = *target;
+		}
 	}
 
 

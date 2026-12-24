@@ -60,7 +60,7 @@ namespace game
 
 	core::Vector3 FreeLookCamera::GetFocusTarget() const
 	{
-		return m_target.GetPosition() + core::Vector3::UP * FOCUS_HEIGHT;
+		return m_target.Get()->GetPosition() + core::Vector3::UP * FOCUS_HEIGHT;
 	}
 
 

@@ -99,6 +99,15 @@
     <ClCompile Include="GameObject\GameObjectManager.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
+    <ClCompile Include="Level\LevelJson.cpp">
+      <Filter>Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Level\LevelManager.cpp">
+      <Filter>Level</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\SceneManager.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="..\ThirdParty\imgui\imgui.cpp">
       <Filter>ThirdParty\imgui</Filter>
     </ClCompile>
@@ -226,6 +235,12 @@
     </Filter>
     <Filter Include="GameObject">
       <UniqueIdentifier>{0bf3483d-50d2-4ea7-8a18-647d3a3adbda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Level">
+      <UniqueIdentifier>{37bbef25-32a8-4c94-8b43-e48a49d9e2b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scene">
+      <UniqueIdentifier>{ca3185a7-9869-414c-a56a-793e61670e23}</UniqueIdentifier>
     </Filter>
     <Filter Include="Audio">
       <UniqueIdentifier>{2705ca2c-8e3e-4887-8ddb-415119e5ff96}</UniqueIdentifier>
@@ -479,6 +494,21 @@
     </ClInclude>
     <ClInclude Include="GameObject\IGameObject.h">
       <Filter>GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="GameObject\ObjectRef.h">
+      <Filter>GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Level\LevelJson.h">
+      <Filter>Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Level\LevelManager.h">
+      <Filter>Level</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\IScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\SceneManager.h">
+      <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="GameObject\UpdateGroup.h">
       <Filter>GameObject</Filter>

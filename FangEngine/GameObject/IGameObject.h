@@ -3,6 +3,7 @@
  * @brief ゲームオブジェクトのインターフェース
  */
 #pragma once
+#include <cstdint>
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 #include "UpdateGroup.h"
@@ -36,6 +37,7 @@ namespace fangEngine::gameObject
 {
 	// 前方宣言
 	class GameObjectManager;
+	template <typename T> class ObjectRef;
 
 
 	/**
@@ -70,8 +72,14 @@ namespace fangEngine::gameObject
 		const resource::ResourceManager* m_resourceManager = nullptr;
 		animation::AnimationSystem*      m_animationSystem = nullptr;
 
+		// GameObjectManagerが登録のときに入れる
+		GameObjectManager* m_gameObjectManager = nullptr;
+		std::uint32_t      m_index             = 0; // GameObjectManagerの枠の番号
+		std::uint32_t      m_generation        = 0; // 枠を使い回した回数。ObjectRefが古い参照を見分ける
+
 		bool m_isDestroyRequested = false; // 破棄要求が出ているかどうか
 
 		friend class GameObjectManager; // GameObjectManagerからのみアクセス可能
+		template <typename T> friend class ObjectRef;
 	};
 } // namespace fangEngine::gameObject

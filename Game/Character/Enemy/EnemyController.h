@@ -16,15 +16,10 @@ namespace game
 	class EnemyController : public ICharacterController
 	{
 	public:
-		/**
-		 * @param target	追って噛みつく相手
-		 */
-		explicit EnemyController(const Character& target);
 		void Update(const Character& character, CharacterCommand& command) override;
 
 
 	private:
-		const Character&	m_target;
-		EnemyAIStateMachine	m_stateMachine;
+		EnemyAIStateMachine m_stateMachine;
 	};
 } // namespace game

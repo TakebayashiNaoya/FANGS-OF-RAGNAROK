@@ -8,15 +8,10 @@
 
 namespace game
 {
-	EnemyController::EnemyController(const Character& target)
-		: m_target(target)
-	{
-	}
-
-
 	void EnemyController::Update(const Character& character, CharacterCommand& command)
 	{
-		m_stateMachine.SetSituation(character.GetPosition(), m_target.GetPosition(), character.IsDead(), m_target.IsDead(), character.IsAttacking());
+		const Character* target = character.GetTarget();
+		m_stateMachine.SetSituation(character.GetPosition(), target->GetPosition(), character.IsDead(), target->IsDead(), character.IsAttacking());
 		m_stateMachine.Update();
 		command = m_stateMachine.GetCommand();
 	}

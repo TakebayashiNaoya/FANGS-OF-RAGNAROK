@@ -24,6 +24,7 @@ namespace fangEngine::input
 		enKeyboardKey_Right,
 		enKeyboardKey_Space,
 		enKeyboardKey_Q,
+		enKeyboardKey_Enter,
 		enKeyboardKey_Num
 	};
 

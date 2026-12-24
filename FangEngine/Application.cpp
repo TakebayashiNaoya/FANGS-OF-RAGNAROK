@@ -83,6 +83,7 @@ namespace fangEngine
 		m_debugOverlay.AddSlotView("RenderScene", m_renderScene.GetRenderObjects().GetIds());
 		m_debugOverlay.AddSlotView("RenderScene BoneMatrices", m_renderScene.GetBoneMatrices().GetIds());
 		m_debugOverlay.AddSlotView("AnimationSystem", m_animationSystem.GetAnimators().GetIds());
+		m_debugOverlay.AddSlotView("GameObject", m_gameObjectManager.GetObjectIds());
 
 		// InputManagerを作る
 		m_inputManager.Initialize(m_window, m_memory);
@@ -139,6 +140,9 @@ namespace fangEngine
 			// 入力の更新。フレームの中で値が変わらないよう、ゲームオブジェクトより先に1回だけ読む
 			m_inputManager.SetRelativeMouseMode(m_debugOverlay.IsUsingMouse() == false);
 			m_inputManager.Update();
+
+			// シーンの更新。レベルを読む・捨てるのはここだけのため、物の更新より前に置く
+			m_sceneManager.Update();
 
 			// ゲームオブジェクトの更新
 			m_gameObjectManager.StartPendingObjects();

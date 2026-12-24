@@ -21,6 +21,9 @@
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
+    <ClCompile Include="Level\LevelJson.cpp" />
+    <ClCompile Include="Level\LevelManager.cpp" />
+    <ClCompile Include="Scene\SceneManager.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Input\Gamepad\SdlGamepadReader.cpp" />
     <ClCompile Include="Audio\AudioSystem.cpp" />
@@ -141,6 +144,11 @@
     <ClInclude Include="Core\Memory\Stats\VideoMemory.h" />
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />
+    <ClInclude Include="GameObject\ObjectRef.h" />
+    <ClInclude Include="Level\LevelJson.h" />
+    <ClInclude Include="Level\LevelManager.h" />
+    <ClInclude Include="Scene\IScene.h" />
+    <ClInclude Include="Scene\SceneManager.h" />
     <ClInclude Include="GameObject\UpdateGroup.h" />
     <ClInclude Include="Core\GameTime.h" />
     <ClInclude Include="GameObject\GameObjectManager.h" />

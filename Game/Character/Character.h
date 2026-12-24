@@ -11,6 +11,7 @@
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "GameObject/IGameObject.h"
+#include "GameObject/ObjectRef.h"
 #include "Physics/CharacterMover.h"
 #include "Physics/Collider.h"
 #include "Render/Scene/ModelRender.h"
@@ -41,13 +42,16 @@ namespace game
 		const CharacterStatus& GetStatus() const { return m_status; }
 		/** @brief 攻撃中か */
 		bool IsAttacking() const { return m_stateMachine->IsAttacking(); }
+		/** @brief 狙う相手。いないか消えた後はnullptr */
+		const Character* GetTarget() const { return m_target.Get(); }
 
 
 	protected:
 		/**
 		 * @param capsuleHeight	半球を含めた全高
+		 * @param target		狙う相手。いなければnullptr
 		 */
-		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition);
+		Character(std::unique_ptr<ICharacterController> controller, const std::filesystem::path& parameterFilePath, std::uint8_t collisionLayer, std::uint8_t attackCollisionLayer, const char* attackBoneName, float capsuleRadius, float capsuleHeight, const fangEngine::core::Vector3& startPosition, const fangEngine::core::Quaternion& startRotation, const Character* target);
 
 		void Start() override;
 		void Update() override final;
@@ -115,6 +119,7 @@ namespace game
 		float									m_capsuleRadius;
 		float									m_capsuleHeight;
 		fangEngine::core::Vector3				m_startPosition; // Startで足元を置く位置
+		fangEngine::gameObject::ObjectRef<const Character> m_target;
 
 		// Startで作る部品
 		std::unique_ptr<fangEngine::physics::CharacterMover>	m_mover;
