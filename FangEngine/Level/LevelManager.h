@@ -1,69 +1,43 @@
 ﻿/**
  * @file LevelManager.h
- * @brief .level.jsonからゲームオブジェクトを作り、まとめて捨てるクラス
+ * @brief .level.jsonを読み、レベルのゲームオブジェクトをまとめて捨てるクラス
  */
 #pragma once
 #include <filesystem>
-#include <memory>
-#include <string>
-#include "Core/Memory/StlAllocator.h"
+#include <optional>
 #include "Core/Noncopyable.h"
+#include "LevelJson.h"
 
 
 namespace fangEngine::gameObject
 {
 	class GameObjectManager;
-	class GameObjectRegistry;
-	class IGameObject;
 } // namespace fangEngine::gameObject
 
 
 namespace fangEngine::level
 {
 	/**
-	 * @brief .level.jsonからゲームオブジェクトを作り、まとめて捨てるクラス
-	 * @details 作った物はUpdate(フレームの先頭の同期点)でだけ登録する。
-	 * 捨てる物はフレームの最後に消えるため、古い物と新しい物が同じフレームにいない。
+	 * @brief .level.jsonを読み、レベルのゲームオブジェクトをまとめて捨てるクラス
+	 * @details 物を作るのは、読み終えたデータを受け取ったシーン。LoadとUnloadはシーンからだけ呼ぶ。
 	 */
 	class LevelManager : private core::Noncopyable
 	{
 	public:
-		LevelManager(core::Memory& memory, gameObject::GameObjectManager& gameObjectManager, const gameObject::GameObjectRegistry& gameObjectRegistry);
-		~LevelManager();
+		explicit LevelManager(gameObject::GameObjectManager& gameObjectManager) : m_gameObjectManager(gameObjectManager) {}
 
-		/** @brief 同期点。作り終えた物を登録する */
-		void Update();
-
-		/** @brief 読んでAwakeまで呼ぶ。登録は次のUpdate。読んであるか途中ならFatal */
+		/** @brief .level.jsonを読む。開けないか壊れていればFatal */
 		void Load(const std::filesystem::path& path);
 
-		/** @brief 全部のゲームオブジェクトの破棄を頼む。読んでいなければFatal */
+		/** @brief 全部のゲームオブジェクトをその場で消し、読んだ中身を捨てる */
 		void Unload();
 
-		/** @brief 登録まで済んだか */
-		bool IsLoaded() const { return m_state == EnState::Loaded; }
+		/** @brief 読んだ中身。読み終えるまでnullptr */
+		const LevelJson* GetLoadedLevel() const { return m_levelJson.has_value() ? &*m_levelJson : nullptr; }
 
 
 	private:
-		enum class EnState
-		{
-			Unloaded, // 読んでいない
-			Loading,  // 作り終えて、登録を待っている
-			Loaded,   // 登録まで済んだ
-		};
-
-		// 登録を待つ物
-		struct MadeObject
-		{
-			std::unique_ptr<gameObject::IGameObject> object;
-			std::string                              name;
-		};
-
-
-	private:
-		gameObject::GameObjectManager&            m_gameObjectManager;
-		const gameObject::GameObjectRegistry&     m_gameObjectRegistry;
-		core::Vector<MadeObject>                  m_madeObjects;
-		EnState                                   m_state = EnState::Unloaded;
+		gameObject::GameObjectManager& m_gameObjectManager;
+		std::optional<LevelJson>       m_levelJson; // Unloadまで持つ
 	};
 } // namespace fangEngine::level

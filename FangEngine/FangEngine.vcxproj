@@ -21,7 +21,6 @@
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
-    <ClCompile Include="GameObject\GameObjectRegistry.cpp" />
     <ClCompile Include="Level\LevelJson.cpp" />
     <ClCompile Include="Level\LevelManager.cpp" />
     <ClCompile Include="Scene\SceneManager.cpp" />
@@ -146,7 +145,6 @@
     <ClInclude Include="Core\Noncopyable.h" />
     <ClInclude Include="GameObject\IGameObject.h" />
     <ClInclude Include="GameObject\ObjectRef.h" />
-    <ClInclude Include="GameObject\GameObjectRegistry.h" />
     <ClInclude Include="Level\LevelJson.h" />
     <ClInclude Include="Level\LevelManager.h" />
     <ClInclude Include="Scene\IScene.h" />

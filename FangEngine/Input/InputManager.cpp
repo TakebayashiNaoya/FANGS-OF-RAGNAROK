@@ -70,11 +70,13 @@ namespace fangEngine::input
 			{ Action::Attack, enGamepadButton_West },
 			{ Action::Dodge,  enGamepadButton_East },
 			{ Action::LockOn, enGamepadButton_RightStickPress },
+			{ Action::Submit, enGamepadButton_South },
 		};
 
 		constexpr KeyBinding KEY_BINDINGS[] = {
 			{ Action::Dodge,  enKeyboardKey_Space },
 			{ Action::LockOn, enKeyboardKey_Q },
+			{ Action::Submit, enKeyboardKey_Enter },
 		};
 
 		constexpr MouseButtonBinding MOUSE_BUTTON_BINDINGS[] = {

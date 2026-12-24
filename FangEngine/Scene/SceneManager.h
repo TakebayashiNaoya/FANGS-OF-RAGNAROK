@@ -20,8 +20,8 @@ namespace fangEngine::scene
 	class SceneManager : private core::Noncopyable
 	{
 	public:
-		SceneManager(core::Memory& memory, level::LevelManager& levelManager, ui::UIContext& uiContext, const input::ActionSet& actions)
-			: m_memory(memory), m_levelManager(levelManager), m_uiContext(uiContext), m_actions(actions) {}
+		SceneManager(core::Memory& memory, gameObject::GameObjectManager& gameObjectManager, level::LevelManager& levelManager, ui::UIContext& uiContext, const input::ActionSet& actions, render::RenderView& mainView)
+			: m_memory(memory), m_gameObjectManager(gameObjectManager), m_levelManager(levelManager), m_uiContext(uiContext), m_actions(actions), m_mainView(mainView) {}
 
 		/** @brief 今のシーンのOnExitを呼ぶ */
 		~SceneManager();
@@ -34,10 +34,12 @@ namespace fangEngine::scene
 
 
 	private:
-		core::Memory&           m_memory;
-		level::LevelManager&    m_levelManager;
-		ui::UIContext&          m_uiContext;
-		const input::ActionSet& m_actions;
+		core::Memory&                  m_memory;
+		gameObject::GameObjectManager& m_gameObjectManager;
+		level::LevelManager&           m_levelManager;
+		ui::UIContext&                 m_uiContext;
+		const input::ActionSet&        m_actions;
+		render::RenderView&            m_mainView;
 
 		std::unique_ptr<IScene> m_currentScene;
 		std::unique_ptr<IScene> m_nextScene; // 予約された次のシーン
@@ -49,9 +51,11 @@ namespace fangEngine::scene
 		static_assert(std::is_base_of_v<IScene, T>, "ISceneの派生クラスを指定してください");
 		std::unique_ptr<IScene> scene(new (m_memory, core::enMemoryCategory_Other, "Scene") T(std::forward<Args>(args)...));
 		scene->m_sceneManager = this;
+		scene->m_gameObjectManager = &m_gameObjectManager;
 		scene->m_levelManager = &m_levelManager;
 		scene->m_uiContext = &m_uiContext;
 		scene->m_actions = &m_actions;
+		scene->m_mainView = &m_mainView;
 		m_nextScene = std::move(scene);
 	}
 } // namespace fangEngine::scene

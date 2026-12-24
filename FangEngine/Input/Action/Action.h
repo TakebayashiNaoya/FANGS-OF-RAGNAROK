@@ -18,6 +18,7 @@ namespace fangEngine::input
 		Attack,
 		Dodge,
 		LockOn,
+		Submit, // 決定。タイトルと結果の画面で読む
 		Num
 	};
 

@@ -24,6 +24,7 @@ namespace fangEngine::input
 			VK_RIGHT,
 			VK_SPACE,
 			'Q',
+			VK_RETURN,
 		};
 		static_assert(std::size(KEY_TABLE) == enKeyboardKey_Num, "KEY_TABLEの数をEnKeyboardKeyに合わせる");
 
@@ -130,6 +131,9 @@ namespace fangEngine::input
 		for (int key = 0; key < enKeyboardKey_Num; key++) {
 			state.keys[key] = IsKeyDown(KEY_TABLE[key]);
 		}
+
+		// Alt+Enterは全画面の切り替えに使うため、決定として読まない
+		state.keys[enKeyboardKey_Enter] = state.keys[enKeyboardKey_Enter] && IsKeyDown(VK_MENU) == false;
 
 		if (isRelative) {
 			bool isAnyButtonDown = false;

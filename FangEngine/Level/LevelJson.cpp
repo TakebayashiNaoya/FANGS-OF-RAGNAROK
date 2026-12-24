@@ -3,7 +3,9 @@
  * @brief .level.jsonを読む関数の実装
  */
 #include "LevelJson.h"
-#include <set>
+#include <initializer_list>
+#include <nlohmann/json.hpp>
+#include "Core/Math/Math.h"
 
 
 namespace fangEngine::level
@@ -24,49 +26,47 @@ namespace fangEngine::level
 		}
 
 
-		bool ReadPosition(const nlohmann::json& json, core::Vector3& position)
+		bool ReadVector3(const nlohmann::json& json, core::Vector3& vector3)
 		{
 			if (json.is_array() == false || json.size() != 3) return false;
 			for (const nlohmann::json& value : json) {
 				if (value.is_number() == false) return false;
 			}
-			position = core::Vector3(json[0].get<float>(), json[1].get<float>(), json[2].get<float>());
+			vector3 = core::Vector3(json[0].get<float>(), json[1].get<float>(), json[2].get<float>());
 			return true;
 		}
 
 
-		bool ReadObject(const nlohmann::json& json, LevelJson::Object& object)
+		bool ReadObject(const nlohmann::json& json, LevelObjectData& object)
 		{
 			if (json.is_object() == false) return false;
-			if (HasOnlyKeys(json, { "type", "name", "transform", "params" }) == false) return false;
+			if (HasOnlyKeys(json, { "name", "transform" }) == false) return false;
 
-			// 型名
-			const auto type = json.find("type");
-			if (type == json.end() || type->is_string() == false) return false;
-			object.type = type->get<std::string>();
-			if (object.type.empty()) return false;
-
-			// 名前
+			// 作る物を決める文字列
 			const auto name = json.find("name");
-			if (name != json.end()) {
-				if (name->is_string() == false) return false;
-				object.name = name->get<std::string>();
-			}
+			if (name == json.end() || name->is_string() == false) return false;
+			object.name = name->get<std::string>();
+			if (object.name.empty()) return false;
 
 			// 置き方
 			const auto transform = json.find("transform");
 			if (transform != json.end()) {
 				if (transform->is_object() == false) return false;
-				if (HasOnlyKeys(*transform, { "position" }) == false) return false;
-				const auto position = transform->find("position");
-				if (position != transform->end() && ReadPosition(*position, object.position) == false) return false;
-			}
+				if (HasOnlyKeys(*transform, { "position", "rotation", "scale" }) == false) return false;
 
-			// 値。中身は受け取る型が読む
-			const auto parameters = json.find("params");
-			if (parameters != json.end()) {
-				if (parameters->is_object() == false) return false;
-				object.parameters = *parameters;
+				const auto position = transform->find("position");
+				if (position != transform->end() && ReadVector3(*position, object.position) == false) return false;
+
+				// 手で書きやすいよう、回転は軸ごとの度で書く
+				const auto rotation = transform->find("rotation");
+				if (rotation != transform->end()) {
+					core::Vector3 degrees;
+					if (ReadVector3(*rotation, degrees) == false) return false;
+					object.rotation = core::Quaternion::FromEuler(core::DegreesToRadians(degrees.x), core::DegreesToRadians(degrees.y), core::DegreesToRadians(degrees.z));
+				}
+
+				const auto scale = transform->find("scale");
+				if (scale != transform->end() && ReadVector3(*scale, object.scale) == false) return false;
 			}
 			return true;
 		}
@@ -84,13 +84,8 @@ namespace fangEngine::level
 		if (objects == json.end() || objects->is_array() == false) return std::nullopt;
 
 		LevelJson levelJson;
-		std::set<std::string, std::less<>> names;
 		for (const nlohmann::json& object : *objects) {
-			LevelJson::Object& added = levelJson.objects.emplace_back();
-			if (ReadObject(object, added) == false) return std::nullopt;
-
-			// 名前で引くため、同じ名前は2つ置けない
-			if (added.name.empty() == false && names.insert(added.name).second == false) return std::nullopt;
+			if (ReadObject(object, levelJson.objects.emplace_back()) == false) return std::nullopt;
 		}
 		return levelJson;
 	}

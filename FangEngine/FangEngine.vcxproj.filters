@@ -99,9 +99,6 @@
     <ClCompile Include="GameObject\GameObjectManager.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject\GameObjectRegistry.cpp">
-      <Filter>GameObject</Filter>
-    </ClCompile>
     <ClCompile Include="Level\LevelJson.cpp">
       <Filter>Level</Filter>
     </ClCompile>
@@ -499,9 +496,6 @@
       <Filter>GameObject</Filter>
     </ClInclude>
     <ClInclude Include="GameObject\ObjectRef.h">
-      <Filter>GameObject</Filter>
-    </ClInclude>
-    <ClInclude Include="GameObject\GameObjectRegistry.h">
       <Filter>GameObject</Filter>
     </ClInclude>
     <ClInclude Include="Level\LevelJson.h">

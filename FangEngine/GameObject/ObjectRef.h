@@ -18,22 +18,18 @@ namespace fangEngine::gameObject
 	template <typename T>
 	class ObjectRef
 	{
-		static_assert(std::is_base_of_v<IGameObject, T>, "IGameObjectの派生クラスを指定してください");
-
-
 	public:
 		ObjectRef() = default;
 
 		/** @brief 登録済みのオブジェクトから作る */
 		ObjectRef(T& object)
-			: m_gameObjectManager(object.m_gameObjectManager), m_index(object.m_index), m_generation(object.m_generation)
-		{
-			assert(m_gameObjectManager != nullptr);
-		}
+			: m_gameObjectManager(object.m_gameObjectManager), m_index(object.m_index), m_generation(object.m_generation) {}
 
 		/** @brief 相手を返す。壊れた後はnullptr */
 		T* Get() const
 		{
+			// 自分の型を指すメンバを持てるよう、Tが出来上がった後に呼ばれる関数の中で確かめる
+			static_assert(std::is_base_of_v<IGameObject, T>, "IGameObjectの派生クラスを指定してください");
 			if (m_gameObjectManager == nullptr) return nullptr;
 			return static_cast<T*>(m_gameObjectManager->ResolveObject(m_index, m_generation));
 		}
