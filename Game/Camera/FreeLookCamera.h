@@ -5,6 +5,7 @@
 #pragma once
 #include "Core/Math/Vector.h"
 #include "GameObject/IGameObject.h"
+#include "GameObject/ObjectRef.h"
 
 
 namespace fangEngine::input
@@ -48,7 +49,7 @@ namespace game
 	private:
 		const fangEngine::input::ActionSet& m_actions;
 		fangEngine::render::RenderView&     m_view;
-		const Character&                    m_target;
+		fangEngine::gameObject::ObjectRef<const Character> m_target;
 
 		float                     m_yaw   = 0.0f;
 		float                     m_pitch = 0.0f; // 見下ろす向きが正

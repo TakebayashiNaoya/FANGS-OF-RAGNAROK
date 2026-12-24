@@ -15,6 +15,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Battle\BattleManager.cpp" />
     <ClCompile Include="Camera\FreeLookCamera.cpp" />
     <ClCompile Include="Character\Character.cpp" />
     <ClCompile Include="Character\CharacterStateMachine.cpp" />
@@ -29,6 +30,10 @@
     <ClCompile Include="Json\JsonFile.cpp" />
     <ClCompile Include="Stage\Room.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Scene\InGameScene.cpp" />
+    <ClCompile Include="Scene\LoadingScene.cpp" />
+    <ClCompile Include="Scene\ResultScene.cpp" />
+    <ClCompile Include="Scene\TitleScene.cpp" />
     <ClCompile Include="UI\InGameScreen.cpp" />
     <ClCompile Include="UI\InGameUI.cpp" />
   </ItemGroup>
@@ -36,6 +41,8 @@
     <Manifest Include="DpiAwareness.manifest" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Battle\BattleManager.h" />
+    <ClInclude Include="Battle\BattleResult.h" />
     <ClInclude Include="Camera\FreeLookCamera.h" />
     <ClInclude Include="Character\Character.h" />
     <ClInclude Include="Character\CharacterCommand.h" />
@@ -51,6 +58,10 @@
     <ClInclude Include="Character\Wolf\WolfStateMachine.h" />
     <ClInclude Include="CollisionLayer.h" />
     <ClInclude Include="Json\JsonFile.h" />
+    <ClInclude Include="Scene\InGameScene.h" />
+    <ClInclude Include="Scene\LoadingScene.h" />
+    <ClInclude Include="Scene\ResultScene.h" />
+    <ClInclude Include="Scene\TitleScene.h" />
     <ClInclude Include="Stage\Room.h" />
     <ClInclude Include="StateMachine\StateMachineBase.h" />
     <ClInclude Include="UI\InGameScreen.h" />

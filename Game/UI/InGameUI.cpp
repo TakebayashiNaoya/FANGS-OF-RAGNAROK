@@ -19,7 +19,7 @@ namespace game
 
 	void InGameUI::Update()
 	{
-		const CharacterStatus& status = m_player.GetStatus();
+		const CharacterStatus& status = m_player.Get()->GetStatus();
 		m_uiContext.Screens().FindUIScreen<InGameScreen>().SetHealth(status.GetCurrent().hp, status.GetMaster().maxHp);
 	}
 } // namespace game

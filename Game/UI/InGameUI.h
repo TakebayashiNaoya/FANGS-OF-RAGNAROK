@@ -4,6 +4,7 @@
  */
 #pragma once
 #include "GameObject/IGameObject.h"
+#include "GameObject/ObjectRef.h"
 
 
 namespace fangEngine::ui
@@ -37,6 +38,6 @@ namespace game
 
 	private:
 		fangEngine::ui::UIContext&	m_uiContext;
-		const Character&			m_player;
+		fangEngine::gameObject::ObjectRef<const Character>	m_player;
 	};
 } // namespace game
