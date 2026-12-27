@@ -3,6 +3,7 @@
  * @brief GPUの処理時間を計測するクラス
  */
 #pragma once
+#include <array>
 #include <d3d12.h>
 #include <wrl/client.h>
 #include "Core/Noncopyable.h"
@@ -16,6 +17,18 @@ namespace fangEngine::render
 
 
 	/**
+	 * @brief GPUの処理時間を測る区間
+	 */
+	enum EnGpuSection
+	{
+		enGpuSection_RenderToGBuffer,
+		enGpuSection_DeferredLighting,
+		enGpuSection_ForwardRendering,
+		enGpuSection_Num
+	};
+
+
+	/**
 	 * @brief GPUの処理時間を計測するクラス
 	 */
 	class GpuProfiler : private core::Noncopyable
@@ -26,8 +39,12 @@ namespace fangEngine::render
 		/** @brief 1フレームの計測の始めと終わり */
 		void BeginFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex);
 		void EndFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex);
+		/** @brief 区間の計測の始めと終わり */
+		void BeginSection(ID3D12GraphicsCommandList* commandList, UINT frameIndex, EnGpuSection section);
+		void EndSection(ID3D12GraphicsCommandList* commandList, UINT frameIndex, EnGpuSection section);
 
 		inline float GetFrameMilliseconds() const { return m_frameMilliseconds; }
+		inline float GetSectionMilliseconds(EnGpuSection section) const { return m_sectionMilliseconds[section]; }
 
 
 	private:
@@ -47,5 +64,8 @@ namespace fangEngine::render
 
 		UINT64 m_timestampFrequency = 0;    // GPUの時計が1秒に進む数
 		float  m_frameMilliseconds  = 0.0f; // 直前に読めたフレームのGPU処理の時間
+
+		std::array<float, enGpuSection_Num> m_sectionMilliseconds{}; // 直前に読めたフレームの区間ごとの時間
+		std::array<bool, enGpuSection_Num>  m_isSectionWritten{};    // このフレームに区間の時刻を書いたか
 	};
 } // namespace fangEngine::render

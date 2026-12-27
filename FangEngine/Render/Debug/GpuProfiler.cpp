@@ -13,10 +13,17 @@ namespace fangEngine::render
 
 	namespace
 	{
-		constexpr UINT TIMESTAMP_COUNT_PER_FRAME = 2; // 先頭と末尾
+		constexpr UINT FRAME_TIMESTAMP_COUNT     = 2; // 先頭と末尾
+		constexpr UINT TIMESTAMP_COUNT_PER_FRAME = FRAME_TIMESTAMP_COUNT + enGpuSection_Num * 2; // フレームの2つの後ろに、区間ごとの始めと終わりを並べる
 		constexpr UINT TIMESTAMP_COUNT           = TIMESTAMP_COUNT_PER_FRAME * RenderContext::RENDER_TARGET_COUNT;
 
 		constexpr float MILLISECONDS_PER_SECOND = 1000.0f;
+
+		/** @brief 区間の始めの時刻を書く場所 */
+		UINT GetSectionBeginIndex(UINT frameIndex, EnGpuSection section)
+		{
+			return frameIndex * TIMESTAMP_COUNT_PER_FRAME + FRAME_TIMESTAMP_COUNT + static_cast<UINT>(section) * 2;
+		}
 	}
 
 
@@ -33,6 +40,7 @@ namespace fangEngine::render
 	void GpuProfiler::BeginFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex)
 	{
 		ReadFrameMilliseconds(frameIndex);
+		m_isSectionWritten.fill(false);
 
 		// 測る処理の先頭でタイムスタンプを取る
 		commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, frameIndex * TIMESTAMP_COUNT_PER_FRAME);
@@ -42,6 +50,14 @@ namespace fangEngine::render
 	void GpuProfiler::EndFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex)
 	{
 		UINT firstTimestampIndex = frameIndex * TIMESTAMP_COUNT_PER_FRAME;
+
+		// 書いていない時刻を写すと値が決まらないため、通らなかった区間は始めと終わりを同じ所に書いて0にする
+		for (UINT section = 0; section < enGpuSection_Num; ++section) {
+			if (m_isSectionWritten[section]) continue;
+			const UINT beginIndex = GetSectionBeginIndex(frameIndex, static_cast<EnGpuSection>(section));
+			commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, beginIndex);
+			commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, beginIndex + 1);
+		}
 
 		// 測る処理の末尾でタイムスタンプを取る
 		commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, firstTimestampIndex + 1);
@@ -54,6 +70,19 @@ namespace fangEngine::render
 			m_readbackBuffer.Get(),
 			sizeof(UINT64) * firstTimestampIndex
 		);
+	}
+
+
+	void GpuProfiler::BeginSection(ID3D12GraphicsCommandList* commandList, UINT frameIndex, EnGpuSection section)
+	{
+		commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, GetSectionBeginIndex(frameIndex, section));
+	}
+
+
+	void GpuProfiler::EndSection(ID3D12GraphicsCommandList* commandList, UINT frameIndex, EnGpuSection section)
+	{
+		commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, GetSectionBeginIndex(frameIndex, section) + 1);
+		m_isSectionWritten[section] = true;
 	}
 
 
@@ -98,9 +127,15 @@ namespace fangEngine::render
 		if (core::LogIfFailed(result, L"読み戻しのバッファを開けませんでした。")) return;
 
 		const UINT64* timestamps = static_cast<const UINT64*>(mappedData);
-		UINT64 timestampDifference = timestamps[firstTimestampIndex + 1] - timestamps[firstTimestampIndex];
-		double elapsedSeconds = static_cast<double>(timestampDifference) / static_cast<double>(m_timestampFrequency);
-		m_frameMilliseconds = static_cast<float>(elapsedSeconds * MILLISECONDS_PER_SECOND); // 秒をミリ秒に変換
+		const auto toMilliseconds = [this](UINT64 begin, UINT64 end) {
+			const double elapsedSeconds = static_cast<double>(end - begin) / static_cast<double>(m_timestampFrequency);
+			return static_cast<float>(elapsedSeconds * MILLISECONDS_PER_SECOND); // 秒をミリ秒に変換
+		};
+		m_frameMilliseconds = toMilliseconds(timestamps[firstTimestampIndex], timestamps[firstTimestampIndex + 1]);
+		for (UINT section = 0; section < enGpuSection_Num; ++section) {
+			const UINT beginIndex = GetSectionBeginIndex(frameIndex, static_cast<EnGpuSection>(section));
+			m_sectionMilliseconds[section] = toMilliseconds(timestamps[beginIndex], timestamps[beginIndex + 1]);
+		}
 
 		D3D12_RANGE writtenRange{}; // CPUは書いていないため、範囲は空にする
 		m_readbackBuffer.Get()->Unmap(0, &writtenRange);
@@ -112,6 +147,8 @@ namespace fangEngine::render
 	void GpuProfiler::Initialize(RenderContext&) {}
 	void GpuProfiler::BeginFrame(ID3D12GraphicsCommandList*, UINT) {}
 	void GpuProfiler::EndFrame(ID3D12GraphicsCommandList*, UINT) {}
+	void GpuProfiler::BeginSection(ID3D12GraphicsCommandList*, UINT, EnGpuSection) {}
+	void GpuProfiler::EndSection(ID3D12GraphicsCommandList*, UINT, EnGpuSection) {}
 
 #endif // FANG_DEBUG_OR_PROFILE
 } // namespace fangEngine::render
