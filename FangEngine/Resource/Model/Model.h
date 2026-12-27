@@ -30,6 +30,8 @@ namespace fangEngine::resource
 		const Texture*       baseColorTexture{};   // ベースカラーのテクスチャ
 		const Texture*       alphaTexture{};       // 透明度のテクスチャ
 		const Texture*       normalTexture{};      // 法線のテクスチャ
+		const Texture*       metallicRoughnessTexture{};                  // metallicRoughnessのテクスチャ
+		char                 materialName[MAX_MATERIAL_NAME_LENGTH + 1]{}; // マテリアルの名前
 	};
 
 

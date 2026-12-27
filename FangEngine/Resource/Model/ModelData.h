@@ -14,6 +14,10 @@ namespace fangEngine::resource
 {
 	// 1つのモデルの骨の上限。骨の行列を物ごとの定数バッファで渡すため、4KBに収める
 	inline constexpr std::uint32_t MAX_BONE_COUNT = 64;
+	// 1つのモデルのメッシュの上限。マテリアルの値を物ごとに固定の配列で持つため
+	inline constexpr std::uint32_t MAX_MESH_COUNT = 16;
+	// マテリアルの名前の長さの上限。メッシュに固定の配列で持つため
+	inline constexpr size_t MAX_MATERIAL_NAME_LENGTH = 31;
 
 
 	/**
@@ -86,6 +90,8 @@ namespace fangEngine::resource
 		std::filesystem::path     baseColorTexturePath; // ベースカラーのテクスチャのパス（空ならテクスチャなし）
 		std::filesystem::path     alphaTexturePath;     // 透明度のテクスチャのパス（空ならテクスチャなし）
 		std::filesystem::path     normalTexturePath;    // 法線のテクスチャのパス（空ならテクスチャなし）
+		std::filesystem::path     metallicRoughnessTexturePath;                // metallicRoughnessのテクスチャのパス
+		char                      materialName[MAX_MATERIAL_NAME_LENGTH + 1]{}; // マテリアルの名前。JSONの値を名前で当てる
 	};
 
 
