@@ -1,0 +1,37 @@
+/**
+ * @file Material.hlsli
+ * @brief テクスチャで読んだ値から、ピクセルの素材を組む
+ */
+
+cbuffer MaterialConstants : register(b1)
+{
+	float4 baseColorFactor;
+	float  metallic;
+	float  roughness;
+	float  metallicOffset;  // 物ごとに足す補正
+	float  roughnessOffset; // 物ごとに足す補正
+};
+
+// 0だとGGXの割り算が0除算になるため、下限を置く
+static const float MIN_ROUGHNESS = 0.045f;
+
+struct Surface
+{
+	float3 baseColor;
+	float  metallic;
+	float  roughness;
+	float3 normal;
+};
+
+/**
+ * @brief 係数とオフセットを当てて、ピクセルの素材を組む
+ */
+Surface CreateSurface(float3 baseColor, float4 metallicRoughness, float3 normal)
+{
+	Surface surface;
+	surface.baseColor = baseColor;
+	surface.metallic  = saturate(metallic * metallicRoughness.b + metallicOffset);
+	surface.roughness = max(saturate(roughness * metallicRoughness.g + roughnessOffset), MIN_ROUGHNESS);
+	surface.normal    = normal;
+	return surface;
+}

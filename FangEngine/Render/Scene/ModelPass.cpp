@@ -169,7 +169,7 @@ namespace fangEngine::render
 		// シェーダー、ルートシグネチャ、定数バッファを作る
 		m_vertexShader.Load(L"ModelVertexShader.cso");
 		m_skinnedVertexShader.Load(L"SkinnedModelVertexShader.cso");
-		m_pixelShader.Load(L"ModelPixelShader.cso");
+		m_pixelShader.Load(L"ForwardPixelShader.cso");
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_RENDER_OBJECT_COUNT);
 		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
@@ -214,7 +214,7 @@ namespace fangEngine::render
 		ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
 		UINT frameIndex,
 		const RenderScene& renderScene,
-		const core::Matrix& viewProjection,
+		const RenderView& renderView,
 		const SceneLight& sceneLight
 	)
 	{
@@ -226,6 +226,15 @@ namespace fangEngine::render
 		lightConstants.direction           = sceneLight.directionLight.direction;
 		lightConstants.directionLightColor = sceneLight.directionLight.color;
 		lightConstants.ambientLightColor   = sceneLight.ambientColor;
+		lightConstants.cameraPosition      = renderView.GetCamera().position;
+		lightConstants.pointLightCount     = static_cast<std::uint32_t>(sceneLight.pointLightCount);
+		for (int pointLightIndex = 0; pointLightIndex < sceneLight.pointLightCount; ++pointLightIndex)
+		{
+			const PointLight& pointLight                         = sceneLight.pointLights[pointLightIndex];
+			lightConstants.pointLights[pointLightIndex].position = pointLight.position;
+			lightConstants.pointLights[pointLightIndex].range    = pointLight.range;
+			lightConstants.pointLights[pointLightIndex].color    = pointLight.color;
+		}
 		m_lightConstantBuffer.Copy(frameIndex, lightConstants);
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 
@@ -235,7 +244,8 @@ namespace fangEngine::render
 		// インデックス3つにつき三角形1つを描くことを伝える
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		const auto& renderObjects = renderScene.GetRenderObjects();
+		const core::Matrix& viewProjection = renderView.GetViewProjection();
+		const auto&         renderObjects  = renderScene.GetRenderObjects();
 		for (RenderObjectId renderObjectId = 0; renderObjectId < RenderScene::MAX_RENDER_OBJECT_COUNT; ++renderObjectId)
 		{
 			if (renderObjects.IsAllocated(renderObjectId) == false) continue;

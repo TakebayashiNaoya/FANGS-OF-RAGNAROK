@@ -172,7 +172,7 @@ namespace fangEngine
 				m_renderContext.GetShaderResourceViewDescriptorHeap(),
 				m_renderContext.GetBackBufferIndex(),
 				m_renderScene,
-				m_mainView.GetViewProjection(),
+				m_mainView,
 				m_sceneLight
 			);
 			m_renderContext.EndGpuSection(render::enGpuSection_ForwardRendering);

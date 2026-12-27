@@ -12,6 +12,7 @@
 #include "Core/Memory/MemoryCounter.h"
 #include "LightConstants.h"
 #include "RenderScene.h"
+#include "RenderView.h"
 #include "SceneLight.h"
 
 
@@ -35,7 +36,7 @@ namespace fangEngine::render
 			ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
 			UINT frameIndex,
 			const RenderScene& renderScene,
-			const core::Matrix& viewProjection,
+			const RenderView& renderView,
 			const SceneLight& sceneLight
 		);
 
@@ -52,7 +53,7 @@ namespace fangEngine::render
 	private:
 		Shader                          m_vertexShader;                    // 頂点の位置を決めるシェーダー
 		Shader                          m_skinnedVertexShader;             // 骨の行列で頂点を動かしてから位置を決めるシェーダー
-		Shader                          m_pixelShader;                     // テクスチャの色で塗り、アルファが0.5未満のピクセルを描かないシェーダー
+		Shader                          m_pixelShader;                     // PBRの式で光を当て、アルファが0.5未満のピクセルを描かないシェーダー
 		RootSignature                   m_rootSignature;                   // シェーダーに渡す値の場所を決めるルートシグネチャ
 		PipelineState                   m_pipelineState;                   // シェーダーやルートシグネチャなどをまとめたパイプラインステート
 		PipelineState                   m_doubleSidedPipelineState;        // MASKのメッシュ（毛など）を描くパイプラインステート

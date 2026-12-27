@@ -203,7 +203,7 @@
       <ShaderType>Vertex</ShaderType>
       <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </FxCompile>
-    <FxCompile Include="Shaders\ModelPixelShader.hlsl">
+    <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">
@@ -221,6 +221,12 @@
     <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\Brdf.hlsli" />
+    <None Include="Shaders\ColorSpace.hlsli" />
+    <None Include="Shaders\Lighting.hlsli" />
+    <None Include="Shaders\Material.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll" />
