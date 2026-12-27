@@ -12,7 +12,7 @@ namespace fangEngine::resource
 {
 	namespace
 	{
-		const std::uint32_t MODEL_VERSION = 5; // .fmodelのバージョン
+		const std::uint32_t MODEL_VERSION = 6; // .fmodelのバージョン
 
 		// .fmodelのヘッダの構造体
 		struct FileHeader
@@ -128,6 +128,9 @@ namespace fangEngine::resource
 			ReadTexturePath(file, modelFolder, mesh.metallicRoughnessTexturePath);
 			// マテリアルの名前を読み込む
 			ReadMaterialName(file, mesh.materialName);
+			// metallicとroughnessの係数を読み込む
+			file.read(reinterpret_cast<char*>(&mesh.metallicFactor), sizeof(mesh.metallicFactor));
+			file.read(reinterpret_cast<char*>(&mesh.roughnessFactor), sizeof(mesh.roughnessFactor));
 
 			// メッシュのインデックス数を設定する
 			mesh.indexCount = meshHeader.indexCount;

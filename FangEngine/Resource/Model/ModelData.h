@@ -91,7 +91,9 @@ namespace fangEngine::resource
 		std::filesystem::path     alphaTexturePath;     // 透明度のテクスチャのパス（空ならテクスチャなし）
 		std::filesystem::path     normalTexturePath;    // 法線のテクスチャのパス（空ならテクスチャなし）
 		std::filesystem::path     metallicRoughnessTexturePath;                // metallicRoughnessのテクスチャのパス
-		char                      materialName[MAX_MATERIAL_NAME_LENGTH + 1]{}; // マテリアルの名前。JSONの値を名前で当てる
+		char                      materialName[MAX_MATERIAL_NAME_LENGTH + 1]{}; // マテリアルの名前
+		float                     metallicFactor{};                            // 金属らしさの係数
+		float                     roughnessFactor{};                           // 表面の粗さの係数
 	};
 
 

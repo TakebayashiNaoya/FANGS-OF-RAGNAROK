@@ -85,8 +85,10 @@ namespace fangEngine::resource
 			mesh.baseColorFactor[2] = meshData.baseColorFactor[2];
 			mesh.baseColorFactor[3] = meshData.baseColorFactor[3];
 
-			// マテリアルの名前を保存
+			// マテリアルの名前とmetallic・roughnessの係数を保存
 			std::memcpy(mesh.materialName, meshData.materialName, sizeof(mesh.materialName));
+			mesh.metallicFactor  = meshData.metallicFactor;
+			mesh.roughnessFactor = meshData.roughnessFactor;
 		}
 	}
 

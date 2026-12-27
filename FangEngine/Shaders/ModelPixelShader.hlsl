@@ -18,11 +18,15 @@ struct VertexOutput
 
 /**
  * @brief マテリアルの定数バッファ
- * @details メッシュの色の係数を受け取る
+ * @details メッシュの色の係数とマテリアルの値を受け取る
  */
 cbuffer MaterialConstants : register(b1)
 {
-	float4 baseColorFactor;
+	float4 baseColorFactor; // ベースカラーの係数
+	float  metallic;        // 金属らしさの係数
+	float  roughness;       // 表面の粗さの係数
+	float  metallicOffset;  // 物ごとに金属らしさへ足す値
+	float  roughnessOffset; // 物ごとに表面の粗さへ足す値
 };
 
 /**
@@ -36,9 +40,10 @@ cbuffer LightConstants : register(b2)
 	float3 ambientLightColor;   // アンビエントライトの色
 };
 
-Texture2D baseColorTexture : register(t0); // メッシュの色のテクスチャ
-Texture2D alphaTexture     : register(t1); // メッシュのアルファのテクスチャ
-Texture2D normalTexture    : register(t2); // メッシュの法線のテクスチャ
+Texture2D baseColorTexture         : register(t0); // メッシュの色のテクスチャ
+Texture2D alphaTexture             : register(t1); // メッシュのアルファのテクスチャ
+Texture2D normalTexture            : register(t2); // メッシュの法線のテクスチャ
+Texture2D metallicRoughnessTexture : register(t3); // Gがroughness、Bがmetallicのテクスチャ。光の式をPBRにしてから読む
 
 // テクスチャのサンプラー
 // 異方性でミップを全段使い、UVは繰り返して取る

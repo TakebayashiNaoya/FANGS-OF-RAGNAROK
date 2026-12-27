@@ -126,9 +126,6 @@
     <ClCompile Include="..\ThirdParty\imgui\backends\imgui_impl_win32.cpp">
       <Filter>ThirdParty\imgui</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Buffer\ConstantBuffer.cpp">
-      <Filter>Render\Buffer</Filter>
-    </ClCompile>
     <ClCompile Include="Render\Debug\CpuProfiler.cpp">
       <Filter>Render\Debug</Filter>
     </ClCompile>
@@ -589,6 +586,15 @@
       <Filter>Render\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\SceneLight.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\LightConstants.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\ModelInitData.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\RenderPath.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
     <ClInclude Include="UI\UITransform.h">

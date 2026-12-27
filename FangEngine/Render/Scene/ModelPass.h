@@ -10,6 +10,7 @@
 #include "Render/Buffer/ConstantBuffer.h"
 #include "Core/Math/Matrix.h"
 #include "Core/Memory/MemoryCounter.h"
+#include "LightConstants.h"
 #include "RenderScene.h"
 #include "SceneLight.h"
 
@@ -40,16 +41,25 @@ namespace fangEngine::render
 
 
 	private:
-		Shader         m_vertexShader;                    // 頂点の位置を決めるシェーダー
-		Shader         m_skinnedVertexShader;             // 骨の行列で頂点を動かしてから位置を決めるシェーダー
-		Shader         m_pixelShader;                     // テクスチャの色で塗り、アルファが0.5未満のピクセルを描かないシェーダー
-		RootSignature  m_rootSignature;                   // シェーダーに渡す値の場所を決めるルートシグネチャ
-		PipelineState  m_pipelineState;                   // シェーダーやルートシグネチャなどをまとめたパイプラインステート
-		PipelineState  m_doubleSidedPipelineState;        // MASKのメッシュ（毛など）を描くパイプラインステート
-		PipelineState  m_skinnedPipelineState;            // 骨のあるモデルを描くパイプラインステート
-		PipelineState  m_skinnedDoubleSidedPipelineState; // 骨のあるモデルのMASKのメッシュを描くパイプラインステート
-		ConstantBuffer m_constantBuffer;                  // 毎フレームの物ごとの行列をGPUへ渡す定数バッファ。RenderSceneの枠と同じ数だけ並べる
-		ConstantBuffer m_lightConstantBuffer;             // 毎フレームの光の情報をGPUへ渡す定数バッファ
-		ConstantBuffer m_boneMatricesConstantBuffer;      // 毎フレームの骨の行列をGPUへ渡す定数バッファ。RenderSceneの骨の枠と同じ数だけ並べる
+		// 物ごとの行列をまとめた構造体(b0)
+		struct ObjectConstants
+		{
+			core::Matrix worldViewProjection; // ワールド行列とビュー行列とプロジェクション行列の積
+			core::Matrix world;               // ワールド行列
+		};
+
+
+	private:
+		Shader                          m_vertexShader;                    // 頂点の位置を決めるシェーダー
+		Shader                          m_skinnedVertexShader;             // 骨の行列で頂点を動かしてから位置を決めるシェーダー
+		Shader                          m_pixelShader;                     // テクスチャの色で塗り、アルファが0.5未満のピクセルを描かないシェーダー
+		RootSignature                   m_rootSignature;                   // シェーダーに渡す値の場所を決めるルートシグネチャ
+		PipelineState                   m_pipelineState;                   // シェーダーやルートシグネチャなどをまとめたパイプラインステート
+		PipelineState                   m_doubleSidedPipelineState;        // MASKのメッシュ（毛など）を描くパイプラインステート
+		PipelineState                   m_skinnedPipelineState;            // 骨のあるモデルを描くパイプラインステート
+		PipelineState                   m_skinnedDoubleSidedPipelineState; // 骨のあるモデルのMASKのメッシュを描くパイプラインステート
+		ConstantBuffer<ObjectConstants> m_constantBuffer;                  // 毎フレームの物ごとの行列をGPUへ渡す定数バッファ。RenderSceneの枠と同じ数だけ並べる
+		ConstantBuffer<LightConstants>  m_lightConstantBuffer;             // 毎フレームの光の情報をGPUへ渡す定数バッファ
+		ConstantBuffer<BoneMatrices>    m_boneMatricesConstantBuffer;      // 毎フレームの骨の行列をGPUへ渡す定数バッファ。RenderSceneの骨の枠と同じ数だけ並べる
 	};
 } // namespace fangEngine::render

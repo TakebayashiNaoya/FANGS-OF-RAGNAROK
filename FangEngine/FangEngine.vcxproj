@@ -49,7 +49,6 @@
     <ClCompile Include="Core\Memory\Stats\MemoryGraph.cpp" />
     <ClCompile Include="Core\Memory\Stats\RuntimeHeap.cpp" />
     <ClCompile Include="Core\Memory\Stats\Win32ProcessMemory.cpp" />
-    <ClCompile Include="Render\Buffer\ConstantBuffer.cpp" />
     <ClCompile Include="Render\Debug\CpuProfiler.cpp" />
     <ClCompile Include="Render\Debug\DebugLineRenderer.cpp" />
     <ClCompile Include="Render\Debug\DebugOverlay.cpp" />
@@ -164,6 +163,9 @@
     <ClInclude Include="Resource\Model\ModelData.h" />
     <ClInclude Include="Render\Scene\ModelPass.h" />
     <ClInclude Include="Render\Scene\SceneLight.h" />
+    <ClInclude Include="Render\Scene\LightConstants.h" />
+    <ClInclude Include="Render\Scene\ModelInitData.h" />
+    <ClInclude Include="Render\Scene\RenderPath.h" />
     <ClInclude Include="Render\Pipeline\PipelineState.h" />
     <ClInclude Include="Render\Debug\ImGuiMemory.h" />
     <ClInclude Include="Render\RenderContext.h" />

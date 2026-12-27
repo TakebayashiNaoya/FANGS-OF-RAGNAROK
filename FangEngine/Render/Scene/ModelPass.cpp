@@ -7,6 +7,7 @@
 #include <cstdint>
 #include "Resource/Model/Model.h"
 #include "Render/RenderContext.h"
+#include "RenderPath.h"
 
 
 namespace fangEngine::render
@@ -16,13 +17,14 @@ namespace fangEngine::render
 		// ルートパラメータの番号
 		enum EnRootParameter : UINT
 		{
-			enRootParameter_ObjectConstants,   // b0：物ごとの行列（頂点シェーダー）
-			enRootParameter_MaterialConstants, // b1：ベースカラーの係数（ピクセルシェーダー）
-			enRootParameter_LightConstants,    // b2：シーンの光（ピクセルシェーダー）
-			enRootParameter_BaseColorTexture,  // t0：ベースカラーのテクスチャ
-			enRootParameter_AlphaTexture,      // t1：透明度のテクスチャ
-			enRootParameter_NormalTexture,     // t2：法線のテクスチャ
-			enRootParameter_BoneMatrices,     // b3：骨の行列（頂点シェーダー）
+			enRootParameter_ObjectConstants,          // b0：物ごとの行列（頂点シェーダー）
+			enRootParameter_MaterialConstants,        // b1：マテリアルの値（ピクセルシェーダー）
+			enRootParameter_LightConstants,           // b2：シーンの光（ピクセルシェーダー）
+			enRootParameter_BaseColorTexture,         // t0：ベースカラーのテクスチャ
+			enRootParameter_AlphaTexture,             // t1：透明度のテクスチャ
+			enRootParameter_NormalTexture,            // t2：法線のテクスチャ
+			enRootParameter_BoneMatrices,             // b3：骨の行列（頂点シェーダー）
+			enRootParameter_MetallicRoughnessTexture, // t3：metallicRoughnessのテクスチャ
 			enRootParameter_Num
 		};
 
@@ -48,23 +50,16 @@ namespace fangEngine::render
 			{ "BLENDWEIGHT",  0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, offsetof(resource::SkinVertex, boneWeights), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 		};
 
-		// 光の情報をまとめた構造体
-		struct LightConstants
+		// メッシュごとのマテリアルの値(b1)。小さいため、定数バッファではなくルート定数で渡す
+		struct MaterialConstants
 		{
-			core::Vector3 direction;           // 光が進む向き
-			float         padding0;
-			core::Vector3 directionLightColor; // ディレクションライトの色
-			float         padding1;
-			core::Vector3 ambientLightColor;   // アンビエントライトの色
-			float         padding2;
+			core::Vector4 baseColor;       // ベースカラーの係数
+			float         metallic;        // 金属らしさの係数
+			float         roughness;       // 表面の粗さの係数
+			float         metallicOffset;  // 物ごとに金属らしさへ足す値
+			float         roughnessOffset; // 物ごとに表面の粗さへ足す値
 		};
-
-		// 物ごとの行列をまとめた構造体
-		struct ObjectConstants
-		{
-			core::Matrix worldViewProjection; // ワールド行列とビュー行列とプロジェクション行列の積
-			core::Matrix world;               // ワールド行列
-		};
+		static_assert(sizeof(MaterialConstants) == sizeof(std::uint32_t) * 8);
 	}
 
 
@@ -96,6 +91,14 @@ namespace fangEngine::render
 		normalTextureDescriptorRange.RegisterSpace                     = 0;                                    // レジスタの空間の番号
 		normalTextureDescriptorRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND; // テーブルの最後に追加
 
+		// metallicRoughnessのテクスチャを使うための設定を作る
+		D3D12_DESCRIPTOR_RANGE metallicRoughnessTextureDescriptorRange{};
+		metallicRoughnessTextureDescriptorRange.RangeType                         = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;      // SRVを使う
+		metallicRoughnessTextureDescriptorRange.NumDescriptors                    = 1;                                    // 1つ使う
+		metallicRoughnessTextureDescriptorRange.BaseShaderRegister                = 3;                                    // t3
+		metallicRoughnessTextureDescriptorRange.RegisterSpace                     = 0;                                    // レジスタの空間の番号
+		metallicRoughnessTextureDescriptorRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND; // テーブルの最後に追加
+
 		// ルートパラメータを作る
 		D3D12_ROOT_PARAMETER rootParameters[enRootParameter_Num]{};
 		// b0：物ごとの行列（頂点シェーダー）
@@ -103,12 +106,12 @@ namespace fangEngine::render
 		rootParameters[enRootParameter_ObjectConstants].Descriptor.ShaderRegister = 0;                              // b0
 		rootParameters[enRootParameter_ObjectConstants].Descriptor.RegisterSpace  = 0;                              // レジスタの空間の番号
 		rootParameters[enRootParameter_ObjectConstants].ShaderVisibility          = D3D12_SHADER_VISIBILITY_VERTEX; // 頂点シェーダーで使う
-		// b1：ベースカラーの係数（ピクセルシェーダー）
-		rootParameters[enRootParameter_MaterialConstants].ParameterType            = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS; // 32ビットの定数を使う
-		rootParameters[enRootParameter_MaterialConstants].Constants.ShaderRegister = 1;                                         // b1
-		rootParameters[enRootParameter_MaterialConstants].Constants.RegisterSpace  = 0;                                         // レジスタの空間の番号
-		rootParameters[enRootParameter_MaterialConstants].Constants.Num32BitValues = 4;                                         // 4つ使う
-		rootParameters[enRootParameter_MaterialConstants].ShaderVisibility         = D3D12_SHADER_VISIBILITY_PIXEL;             // ピクセルシェーダーで使う
+		// b1：マテリアルの値（ピクセルシェーダー）
+		rootParameters[enRootParameter_MaterialConstants].ParameterType            = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;           // 32ビットの定数を使う
+		rootParameters[enRootParameter_MaterialConstants].Constants.ShaderRegister = 1;                                                   // b1
+		rootParameters[enRootParameter_MaterialConstants].Constants.RegisterSpace  = 0;                                                   // レジスタの空間の番号
+		rootParameters[enRootParameter_MaterialConstants].Constants.Num32BitValues = sizeof(MaterialConstants) / sizeof(std::uint32_t); // 8つ使う
+		rootParameters[enRootParameter_MaterialConstants].ShaderVisibility         = D3D12_SHADER_VISIBILITY_PIXEL;                       // ピクセルシェーダーで使う
 		// b2：シーンの光（ピクセルシェーダー）
 		rootParameters[enRootParameter_LightConstants].ParameterType             = D3D12_ROOT_PARAMETER_TYPE_CBV; // 定数バッファを使う
 		rootParameters[enRootParameter_LightConstants].Descriptor.ShaderRegister = 2;                             // b2
@@ -134,6 +137,11 @@ namespace fangEngine::render
 		rootParameters[enRootParameter_BoneMatrices].Descriptor.ShaderRegister = 3;                              // b3
 		rootParameters[enRootParameter_BoneMatrices].Descriptor.RegisterSpace  = 0;                              // レジスタの空間の番号
 		rootParameters[enRootParameter_BoneMatrices].ShaderVisibility          = D3D12_SHADER_VISIBILITY_VERTEX; // 頂点シェーダーで使う
+		// t3：metallicRoughnessのテクスチャ（ピクセルシェーダー）
+		rootParameters[enRootParameter_MetallicRoughnessTexture].ParameterType                       = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; // ディスクリプタテーブルを使う
+		rootParameters[enRootParameter_MetallicRoughnessTexture].DescriptorTable.NumDescriptorRanges = 1;                                          // 1つ使う
+		rootParameters[enRootParameter_MetallicRoughnessTexture].DescriptorTable.pDescriptorRanges   = &metallicRoughnessTextureDescriptorRange;   // metallicRoughnessのテクスチャを使う
+		rootParameters[enRootParameter_MetallicRoughnessTexture].ShaderVisibility                    = D3D12_SHADER_VISIBILITY_PIXEL;              // ピクセルシェーダーで使う
 
 		// サンプラーの設定を作る
 		D3D12_STATIC_SAMPLER_DESC staticSamplerDesc{};
@@ -163,9 +171,9 @@ namespace fangEngine::render
 		m_skinnedVertexShader.Load(L"SkinnedModelVertexShader.cso");
 		m_pixelShader.Load(L"ModelPixelShader.cso");
 		m_rootSignature.Initialize(device, rootSignatureDesc);
-		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(ObjectConstants), RenderScene::MAX_RENDER_OBJECT_COUNT);
-		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(LightConstants));
-		m_boneMatricesConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, sizeof(BoneMatrices), RenderScene::MAX_BONE_MATRICES_COUNT);
+		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_RENDER_OBJECT_COUNT);
+		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
+		m_boneMatricesConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_BONE_MATRICES_COUNT);
 
 		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
@@ -218,7 +226,7 @@ namespace fangEngine::render
 		lightConstants.direction           = sceneLight.directionLight.direction;
 		lightConstants.directionLightColor = sceneLight.directionLight.color;
 		lightConstants.ambientLightColor   = sceneLight.ambientColor;
-		m_lightConstantBuffer.Copy(frameIndex, &lightConstants);
+		m_lightConstantBuffer.Copy(frameIndex, lightConstants);
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 
 		// テクスチャのSRVを探すヒープをセットする
@@ -238,21 +246,26 @@ namespace fangEngine::render
 			ObjectConstants objectConstants{};
 			objectConstants.worldViewProjection = renderObject.world * viewProjection;
 			objectConstants.world               = renderObject.world;
-			m_constantBuffer.Copy(frameIndex, &objectConstants, renderObjectId);
+			m_constantBuffer.Copy(frameIndex, objectConstants, renderObjectId);
 			commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, renderObjectId));
 
 			// 骨のあるモデルは、骨の行列を骨の枠の番号の場所の定数バッファ（b3）に書き込む
 			const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
 			if (skinned) {
-				m_boneMatricesConstantBuffer.Copy(frameIndex, &renderScene.GetBoneMatrices()[renderObject.boneMatricesId], renderObject.boneMatricesId);
+				m_boneMatricesConstantBuffer.Copy(frameIndex, renderScene.GetBoneMatrices()[renderObject.boneMatricesId], renderObject.boneMatricesId);
 				commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, m_boneMatricesConstantBuffer.GetGpuVirtualAddress(frameIndex, renderObject.boneMatricesId));
 			}
 
 			// メッシュごとにバッファとテクスチャをセットして描く
-			for (const resource::Mesh& mesh : renderObject.model->GetMeshes())
+			const auto& meshes = renderObject.model->GetMeshes();
+			for (size_t meshIndex = 0; meshIndex < meshes.size(); ++meshIndex)
 			{
-				// 現状ブレンドの処理がないため、アルファブレンドのメッシュは描かない
-				if (mesh.alphaMode == resource::AlphaMode::Blend) continue;
+				const resource::Mesh& mesh = meshes[meshIndex];
+
+				// 半透明の処理がまだないため、半透明の道のメッシュは描かない
+				// ディファードもまだないため、不透明は全部フォワードで描く。
+				const RenderPath renderPath = SelectRenderPath(renderObject.isVisible, mesh.alphaMode, renderObject.isForwardRendering);
+				if (renderPath == RenderPath::None || renderPath == RenderPath::ForwardTransparent) continue;
 
 				// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
 				const bool doubleSided = mesh.alphaMode == resource::AlphaMode::Mask;
@@ -272,14 +285,22 @@ namespace fangEngine::render
 				}
 				// インデックスバッファをセットする
 				commandList->IASetIndexBuffer(&mesh.indexBuffer.GetView());
-				// b1に色の係数の4値を入れる
-				commandList->SetGraphicsRoot32BitConstants(enRootParameter_MaterialConstants, 4, mesh.baseColorFactor, 0);
+				// b1にマテリアルの値を入れる
+				MaterialConstants materialConstants{};
+				materialConstants.baseColor = core::Vector4{ mesh.baseColorFactor[0], mesh.baseColorFactor[1], mesh.baseColorFactor[2], mesh.baseColorFactor[3] };
+				materialConstants.metallic        = mesh.metallicFactor;
+				materialConstants.roughness       = mesh.roughnessFactor;
+				materialConstants.metallicOffset  = renderObject.metallicOffset;
+				materialConstants.roughnessOffset = renderObject.roughnessOffset;
+				commandList->SetGraphicsRoot32BitConstants(enRootParameter_MaterialConstants, sizeof(MaterialConstants) / sizeof(std::uint32_t), &materialConstants, 0);
 				// t0にベースカラーのテクスチャのSRVを入れる
 				commandList->SetGraphicsRootDescriptorTable(enRootParameter_BaseColorTexture, mesh.baseColorTexture->GetGpuHandle());
 				// t1にアルファのテクスチャのSRVを入れる
 				commandList->SetGraphicsRootDescriptorTable(enRootParameter_AlphaTexture, mesh.alphaTexture->GetGpuHandle());
 				// t2に法線のテクスチャのSRVを入れる
 				commandList->SetGraphicsRootDescriptorTable(enRootParameter_NormalTexture, mesh.normalTexture->GetGpuHandle());
+				// t3にmetallicRoughnessのテクスチャのSRVを入れる
+				commandList->SetGraphicsRootDescriptorTable(enRootParameter_MetallicRoughnessTexture, mesh.metallicRoughnessTexture->GetGpuHandle());
 				// メッシュを描く
 				commandList->DrawIndexedInstanced(mesh.indexCount, 1, 0, 0, 0);
 			}
