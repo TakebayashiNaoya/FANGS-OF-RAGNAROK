@@ -6,7 +6,7 @@
 #include <Windows.h>
 #include "Animation/AnimationSystem.h"
 #include "Render/RenderContext.h"
-#include "Render/Debug/DebugLineRenderer.h"
+#include "Render/Debug/DebugLinePass.h"
 #include "Render/Debug/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
 #include "Input/Action/ActionSet.h"
@@ -68,7 +68,7 @@ namespace fangEngine
 		render::SceneLight        m_sceneLight{}; // シーンの光。シーンの段まで仮に持つ
 
 		// 開発用
-		render::DebugLineRenderer m_debugLineRenderer{ m_memory };
+		render::DebugLinePass     m_debugLinePass{ m_memory };
 		render::DebugOverlay      m_debugOverlay;             // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		// 入力と物理

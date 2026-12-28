@@ -85,7 +85,7 @@
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Debug\DebugLineRenderer.cpp">
+    <ClCompile Include="Render\Debug\DebugLinePass.cpp">
       <Filter>Render\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp">
@@ -472,7 +472,7 @@
     <ClInclude Include="Render\RenderContext.h">
       <Filter>Render</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Debug\DebugLineRenderer.h">
+    <ClInclude Include="Render\Debug\DebugLinePass.h">
       <Filter>Render\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Render\Debug\ImGuiMemory.h">

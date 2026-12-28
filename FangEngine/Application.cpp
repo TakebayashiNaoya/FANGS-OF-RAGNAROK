@@ -71,7 +71,7 @@ namespace fangEngine
 		// UIPassを作る
 		m_uiPass.Initialize(m_renderContext);
 		// 当たり判定の形を描く線を作る
-		m_debugLineRenderer.Initialize(m_renderContext);
+		m_debugLinePass.Initialize(m_renderContext);
 
 		// シーンの光を作る
 		m_sceneLight.directionLight.direction = core::Normalize(core::Vector3(0.0f, -1.0f, 0.0f));
@@ -177,8 +177,8 @@ namespace fangEngine
 			);
 			m_renderContext.EndGpuSection(render::enGpuSection_ForwardRendering);
 			// 当たり判定の形の描画
-			m_physicsWorld.DrawDebug(m_debugLineRenderer, m_mainView.GetCamera().position);
-			m_debugLineRenderer.Render(
+			m_physicsWorld.DrawDebug(m_debugLinePass, m_mainView.GetCamera().position);
+			m_debugLinePass.Render(
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetBackBufferIndex(),
 				m_mainView.GetViewProjection()

@@ -1,5 +1,5 @@
 ﻿/**
- * @file DebugLineRenderer.h
+ * @file DebugLinePass.h
  * @brief 当たり判定の形などを確かめるための線を描くクラス
  */
 #pragma once
@@ -21,17 +21,17 @@ namespace fangEngine::render
 	 * @brief AddLineで積んだ線を、Renderで描いて空にするクラス
 	 * Debug/Profileだけで動き、Releaseでは何もしない。
 	 */
-	class DebugLineRenderer : private core::Noncopyable
+	class DebugLinePass : private core::Noncopyable
 	{
 	public:
 		static constexpr UINT MAX_LINE_COUNT = 16384; // 超えた分は描かない
 
 
 	public:
-		explicit DebugLineRenderer(core::Memory& memory)
+		explicit DebugLinePass(core::Memory& memory)
 			: m_vertexShader(memory, core::enMemoryCategory_Debug)
 			, m_pixelShader(memory, core::enMemoryCategory_Debug)
-			, m_pendingVertices(memory, core::enMemoryCategory_Debug, "DebugLineRenderer")
+			, m_pendingVertices(memory, core::enMemoryCategory_Debug, "DebugLinePass")
 		{}
 		void Initialize(RenderContext& renderContext);
 
