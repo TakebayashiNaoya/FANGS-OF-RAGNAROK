@@ -7,6 +7,7 @@
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Physics/PhysicsWorld.h"
+#include "Render/Scene/ModelInitData.h"
 #include "Render/Scene/RenderScene.h"
 #include "Resource/Model/Model.h"
 #include "Resource/ResourceManager.h"
@@ -56,7 +57,10 @@ namespace game
 			m_colliders[i] = physicsWorld.CreateStaticBox(enCollisionLayer_Stage, placement.center, core::Quaternion::IDENTITY, placement.size);
 
 			// 1mの箱のモデルを、当たりと同じ大きさに引き伸ばす
-			m_modelRenders[i] = GetRenderScene().CreateModelRender(boxModel, placement.center, core::Quaternion::IDENTITY, placement.size);
+			render::ModelInitData modelInitData{};
+			modelInitData.model = &boxModel;
+			m_modelRenders[i] = GetRenderScene().CreateModelRender(modelInitData);
+			m_modelRenders[i]->SetTransform(placement.center, core::Quaternion::IDENTITY, placement.size);
 		}
 	}
 } // namespace game

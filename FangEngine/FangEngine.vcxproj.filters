@@ -126,9 +126,6 @@
     <ClCompile Include="..\ThirdParty\imgui\backends\imgui_impl_win32.cpp">
       <Filter>ThirdParty\imgui</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Buffer\ConstantBuffer.cpp">
-      <Filter>Render\Buffer</Filter>
-    </ClCompile>
     <ClCompile Include="Render\Debug\CpuProfiler.cpp">
       <Filter>Render\Debug</Filter>
     </ClCompile>
@@ -591,6 +588,15 @@
     <ClInclude Include="Render\Scene\SceneLight.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Render\Scene\LightConstants.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\ModelInitData.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\RenderPath.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
     <ClInclude Include="UI\UITransform.h">
       <Filter>UI</Filter>
     </ClInclude>
@@ -632,7 +638,7 @@
     <FxCompile Include="Shaders\DebugLineVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="Shaders\ModelPixelShader.hlsl">
+    <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">
@@ -650,6 +656,20 @@
     <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\Brdf.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\ColorSpace.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Lighting.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Material.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll">

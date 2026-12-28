@@ -166,14 +166,16 @@ namespace fangEngine
 			// 描画の開始
 			if (m_renderContext.BeginFrame() == false) return false;
 			// モデルの描画
+			m_renderContext.BeginGpuSection(render::enGpuSection_ForwardRendering);
 			m_modelPass.Render(
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetShaderResourceViewDescriptorHeap(),
 				m_renderContext.GetBackBufferIndex(),
 				m_renderScene,
-				m_mainView.GetViewProjection(),
+				m_mainView,
 				m_sceneLight
 			);
+			m_renderContext.EndGpuSection(render::enGpuSection_ForwardRendering);
 			// 当たり判定の形の描画
 			m_physicsWorld.DrawDebug(m_debugLineRenderer, m_mainView.GetCamera().position);
 			m_debugLineRenderer.Render(

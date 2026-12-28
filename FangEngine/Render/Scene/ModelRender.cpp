@@ -26,6 +26,24 @@ namespace fangEngine::render
 	}
 
 
+	void ModelRender::SetForwardRendering(bool isForwardRendering)
+	{
+		m_renderScene.UpdateForwardRendering(m_renderObjectId, isForwardRendering);
+	}
+
+
+	void ModelRender::SetVisible(bool isVisible)
+	{
+		m_renderScene.UpdateVisible(m_renderObjectId, isVisible);
+	}
+
+
+	void ModelRender::SetPbrOffset(float metallicOffset, float roughnessOffset)
+	{
+		m_renderScene.UpdatePbrOffset(m_renderObjectId, metallicOffset, roughnessOffset);
+	}
+
+
 	const core::Matrix& ModelRender::GetWorld() const
 	{
 		return m_renderScene.GetRenderObjects()[m_renderObjectId].world;

@@ -13,6 +13,7 @@
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
 #include "Physics/PhysicsWorld.h"
+#include "Render/Scene/ModelInitData.h"
 #include "Render/Scene/RenderScene.h"
 #include "Resource/Animation/AnimationResource.h"
 #include "Resource/Model/Model.h"
@@ -71,7 +72,10 @@ namespace game
 		m_attackCollider = GetPhysicsWorld().CreateStaticSensorSphere(m_attackCollisionLayer, m_startPosition, ATTACK_SPHERE_RADIUS);
 
 		const resource::Model& model = GetResourceManager().GetModel(m_status.GetMaster().modelFilePath);
-		m_modelRender = GetRenderScene().CreateModelRender(model, m_mover->GetPosition(), m_rotation);
+		render::ModelInitData modelInitData{};
+		modelInitData.model = &model;
+		m_modelRender = GetRenderScene().CreateModelRender(modelInitData);
+		m_modelRender->SetTransform(m_mover->GetPosition(), m_rotation);
 
 		const resource::AnimationSet& animationSet = GetResourceManager().GetAnimationSet(m_status.GetMaster().animationSetFilePath);
 		m_animator = GetAnimationSystem().CreateAnimator(animationSet, model, *m_modelRender);

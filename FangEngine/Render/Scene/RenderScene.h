@@ -12,6 +12,7 @@
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Resource/Model/ModelData.h"
+#include "ModelInitData.h"
 
 
 namespace fangEngine::core
@@ -39,13 +40,17 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief 一覧の1枠。描くモデルとワールド行列の組
+	 * @brief 一覧の1枠。描くモデルと、物ごとに替えられる描き方の組
 	 */
 	struct RenderObject
 	{
-		const resource::Model*   model = nullptr;  // 描くモデル
-		core::Matrix   world{};          // 位置・回転・大きさ
-		BoneMatricesId boneMatricesId{}; // 骨の行列の枠。骨のないモデルはINVALID_BONE_MATRICES_ID
+		const resource::Model* model = nullptr;            // 描くモデル
+		core::Matrix           world{};                    // 位置・回転・大きさ
+		BoneMatricesId         boneMatricesId{};           // 骨の行列の枠。骨のないモデルはINVALID_BONE_MATRICES_ID
+		bool                   isForwardRendering = false; // 不透明でもフォワードで描くか
+		bool                   isVisible          = true;  // 描くか
+		float                  metallicOffset     = 0.0f;  // 金属らしさに足す値。全部のメッシュに同じ値を足す
+		float                  roughnessOffset    = 0.0f;  // 表面の粗さに足す値。全部のメッシュに同じ値を足す
 	};
 
 
@@ -85,8 +90,9 @@ namespace fangEngine::render
 		/**
 		 * @brief モデルを一覧に載せ、動かすための部品を返す
 		 * @details 部品が壊れると一覧から外れる。骨のあるモデルは骨の行列の枠も取る。枠が足りなければnullptrを返す。
+		 * ワールド行列は単位行列で始まるため、作ったあとSetTransformで書く。
 		 */
-		std::unique_ptr<ModelRender> CreateModelRender(const resource::Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale = core::Vector3::ONE);
+		std::unique_ptr<ModelRender> CreateModelRender(const ModelInitData& initData);
 
 		const RenderObjectPool& GetRenderObjects() const { return m_renderObjects; }
 		const BoneMatricesPool& GetBoneMatrices() const { return m_boneMatrices; }
@@ -104,6 +110,11 @@ namespace fangEngine::render
 
 		/** @brief 骨の行列を書き換える。渡した数より後ろの骨は前の値のまま残る */
 		void UpdateBoneMatrices(RenderObjectId renderObjectId, std::span<const core::Matrix> matrices);
+
+		void UpdateForwardRendering(RenderObjectId renderObjectId, bool isForwardRendering);
+		void UpdateVisible(RenderObjectId renderObjectId, bool isVisible);
+
+		void UpdatePbrOffset(RenderObjectId renderObjectId, float metallicOffset, float roughnessOffset);
 
 
 	private:

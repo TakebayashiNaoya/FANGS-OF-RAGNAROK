@@ -13,14 +13,15 @@ struct VertexInput
 	float4 boneWeights : BLENDWEIGHT;
 };
 
-// ModelPixelShader.hlslが受け取る並びと同じにする
+// ForwardPixelShader.hlslが受け取る並びと同じにする
 struct VertexOutput
 {
-	float4 position     : SV_POSITION;
-	float3 worldNormal  : NORMAL;
-	float2 uv           : TEXCOORD0;
-	float2 secondUv     : TEXCOORD1;
-	float4 worldTangent : TANGENT;
+	float4 position      : SV_POSITION;
+	float3 worldNormal   : NORMAL;
+	float2 uv            : TEXCOORD0;
+	float2 secondUv      : TEXCOORD1;
+	float4 worldTangent  : TANGENT;
+	float3 worldPosition : TEXCOORD2;
 };
 
 cbuffer ObjectConstants : register(b0)
@@ -47,10 +48,11 @@ VertexOutput main(VertexInput input)
 	float3 skinnedTangent  = mul(input.tangent.xyz, (float3x3)skin);
 
 	VertexOutput output;
-	output.position     = mul(skinnedPosition, worldViewProjection);
-	output.worldNormal  = mul(skinnedNormal, (float3x3)world);
-	output.uv           = input.uv;
-	output.secondUv     = input.secondUv;
-	output.worldTangent = float4(mul(skinnedTangent, (float3x3)world), input.tangent.w);
+	output.position      = mul(skinnedPosition, worldViewProjection);
+	output.worldNormal   = mul(skinnedNormal, (float3x3)world);
+	output.uv            = input.uv;
+	output.secondUv      = input.secondUv;
+	output.worldTangent  = float4(mul(skinnedTangent, (float3x3)world), input.tangent.w);
+	output.worldPosition = mul(skinnedPosition, world).xyz;
 	return output;
 }

@@ -27,6 +27,15 @@ namespace fangEngine::render
 		/** @brief 骨の行列を書き換える。骨のないモデルで呼ぶと止まる */
 		void SetBoneMatrices(std::span<const core::Matrix> matrices);
 
+		/** @brief 不透明のメッシュもフォワードで描くか */
+		void SetForwardRendering(bool isForwardRendering);
+
+		/** @brief 物ごと描くか */
+		void SetVisible(bool isVisible);
+
+		/** @brief マテリアルの値に足す補正を替える。足したあとの値はシェーダーで0～1に収める */
+		void SetPbrOffset(float metallicOffset, float roughnessOffset);
+
 		/** @brief 描くときのワールド行列 */
 		const core::Matrix& GetWorld() const;
 

@@ -12,7 +12,7 @@ namespace fangEngine::resource
 {
 	namespace
 	{
-		const std::uint32_t MODEL_VERSION = 4; // .fmodelのバージョン
+		const std::uint32_t MODEL_VERSION = 6; // .fmodelのバージョン
 
 		// .fmodelのヘッダの構造体
 		struct FileHeader
@@ -37,6 +37,15 @@ namespace fangEngine::resource
 			std::uint32_t alphaMode;  // アルファモード
 			float baseColorFactor[4]; // ベースカラーの係数
 		};
+
+		// マテリアルの名前を、0で埋めた配列に読む
+		void ReadMaterialName(std::ifstream& file, char (&materialName)[MAX_MATERIAL_NAME_LENGTH + 1])
+		{
+			std::uint32_t nameLength{};
+			file.read(reinterpret_cast<char*>(&nameLength), sizeof(nameLength));
+			if (nameLength > MAX_MATERIAL_NAME_LENGTH) { core::Fatal(L"マテリアルの名前が長すぎます。"); }
+			file.read(materialName, nameLength);
+		}
 
 		// 名前を読み、.fmodelのフォルダからのパスにする
 		void ReadTexturePath(std::ifstream& file, const std::filesystem::path& folder, std::filesystem::path& texturePath)
@@ -87,6 +96,8 @@ namespace fangEngine::resource
 		const std::filesystem::path modelFolder = path.parent_path();
 
 		// メッシュの数だけデータを読み込む
+		// マテリアルの値は物ごとに固定の配列で持つため、上限を超えたら止める
+		if (header.meshCount > MAX_MESH_COUNT) { core::Fatal(L"モデルのメッシュが多すぎます。"); }
 		modelData.meshes.reserve(header.meshCount);
 		for (std::uint32_t meshIndex = 0; meshIndex < header.meshCount; ++meshIndex)
 		{
@@ -113,6 +124,13 @@ namespace fangEngine::resource
 			ReadTexturePath(file, modelFolder, mesh.alphaTexturePath);
 			// 法線のテクスチャのパスを読み込む
 			ReadTexturePath(file, modelFolder, mesh.normalTexturePath);
+			// metallicRoughnessのテクスチャのパスを読み込む
+			ReadTexturePath(file, modelFolder, mesh.metallicRoughnessTexturePath);
+			// マテリアルの名前を読み込む
+			ReadMaterialName(file, mesh.materialName);
+			// metallicとroughnessの係数を読み込む
+			file.read(reinterpret_cast<char*>(&mesh.metallicFactor), sizeof(mesh.metallicFactor));
+			file.read(reinterpret_cast<char*>(&mesh.roughnessFactor), sizeof(mesh.roughnessFactor));
 
 			// メッシュのインデックス数を設定する
 			mesh.indexCount = meshHeader.indexCount;

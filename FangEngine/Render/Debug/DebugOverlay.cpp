@@ -37,7 +37,8 @@ namespace fangEngine::render
 		constexpr double BYTES_PER_MEBIBYTE = 1024.0 * 1024.0;
 		constexpr double BYTES_PER_GIBIBYTE = 1024.0 * 1024.0 * 1024.0;
 
-		constexpr ImVec2 MEMORY_WINDOW_POSITION = ImVec2(10.0f, 40.0f);
+		constexpr ImVec2 MEMORY_WINDOW_POSITION    = ImVec2(10.0f, 40.0f);
+		constexpr ImVec2 RENDERING_WINDOW_POSITION = ImVec2(420.0f, 40.0f);
 		constexpr float  MEMORY_BAR_WIDTH       = 360.0f;
 		constexpr float  MEMORY_BAR_HEIGHT      = 20.0f;
 		constexpr ImU32  MEMORY_BAR_BACKGROUND  = IM_COL32(60, 60, 60, 255);
@@ -246,6 +247,20 @@ namespace fangEngine::render
 			}
 			ImGui::End();
 		}
+
+
+		void DrawRenderingWindow(const RenderContext& renderContext)
+		{
+			ImGui::SetNextWindowPos(RENDERING_WINDOW_POSITION, ImGuiCond_FirstUseEver);
+			if (ImGui::Begin(ToImGuiText(u8"描画"), nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+			{
+				ImGui::SeparatorText(ToImGuiText(u8"区間ごとのGPU処理"));
+				ImGui::Text(ToImGuiText(u8"Gバッファ: %.3f ms"), renderContext.GetGpuSectionMilliseconds(enGpuSection_RenderToGBuffer));
+				ImGui::Text(ToImGuiText(u8"ライティング: %.3f ms"), renderContext.GetGpuSectionMilliseconds(enGpuSection_DeferredLighting));
+				ImGui::Text(ToImGuiText(u8"フォワード: %.3f ms"), renderContext.GetGpuSectionMilliseconds(enGpuSection_ForwardRendering));
+			}
+			ImGui::End();
+		}
 	}
 
 
@@ -371,6 +386,7 @@ namespace fangEngine::render
 		}
 
 		DrawMemoryWindow(memory, renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
+		DrawRenderingWindow(renderContext);
 
 		// 組み立てた内容を描画データにする
 		ImGui::Render();

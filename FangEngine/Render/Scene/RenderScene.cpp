@@ -11,13 +11,15 @@
 
 namespace fangEngine::render
 {
-	std::unique_ptr<ModelRender> RenderScene::CreateModelRender(const resource::Model& model, const core::Vector3& position, const core::Quaternion& rotation, const core::Vector3& scale)
+	std::unique_ptr<ModelRender> RenderScene::CreateModelRender(const ModelInitData& initData)
 	{
-		const RenderObjectId renderObjectId = AddRenderObject(model, core::Matrix{});
+		const RenderObjectId renderObjectId = AddRenderObject(*initData.model, core::Matrix{});
 		if (renderObjectId == INVALID_RENDER_OBJECT_ID) return nullptr;
 
 		auto modelRender = std::unique_ptr<ModelRender>(new (m_memory, core::enMemoryCategory_Render, "ModelRender") ModelRender(*this, renderObjectId));
-		modelRender->SetTransform(position, rotation, scale);
+		modelRender->SetForwardRendering(initData.isForwardRendering);
+		modelRender->SetVisible(initData.isVisible);
+		modelRender->SetPbrOffset(initData.metallicOffset, initData.roughnessOffset);
 		return modelRender;
 	}
 
@@ -76,5 +78,24 @@ namespace fangEngine::render
 		}
 		// 渡された数だけ写す。残りの骨は前の値のまま
 		std::ranges::copy(matrices, m_boneMatrices[boneMatricesId].bones);
+	}
+
+
+	void RenderScene::UpdateForwardRendering(RenderObjectId renderObjectId, bool isForwardRendering)
+	{
+		m_renderObjects[renderObjectId].isForwardRendering = isForwardRendering;
+	}
+
+
+	void RenderScene::UpdateVisible(RenderObjectId renderObjectId, bool isVisible)
+	{
+		m_renderObjects[renderObjectId].isVisible = isVisible;
+	}
+
+
+	void RenderScene::UpdatePbrOffset(RenderObjectId renderObjectId, float metallicOffset, float roughnessOffset)
+	{
+		m_renderObjects[renderObjectId].metallicOffset  = metallicOffset;
+		m_renderObjects[renderObjectId].roughnessOffset = roughnessOffset;
 	}
 } // namespace fangEngine::render

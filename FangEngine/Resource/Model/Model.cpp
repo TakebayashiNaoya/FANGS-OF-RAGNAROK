@@ -3,6 +3,7 @@
  * @brief モデルの実装
  */
 #include "Model.h"
+#include <cstring>
 #include "Render/RenderContext.h"
 
 
@@ -21,9 +22,11 @@ namespace fangEngine::resource
 			const Texture& baseColorTexture = textureBank.Find(meshData.baseColorTexturePath);
 			const Texture& alphaTexture     = textureBank.Find(meshData.alphaTexturePath);
 			const Texture& normalTexture    = textureBank.Find(meshData.normalTexturePath);
+			const Texture& metallicRoughnessTexture = textureBank.Find(meshData.metallicRoughnessTexturePath);
 			mesh.baseColorTexture = &baseColorTexture;
 			mesh.alphaTexture     = &alphaTexture;
 			mesh.normalTexture    = &normalTexture;
+			mesh.metallicRoughnessTexture = &metallicRoughnessTexture;
 		}
 	}
 
@@ -82,6 +85,10 @@ namespace fangEngine::resource
 			mesh.baseColorFactor[2] = meshData.baseColorFactor[2];
 			mesh.baseColorFactor[3] = meshData.baseColorFactor[3];
 
+			// マテリアルの名前とmetallic・roughnessの係数を保存
+			std::memcpy(mesh.materialName, meshData.materialName, sizeof(mesh.materialName));
+			mesh.metallicFactor  = meshData.metallicFactor;
+			mesh.roughnessFactor = meshData.roughnessFactor;
 		}
 	}
 

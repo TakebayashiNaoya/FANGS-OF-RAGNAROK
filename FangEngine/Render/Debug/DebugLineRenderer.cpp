@@ -13,6 +13,10 @@ namespace fangEngine::render
 
 	namespace
 	{
+		// シェーダーのファイル名
+		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME = L"DebugLineVertexShader.cso";
+		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME  = L"DebugLinePixelShader.cso";
+
 		constexpr UINT MAX_VERTEX_COUNT = DebugLineRenderer::MAX_LINE_COUNT * 2;
 
 		const D3D12_INPUT_ELEMENT_DESC INPUT_ELEMENT_DESCS[] =
@@ -41,8 +45,8 @@ namespace fangEngine::render
 		rootSignatureDesc.NumParameters = 1;
 		rootSignatureDesc.pParameters   = &rootParameter;
 
-		m_vertexShader.Load(L"DebugLineVertexShader.cso");
-		m_pixelShader.Load(L"DebugLinePixelShader.cso");
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};

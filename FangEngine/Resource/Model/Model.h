@@ -30,6 +30,10 @@ namespace fangEngine::resource
 		const Texture*       baseColorTexture{};   // ベースカラーのテクスチャ
 		const Texture*       alphaTexture{};       // 透明度のテクスチャ
 		const Texture*       normalTexture{};      // 法線のテクスチャ
+		const Texture*       metallicRoughnessTexture{};                  // metallicRoughnessのテクスチャ
+		char                 materialName[MAX_MATERIAL_NAME_LENGTH + 1]{}; // マテリアルの名前
+		float                metallicFactor{};                            // 金属らしさの係数。metallicRoughnessのテクスチャのBに掛ける
+		float                roughnessFactor{};                           // 表面の粗さの係数。metallicRoughnessのテクスチャのGに掛ける
 	};
 
 
