@@ -85,7 +85,7 @@
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Debug\DebugLineRenderer.cpp">
+    <ClCompile Include="Render\Debug\DebugLinePass.cpp">
       <Filter>Render\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp">
@@ -293,6 +293,9 @@
     <Filter Include="Render\Scene">
       <UniqueIdentifier>{32af1637-9a23-4f89-bf56-cce1065267c9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Render\Scene\Light">
+      <UniqueIdentifier>{9aeebd21-efee-47c5-a314-e29cf60f907d}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Render\Debug">
       <UniqueIdentifier>{b7244218-86bb-4a0c-be5b-23b650032bcb}</UniqueIdentifier>
     </Filter>
@@ -472,7 +475,7 @@
     <ClInclude Include="Render\RenderContext.h">
       <Filter>Render</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Debug\DebugLineRenderer.h">
+    <ClInclude Include="Render\Debug\DebugLinePass.h">
       <Filter>Render\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Render\Debug\ImGuiMemory.h">
@@ -585,11 +588,11 @@
     <ClInclude Include="Render\Scene\ModelPass.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Scene\SceneLight.h">
-      <Filter>Render\Scene</Filter>
+    <ClInclude Include="Render\Scene\Light\SceneLight.h">
+      <Filter>Render\Scene\Light</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Scene\LightConstants.h">
-      <Filter>Render\Scene</Filter>
+    <ClInclude Include="Render\Scene\Light\LightConstants.h">
+      <Filter>Render\Scene\Light</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\ModelInitData.h">
       <Filter>Render\Scene</Filter>

@@ -27,7 +27,7 @@ namespace fangEngine::gameObject
 
 namespace fangEngine::render
 {
-	class DebugLineRenderer;
+	class DebugLinePass;
 } // namespace fangEngine::render
 
 
@@ -124,7 +124,7 @@ namespace fangEngine::physics
 		/**
 		 * @brief コライダーの形を線で積む。
 		 */
-		void DrawDebug(render::DebugLineRenderer& lines, const core::Vector3& cameraPosition) const;
+		void DrawDebug(render::DebugLinePass& lines, const core::Vector3& cameraPosition) const;
 
 		/**
 		 * @brief キャラクタームーバー。

@@ -243,8 +243,8 @@ namespace fangEngine::render
 	{
 		UpdateConstants(frameIndex, renderScene, renderView, sceneLight);
 		BeginRender(commandList, shaderResourceViewDescriptorHeap, frameIndex);
-		RenderOpaque(commandList, frameIndex, renderScene);
-		RenderTransparent(commandList, frameIndex, renderScene, renderView);
+		RenderForwardOpaque(commandList, frameIndex, renderScene);
+		RenderForwardTransparent(commandList, frameIndex, renderScene, renderView);
 	}
 
 
@@ -300,7 +300,7 @@ namespace fangEngine::render
 	}
 
 
-	void ModelPass::RenderOpaque(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene)
+	void ModelPass::RenderForwardOpaque(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene)
 	{
 		// ディファードはまだないため、不透明は全部フォワードで描く
 		const auto& renderObjects = renderScene.GetRenderObjects();
@@ -329,7 +329,7 @@ namespace fangEngine::render
 	}
 
 
-	void ModelPass::RenderTransparent(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView)
+	void ModelPass::RenderForwardTransparent(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView)
 	{
 		// 半透明のメッシュを集め、カメラから物の中心までの距離を持たせる
 		const core::Vector3& cameraPosition       = renderView.GetCamera().position;

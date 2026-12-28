@@ -1,8 +1,8 @@
 ﻿/**
- * @file DebugLineRenderer.cpp
+ * @file DebugLinePass.cpp
  * @brief 当たりの形などを確かめるための線を描くクラスの実装
  */
-#include "DebugLineRenderer.h"
+#include "DebugLinePass.h"
 #include <cstring>
 #include "Core/Log.h"
 
@@ -17,7 +17,7 @@ namespace fangEngine::render
 		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME = L"DebugLineVertexShader.cso";
 		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME  = L"DebugLinePixelShader.cso";
 
-		constexpr UINT MAX_VERTEX_COUNT = DebugLineRenderer::MAX_LINE_COUNT * 2;
+		constexpr UINT MAX_VERTEX_COUNT = DebugLinePass::MAX_LINE_COUNT * 2;
 
 		const D3D12_INPUT_ELEMENT_DESC INPUT_ELEMENT_DESCS[] =
 		{
@@ -30,7 +30,7 @@ namespace fangEngine::render
 	}
 
 
-	void DebugLineRenderer::Initialize(RenderContext& renderContext)
+	void DebugLinePass::Initialize(RenderContext& renderContext)
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
@@ -91,7 +91,7 @@ namespace fangEngine::render
 	}
 
 
-	void DebugLineRenderer::AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color)
+	void DebugLinePass::AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color)
 	{
 		// 毎フレーム確保し直さないよう、最初に取った分を超えたら捨てる
 		if (m_pendingVertices.size() >= MAX_VERTEX_COUNT) return;
@@ -101,7 +101,7 @@ namespace fangEngine::render
 	}
 
 
-	void DebugLineRenderer::Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const core::Matrix& viewProjection)
+	void DebugLinePass::Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderView& renderView)
 	{
 		if (m_pendingVertices.empty()) return;
 
@@ -116,7 +116,7 @@ namespace fangEngine::render
 
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
-		commandList->SetGraphicsRoot32BitConstants(0, VIEW_PROJECTION_VALUE_COUNT, &viewProjection.elements, 0);
+		commandList->SetGraphicsRoot32BitConstants(0, VIEW_PROJECTION_VALUE_COUNT, &renderView.GetViewProjection().elements, 0);
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
 		commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 		commandList->DrawInstanced(vertexCount, 1, 0, 0);
@@ -124,9 +124,9 @@ namespace fangEngine::render
 
 #else
 
-	void DebugLineRenderer::Initialize(RenderContext&) {}
-	void DebugLineRenderer::AddLine(const core::Vector3&, const core::Vector3&, const core::Vector3&) {}
-	void DebugLineRenderer::Render(ID3D12GraphicsCommandList*, UINT, const core::Matrix&) {}
+	void DebugLinePass::Initialize(RenderContext&) {}
+	void DebugLinePass::AddLine(const core::Vector3&, const core::Vector3&, const core::Vector3&) {}
+	void DebugLinePass::Render(ID3D12GraphicsCommandList*, UINT, const RenderView&) {}
 
 #endif // FANG_DEBUG_OR_PROFILE
 } // namespace fangEngine::render

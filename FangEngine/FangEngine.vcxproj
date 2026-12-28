@@ -50,7 +50,7 @@
     <ClCompile Include="Core\Memory\Stats\RuntimeHeap.cpp" />
     <ClCompile Include="Core\Memory\Stats\Win32ProcessMemory.cpp" />
     <ClCompile Include="Render\Debug\CpuProfiler.cpp" />
-    <ClCompile Include="Render\Debug\DebugLineRenderer.cpp" />
+    <ClCompile Include="Render\Debug\DebugLinePass.cpp" />
     <ClCompile Include="Render\Debug\DebugOverlay.cpp" />
     <ClCompile Include="Render\GpuMemory.cpp" />
     <ClCompile Include="Render\Debug\GpuProfiler.cpp" />
@@ -153,7 +153,7 @@
     <ClInclude Include="GameObject\GameObjectManager.h" />
     <ClInclude Include="Render\Buffer\ConstantBuffer.h" />
     <ClInclude Include="Render\Debug\CpuProfiler.h" />
-    <ClInclude Include="Render\Debug\DebugLineRenderer.h" />
+    <ClInclude Include="Render\Debug\DebugLinePass.h" />
     <ClInclude Include="Render\Debug\DebugOverlay.h" />
     <ClInclude Include="Render\GpuMemory.h" />
     <ClInclude Include="Render\Debug\GpuProfiler.h" />
@@ -162,8 +162,8 @@
     <ClInclude Include="Resource\Model\Model.h" />
     <ClInclude Include="Resource\Model\ModelData.h" />
     <ClInclude Include="Render\Scene\ModelPass.h" />
-    <ClInclude Include="Render\Scene\SceneLight.h" />
-    <ClInclude Include="Render\Scene\LightConstants.h" />
+    <ClInclude Include="Render\Scene\Light\SceneLight.h" />
+    <ClInclude Include="Render\Scene\Light\LightConstants.h" />
     <ClInclude Include="Render\Scene\ModelInitData.h" />
     <ClInclude Include="Render\Scene\RenderPath.h" />
     <ClInclude Include="Render\Pipeline\PipelineState.h" />

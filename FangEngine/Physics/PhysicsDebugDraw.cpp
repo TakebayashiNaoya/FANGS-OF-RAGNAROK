@@ -5,7 +5,7 @@
  */
 #include "PhysicsWorld.h"
 #include "Physics/Jolt/PhysicsWorldImpl.h"
-#include "Render/Debug/DebugLineRenderer.h"
+#include "Render/Debug/DebugLinePass.h"
 
 
 namespace fangEngine::physics
@@ -15,13 +15,13 @@ namespace fangEngine::physics
 	namespace
 	{
 		/**
-		 * @brief Joltが形から作った線を、DebugLineRendererへ流すクラス。
+		 * @brief Joltが形から作った線を、DebugLinePassへ流すクラス。
 		 * 三角形を線3本に直す所はDebugRendererSimpleが持つ。
 		 */
 		class LineForwarder final : public JPH::DebugRendererSimple
 		{
 		public:
-			void SetLines(render::DebugLineRenderer* lines) { m_lines = lines; }
+			void SetLines(render::DebugLinePass* lines) { m_lines = lines; }
 
 			void DrawLine(JPH::RVec3Arg from, JPH::RVec3Arg to, JPH::ColorArg color) override final
 			{
@@ -35,12 +35,12 @@ namespace fangEngine::physics
 
 
 		private:
-			render::DebugLineRenderer* m_lines = nullptr;
+			render::DebugLinePass* m_lines = nullptr;
 		};
 	} // namespace
 
 
-	void PhysicsWorld::DrawDebug(render::DebugLineRenderer& lines, const core::Vector3& cameraPosition) const
+	void PhysicsWorld::DrawDebug(render::DebugLinePass& lines, const core::Vector3& cameraPosition) const
 	{
 		// JoltのDebugRendererは同時に1つしか作れないため、線を描くPhysicsWorldだけが作る。
 		if (m_impl->debugRenderer == nullptr) {
@@ -61,7 +61,7 @@ namespace fangEngine::physics
 
 #else
 
-	void PhysicsWorld::DrawDebug(render::DebugLineRenderer&, const core::Vector3&) const {}
+	void PhysicsWorld::DrawDebug(render::DebugLinePass&, const core::Vector3&) const {}
 
 #endif // FANG_DEBUG_OR_PROFILE
 } // namespace fangEngine::physics
