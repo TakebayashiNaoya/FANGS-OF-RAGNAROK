@@ -162,8 +162,8 @@
     <ClInclude Include="Resource\Model\Model.h" />
     <ClInclude Include="Resource\Model\ModelData.h" />
     <ClInclude Include="Render\Scene\ModelPass.h" />
-    <ClInclude Include="Render\Scene\SceneLight.h" />
-    <ClInclude Include="Render\Scene\LightConstants.h" />
+    <ClInclude Include="Render\Scene\Light\SceneLight.h" />
+    <ClInclude Include="Render\Scene\Light\LightConstants.h" />
     <ClInclude Include="Render\Scene\ModelInitData.h" />
     <ClInclude Include="Render\Scene\RenderPath.h" />
     <ClInclude Include="Render\Pipeline\PipelineState.h" />

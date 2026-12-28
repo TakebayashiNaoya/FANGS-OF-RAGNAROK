@@ -14,11 +14,11 @@
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
 #include "Resource/Model/ModelData.h"
-#include "LightConstants.h"
+#include "Light/LightConstants.h"
 #include "RenderPath.h"
 #include "RenderScene.h"
 #include "RenderView.h"
-#include "SceneLight.h"
+#include "Light/SceneLight.h"
 
 
 namespace fangEngine::resource
