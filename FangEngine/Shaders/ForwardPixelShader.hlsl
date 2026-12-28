@@ -56,5 +56,6 @@ float4 main(VertexOutput input) : SV_TARGET
 	Surface surface           = CreateSurface(baseColor.rgb, metallicRoughness, normal);
 	float3  color             = CalculateLighting(surface, input.worldPosition);
 
-	return float4(LinearToSrgb(color), 1.0f);
+	// 不透明のパイプラインステートは混ぜないため、Aは半透明のときだけ効く
+	return float4(LinearToSrgb(color), alpha * baseColor.a);
 }

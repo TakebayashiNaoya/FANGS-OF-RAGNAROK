@@ -1,9 +1,13 @@
 ﻿/**
  * @file RenderPath.h
- * @brief メッシュをどの道で描くかを決める関数
+ * @brief メッシュをどの道で描くかを決める関数と、半透明を描く順の並べ替え
  */
 #pragma once
+#include <algorithm>
+#include <cstdint>
+#include <span>
 #include "Resource/Model/ModelData.h"
+#include "RenderScene.h"
 
 
 namespace fangEngine::render
@@ -32,5 +36,30 @@ namespace fangEngine::render
 		if (alphaMode == resource::AlphaMode::Blend) return RenderPath::ForwardTransparent;
 		if (isForwardRendering) return RenderPath::ForwardOpaque;
 		return RenderPath::Deferred;
+	}
+
+
+	/**
+	 * @brief あとで描くメッシュ1つ分
+	 */
+	struct MeshDraw
+	{
+		RenderObjectId renderObjectId{};
+		std::uint32_t  meshIndex{};
+		float          distanceSquared{}; // カメラから物の中心まで
+	};
+
+
+	/**
+	 * @brief カメラから遠い順に並べる
+	 * 同じ距離なら元の順にする。std::stable_sortは毎フレーム一時バッファを確保するため、番号で比べて順を保つ。
+	 */
+	inline void SortBackToFront(std::span<MeshDraw> meshDraws)
+	{
+		std::sort(meshDraws.begin(), meshDraws.end(), [](const MeshDraw& a, const MeshDraw& b) {
+			if (a.distanceSquared != b.distanceSquared) return a.distanceSquared > b.distanceSquared;
+			if (a.renderObjectId != b.renderObjectId) return a.renderObjectId < b.renderObjectId;
+			return a.meshIndex < b.meshIndex;
+		});
 	}
 } // namespace fangEngine::render
