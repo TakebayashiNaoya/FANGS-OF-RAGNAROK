@@ -5,7 +5,6 @@
 #pragma once
 #include <d3d12.h>
 #include "Core/Noncopyable.h"
-#include "Core/Math/Matrix.h"
 #include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
@@ -13,6 +12,7 @@
 #include "Render/Pipeline/RootSignature.h"
 #include "Render/Pipeline/PipelineState.h"
 #include "Render/Pipeline/Shader.h"
+#include "Render/Scene/RenderView.h"
 
 
 namespace fangEngine::render
@@ -38,7 +38,7 @@ namespace fangEngine::render
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);
 
 		/** @brief 積んだ線を奥行きで隠さずに描き、次のフレームのために空にする */
-		void Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const core::Matrix& viewProjection);
+		void Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderView& renderView);
 
 
 	private:

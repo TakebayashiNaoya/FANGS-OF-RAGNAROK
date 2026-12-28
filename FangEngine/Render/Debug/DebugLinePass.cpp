@@ -101,7 +101,7 @@ namespace fangEngine::render
 	}
 
 
-	void DebugLinePass::Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const core::Matrix& viewProjection)
+	void DebugLinePass::Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderView& renderView)
 	{
 		if (m_pendingVertices.empty()) return;
 
@@ -116,7 +116,7 @@ namespace fangEngine::render
 
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
-		commandList->SetGraphicsRoot32BitConstants(0, VIEW_PROJECTION_VALUE_COUNT, &viewProjection.elements, 0);
+		commandList->SetGraphicsRoot32BitConstants(0, VIEW_PROJECTION_VALUE_COUNT, &renderView.GetViewProjection().elements, 0);
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
 		commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 		commandList->DrawInstanced(vertexCount, 1, 0, 0);
@@ -126,7 +126,7 @@ namespace fangEngine::render
 
 	void DebugLinePass::Initialize(RenderContext&) {}
 	void DebugLinePass::AddLine(const core::Vector3&, const core::Vector3&, const core::Vector3&) {}
-	void DebugLinePass::Render(ID3D12GraphicsCommandList*, UINT, const core::Matrix&) {}
+	void DebugLinePass::Render(ID3D12GraphicsCommandList*, UINT, const RenderView&) {}
 
 #endif // FANG_DEBUG_OR_PROFILE
 } // namespace fangEngine::render

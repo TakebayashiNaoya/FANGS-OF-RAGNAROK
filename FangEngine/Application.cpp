@@ -181,7 +181,7 @@ namespace fangEngine
 			m_debugLinePass.Render(
 				m_renderContext.GetCommandList(),
 				m_renderContext.GetBackBufferIndex(),
-				m_mainView.GetViewProjection()
+				m_mainView
 			);
 			// UIの描画。当たり判定の線の上、デバッグ情報の下に出す
 			m_uiPass.Render(

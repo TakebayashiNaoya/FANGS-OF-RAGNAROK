@@ -12,6 +12,7 @@
 #include "Render/Buffer/ConstantBuffer.h"
 #include "Core/Math/Matrix.h"
 #include "Core/Memory/MemoryCounter.h"
+#include "Core/Noncopyable.h"
 #include "Resource/Model/ModelData.h"
 #include "LightConstants.h"
 #include "RenderPath.h"
@@ -31,7 +32,7 @@ namespace fangEngine::render
 	/**
 	 * @brief モデルを描くパス
 	 */
-	class ModelPass
+	class ModelPass : private core::Noncopyable
 	{
 	public:
 		explicit ModelPass(core::Memory& memory)
@@ -66,9 +67,9 @@ namespace fangEngine::render
 		/** @brief ルートシグネチャ、ヒープ、光をセットする */
 		void BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap, UINT frameIndex);
 		/** @brief 不透明のメッシュを描く */
-		void RenderOpaque(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene);
+		void RenderForwardOpaque(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene);
 		/** @brief 半透明のメッシュを集め、奥から順に描く */
-		void RenderTransparent(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView);
+		void RenderForwardTransparent(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView);
 
 		/** @brief 物の行列と骨の行列の場所をセットする */
 		void BindObject(ID3D12GraphicsCommandList* commandList, UINT frameIndex, RenderObjectId renderObjectId, const RenderObject& renderObject);
