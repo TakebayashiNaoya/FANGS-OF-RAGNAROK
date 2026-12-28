@@ -14,6 +14,11 @@ namespace fangEngine::render
 {
 	namespace
 	{
+		// シェーダーのファイル名
+		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME         = L"ModelVertexShader.cso";
+		constexpr const wchar_t* SKINNED_VERTEX_SHADER_FILE_NAME = L"SkinnedModelVertexShader.cso";
+		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME          = L"ForwardPixelShader.cso";
+
 		// ルートパラメータの番号
 		enum EnRootParameter : UINT
 		{
@@ -167,9 +172,9 @@ namespace fangEngine::render
 		rootSignatureDesc.pStaticSamplers   = &staticSamplerDesc;
 
 		// シェーダー、ルートシグネチャ、定数バッファを作る
-		m_vertexShader.Load(L"ModelVertexShader.cso");
-		m_skinnedVertexShader.Load(L"SkinnedModelVertexShader.cso");
-		m_pixelShader.Load(L"ForwardPixelShader.cso");
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_skinnedVertexShader.Load(SKINNED_VERTEX_SHADER_FILE_NAME);
+		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_RENDER_OBJECT_COUNT);
 		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);

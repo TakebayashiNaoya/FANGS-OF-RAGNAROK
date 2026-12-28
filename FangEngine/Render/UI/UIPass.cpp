@@ -11,6 +11,11 @@ namespace fangEngine::render
 {
 	namespace
 	{
+		// シェーダーのファイル名
+		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME      = L"UIVertexShader.cso";
+		constexpr const wchar_t* SOLID_PIXEL_SHADER_FILE_NAME = L"UISolidPixelShader.cso";
+		constexpr const wchar_t* IMAGE_PIXEL_SHADER_FILE_NAME = L"UIImagePixelShader.cso";
+
 		constexpr UINT MAX_VERTEX_COUNT = UIPass::MAX_QUAD_COUNT * UI_VERTEX_COUNT_PER_QUAD;
 
 		const D3D12_INPUT_ELEMENT_DESC INPUT_ELEMENT_DESCS[] =
@@ -68,9 +73,9 @@ namespace fangEngine::render
 		rootSignatureDesc.NumStaticSamplers = 1;
 		rootSignatureDesc.pStaticSamplers   = &staticSamplerDesc;
 
-		m_vertexShader.Load(L"UIVertexShader.cso");
-		m_solidPixelShader.Load(L"UISolidPixelShader.cso");
-		m_imagePixelShader.Load(L"UIImagePixelShader.cso");
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_solidPixelShader.Load(SOLID_PIXEL_SHADER_FILE_NAME);
+		m_imagePixelShader.Load(IMAGE_PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 
 		// PSO。単色と画像で違うのはピクセルシェーダーだけ
