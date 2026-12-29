@@ -4,11 +4,13 @@
  */
 #pragma once
 #include <d3d12.h>
-#include "Core/Memory/MemoryCounter.h"
+
 #include "Core/Noncopyable.h"
-#include "Render/Pipeline/PipelineState.h"
-#include "Render/Pipeline/RootSignature.h"
+#include "Core/Memory/MemoryCounter.h"
+
 #include "Render/Pipeline/Shader.h"
+#include "Render/Pipeline/RootSignature.h"
+#include "Render/Pipeline/PipelineState.h"
 
 
 namespace fangEngine::render
@@ -27,7 +29,9 @@ namespace fangEngine::render
 	public:
 		explicit DeferredLightingPass(core::Memory& memory)
 			: m_vertexShader(memory, core::enMemoryCategory_Render)
-			, m_pixelShader(memory, core::enMemoryCategory_Render) {}
+			, m_pixelShader(memory, core::enMemoryCategory_Render)
+		{}
+
 		void Initialize(RenderContext& renderContext);
 
 		/** @brief 画面を覆う三角形を1つ描く。描き先とリソースの状態は呼ぶ側がそろえる */

@@ -3,8 +3,11 @@
  * @brief Gバッファの成分を1つ選び、ImGuiで見せる絵に描くパスの実装
  */
 #include "GBufferDebugPass.h"
+
 #include <cstdint>
+
 #include "Render/RenderContext.h"
+
 #include "Render/Scene/GBuffer.h"
 #include "Render/Scene/RenderView.h"
 

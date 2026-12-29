@@ -5,19 +5,22 @@
 #pragma once
 #include <Windows.h>
 #include <d3d12.h>
+
 #include "Core/Noncopyable.h"
 #include "Render/Buffer/ConstantBuffer.h"
-#include "Render/Debug/DebugLinePass.h"
-#include "Render/Debug/DebugOverlay.h"
-#include "Render/Debug/GBufferDebugPass.h"
-#include "Render/UI/UIPass.h"
-#include "DeferredLightingPass.h"
-#include "GBuffer.h"
-#include "Light/LightConstants.h"
-#include "Light/SceneLight.h"
-#include "ModelPass.h"
+
 #include "RenderScene.h"
 #include "RenderView.h"
+#include "Light/LightConstants.h"
+#include "Light/SceneLight.h"
+
+#include "GBuffer.h"
+#include "Render/Pass/ModelPass.h"
+#include "Render/Pass/DeferredLightingPass.h"
+#include "Render/Pass/GBufferDebugPass.h"
+#include "Render/Pass/DebugLinePass.h"
+#include "Render/Pass/UIPass.h"
+#include "Render/Debug/DebugOverlay.h"
 
 
 namespace fangEngine::render

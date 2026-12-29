@@ -4,11 +4,14 @@
  */
 #pragma once
 #include <d3d12.h>
-#include "Core/Memory/MemoryCounter.h"
+
 #include "Core/Noncopyable.h"
-#include "Render/Pipeline/PipelineState.h"
-#include "Render/Pipeline/RootSignature.h"
+#include "Core/Memory/MemoryCounter.h"
+
 #include "Render/Pipeline/Shader.h"
+#include "Render/Pipeline/RootSignature.h"
+#include "Render/Pipeline/PipelineState.h"
+
 #include "Render/RenderTarget.h"
 
 
@@ -42,7 +45,9 @@ namespace fangEngine::render
 	public:
 		explicit GBufferDebugPass(core::Memory& memory)
 			: m_vertexShader(memory, core::enMemoryCategory_Debug)
-			, m_pixelShader(memory, core::enMemoryCategory_Debug) {}
+			, m_pixelShader(memory, core::enMemoryCategory_Debug)
+		{}
+
 		void Initialize(RenderContext& renderContext);
 
 		/** @brief 見せる絵のSRVの枠を受け取る。ImGuiが読むため、ImGuiのヒープの枠を渡す */

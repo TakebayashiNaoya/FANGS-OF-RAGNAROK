@@ -4,14 +4,18 @@
  */
 #pragma once
 #include <d3d12.h>
+
 #include "Core/Noncopyable.h"
-#include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
+#include "Core/Math/Vector.h"
+
 #include "Render/RenderContext.h"
+
+#include "Render/Pipeline/Shader.h"
 #include "Render/Pipeline/RootSignature.h"
 #include "Render/Pipeline/PipelineState.h"
-#include "Render/Pipeline/Shader.h"
+
 #include "Render/Scene/RenderView.h"
 
 
@@ -33,6 +37,7 @@ namespace fangEngine::render
 			, m_pixelShader(memory, core::enMemoryCategory_Debug)
 			, m_pendingVertices(memory, core::enMemoryCategory_Debug, "DebugLinePass")
 		{}
+
 		void Initialize(RenderContext& renderContext);
 
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);

@@ -3,9 +3,11 @@
  * @brief Gバッファと深度を読み、画面全体にライトを当てるパスの実装
  */
 #include "DeferredLightingPass.h"
+
 #include "Render/RenderContext.h"
-#include "GBuffer.h"
-#include "RenderView.h"
+
+#include "Render/Scene/GBuffer.h"
+#include "Render/Scene/RenderView.h"
 
 
 namespace fangEngine::render

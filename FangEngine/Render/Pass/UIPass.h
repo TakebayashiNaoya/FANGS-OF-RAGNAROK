@@ -5,24 +5,26 @@
 #pragma once
 #include <cstdint>
 #include <d3d12.h>
+
+#include "Core/Noncopyable.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
-#include "Core/Noncopyable.h"
-#include "Render/GpuResource.h"
+
 #include "Render/RenderContext.h"
-#include "Render/Pipeline/PipelineState.h"
-#include "Render/Pipeline/RootSignature.h"
+#include "Render/GpuResource.h"
+
 #include "Render/Pipeline/Shader.h"
-#include "UIBatch.h"
-#include "UIDrawList.h"
+#include "Render/Pipeline/RootSignature.h"
+#include "Render/Pipeline/PipelineState.h"
+
+#include "Render/UI/UIBatch.h"
+#include "Render/UI/UIDrawList.h"
 
 
 namespace fangEngine::render
 {
 	/**
 	 * @brief UIDrawListのQuadを、並べた順にバックバッファへ描くパス
-	 * 持ち主: Application
-	 * 持つもの: シェーダー、PSO、フレームごとの頂点バッファ
 	 */
 	class UIPass : private core::Noncopyable
 	{
@@ -32,6 +34,7 @@ namespace fangEngine::render
 
 	public:
 		explicit UIPass(core::Memory& memory);
+
 		void Initialize(RenderContext& renderContext);
 
 		void Render(

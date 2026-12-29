@@ -3,7 +3,9 @@
  * @brief UIのQuadをバックバッファへ描くパスの実装
  */
 #include "UIPass.h"
+
 #include "Core/Log.h"
+
 #include "Resource/Texture/Texture.h"
 
 

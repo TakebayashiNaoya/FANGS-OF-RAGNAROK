@@ -3,13 +3,16 @@
  * @brief モデルを描くパス
  */
 #include "ModelPass.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <span>
-#include "Resource/Model/Model.h"
+
 #include "Render/RenderContext.h"
-#include "GBuffer.h"
-#include "RenderPath.h"
+
+#include "Resource/Model/Model.h"
+#include "Render/Scene/RenderPath.h"
+#include "Render/Scene/GBuffer.h"
 
 
 namespace fangEngine::render

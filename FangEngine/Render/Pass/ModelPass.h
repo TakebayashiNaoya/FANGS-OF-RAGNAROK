@@ -6,17 +6,20 @@
 #include <array>
 #include <cstdint>
 #include <d3d12.h>
+
+#include "Core/Noncopyable.h"
+#include "Core/Memory/MemoryCounter.h"
+#include "Core/Math/Matrix.h"
+
 #include "Render/Pipeline/Shader.h"
 #include "Render/Pipeline/RootSignature.h"
 #include "Render/Pipeline/PipelineState.h"
 #include "Render/Buffer/ConstantBuffer.h"
-#include "Core/Math/Matrix.h"
-#include "Core/Memory/MemoryCounter.h"
-#include "Core/Noncopyable.h"
+
 #include "Resource/Model/ModelData.h"
-#include "RenderPath.h"
-#include "RenderScene.h"
-#include "RenderView.h"
+#include "Render/Scene/RenderPath.h"
+#include "Render/Scene/RenderScene.h"
+#include "Render/Scene/RenderView.h"
 
 
 namespace fangEngine::resource
@@ -37,7 +40,9 @@ namespace fangEngine::render
 			: m_vertexShader(memory, core::enMemoryCategory_Render)
 			, m_skinnedVertexShader(memory, core::enMemoryCategory_Render)
 			, m_forwardPixelShader(memory, core::enMemoryCategory_Render)
-			, m_gBufferPixelShader(memory, core::enMemoryCategory_Render) {}
+			, m_gBufferPixelShader(memory, core::enMemoryCategory_Render)
+		{}
+
 		void Initialize(RenderContext& renderContext);
 
 		/** @brief 物ごとの行列と骨の行列を定数バッファに書く */
