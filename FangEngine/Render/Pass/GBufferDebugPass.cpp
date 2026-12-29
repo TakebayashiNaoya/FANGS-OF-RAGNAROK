@@ -19,8 +19,8 @@ namespace fangEngine::render
 	namespace
 	{
 		// シェーダーのファイル名
-		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME = L"DeferredLightingVertexShader.cso";
-		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME  = L"GBufferDebugPixelShader.cso";
+		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME	= L"DeferredLightingVertexShader.cso";
+		constexpr const wchar_t*	PIXEL_SHADER_FILE_NAME	= L"GBufferDebugPixelShader.cso";
 
 		// ImGuiが読む絵の形式
 		constexpr DXGI_FORMAT DISPLAY_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -28,11 +28,11 @@ namespace fangEngine::render
 		// ルートパラメータの番号
 		enum EnRootParameter : UINT
 		{
-			enRootParameter_DebugConstants, // b0：成分と、深度を距離に直す値
-			enRootParameter_GBuffer0,       // t0：Gバッファの1枚目
-			enRootParameter_GBuffer1,       // t1：Gバッファの2枚目
-			enRootParameter_GBuffer2,       // t2：Gバッファの3枚目
-			enRootParameter_Depth,          // t3：深度
+			enRootParameter_DebugConstants,	// b0：成分と、深度を距離に直す値
+			enRootParameter_GBuffer0,		// t0：Gバッファの1枚目
+			enRootParameter_GBuffer1,		// t1：Gバッファの2枚目
+			enRootParameter_GBuffer2,		// t2：Gバッファの3枚目
+			enRootParameter_Depth,			// t3：深度
 			enRootParameter_Num
 		};
 
@@ -41,9 +41,9 @@ namespace fangEngine::render
 		// b0の値。小さいため、ルート定数で渡す
 		struct DebugConstants
 		{
-			std::uint32_t channel;
-			float         nearClip;
-			float         farClip;
+			std::uint32_t	channel;
+			float			nearClip;
+			float			farClip;
 		};
 	}
 
@@ -52,6 +52,11 @@ namespace fangEngine::render
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
+		// シェーダーを読む
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
+
+		// ルートシグネチャを作る
 		D3D12_DESCRIPTOR_RANGE textureDescriptorRanges[TEXTURE_COUNT]{};
 		for (UINT index = 0; index < TEXTURE_COUNT; ++index)
 		{
@@ -79,11 +84,9 @@ namespace fangEngine::render
 		D3D12_ROOT_SIGNATURE_DESC rootSignatureDesc{};
 		rootSignatureDesc.NumParameters = _countof(rootParameters);
 		rootSignatureDesc.pParameters   = rootParameters;
-
-		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
-		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 
+		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
 		pipelineStateDesc.pRootSignature                                   = m_rootSignature.GetRootSignature();
 		pipelineStateDesc.VS                                               = m_vertexShader.GetByteCode();
@@ -144,12 +147,15 @@ namespace fangEngine::render
 		const D3D12_CPU_DESCRIPTOR_HANDLE rtv = m_displayTarget.GetRTV();
 		commandList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
 
+		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
 
+		// ヒープをセットする
 		ID3D12DescriptorHeap* descriptorHeaps[] = { shaderResourceViewDescriptorHeap };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
+		// 定数とテクスチャをセットする
 		const DebugConstants debugConstants{ static_cast<std::uint32_t>(m_channel), renderView.GetCamera().nearClip, renderView.GetCamera().farClip };
 		commandList->SetGraphicsRoot32BitConstants(enRootParameter_DebugConstants, sizeof(DebugConstants) / sizeof(std::uint32_t), &debugConstants, 0);
 		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
@@ -158,6 +164,7 @@ namespace fangEngine::render
 		}
 		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, depthSRV);
 
+		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->DrawInstanced(3, 1, 0, 0);
 

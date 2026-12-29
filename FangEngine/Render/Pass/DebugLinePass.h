@@ -28,7 +28,7 @@ namespace fangEngine::render
 	class DebugLinePass : private core::Noncopyable
 	{
 	public:
-		static constexpr UINT MAX_LINE_COUNT = 16384; // 超えた分は描かない
+		static constexpr UINT	MAX_LINE_COUNT	= 16384;	// 超えた分は描かない
 
 
 	public:
@@ -49,8 +49,8 @@ namespace fangEngine::render
 	private:
 		struct LineVertex
 		{
-			core::Vector3 position{};
-			core::Vector3 color{};
+			core::Vector3	position{};
+			core::Vector3	color{};
 		};
 
 
@@ -65,6 +65,6 @@ namespace fangEngine::render
 		LineVertex*	m_mappedVertices[RenderContext::RENDER_TARGET_COUNT]{};
 
 		// AddLineはBeginFrameの前に呼ばれ、書いてよいバッファがまだ決まらないため、いったんここへ積む
-		core::Vector<LineVertex> m_pendingVertices;
+		core::Vector<LineVertex>	m_pendingVertices;
 	};
 } // namespace fangEngine::render

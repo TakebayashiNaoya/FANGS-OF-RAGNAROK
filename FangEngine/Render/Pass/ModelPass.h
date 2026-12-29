@@ -64,17 +64,17 @@ namespace fangEngine::render
 		// 物ごとの行列をまとめた構造体(b0)
 		struct ObjectConstants
 		{
-			core::Matrix worldViewProjection; // ワールド行列とビュー行列とプロジェクション行列の積
-			core::Matrix world;               // ワールド行列
+			core::Matrix	worldViewProjection;	// ワールド行列とビュー行列とプロジェクション行列の積
+			core::Matrix	world;					// ワールド行列
 		};
 
 		// 不透明のメッシュを描くパイプラインステートの組
 		struct OpaquePipelineStates
 		{
-			PipelineState standard;           // 骨のないモデル
-			PipelineState doubleSided;        // 骨のないモデルのMASKのメッシュ（毛など）
-			PipelineState skinned;            // 骨のあるモデル
-			PipelineState skinnedDoubleSided; // 骨のあるモデルのMASKのメッシュ
+			PipelineState	standard;			// 骨のないモデル
+			PipelineState	doubleSided;		// 骨のないモデルのMASKのメッシュ（毛など）
+			PipelineState	skinned;			// 骨のあるモデル
+			PipelineState	skinnedDoubleSided;	// 骨のあるモデルのMASKのメッシュ
 		};
 
 
@@ -92,20 +92,20 @@ namespace fangEngine::render
 
 	private:
 		// 半透明のメッシュは全部の物を見てから並べるため、ここに集める
-		static constexpr std::uint32_t MAX_TRANSPARENT_DRAW_COUNT = RenderScene::MAX_RENDER_OBJECT_COUNT * resource::MAX_MESH_COUNT;
+		static constexpr std::uint32_t	MAX_TRANSPARENT_DRAW_COUNT	= RenderScene::MAX_RENDER_OBJECT_COUNT * resource::MAX_MESH_COUNT;
 
 
-		Shader                          m_vertexShader;                    // 頂点の位置を決めるシェーダー
-		Shader                          m_skinnedVertexShader;             // 骨の行列で頂点を動かしてから位置を決めるシェーダー
-		Shader                          m_forwardPixelShader;              // PBRの式で光を当て、アルファが0.5未満のピクセルを描かないシェーダー
-		Shader                          m_gBufferPixelShader;              // 素材をGバッファに書き、アルファが0.5未満のピクセルを描かないシェーダー
-		RootSignature                   m_rootSignature;                   // シェーダーに渡す値の場所を決めるルートシグネチャ
-		OpaquePipelineStates            m_forwardPipelineStates;           // 不透明をフォワードで描くパイプラインステートの組
-		OpaquePipelineStates            m_gBufferPipelineStates;           // 不透明をGバッファに描くパイプラインステートの組
-		PipelineState                   m_transparentPipelineState;        // 後ろの色と混ぜ、深度を書かないパイプラインステート
-		PipelineState                   m_skinnedTransparentPipelineState; // 骨のあるモデルの半透明のメッシュを描くパイプラインステート
-		ConstantBuffer<ObjectConstants> m_constantBuffer;                  // 毎フレームの物ごとの行列をGPUへ渡す定数バッファ。RenderSceneの枠と同じ数だけ並べる
-		ConstantBuffer<BoneMatrices>    m_boneMatricesConstantBuffer;      // 毎フレームの骨の行列をGPUへ渡す定数バッファ。RenderSceneの骨の枠と同じ数だけ並べる
-		std::array<MeshDraw, MAX_TRANSPARENT_DRAW_COUNT> m_transparentDraws{};
+		Shader							m_vertexShader;						// 頂点の位置を決めるシェーダー
+		Shader							m_skinnedVertexShader;				// 骨の行列で頂点を動かしてから位置を決めるシェーダー
+		Shader							m_forwardPixelShader;				// PBRの式で光を当て、アルファが0.5未満のピクセルを描かないシェーダー
+		Shader							m_gBufferPixelShader;				// 素材をGバッファに書き、アルファが0.5未満のピクセルを描かないシェーダー
+		RootSignature					m_rootSignature;					// シェーダーに渡す値の場所を決めるルートシグネチャ
+		OpaquePipelineStates			m_forwardPipelineStates;			// 不透明をフォワードで描くパイプラインステートの組
+		OpaquePipelineStates			m_gBufferPipelineStates;			// 不透明をGバッファに描くパイプラインステートの組
+		PipelineState					m_transparentPipelineState;			// 後ろの色と混ぜ、深度を書かないパイプラインステート
+		PipelineState					m_skinnedTransparentPipelineState;	// 骨のあるモデルの半透明のメッシュを描くパイプラインステート
+		ConstantBuffer<ObjectConstants>	m_constantBuffer;					// 毎フレームの物ごとの行列をGPUへ渡す定数バッファ。RenderSceneの枠と同じ数だけ並べる
+		ConstantBuffer<BoneMatrices>	m_boneMatricesConstantBuffer;		// 毎フレームの骨の行列をGPUへ渡す定数バッファ。RenderSceneの骨の枠と同じ数だけ並べる
+		std::array<MeshDraw, MAX_TRANSPARENT_DRAW_COUNT>	m_transparentDraws{};
 	};
 } // namespace fangEngine::render

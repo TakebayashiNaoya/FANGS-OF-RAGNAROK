@@ -46,9 +46,9 @@ namespace fangEngine::render
 
 
 	private:
-		Shader        m_vertexShader;
-		Shader        m_pixelShader;
-		RootSignature m_rootSignature;
-		PipelineState m_pipelineState;
+		Shader			m_vertexShader;
+		Shader			m_pixelShader;
+		RootSignature	m_rootSignature;
+		PipelineState	m_pipelineState;
 	};
 } // namespace fangEngine::render

@@ -15,18 +15,18 @@ namespace fangEngine::render
 	namespace
 	{
 		// シェーダーのファイル名
-		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME = L"DeferredLightingVertexShader.cso";
-		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME  = L"DeferredLightingPixelShader.cso";
+		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME	= L"DeferredLightingVertexShader.cso";
+		constexpr const wchar_t*	PIXEL_SHADER_FILE_NAME	= L"DeferredLightingPixelShader.cso";
 
 		// ルートパラメータの番号
 		enum EnRootParameter : UINT
 		{
-			enRootParameter_InverseViewProjection, // b0：逆ビュー射影行列
-			enRootParameter_LightConstants,        // b2：シーンの光
-			enRootParameter_GBuffer0,              // t0：Gバッファの1枚目
-			enRootParameter_GBuffer1,              // t1：Gバッファの2枚目
-			enRootParameter_GBuffer2,              // t2：Gバッファの3枚目
-			enRootParameter_Depth,                 // t3：深度
+			enRootParameter_InverseViewProjection,	// b0：逆ビュー射影行列
+			enRootParameter_LightConstants,			// b2：シーンの光
+			enRootParameter_GBuffer0,				// t0：Gバッファの1枚目
+			enRootParameter_GBuffer1,				// t1：Gバッファの2枚目
+			enRootParameter_GBuffer2,				// t2：Gバッファの3枚目
+			enRootParameter_Depth,					// t3：深度
 			enRootParameter_Num
 		};
 
@@ -41,6 +41,11 @@ namespace fangEngine::render
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
+		// シェーダーを読む
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
+
+		// ルートシグネチャを作る
 		// t0〜t3を1つずつ読む設定を作る
 		D3D12_DESCRIPTOR_RANGE textureDescriptorRanges[TEXTURE_COUNT]{};
 		for (UINT index = 0; index < TEXTURE_COUNT; ++index)
@@ -74,11 +79,9 @@ namespace fangEngine::render
 		D3D12_ROOT_SIGNATURE_DESC rootSignatureDesc{};
 		rootSignatureDesc.NumParameters = _countof(rootParameters);
 		rootSignatureDesc.pParameters   = rootParameters;
-
-		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
-		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 
+		// パイプラインステートを作る
 		// 頂点バッファを使わず、深度も比べずに画面全体を描く
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
 		pipelineStateDesc.pRootSignature                                   = m_rootSignature.GetRootSignature();
@@ -108,12 +111,15 @@ namespace fangEngine::render
 		D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress
 	)
 	{
+		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
 
+		// ヒープをセットする
 		ID3D12DescriptorHeap* descriptorHeaps[] = { shaderResourceViewDescriptorHeap };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
+		// 定数とテクスチャをセットする
 		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &renderView.GetInverseViewProjection().elements, 0);
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, lightConstantBufferAddress);
 		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
@@ -122,6 +128,7 @@ namespace fangEngine::render
 		}
 		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, depthSRV);
 
+		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->DrawInstanced(3, 1, 0, 0);
 	}

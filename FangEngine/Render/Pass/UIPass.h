@@ -29,7 +29,7 @@ namespace fangEngine::render
 	class UIPass : private core::Noncopyable
 	{
 	public:
-		static constexpr std::uint32_t MAX_QUAD_COUNT = 2048; // 超えたらFatal
+		static constexpr std::uint32_t	MAX_QUAD_COUNT	= 2048;	// 超えたらFatal
 
 
 	public:
@@ -52,7 +52,6 @@ namespace fangEngine::render
 
 
 	private:
-		// 管理対象
 		Shader			m_vertexShader;
 		Shader			m_solidPixelShader;
 		Shader			m_imagePixelShader;

@@ -74,17 +74,17 @@ namespace fangEngine::render
 
 
 	private:
-		Shader        m_vertexShader;
-		Shader        m_pixelShader;
-		RootSignature m_rootSignature;
-		PipelineState m_pipelineState;
+		Shader			m_vertexShader;
+		Shader			m_pixelShader;
+		RootSignature	m_rootSignature;
+		PipelineState	m_pipelineState;
 
-		RenderTarget                m_displayTarget;
-		D3D12_CPU_DESCRIPTOR_HANDLE m_displayRTV{}; // SRVの枠が届くまで覚えておく
-		UINT                        m_width  = 0;
-		UINT                        m_height = 0;
+		RenderTarget				m_displayTarget;
+		D3D12_CPU_DESCRIPTOR_HANDLE	m_displayRTV{};	// SRVの枠が届くまで覚えておく
+		UINT						m_width			= 0;
+		UINT						m_height		= 0;
 
-		EnGBufferDebugChannel m_channel          = enGBufferDebugChannel_None;
-		EnGBufferDebugChannel m_displayedChannel = enGBufferDebugChannel_None; // ImGuiは選んだ後に動くため、選んだ成分と分けて持つ
+		EnGBufferDebugChannel	m_channel			= enGBufferDebugChannel_None;
+		EnGBufferDebugChannel	m_displayedChannel	= enGBufferDebugChannel_None;	// ImGuiは選んだ後に動くため、選んだ成分と分けて持つ
 	};
 } // namespace fangEngine::render
