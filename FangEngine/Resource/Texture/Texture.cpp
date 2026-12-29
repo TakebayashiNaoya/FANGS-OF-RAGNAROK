@@ -161,7 +161,7 @@ namespace fangEngine::resource
 	{
 		// シェーダーがテクスチャを読むための窓口（SRV）を作る
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle{};
-		m_renderContext.AllocateShaderResourceView(&cpuHandle, &m_gpuHandle);
+		m_renderContext.GetDescriptorHeaps().AllocateSRV(&cpuHandle, &m_gpuHandle);
 
 		D3D12_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc{};
 		shaderResourceViewDesc.Format                  = textureData.format;

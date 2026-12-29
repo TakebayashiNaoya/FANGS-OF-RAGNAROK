@@ -169,7 +169,7 @@ namespace fangEngine
 			m_renderContext.BeginGpuSection(render::enGpuSection_ForwardRendering);
 			m_modelPass.Render(
 				m_renderContext.GetCommandList(),
-				m_renderContext.GetShaderResourceViewDescriptorHeap(),
+				m_renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(),
 				m_renderContext.GetBackBufferIndex(),
 				m_renderScene,
 				m_mainView,
@@ -186,7 +186,7 @@ namespace fangEngine
 			// UIの描画。当たり判定の線の上、デバッグ情報の下に出す
 			m_uiPass.Render(
 				m_renderContext.GetCommandList(),
-				m_renderContext.GetShaderResourceViewDescriptorHeap(),
+				m_renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(),
 				m_renderContext.GetBackBufferIndex(),
 				m_uiContext.GetDrawList(),
 				m_renderContext.GetBackBufferWidth(),

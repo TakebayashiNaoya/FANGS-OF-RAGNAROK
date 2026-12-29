@@ -30,13 +30,12 @@ namespace fangEngine::render
 		CreateDevice();
 		CreateCommandQueue();
 		CreateSwapChain(window);
-		CreateRenderTargetViewDescriptorHeap();
-		CreateDepthStencilViewDescriptorHeap();
-		CreateRenderTargetViews();
-		CreateDepthStencilView();
+		// ビューを書く先が要るため、バックバッファと深度バッファより先にヒープを作る
+		m_descriptorHeaps.Initialize(m_device.Get());
+		CreateBackBufferRTVs();
+		CreateDepthBuffer();
 		CreateCommandAllocatorAndList();
 		CreateFence();
-		CreateShaderResourceViewDescriptorHeap();
 
 		m_gpuProfiler.Initialize(*this);
 	}
@@ -55,8 +54,8 @@ namespace fangEngine::render
 		core::FatalIfFailed(resizeBuffersResult, L"スワップチェーンのバッファの作り直しに失敗しました。");
 
 		// ヒープはそのままにし、同じ場所にビューを書き直す
-		CreateRenderTargetViews();
-		CreateDepthStencilView();
+		CreateBackBufferRTVs();
+		CreateDepthBuffer();
 		SetViewportAndScissorRectangle(width, height);
 	}
 
@@ -65,12 +64,6 @@ namespace fangEngine::render
 	{
 		// 今描くバッファのインデックスを取得する
 		m_backBufferIndex = m_swapChain->GetCurrentBackBufferIndex();
-
-		// レンダーターゲットビューの取得
-		D3D12_CPU_DESCRIPTOR_HANDLE renderTargetViewDescriptorHandle{};
-		renderTargetViewDescriptorHandle.ptr = m_renderTargetViewDescriptorHeapHandle.ptr + m_backBufferIndex * m_descriptorHandleIncrementSize;
-		// デプスステンシルビューの取得
-		D3D12_CPU_DESCRIPTOR_HANDLE depthStencilViewDescriptorHandle = m_depthStencilViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
 
 		// このアロケータのコマンドをGPUが終えるのを待つ。
 		// GPUが読んでいる途中にResetすると、コマンドが上書きされるため、Resetの前に待つ。
@@ -92,13 +85,16 @@ namespace fangEngine::render
 		// 今描くバッファをPRESENTからRENDER_TARGETへ
 		TransitionBackBuffer(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
+		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTV();
+		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_descriptorHeaps.GetDSV();
+
 		// レンダーターゲットのクリア
 		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
-		m_commandList->ClearRenderTargetView(renderTargetViewDescriptorHandle, clearColor, 0, nullptr);
+		m_commandList->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
 		// デプスステンシルバッファのクリア
-		m_commandList->ClearDepthStencilView(depthStencilViewDescriptorHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+		m_commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 		// レンダーターゲットと深度バッファをセットする
-		m_commandList->OMSetRenderTargets(1, &renderTargetViewDescriptorHandle, FALSE, &depthStencilViewDescriptorHandle);
+		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
 
 		// ビューポートとシザー矩形をセットする。
 		// Resetで設定が消えるため、毎フレームセットする。
@@ -183,18 +179,15 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::AllocateShaderResourceView(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle)
+	void RenderContext::TransitionDepthBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
 	{
-		if (m_shaderResourceViewCount == SHADER_RESOURCE_VIEW_COUNT) {
-			core::Fatal(L"SRV用のディスクリプタヒープの数が足りません。");
-		}
-
-		// 空いている番号を1つ取り出す
-		UINT descriptorIndex = m_shaderResourceViewCount;
-		m_shaderResourceViewCount++;
-		// 番号をCPUとGPUのアドレスに変える
-		cpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_shaderResourceViewDescriptorHandleIncrementSize;
-		gpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetGPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_shaderResourceViewDescriptorHandleIncrementSize;
+		D3D12_RESOURCE_BARRIER resourceBarrier{};
+		resourceBarrier.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+		resourceBarrier.Transition.pResource   = m_depthStencilBufferResource.Get();
+		resourceBarrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+		resourceBarrier.Transition.StateBefore = before;
+		resourceBarrier.Transition.StateAfter  = after;
+		m_commandList->ResourceBarrier(1, &resourceBarrier);
 	}
 
 
@@ -314,40 +307,7 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::CreateRenderTargetViewDescriptorHeap()
-	{
-		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
-		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-		descriptorHeapDesc.NumDescriptors = RENDER_TARGET_COUNT;
-		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-		HRESULT createDescriptorHeapResult = m_device->CreateDescriptorHeap(
-			&descriptorHeapDesc,
-			IID_PPV_ARGS(&m_renderTargetViewDescriptorHeap)
-		);
-		core::FatalIfFailed(createDescriptorHeapResult, L"レンダーターゲットビュー用のディスクリプタヒープの作成に失敗しました。");
-
-		m_renderTargetViewDescriptorHeapHandle = m_renderTargetViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
-		m_descriptorHandleIncrementSize = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-	}
-
-
-	void RenderContext::CreateDepthStencilViewDescriptorHeap()
-	{
-		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
-		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-		descriptorHeapDesc.NumDescriptors = 1;
-		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-		HRESULT createDescriptorHeapResult = m_device->CreateDescriptorHeap(
-			&descriptorHeapDesc,
-			IID_PPV_ARGS(&m_depthStencilViewDescriptorHeap)
-		);
-		core::FatalIfFailed(createDescriptorHeapResult, L"デプスステンシルビュー用のディスクリプタヒープの作成に失敗しました。");
-	}
-
-
-	void RenderContext::CreateRenderTargetViews()
+	void RenderContext::CreateBackBufferRTVs()
 	{
 		for (int renderTargetIndex = 0; renderTargetIndex < RENDER_TARGET_COUNT; ++renderTargetIndex)
 		{
@@ -357,13 +317,13 @@ namespace fangEngine::render
 			m_device->CreateRenderTargetView(
 				m_swapChainBufferResources[renderTargetIndex].Get(),
 				nullptr,
-				D3D12_CPU_DESCRIPTOR_HANDLE{ m_renderTargetViewDescriptorHeapHandle.ptr + renderTargetIndex * m_descriptorHandleIncrementSize }
+				m_descriptorHeaps.GetRTV(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + renderTargetIndex))
 			);
 		}
 	}
 
 
-	void RenderContext::CreateDepthStencilView()
+	void RenderContext::CreateDepthBuffer()
 	{
 		// 深度バッファをバックバッファと同じ大きさで作るため、スワップチェーンの設定を読む
 		DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
@@ -377,7 +337,7 @@ namespace fangEngine::render
 		resourceDesc.Height           = swapChainDesc.Height;
 		resourceDesc.DepthOrArraySize = 1;
 		resourceDesc.MipLevels        = 1;
-		resourceDesc.Format           = DEPTH_STENCIL_FORMAT;
+		resourceDesc.Format           = DXGI_FORMAT_R32_TYPELESS; // DSVとSRVで同じ1枚を見るため、形式はビューで決める
 		resourceDesc.SampleDesc.Count = 1;
 		resourceDesc.Flags            = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
 
@@ -389,11 +349,18 @@ namespace fangEngine::render
 		core::FatalIfFailed(createResourceResult, L"デプスステンシルバッファの作成に失敗しました。");
 
 		// デプスステンシルビューの作成
-		m_device->CreateDepthStencilView(
-			m_depthStencilBufferResource.Get(),
-			nullptr,
-			m_depthStencilViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart()
-		);
+		D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
+		dsvDesc.Format        = DEPTH_STENCIL_FORMAT;
+		dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
+		m_device->CreateDepthStencilView(m_depthStencilBufferResource.Get(), &dsvDesc, m_descriptorHeaps.GetDSV());
+
+		// 照らす段で位置を戻すため、深度をシェーダーから読むSRVも作る
+		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+		srvDesc.Format                  = DXGI_FORMAT_R32_FLOAT;
+		srvDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
+		srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+		srvDesc.Texture2D.MipLevels     = 1;
+		m_device->CreateShaderResourceView(m_depthStencilBufferResource.Get(), &srvDesc, m_descriptorHeaps.GetSRVCpuHandle(enSRVSlot_Depth));
 	}
 
 
@@ -432,25 +399,6 @@ namespace fangEngine::render
 		if (m_fenceEvent == nullptr) {
 			core::Fatal(L"フェンスイベントの作成に失敗しました。");
 		}
-	}
-
-
-	void RenderContext::CreateShaderResourceViewDescriptorHeap()
-	{
-		// シェーダーリソースビュー用のディスクリプタヒープの作成
-		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
-		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-		descriptorHeapDesc.NumDescriptors = SHADER_RESOURCE_VIEW_COUNT;
-		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-
-		HRESULT result = m_device->CreateDescriptorHeap(
-			&descriptorHeapDesc,
-			IID_PPV_ARGS(&m_shaderResourceViewDescriptorHeap)
-		);
-		core::FatalIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。");
-
-		// ディスクリプタの増分サイズを取得
-		m_shaderResourceViewDescriptorHandleIncrementSize = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	}
 
 

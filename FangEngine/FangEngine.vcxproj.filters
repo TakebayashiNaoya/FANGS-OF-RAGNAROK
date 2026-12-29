@@ -85,6 +85,12 @@
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
     </ClCompile>
+    <ClCompile Include="Render\RenderTarget.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\DescriptorHeaps.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Render\Debug\DebugLinePass.cpp">
       <Filter>Render\Debug</Filter>
     </ClCompile>
@@ -473,6 +479,12 @@
       <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderContext.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\RenderTarget.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\DescriptorHeaps.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\Debug\DebugLinePass.h">
