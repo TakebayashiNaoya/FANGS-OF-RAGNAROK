@@ -3,10 +3,13 @@
  * @brief テクスチャを管理するクラスの実装
  */
 #include "Texture.h"
+
 #include <vector>
 #include <cstring>
 #include <utility>
+
 #include "Core/Log.h"
+
 #include "Render/RenderContext.h"
 
 

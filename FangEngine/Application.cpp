@@ -3,12 +3,15 @@
  * @brief アプリケーションクラスの実装
  */
 #include "Application.h"
+
 #include <chrono>
-#include "Audio/AudioSystem.h"
+
 #include "Core/Log.h"
 #include "Core/GameTime.h"
-#include "Render/Debug/DebugOverlay.h"
+
 #include "Win32Window.h"
+#include "Audio/AudioSystem.h"
+#include "Render/Debug/DebugOverlay.h"
 
 
 namespace fangEngine

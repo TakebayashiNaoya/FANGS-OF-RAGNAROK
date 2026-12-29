@@ -3,8 +3,10 @@
  * @brief 狼のステートの実装
  */
 #include "WolfIState.h"
-#include "WolfStateMachine.h"
+
 #include "Core/GameTime.h"
+
+#include "WolfStateMachine.h"
 
 
 namespace game

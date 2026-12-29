@@ -3,7 +3,9 @@
  * @brief .layout.jsonを読む関数の実装
  */
 #include "UILayoutJson.h"
+
 #include <nlohmann/json.hpp>
+
 #include "UILayout.h"
 
 

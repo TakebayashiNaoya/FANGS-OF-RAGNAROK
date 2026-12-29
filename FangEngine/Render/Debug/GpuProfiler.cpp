@@ -3,8 +3,10 @@
  * @brief GPUの処理時間を計測するクラスの実装
  */
 #include "GpuProfiler.h"
-#include "Render/RenderContext.h"
+
 #include "Core/Log.h"
+
+#include "Render/RenderContext.h"
 
 
 namespace fangEngine::render

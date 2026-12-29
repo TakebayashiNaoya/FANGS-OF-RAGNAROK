@@ -3,7 +3,9 @@
  * @brief モデルの実装
  */
 #include "Model.h"
+
 #include <cstring>
+
 #include "Render/RenderContext.h"
 
 

@@ -3,9 +3,12 @@
  * @brief ozz-animationの確保をcore::Memoryに通す関数の実装
  */
 #include "OzzMemory.h"
-#include <ozz/base/memory/allocator.h>
+
 #include <cassert>
 #include <cstdint>
+
+#include <ozz/base/memory/allocator.h>
+
 #include "Core/Memory/Memory.h"
 
 

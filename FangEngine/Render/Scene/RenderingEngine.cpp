@@ -3,7 +3,9 @@
  * @brief 描画のパスを全部持ち、1フレームを描く順に並べるクラスの実装
  */
 #include "RenderingEngine.h"
+
 #include <cstdint>
+
 #include "Render/RenderContext.h"
 
 

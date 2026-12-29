@@ -3,8 +3,9 @@
  * @brief 戦闘の結果のシーン
  */
 #pragma once
-#include "Battle/BattleResult.h"
 #include "Scene/IScene.h"
+
+#include "Battle/BattleResult.h"
 
 
 namespace game

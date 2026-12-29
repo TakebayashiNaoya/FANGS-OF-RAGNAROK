@@ -5,8 +5,10 @@
 #pragma once
 #include <d3d12.h>
 #include <dxgi.h>
+
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
+
 #include "GpuResource.h"
 
 

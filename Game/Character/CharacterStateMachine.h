@@ -5,7 +5,9 @@
 #pragma once
 #include <cstdint>
 #include <string_view>
+
 #include "Core/Math/Quaternion.h"
+
 #include "StateMachine/StateMachineBase.h"
 #include "CharacterCommand.h"
 

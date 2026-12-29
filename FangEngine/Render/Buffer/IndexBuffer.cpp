@@ -3,8 +3,11 @@
  * @brief インデックスバッファを管理するクラスの実装
  */
 #include "IndexBuffer.h"
+
 #include <cstring>
+
 #include "Core/Log.h"
+
 #include "Render/RenderContext.h"
 
 

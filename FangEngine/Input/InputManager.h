@@ -3,8 +3,10 @@
  * @brief パッドとキーボードを読み、アクションに直すクラス
  */
 #pragma once
-#include "Core/Noncopyable.h"
 #include <Windows.h>
+
+#include "Core/Noncopyable.h"
+
 #include "Input/Gamepad/SdlGamepadReader.h"
 #include "Input/KeyboardMouse/Win32KeyboardMouseReader.h"
 #include "Input/Action/ActionSet.h"

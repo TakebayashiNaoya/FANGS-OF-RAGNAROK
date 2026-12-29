@@ -3,10 +3,13 @@
  * @brief .layout.jsonから読んだ、UIの1画面ぶんの階層の実装
  */
 #include "UILayout.h"
+
 #include <cstring>
 #include <fstream>
 #include <iterator>
+
 #include "Core/Log.h"
+
 #include "Resource/Texture/Texture.h"
 
 

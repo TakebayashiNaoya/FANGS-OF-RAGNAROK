@@ -8,14 +8,17 @@
 #include <wrl/client.h>
 #include <dxgi1_6.h>
 #include <utility>
+
 #include "Core/Noncopyable.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Memory/Stats/VideoMemory.h"
-#include "Render/Debug/CpuProfiler.h"
-#include "Render/Debug/GpuProfiler.h"
+
 #include "DescriptorHeaps.h"
 #include "GpuResource.h"
+
+#include "Render/Debug/CpuProfiler.h"
+#include "Render/Debug/GpuProfiler.h"
 
 
 namespace fangEngine::render

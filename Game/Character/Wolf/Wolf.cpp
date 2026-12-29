@@ -3,7 +3,9 @@
  * @brief 狼のキャラクターの実装
  */
 #include "Wolf.h"
+
 #include <utility>
+
 #include "WolfStateMachine.h"
 
 

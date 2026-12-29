@@ -3,9 +3,12 @@
  * @brief パッドとキーボードとマウスを読み、アクションに直すクラスの実装
  */
 #include "InputManager.h"
+
 #include <array>
+
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
+
 #include "Input/Gamepad/GamepadState.h"
 #include "Input/KeyboardMouse/KeyboardMouseState.h"
 

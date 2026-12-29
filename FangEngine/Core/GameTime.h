@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <cassert>
+
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 

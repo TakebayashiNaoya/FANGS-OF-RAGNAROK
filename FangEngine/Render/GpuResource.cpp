@@ -3,7 +3,9 @@
  * @brief GPUのリソースと、その量を足したカウンタを持つクラスの実装
  */
 #include "GpuResource.h"
+
 #include <utility>
+
 #include "GpuMemory.h"
 
 

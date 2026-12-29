@@ -3,22 +3,28 @@
  * @brief レベルを読み、戦闘の物を作るシーンの実装
  */
 #include "LoadingScene.h"
+
 #include <memory>
 #include <string>
 #include <vector>
+
 #include "Core/Log.h"
+
+#include "Level/LevelManager.h"
+
 #include "GameObject/GameObjectManager.h"
 #include "GameObject/ObjectRef.h"
-#include "Level/LevelManager.h"
+
 #include "Scene/SceneManager.h"
-#include "Battle/BattleManager.h"
-#include "Camera/FreeLookCamera.h"
-#include "Character/Enemy/EnemyController.h"
-#include "Character/Player/PlayerController.h"
-#include "Character/Wolf/Wolf.h"
+
 #include "Stage/Room.h"
-#include "UI/InGameUI.h"
+#include "Character/Player/PlayerController.h"
+#include "Character/Enemy/EnemyController.h"
+#include "Character/Wolf/Wolf.h"
 #include "CollisionLayer.h"
+#include "Camera/FreeLookCamera.h"
+#include "UI/InGameUI.h"
+#include "Battle/BattleManager.h"
 #include "InGameScene.h"
 
 

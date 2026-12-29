@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <array>
+
 #include "Core/Math/Vector.h"
 
 

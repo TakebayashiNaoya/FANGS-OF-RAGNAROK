@@ -5,8 +5,10 @@
 #pragma once
 #include <optional>
 #include <vector>
+
 #include "GameObject/IGameObject.h"
 #include "GameObject/ObjectRef.h"
+
 #include "BattleResult.h"
 
 

@@ -3,6 +3,7 @@
  * @brief Cランタイムのヒープに聞く処理の実装
  */
 #include "RuntimeHeap.h"
+
 #include <crtdbg.h>
 
 

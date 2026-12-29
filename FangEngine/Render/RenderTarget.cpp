@@ -3,7 +3,9 @@
  * @brief 画面の外に描く描き先を1枚持つクラスの実装
  */
 #include "RenderTarget.h"
+
 #include "Core/Log.h"
+
 #include "RenderContext.h"
 
 

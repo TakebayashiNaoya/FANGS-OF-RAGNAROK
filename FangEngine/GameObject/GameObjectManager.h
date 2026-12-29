@@ -8,10 +8,12 @@
 #include <memory>
 #include <type_traits>
 #include <utility>
+
 #include "Core/Memory/FixedArray.h"
 #include "Core/Memory/IdAllocator.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+
 #include "IGameObject.h"
 
 

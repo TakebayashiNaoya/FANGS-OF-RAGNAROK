@@ -4,8 +4,10 @@
  */
 #pragma once
 #include <cstdint>
+
 #include "Core/Math/Vector.h"
 #include "Core/Memory/StlAllocator.h"
+
 #include "UIQuad.h"
 
 

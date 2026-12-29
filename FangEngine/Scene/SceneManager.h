@@ -6,8 +6,10 @@
 #include <memory>
 #include <type_traits>
 #include <utility>
+
 #include "Core/Memory/Memory.h"
 #include "Core/Noncopyable.h"
+
 #include "IScene.h"
 
 

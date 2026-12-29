@@ -3,13 +3,16 @@
  * @brief Joltの形を作る関数の実装。
  */
 #include "JoltShape.h"
-#include "Physics/Jolt/PhysicsWorldImpl.h"
+
+#include <utility>
+
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
-#include <utility>
+
+#include "Physics/Jolt/PhysicsWorldImpl.h"
 
 
 namespace fangEngine::physics

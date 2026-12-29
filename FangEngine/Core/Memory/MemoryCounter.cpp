@@ -3,6 +3,7 @@
  * @brief 種類ごとのメモリの量を数えるクラスの実装
  */
 #include "MemoryCounter.h"
+
 #include <cassert>
 
 

@@ -3,8 +3,10 @@
  * @brief シーンを予約で切り替えるクラスの実装
  */
 #include "SceneManager.h"
+
 #include <string>
 #include <typeinfo>
+
 #include "Core/Log.h"
 
 

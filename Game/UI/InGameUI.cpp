@@ -3,7 +3,9 @@
  * @brief ゲーム中の画面へ、プレイヤーの値を押し込むゲームオブジェクトの実装
  */
 #include "InGameUI.h"
+
 #include "UI/UIContext.h"
+
 #include "Character/Character.h"
 #include "InGameScreen.h"
 

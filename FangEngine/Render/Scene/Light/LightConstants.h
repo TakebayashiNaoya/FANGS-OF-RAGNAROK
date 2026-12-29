@@ -5,7 +5,9 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+
 #include "Core/Math/Vector.h"
+
 #include "SceneLight.h"
 
 

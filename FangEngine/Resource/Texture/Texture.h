@@ -4,9 +4,11 @@
  */
 #pragma once
 #include <filesystem>
+
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
+
 #include "Resource/ResourceBank.h"
 #include "Resource/Texture/TextureData.h"
 #include "Render/GpuResource.h"

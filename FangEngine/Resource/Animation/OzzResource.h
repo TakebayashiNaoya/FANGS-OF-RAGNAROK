@@ -6,8 +6,10 @@
 #include <ozz/animation/runtime/animation.h>
 #include <ozz/animation/runtime/skeleton.h>
 #include <ozz/animation/runtime/track.h>
-#include "Resource/Animation/AnimationResource.h"
+
 #include "Core/Memory/MemoryObject.h"
+
+#include "Resource/Animation/AnimationResource.h"
 
 
 namespace fangEngine::resource

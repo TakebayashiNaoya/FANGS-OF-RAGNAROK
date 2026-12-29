@@ -4,8 +4,10 @@
  */
 #pragma once
 #include <array>
+
 #include "Core/Noncopyable.h"
 #include "Core/Math/Vector.h"
+
 #include "Input/Action/Action.h"
 #include "Input/Action/ActionInput.h"
 

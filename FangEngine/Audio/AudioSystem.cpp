@@ -3,9 +3,12 @@
  * @brief 音を鳴らすクラスの実装
  */
 #include "AudioSystem.h"
+
 #include <algorithm>
 #include <system_error>
+
 #include <miniaudio.h>
+
 #include "Core/Log.h"
 #include "Core/Memory/Memory.h"
 

@@ -6,6 +6,7 @@
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+
 #include "Core/Memory/FixedArray.h"
 #include "Core/Memory/IdAllocator.h"
 #include "Core/Noncopyable.h"

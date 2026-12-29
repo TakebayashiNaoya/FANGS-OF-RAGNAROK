@@ -4,20 +4,25 @@
  */
 #pragma once
 #include <Windows.h>
-#include "Animation/AnimationSystem.h"
+
+#include "Core/Memory/Memory.h"
+
 #include "Render/RenderContext.h"
-#include "GameObject/GameObjectManager.h"
+#include "Render/Scene/RenderScene.h"
+#include "Render/Scene/RenderingEngine.h"
+#include "Render/Scene/RenderView.h"
+
+#include "Animation/AnimationSystem.h"
+#include "Resource/ResourceManager.h"
+
 #include "Input/Action/ActionSet.h"
 #include "Input/InputManager.h"
 #include "Physics/PhysicsWorld.h"
-#include "Core/Memory/Memory.h"
-#include "Render/Scene/RenderingEngine.h"
-#include "Render/Scene/RenderScene.h"
-#include "Render/Scene/RenderView.h"
-#include "Level/LevelManager.h"
-#include "Resource/ResourceManager.h"
-#include "Scene/SceneManager.h"
 #include "UI/UIContext.h"
+
+#include "GameObject/GameObjectManager.h"
+#include "Level/LevelManager.h"
+#include "Scene/SceneManager.h"
 
 
 namespace fangEngine

@@ -3,10 +3,12 @@
  * @brief Joltの形を作る関数。Joltの型を持つため、Physics/の.cppだけが読む。
  */
 #pragma once
-#include <Jolt/Jolt.h>
-#include <Jolt/Physics/Collision/Shape/Shape.h>
 #include <cstdint>
 #include <span>
+
+#include <Jolt/Jolt.h>
+#include <Jolt/Physics/Collision/Shape/Shape.h>
+
 #include "Core/Math/Vector.h"
 
 

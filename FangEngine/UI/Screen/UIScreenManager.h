@@ -8,9 +8,11 @@
 #include <type_traits>
 #include <typeinfo>
 #include <utility>
+
 #include "Core/Log.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+
 #include "UIScreen.h"
 
 

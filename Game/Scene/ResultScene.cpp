@@ -3,9 +3,13 @@
  * @brief 戦闘の結果のシーンの実装
  */
 #include "ResultScene.h"
+
 #include "Core/Log.h"
+
 #include "Input/Action/ActionSet.h"
+
 #include "Scene/SceneManager.h"
+
 #include "TitleScene.h"
 
 

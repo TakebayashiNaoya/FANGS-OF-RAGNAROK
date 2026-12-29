@@ -10,13 +10,15 @@
 #include <type_traits>
 #include <typeinfo>
 #include <utility>
+
 #include "Core/Log.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
-#include "Resource/Animation/AnimationResource.h"
-#include "Resource/Model/Model.h"
+
 #include "Resource/ResourceBank.h"
 #include "Resource/Texture/Texture.h"
+#include "Resource/Model/Model.h"
+#include "Resource/Animation/AnimationResource.h"
 #include "Resource/UI/UILayout.h"
 
 

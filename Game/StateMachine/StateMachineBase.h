@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+
 #include "Core/Log.h"
 #include "Core/Noncopyable.h"
 

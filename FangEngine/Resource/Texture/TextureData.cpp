@@ -3,8 +3,10 @@
  * @brief テクスチャのデータをまとめた構造体を定義する実装
  */
 #include "TextureData.h"
+
 #include <fstream>
 #include <cstring>
+
 #include "Core/Log.h"
 
 

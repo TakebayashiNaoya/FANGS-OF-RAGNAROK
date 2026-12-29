@@ -5,6 +5,7 @@
 #pragma once
 #include <d3d12.h>
 #include <wrl/client.h>
+
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
 
