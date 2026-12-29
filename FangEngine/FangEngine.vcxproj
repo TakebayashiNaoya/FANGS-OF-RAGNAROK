@@ -18,7 +18,10 @@
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="Win32Window.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
+    <ClCompile Include="Render\Scene\DeferredLightingPass.cpp" />
+    <ClCompile Include="Render\Scene\GBuffer.cpp" />
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
+    <ClCompile Include="Render\Scene\RenderingEngine.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
     <ClCompile Include="Level\LevelJson.cpp" />
@@ -52,6 +55,7 @@
     <ClCompile Include="Render\Debug\CpuProfiler.cpp" />
     <ClCompile Include="Render\Debug\DebugLinePass.cpp" />
     <ClCompile Include="Render\Debug\DebugOverlay.cpp" />
+    <ClCompile Include="Render\Debug\GBufferDebugPass.cpp" />
     <ClCompile Include="Render\GpuMemory.cpp" />
     <ClCompile Include="Render\Debug\GpuProfiler.cpp" />
     <ClCompile Include="Render\GpuResource.cpp" />
@@ -92,7 +96,10 @@
     <ClInclude Include="Resource\ResourceBank.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Render\Scene\CameraData.h" />
+    <ClInclude Include="Render\Scene\DeferredLightingPass.h" />
+    <ClInclude Include="Render\Scene\GBuffer.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
+    <ClInclude Include="Render\Scene\RenderingEngine.h" />
     <ClInclude Include="Render\Scene\RenderScene.h" />
     <ClInclude Include="Render\Scene\RenderView.h" />
     <ClInclude Include="Input\Action\Action.h" />
@@ -157,6 +164,7 @@
     <ClInclude Include="Render\Debug\CpuProfiler.h" />
     <ClInclude Include="Render\Debug\DebugLinePass.h" />
     <ClInclude Include="Render\Debug\DebugOverlay.h" />
+    <ClInclude Include="Render\Debug\GBufferDebugPass.h" />
     <ClInclude Include="Render\GpuMemory.h" />
     <ClInclude Include="Render\Debug\GpuProfiler.h" />
     <ClInclude Include="Render\GpuResource.h" />
@@ -207,11 +215,24 @@
       <ShaderType>Vertex</ShaderType>
       <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </FxCompile>
+    <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\DeferredLightingVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
+    <FxCompile Include="Shaders\GBufferDebugPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
@@ -229,8 +250,11 @@
   <ItemGroup>
     <None Include="Shaders\Brdf.hlsli" />
     <None Include="Shaders\ColorSpace.hlsli" />
+    <None Include="Shaders\GBuffer.hlsli" />
     <None Include="Shaders\Lighting.hlsli" />
     <None Include="Shaders\Material.hlsli" />
+    <None Include="Shaders\ModelSurface.hlsli" />
+    <None Include="Shaders\PositionReconstruction.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll" />

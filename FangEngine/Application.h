@@ -6,17 +6,14 @@
 #include <Windows.h>
 #include "Animation/AnimationSystem.h"
 #include "Render/RenderContext.h"
-#include "Render/Debug/DebugLinePass.h"
-#include "Render/Debug/DebugOverlay.h"
 #include "GameObject/GameObjectManager.h"
 #include "Input/Action/ActionSet.h"
 #include "Input/InputManager.h"
 #include "Physics/PhysicsWorld.h"
 #include "Core/Memory/Memory.h"
-#include "Render/Scene/ModelPass.h"
+#include "Render/Scene/RenderingEngine.h"
 #include "Render/Scene/RenderScene.h"
 #include "Render/Scene/RenderView.h"
-#include "Render/UI/UIPass.h"
 #include "Level/LevelManager.h"
 #include "Resource/ResourceManager.h"
 #include "Scene/SceneManager.h"
@@ -62,14 +59,9 @@ namespace fangEngine
 		// 描画
 		resource::ResourceManager m_resourceManager{ m_renderContext, m_memory }; // モデルのGPUの物をRenderContextより先に捨てるため、下に置く
 		render::RenderScene       m_renderScene{ m_memory }; // GameObjectのModelRenderが枠を返すため、GameObjectより後に壊れるように上に置く
-		render::ModelPass         m_modelPass{ m_memory };
-		render::UIPass            m_uiPass{ m_memory };
+		render::RenderingEngine   m_renderingEngine{ m_memory }; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 		render::RenderView        m_mainView;
 		render::SceneLight        m_sceneLight{}; // シーンの光。シーンの段まで仮に持つ
-
-		// 開発用
-		render::DebugLinePass     m_debugLinePass{ m_memory };
-		render::DebugOverlay      m_debugOverlay;             // RenderContextのDeviceを使うため、先に壊れるように下に置く
 
 		// 入力と物理
 		input::InputManager   m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く

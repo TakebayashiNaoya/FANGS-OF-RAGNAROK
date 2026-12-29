@@ -71,6 +71,7 @@ namespace fangEngine::render
 		inline ID3D12CommandQueue* GetCommandQueue() const { return m_commandQueue.Get(); }
 		inline ID3D12GraphicsCommandList* GetCommandList() const { return m_commandList.Get(); }
 		inline DescriptorHeaps& GetDescriptorHeaps() { return m_descriptorHeaps; }
+		inline const DescriptorHeaps& GetDescriptorHeaps() const { return m_descriptorHeaps; }
 
 		/**
 		 * @brief 今描いているバックバッファの番号

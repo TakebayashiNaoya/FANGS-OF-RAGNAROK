@@ -8,6 +8,7 @@
 #include <span>
 #include "Resource/Model/Model.h"
 #include "Render/RenderContext.h"
+#include "GBuffer.h"
 #include "RenderPath.h"
 
 
@@ -18,7 +19,8 @@ namespace fangEngine::render
 		// シェーダーのファイル名
 		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME         = L"ModelVertexShader.cso";
 		constexpr const wchar_t* SKINNED_VERTEX_SHADER_FILE_NAME = L"SkinnedModelVertexShader.cso";
-		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME          = L"ForwardPixelShader.cso";
+		constexpr const wchar_t* FORWARD_PIXEL_SHADER_FILE_NAME  = L"ForwardPixelShader.cso";
+		constexpr const wchar_t* GBUFFER_PIXEL_SHADER_FILE_NAME  = L"RenderToGBufferPixelShader.cso";
 
 		// ルートパラメータの番号
 		enum EnRootParameter : UINT
@@ -175,17 +177,17 @@ namespace fangEngine::render
 		// シェーダー、ルートシグネチャ、定数バッファを作る
 		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
 		m_skinnedVertexShader.Load(SKINNED_VERTEX_SHADER_FILE_NAME);
-		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
+		m_forwardPixelShader.Load(FORWARD_PIXEL_SHADER_FILE_NAME);
+		m_gBufferPixelShader.Load(GBUFFER_PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_RENDER_OBJECT_COUNT);
-		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
 		m_boneMatricesConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_BONE_MATRICES_COUNT);
 
 		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
 		pipelineStateDesc.pRootSignature                                   = m_rootSignature.GetRootSignature();
 		pipelineStateDesc.VS                                               = m_vertexShader.GetByteCode();
-		pipelineStateDesc.PS                                               = m_pixelShader.GetByteCode();
+		pipelineStateDesc.PS                                               = m_forwardPixelShader.GetByteCode();
 		pipelineStateDesc.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;           // RGBA全部書き込む
 		pipelineStateDesc.SampleMask                                       = UINT_MAX;                               // 全てのピクセルを描く
 		pipelineStateDesc.RasterizerState.FillMode                         = D3D12_FILL_MODE_SOLID;                  // 中を塗る
@@ -200,18 +202,17 @@ namespace fangEngine::render
 		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;    // 描き先と同じ形式
 		pipelineStateDesc.DSVFormat                                        = RenderContext::DEPTH_STENCIL_FORMAT;    // 深度バッファと同じ形式
 		pipelineStateDesc.SampleDesc.Count                                 = 1;                                      // マルチサンプリングしない
-		m_pipelineState.Initialize(device, pipelineStateDesc);
+		CreateOpaquePipelineStates(device, pipelineStateDesc, m_forwardPipelineStates);
 
-		// 毛は裏から見ると透けてしまうため、裏面も描く
-		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
-		m_doubleSidedPipelineState.Initialize(device, pipelineStateDesc);
-
-		// 骨のあるモデルは、頂点シェーダーと頂点の読み方だけを替える
-		pipelineStateDesc.VS          = m_skinnedVertexShader.GetByteCode();
-		pipelineStateDesc.InputLayout = { SKINNED_INPUT_ELEMENT_DESCS, _countof(SKINNED_INPUT_ELEMENT_DESCS) };
-		m_skinnedDoubleSidedPipelineState.Initialize(device, pipelineStateDesc);
-		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
-		m_skinnedPipelineState.Initialize(device, pipelineStateDesc);
+		// Gバッファに描くときは、ピクセルシェーダーと描き先だけを替える
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC gBufferPipelineStateDesc = pipelineStateDesc;
+		gBufferPipelineStateDesc.PS               = m_gBufferPixelShader.GetByteCode();
+		gBufferPipelineStateDesc.NumRenderTargets = enGBufferTarget_Num;
+		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		{
+			gBufferPipelineStateDesc.RTVFormats[index] = GBuffer::GetFormat(static_cast<EnGBufferTarget>(index));
+		}
+		CreateOpaquePipelineStates(device, gBufferPipelineStateDesc, m_gBufferPipelineStates);
 
 		// 半透明は後ろの色と混ぜる
 		// 深度を書くと、後から描く奥の半透明が隠れるため、比べるだけにする。
@@ -225,6 +226,8 @@ namespace fangEngine::render
 		blendDesc.BlendOpAlpha   = D3D12_BLEND_OP_ADD;
 		blendDesc.LogicOp        = D3D12_LOGIC_OP_NOOP;
 		pipelineStateDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+		pipelineStateDesc.VS          = m_skinnedVertexShader.GetByteCode();
+		pipelineStateDesc.InputLayout = { SKINNED_INPUT_ELEMENT_DESCS, _countof(SKINNED_INPUT_ELEMENT_DESCS) };
 		m_skinnedTransparentPipelineState.Initialize(device, pipelineStateDesc);
 		pipelineStateDesc.VS          = m_vertexShader.GetByteCode();
 		pipelineStateDesc.InputLayout = { INPUT_ELEMENT_DESCS, _countof(INPUT_ELEMENT_DESCS) };
@@ -232,40 +235,8 @@ namespace fangEngine::render
 	}
 
 
-	void ModelPass::Render(
-		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
-		UINT frameIndex,
-		const RenderScene& renderScene,
-		const RenderView& renderView,
-		const SceneLight& sceneLight
-	)
+	void ModelPass::UpdateConstants(UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView)
 	{
-		UpdateConstants(frameIndex, renderScene, renderView, sceneLight);
-		BeginRender(commandList, shaderResourceViewDescriptorHeap, frameIndex);
-		RenderForwardOpaque(commandList, frameIndex, renderScene);
-		RenderForwardTransparent(commandList, frameIndex, renderScene, renderView);
-	}
-
-
-	void ModelPass::UpdateConstants(UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView, const SceneLight& sceneLight)
-	{
-		// シーンの光の情報を定数バッファ（b2）に書き込む
-		LightConstants lightConstants{};
-		lightConstants.direction           = sceneLight.directionLight.direction;
-		lightConstants.directionLightColor = sceneLight.directionLight.color;
-		lightConstants.ambientLightColor   = sceneLight.ambientColor;
-		lightConstants.cameraPosition      = renderView.GetCamera().position;
-		lightConstants.pointLightCount     = static_cast<std::uint32_t>(sceneLight.pointLightCount);
-		for (int pointLightIndex = 0; pointLightIndex < sceneLight.pointLightCount; ++pointLightIndex)
-		{
-			const PointLight& pointLight                         = sceneLight.pointLights[pointLightIndex];
-			lightConstants.pointLights[pointLightIndex].position = pointLight.position;
-			lightConstants.pointLights[pointLightIndex].range    = pointLight.range;
-			lightConstants.pointLights[pointLightIndex].color    = pointLight.color;
-		}
-		m_lightConstantBuffer.Copy(frameIndex, lightConstants);
-
 		// 物ごとの行列（b0）と骨の行列（b3）を、枠の番号の場所に書き込む
 		// GPUが読むのはコマンドリストを実行するときのため、物ごとに別の場所に書く。
 		const core::Matrix& viewProjection = renderView.GetViewProjection();
@@ -287,10 +258,10 @@ namespace fangEngine::render
 	}
 
 
-	void ModelPass::BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap, UINT frameIndex)
+	void ModelPass::BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
 	{
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
-		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
+		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, lightConstantBufferAddress);
 
 		// テクスチャのSRVを探すヒープをセットする
 		ID3D12DescriptorHeap* descriptorHeaps[] = { shaderResourceViewDescriptorHeap };
@@ -300,32 +271,15 @@ namespace fangEngine::render
 	}
 
 
+	void ModelPass::RenderDeferred(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene)
+	{
+		RenderOpaqueMeshes(commandList, frameIndex, renderScene, RenderPath::Deferred, m_gBufferPipelineStates);
+	}
+
+
 	void ModelPass::RenderForwardOpaque(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene)
 	{
-		// ディファードはまだないため、不透明は全部フォワードで描く
-		const auto& renderObjects = renderScene.GetRenderObjects();
-		for (RenderObjectId renderObjectId = 0; renderObjectId < RenderScene::MAX_RENDER_OBJECT_COUNT; ++renderObjectId)
-		{
-			if (renderObjects.IsAllocated(renderObjectId) == false) continue;
-			const RenderObject& renderObject = renderObjects[renderObjectId];
-			BindObject(commandList, frameIndex, renderObjectId, renderObject);
-
-			const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
-			for (const resource::Mesh& mesh : renderObject.model->GetMeshes())
-			{
-				const RenderPath renderPath = SelectRenderPath(renderObject.isVisible, mesh.alphaMode, renderObject.isForwardRendering);
-				if (renderPath == RenderPath::None || renderPath == RenderPath::ForwardTransparent) continue;
-
-				// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
-				const bool doubleSided = mesh.alphaMode == resource::AlphaMode::Mask;
-				if (skinned) {
-					DrawMesh(commandList, renderObject, mesh, doubleSided ? m_skinnedDoubleSidedPipelineState.GetPipelineState() : m_skinnedPipelineState.GetPipelineState());
-				}
-				else {
-					DrawMesh(commandList, renderObject, mesh, doubleSided ? m_doubleSidedPipelineState.GetPipelineState() : m_pipelineState.GetPipelineState());
-				}
-			}
-		}
+		RenderOpaqueMeshes(commandList, frameIndex, renderScene, RenderPath::ForwardOpaque, m_forwardPipelineStates);
 	}
 
 
@@ -362,6 +316,53 @@ namespace fangEngine::render
 			const bool            skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
 			const resource::Mesh& mesh    = renderObject.model->GetMeshes()[meshDraw.meshIndex];
 			DrawMesh(commandList, renderObject, mesh, skinned ? m_skinnedTransparentPipelineState.GetPipelineState() : m_transparentPipelineState.GetPipelineState());
+		}
+	}
+
+
+	void ModelPass::CreateOpaquePipelineStates(ID3D12Device* device, D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc, OpaquePipelineStates& pipelineStates)
+	{
+		pipelineStateDesc.VS                       = m_vertexShader.GetByteCode();
+		pipelineStateDesc.InputLayout              = { INPUT_ELEMENT_DESCS, _countof(INPUT_ELEMENT_DESCS) };
+		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+		pipelineStates.standard.Initialize(device, pipelineStateDesc);
+
+		// 毛は裏から見ると透けてしまうため、裏面も描く
+		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+		pipelineStates.doubleSided.Initialize(device, pipelineStateDesc);
+
+		// 骨のあるモデルは、頂点シェーダーと頂点の読み方だけを替える
+		pipelineStateDesc.VS          = m_skinnedVertexShader.GetByteCode();
+		pipelineStateDesc.InputLayout = { SKINNED_INPUT_ELEMENT_DESCS, _countof(SKINNED_INPUT_ELEMENT_DESCS) };
+		pipelineStates.skinnedDoubleSided.Initialize(device, pipelineStateDesc);
+		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+		pipelineStates.skinned.Initialize(device, pipelineStateDesc);
+	}
+
+
+	void ModelPass::RenderOpaqueMeshes(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, RenderPath renderPath, const OpaquePipelineStates& pipelineStates)
+	{
+		const auto& renderObjects = renderScene.GetRenderObjects();
+		for (RenderObjectId renderObjectId = 0; renderObjectId < RenderScene::MAX_RENDER_OBJECT_COUNT; ++renderObjectId)
+		{
+			if (renderObjects.IsAllocated(renderObjectId) == false) continue;
+			const RenderObject& renderObject = renderObjects[renderObjectId];
+			BindObject(commandList, frameIndex, renderObjectId, renderObject);
+
+			const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
+			for (const resource::Mesh& mesh : renderObject.model->GetMeshes())
+			{
+				if (SelectRenderPath(renderObject.isVisible, mesh.alphaMode, renderObject.isForwardRendering) != renderPath) continue;
+
+				// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
+				const bool doubleSided = mesh.alphaMode == resource::AlphaMode::Mask;
+				if (skinned) {
+					DrawMesh(commandList, renderObject, mesh, doubleSided ? pipelineStates.skinnedDoubleSided.GetPipelineState() : pipelineStates.skinned.GetPipelineState());
+				}
+				else {
+					DrawMesh(commandList, renderObject, mesh, doubleSided ? pipelineStates.doubleSided.GetPipelineState() : pipelineStates.standard.GetPipelineState());
+				}
+			}
 		}
 	}
 

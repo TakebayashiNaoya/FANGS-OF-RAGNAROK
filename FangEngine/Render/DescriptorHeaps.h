@@ -59,6 +59,8 @@ namespace fangEngine::render
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetSRVCpuHandle(EnSRVSlot slot) const { return D3D12_CPU_DESCRIPTOR_HANDLE{ m_srvCpuHeapStart.ptr + slot * m_srvIncrementSize }; }
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRVGpuHandle(EnSRVSlot slot) const { return D3D12_GPU_DESCRIPTOR_HANDLE{ m_srvGpuHeapStart.ptr + slot * m_srvIncrementSize }; }
 		inline ID3D12DescriptorHeap* GetSRVDescriptorHeap() const { return m_srvDescriptorHeap.Get(); }
+		/** @brief 表の番号も含めた、これまでに配ったSRVの数 */
+		inline UINT GetSRVCount() const { return m_srvCount; }
 
 
 	private:

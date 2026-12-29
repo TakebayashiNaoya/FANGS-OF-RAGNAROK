@@ -2,6 +2,8 @@
  * @file Material.hlsli
  * @brief テクスチャで読んだ値から、ピクセルの素材を組む
  */
+#ifndef MATERIAL_HLSLI
+#define MATERIAL_HLSLI
 
 cbuffer MaterialConstants : register(b1)
 {
@@ -35,3 +37,5 @@ Surface CreateSurface(float3 baseColor, float4 metallicRoughness, float3 normal)
 	surface.normal    = normal;
 	return surface;
 }
+
+#endif // MATERIAL_HLSLI
