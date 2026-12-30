@@ -24,45 +24,8 @@ namespace fangEngine::core
 		static const Vector2 ONE;  // すべて1
 	};
 
-	/**
-	 * @brief 3次元のベクトル
-	 */
-	struct Vector3
-	{
-		float x = 0.0f; // X成分
-		float y = 0.0f; // Y成分
-		float z = 0.0f; // Z成分
-
-		static const Vector3 ZERO;    // すべて0
-		static const Vector3 ONE;     // すべて1
-		static const Vector3 RIGHT;   // 右(+X)
-		static const Vector3 UP;      // 上(+Y)
-		static const Vector3 FORWARD; // 前(+Z)
-	};
-
-	/**
-	 * @brief 4次元のベクトル
-	 */
-	struct Vector4
-	{
-		float x = 0.0f; // X成分
-		float y = 0.0f; // Y成分
-		float z = 0.0f; // Z成分
-		float w = 0.0f; // W成分
-
-		static const Vector4 ZERO; // すべて0
-		static const Vector4 ONE;  // すべて1
-	};
-
 	inline constexpr Vector2 Vector2::ZERO{ 0.0f, 0.0f };
 	inline constexpr Vector2 Vector2::ONE{ 1.0f, 1.0f };
-	inline constexpr Vector3 Vector3::ZERO{ 0.0f, 0.0f, 0.0f };
-	inline constexpr Vector3 Vector3::ONE{ 1.0f, 1.0f, 1.0f };
-	inline constexpr Vector3 Vector3::RIGHT{ 1.0f, 0.0f, 0.0f };
-	inline constexpr Vector3 Vector3::UP{ 0.0f, 1.0f, 0.0f };
-	inline constexpr Vector3 Vector3::FORWARD{ 0.0f, 0.0f, 1.0f };
-	inline constexpr Vector4 Vector4::ZERO{ 0.0f, 0.0f, 0.0f, 0.0f };
-	inline constexpr Vector4 Vector4::ONE{ 1.0f, 1.0f, 1.0f, 1.0f };
 
 
 	// Vector2の計算
@@ -99,6 +62,34 @@ namespace fangEngine::core
 
 	/** @brief 2つのベクトルの間を割合で取る */
 	constexpr Vector2 Lerp(const Vector2& start, const Vector2& end, float rate) { return start + (end - start) * rate; }
+
+
+
+
+	/*************************************************************/
+
+
+	/**
+	 * @brief 3次元のベクトル
+	 */
+	struct Vector3
+	{
+		float x = 0.0f; // X成分
+		float y = 0.0f; // Y成分
+		float z = 0.0f; // Z成分
+
+		static const Vector3 ZERO;    // すべて0
+		static const Vector3 ONE;     // すべて1
+		static const Vector3 RIGHT;   // 右(+X)
+		static const Vector3 UP;      // 上(+Y)
+		static const Vector3 FORWARD; // 前(+Z)
+	};
+
+	inline constexpr Vector3 Vector3::ZERO{ 0.0f, 0.0f, 0.0f };
+	inline constexpr Vector3 Vector3::ONE{ 1.0f, 1.0f, 1.0f };
+	inline constexpr Vector3 Vector3::RIGHT{ 1.0f, 0.0f, 0.0f };
+	inline constexpr Vector3 Vector3::UP{ 0.0f, 1.0f, 0.0f };
+	inline constexpr Vector3 Vector3::FORWARD{ 0.0f, 0.0f, 1.0f };
 
 
 	// Vector3の計算
@@ -206,6 +197,29 @@ namespace fangEngine::core
 		DirectX::XMStoreFloat3(&result, vector);
 		return Vector3{ result.x, result.y, result.z };
 	}
+
+
+
+
+	/*************************************************************/
+
+
+	/**
+	 * @brief 4次元のベクトル
+	 */
+	struct Vector4
+	{
+		float x = 0.0f; // X成分
+		float y = 0.0f; // Y成分
+		float z = 0.0f; // Z成分
+		float w = 0.0f; // W成分
+
+		static const Vector4 ZERO; // すべて0
+		static const Vector4 ONE;  // すべて1
+	};
+
+	inline constexpr Vector4 Vector4::ZERO{ 0.0f, 0.0f, 0.0f, 0.0f };
+	inline constexpr Vector4 Vector4::ONE{ 1.0f, 1.0f, 1.0f, 1.0f };
 
 
 	// Vector4の計算
