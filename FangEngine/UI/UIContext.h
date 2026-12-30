@@ -19,8 +19,8 @@ namespace fangEngine::ui
 {
 	/**
 	 * @brief UI全体の入口
-	 * 持ち主: Application
-	 * 持つもの: UIScreenManager、render::UIDrawList
+	 * 持ち主：Application
+	 * 持つもの：UIScreenManager、render::UIDrawList
 	 */
 	class UIContext : private core::Noncopyable
 	{

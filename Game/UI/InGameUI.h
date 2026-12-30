@@ -20,8 +20,8 @@ namespace game
 
 	/**
 	 * @brief ゲーム中の画面へ、プレイヤーの値を押し込む
-	 * 持ち主: GameObjectManager
-	 * 持つもの: なし
+	 * 持ち主：GameObjectManager
+	 * 持つもの：なし
 	 */
 	class InGameUI : public fangEngine::gameObject::IGameObject
 	{

@@ -25,8 +25,8 @@ namespace game
 
 	/**
 	 * @brief 戦闘の勝ち負けを見張り、決まったら結果のシーンへ替える
-	 * 持ち主: GameObjectManager
-	 * 持つもの: なし
+	 * 持ち主：GameObjectManager
+	 * 持つもの：なし
 	 */
 	class BattleManager : public fangEngine::gameObject::IGameObject
 	{

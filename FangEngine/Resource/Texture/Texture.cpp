@@ -51,7 +51,7 @@ namespace fangEngine::resource
 		// 一時置き場をGPUがコピーしている途中で消すと、消えたメモリを読んでしまうため、GPUの処理が終わるまで保持する
 		m_renderContext.KeepUntilUploaded(std::move(uploadBuffer));
 
-		CreateShaderResourceView(textureData);
+		CreateSRV(textureData);
 	}
 
 
@@ -160,18 +160,18 @@ namespace fangEngine::resource
 	}
 
 
-	void Texture::CreateShaderResourceView(const TextureData& textureData)
+	void Texture::CreateSRV(const TextureData& textureData)
 	{
 		// シェーダーがテクスチャを読むための窓口（SRV）を作る
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle{};
 		m_renderContext.GetDescriptorHeaps().AllocateSRV(&cpuHandle, &m_gpuHandle);
 
-		D3D12_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc{};
-		shaderResourceViewDesc.Format                  = textureData.format;
-		shaderResourceViewDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
-		shaderResourceViewDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-		shaderResourceViewDesc.Texture2D.MipLevels     = textureData.mipCount;
-		m_renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &shaderResourceViewDesc, cpuHandle);
+		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+		srvDesc.Format                  = textureData.format;
+		srvDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
+		srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+		srvDesc.Texture2D.MipLevels     = textureData.mipCount;
+		m_renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &srvDesc, cpuHandle);
 	}
 
 

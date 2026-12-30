@@ -416,8 +416,8 @@ namespace fangEngine::render
 
 	void RenderContext::SetViewportAndScissorRectangle(UINT width, UINT height)
 	{
-		// ビューポート : 頂点の座標(-1〜1)を、描き先のどのピクセルの範囲に広げるか。
-		// シザー : その中で、どの四角の外を描かずに切るか。
+		// ビューポート：頂点の座標(-1〜1)を、描き先のどのピクセルの範囲に広げるか。
+		// シザー：その中で、どの四角の外を描かずに切るか。
 		m_viewport.Width          = static_cast<float>(width);
 		m_viewport.Height         = static_cast<float>(height);
 		m_viewport.MaxDepth       = 1.0f;

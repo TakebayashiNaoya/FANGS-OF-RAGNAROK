@@ -51,7 +51,7 @@ namespace fangEngine::render
 		 * @brief ルートシグネチャ、ヒープ、ライトをセットする
 		 * 間のライティングがルートシグネチャを替えるため、Gバッファの前とフォワードの前で呼ぶ。
 		 */
-		void BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress);
+		void BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress);
 		/** @brief ディファードのメッシュを、Gバッファに描く */
 		void RenderDeferred(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene);
 		/** @brief フォワードの不透明のメッシュを描く */

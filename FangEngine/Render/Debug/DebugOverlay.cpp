@@ -98,7 +98,7 @@ namespace fangEngine::render
 		};
 
 
-		// 1本目と2本目: 種類ごとのCPUとGPUの量、最後にCPUの起動時と残り
+		// 1本目と2本目：種類ごとのCPUとGPUの量、最後にCPUの起動時と残り
 		std::array<BarSegment, core::enMemoryCategory_Num * 2 + 2> MakeProcessBarSegments(const core::MemoryGraph& graph)
 		{
 			std::array<BarSegment, core::enMemoryCategory_Num * 2 + 2> segments;
@@ -112,7 +112,7 @@ namespace fangEngine::render
 		}
 
 
-		// 3本目: 種類ごとのGPUの量、最後にGPUの残り
+		// 3本目：種類ごとのGPUの量、最後にGPUの残り
 		std::array<BarSegment, core::enMemoryCategory_Num + 1> MakeGpuBarSegments(const core::MemoryGraph& graph)
 		{
 			std::array<BarSegment, core::enMemoryCategory_Num + 1> segments;
@@ -315,7 +315,7 @@ namespace fangEngine::render
 		m_startupMemorySize = usedSize > countedSize ? usedSize - countedSize : 0;
 
 		// ディスクリプタヒープの作成
-		CreateShaderResourceViewDescriptorHeap(renderContext.GetDevice());
+		CreateSRVDescriptorHeap(renderContext.GetDevice());
 
 		// ImGui本体の初期化
 		RegisterImGuiAllocator(memory);
@@ -339,7 +339,7 @@ namespace fangEngine::render
 		initInfo.NumFramesInFlight    = RenderContext::RENDER_TARGET_COUNT;
 		initInfo.RTVFormat            = RenderContext::RENDER_TARGET_FORMAT;
 		initInfo.DSVFormat            = DXGI_FORMAT_UNKNOWN;
-		initInfo.SrvDescriptorHeap    = m_shaderResourceViewDescriptorHeap.Get();
+		initInfo.SrvDescriptorHeap    = m_srvDescriptorHeap.Get();
 		initInfo.UserData             = this;
 		initInfo.SrvDescriptorAllocFn = [](ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle)
 			{
@@ -423,7 +423,7 @@ namespace fangEngine::render
 		ImGui::Render();
 
 		// 描画データをコマンドリストに積む
-		ID3D12DescriptorHeap* descriptorHeaps[] = { m_shaderResourceViewDescriptorHeap.Get() };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { m_srvDescriptorHeap.Get() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 		ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
 	}
@@ -435,17 +435,17 @@ namespace fangEngine::render
 	}
 
 
-	void DebugOverlay::CreateShaderResourceViewDescriptorHeap(ID3D12Device* device)
+	void DebugOverlay::CreateSRVDescriptorHeap(ID3D12Device* device)
 	{
 		// シェーダーリソースビュー用のディスクリプタヒープの作成
 		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
 		descriptorHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-		descriptorHeapDesc.NumDescriptors = SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT;
+		descriptorHeapDesc.NumDescriptors = SRV_DESCRIPTOR_COUNT;
 		descriptorHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
 		HRESULT result = device->CreateDescriptorHeap(
 			&descriptorHeapDesc,
-			IID_PPV_ARGS(&m_shaderResourceViewDescriptorHeap)
+			IID_PPV_ARGS(&m_srvDescriptorHeap)
 		);
 		core::FatalIfFailed(result, L"シェーダーリソースビュー用のディスクリプタヒープの作成に失敗しました。");
 
@@ -472,15 +472,15 @@ namespace fangEngine::render
 			core::Fatal(L"ImGuiのディスクリプタが足りません。");
 		}
 		// 番号をCPUとGPUのアドレスに変える
-		cpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_descriptorHandleIncrementSize;
-		gpuHandle->ptr = m_shaderResourceViewDescriptorHeap->GetGPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_descriptorHandleIncrementSize;
+		cpuHandle->ptr = m_srvDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_descriptorHandleIncrementSize;
+		gpuHandle->ptr = m_srvDescriptorHeap->GetGPUDescriptorHandleForHeapStart().ptr + descriptorIndex * m_descriptorHandleIncrementSize;
 	}
 
 
 	void DebugOverlay::FreeDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle)
 	{
 		// アドレスを番号に戻して一覧へ返す(GPUでも同じ結果(番号)になるためCPUだけでOK)
-		UINT descriptorIndex = static_cast<UINT>((cpuHandle.ptr - m_shaderResourceViewDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr) / m_descriptorHandleIncrementSize);
+		UINT descriptorIndex = static_cast<UINT>((cpuHandle.ptr - m_srvDescriptorHeap->GetCPUDescriptorHandleForHeapStart().ptr) / m_descriptorHandleIncrementSize);
 		m_descriptorIds.Free(descriptorIndex);
 	}
 

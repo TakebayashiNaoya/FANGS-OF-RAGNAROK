@@ -39,7 +39,7 @@ namespace fangEngine::render
 
 		void Render(
 			ID3D12GraphicsCommandList* commandList,
-			ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
+			ID3D12DescriptorHeap* srvDescriptorHeap,
 			UINT frameIndex,
 			const UIDrawList& drawList,
 			float backBufferWidth,

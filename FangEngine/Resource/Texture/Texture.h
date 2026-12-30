@@ -59,7 +59,7 @@ namespace fangEngine::resource
 		void RecordCopy(ID3D12GraphicsCommandList* commandList, ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout);
 
 		/** @brief シェーダーが読むSRVを作る */
-		void CreateShaderResourceView(const TextureData& textureData);
+		void CreateSRV(const TextureData& textureData);
 
 
 	private:

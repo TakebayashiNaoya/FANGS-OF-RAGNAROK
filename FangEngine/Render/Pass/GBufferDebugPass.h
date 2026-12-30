@@ -59,7 +59,7 @@ namespace fangEngine::render
 		/** @brief 選んだ成分を描く。なしのときは描かない */
 		void Render(
 			ID3D12GraphicsCommandList* commandList,
-			ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
+			ID3D12DescriptorHeap* srvDescriptorHeap,
 			const GBuffer& gBuffer,
 			D3D12_GPU_DESCRIPTOR_HANDLE depthSRV,
 			const RenderView& renderView

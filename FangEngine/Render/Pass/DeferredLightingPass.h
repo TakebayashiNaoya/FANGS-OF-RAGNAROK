@@ -37,7 +37,7 @@ namespace fangEngine::render
 		/** @brief 画面を覆う三角形を1つ描く。描き先とリソースの状態は呼ぶ側がそろえる */
 		void Render(
 			ID3D12GraphicsCommandList* commandList,
-			ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
+			ID3D12DescriptorHeap* srvDescriptorHeap,
 			const GBuffer& gBuffer,
 			D3D12_GPU_DESCRIPTOR_HANDLE depthSRV,
 			const RenderView& renderView,

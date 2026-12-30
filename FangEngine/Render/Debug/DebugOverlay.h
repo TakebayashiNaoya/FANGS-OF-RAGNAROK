@@ -33,8 +33,8 @@ namespace fangEngine::render
 	class DebugOverlay : private core::Noncopyable
 	{
 	public:
-		static constexpr UINT   SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT = 64; // ImGuiのサンプルと同じ数。今使うのはフォントの分だけ。
-		static constexpr size_t MAX_SLOT_VIEW_COUNT                   = 8;
+		static constexpr UINT   SRV_DESCRIPTOR_COUNT = 64; // ImGuiのサンプルと同じ数。今使うのはフォントの分だけ。
+		static constexpr size_t MAX_SLOT_VIEW_COUNT  = 8;
 
 		/** @brief 窓「メモリ」の枠の欄に出す物 */
 		struct SlotView
@@ -64,17 +64,17 @@ namespace fangEngine::render
 
 	private:
 		/** @brief ImGuiが使うSRVのヒープを作る */
-		void CreateShaderResourceViewDescriptorHeap(ID3D12Device* device);
+		void CreateSRVDescriptorHeap(ID3D12Device* device);
 
 		/** @brief ディスクリプタを空きに戻す */
 		void FreeDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle);
 
 
 	private:
-		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_shaderResourceViewDescriptorHeap;
+		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_srvDescriptorHeap;
 
-		core::IdAllocator<SHADER_RESOURCE_VIEW_DESCRIPTOR_COUNT> m_descriptorIds;                     // ディスクリプタの番号
-		UINT                                                     m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
+		core::IdAllocator<SRV_DESCRIPTOR_COUNT> m_descriptorIds;                     // ディスクリプタの番号
+		UINT                                    m_descriptorHandleIncrementSize = 0; // ディスクリプタ1つ分の大きさ
 
 		std::array<SlotView, MAX_SLOT_VIEW_COUNT> m_slotViews{};
 		size_t                                    m_slotViewCount = 0;

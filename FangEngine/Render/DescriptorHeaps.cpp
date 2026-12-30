@@ -34,7 +34,7 @@ namespace fangEngine::render
 
 		// 空いている番号を1つ取り出す
 		EnSRVSlot slot = static_cast<EnSRVSlot>(m_srvCount);
-		m_srvCount++;
+		++m_srvCount;
 		*cpuHandle = GetSRVCpuHandle(slot);
 		*gpuHandle = GetSRVGpuHandle(slot);
 	}

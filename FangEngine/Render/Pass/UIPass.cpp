@@ -146,7 +146,7 @@ namespace fangEngine::render
 
 	void UIPass::Render(
 		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
+		ID3D12DescriptorHeap* srvDescriptorHeap,
 		UINT frameIndex,
 		const UIDrawList& drawList,
 		float backBufferWidth,
@@ -174,7 +174,7 @@ namespace fangEngine::render
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 
 		// ヒープをセットする
-		ID3D12DescriptorHeap* descriptorHeaps[] = { shaderResourceViewDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// 並べた順に描く

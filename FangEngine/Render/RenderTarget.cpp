@@ -13,8 +13,8 @@ namespace fangEngine::render
 {
 	void RenderTarget::Initialize(core::EnMemoryCategory category, D3D12_CPU_DESCRIPTOR_HANDLE rtv, D3D12_CPU_DESCRIPTOR_HANDLE srvCpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE srvGpuHandle)
 	{
-		m_category                    = category;
-		m_rtv            = rtv;
+		m_category = category;
+		m_rtv = rtv;
 		m_srvCpuHandle = srvCpuHandle;
 		m_srvGpuHandle = srvGpuHandle;
 	}

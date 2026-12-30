@@ -264,13 +264,13 @@ namespace fangEngine::render
 	}
 
 
-	void ModelPass::BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
+	void ModelPass::BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
 	{
 		// ルートシグネチャをセットする。パイプラインステートはメッシュごとに替える
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 
 		// テクスチャのSRVを探すヒープをセットする
-		ID3D12DescriptorHeap* descriptorHeaps[] = { shaderResourceViewDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// ライトをセットする
