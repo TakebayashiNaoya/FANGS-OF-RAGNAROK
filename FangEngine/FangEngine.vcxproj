@@ -249,6 +249,7 @@
     <None Include="Shaders\Material.hlsli" />
     <None Include="Shaders\ModelSurface.hlsli" />
     <None Include="Shaders\PositionReconstruction.hlsli" />
+    <None Include="Shaders\Skinning.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll" />

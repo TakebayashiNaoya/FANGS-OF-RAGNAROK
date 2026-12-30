@@ -724,6 +724,9 @@
     <None Include="Shaders\Material.hlsli">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Shaders\Skinning.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll">

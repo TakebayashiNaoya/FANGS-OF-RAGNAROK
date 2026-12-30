@@ -2,6 +2,8 @@
  * @file SkinnedModelVertexShader.hlsl
  * @brief 骨で動かすモデルの頂点シェーダー
  */
+#include "Skinning.hlsli"
+
 struct VertexInput
 {
 	float3 position    : POSITION;
@@ -30,19 +32,10 @@ cbuffer ObjectConstants : register(b0)
 	row_major float4x4 world;
 };
 
-// 逆バインド行列と骨のモデルの空間の行列の積。数はMAX_BONE_COUNTと同じ
-cbuffer BoneMatricesConstants : register(b3)
-{
-	row_major float4x4 bones[64];
-};
-
 VertexOutput main(VertexInput input)
 {
 	// 4本の骨の行列を重みで混ぜ、頂点をモデルの空間で動かしてから、いつもの行列を掛ける
-	float4x4 skin = bones[input.boneIndices.x] * input.boneWeights.x
-	              + bones[input.boneIndices.y] * input.boneWeights.y
-	              + bones[input.boneIndices.z] * input.boneWeights.z
-	              + bones[input.boneIndices.w] * input.boneWeights.w;
+	float4x4 skin = CalculateSkinMatrix(input.boneIndices, input.boneWeights);
 	float4 skinnedPosition = mul(float4(input.position, 1.0f), skin);
 	float3 skinnedNormal   = mul(input.normal, (float3x3)skin);
 	float3 skinnedTangent  = mul(input.tangent.xyz, (float3x3)skin);
