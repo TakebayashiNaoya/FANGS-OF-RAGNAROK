@@ -379,9 +379,9 @@ namespace fangEngine::render
 
 	void ModelPass::BindObject(ID3D12GraphicsCommandList* commandList, UINT frameIndex, RenderObjectId renderObjectId, const RenderObject& renderObject)
 	{
-		commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, renderObjectId));
+		commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, GetObjectConstantBufferAddress(frameIndex, renderObjectId));
 		if (renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID) {
-			commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, m_boneMatricesConstantBuffer.GetGpuVirtualAddress(frameIndex, renderObject.boneMatricesId));
+			commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, GetBoneMatricesConstantBufferAddress(frameIndex, renderObject.boneMatricesId));
 		}
 	}
 

@@ -59,6 +59,10 @@ namespace fangEngine::render
 		/** @brief 半透明のメッシュを集め、奥から順に描く */
 		void RenderForwardTransparent(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView);
 
+		// 影のパスが同じ行列を読むため、場所を渡す
+		inline D3D12_GPU_VIRTUAL_ADDRESS GetObjectConstantBufferAddress(UINT frameIndex, RenderObjectId renderObjectId) const { return m_constantBuffer.GetGpuVirtualAddress(frameIndex, renderObjectId); }
+		inline D3D12_GPU_VIRTUAL_ADDRESS GetBoneMatricesConstantBufferAddress(UINT frameIndex, BoneMatricesId boneMatricesId) const { return m_boneMatricesConstantBuffer.GetGpuVirtualAddress(frameIndex, boneMatricesId); }
+
 
 	private:
 		// 物ごとの行列をまとめた構造体(b0)
@@ -81,7 +85,7 @@ namespace fangEngine::render
 	private:
 		/** @brief 頂点シェーダーと裏面の描き方を替えて、不透明の組を作る */
 		void CreateOpaquePipelineStates(ID3D12Device* device, D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc, OpaquePipelineStates& pipelineStates);
-		/** @brief 道が合うメッシュだけを、組から選んだパイプラインステートで描く */
+		/** @brief パスが合うメッシュだけを、組から選んだパイプラインステートで描く */
 		void RenderOpaqueMeshes(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, RenderPath renderPath, const OpaquePipelineStates& pipelineStates);
 
 		/** @brief 物の行列と骨の行列の場所をセットする */

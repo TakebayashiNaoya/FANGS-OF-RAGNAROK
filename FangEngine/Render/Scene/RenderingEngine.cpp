@@ -36,6 +36,7 @@ namespace fangEngine::render
 
 	RenderingEngine::RenderingEngine(core::Memory& memory)
 		: m_memory(memory)
+		, m_shadowMapPass(memory)
 		, m_modelPass(memory)
 		, m_deferredLightingPass(memory)
 		, m_debugLinePass(memory)
@@ -46,6 +47,7 @@ namespace fangEngine::render
 
 	void RenderingEngine::Initialize(HWND window, RenderContext& renderContext)
 	{
+		m_shadowMapPass.Initialize(renderContext);
 		m_modelPass.Initialize(renderContext);
 		m_gBuffer.Initialize(renderContext);
 		m_deferredLightingPass.Initialize(renderContext);
@@ -72,11 +74,15 @@ namespace fangEngine::render
 		// 定数バッファを書く
 		m_lightConstantBuffer.Copy(frameIndex, CreateLightConstants(sceneLight, renderView));
 		m_modelPass.UpdateConstants(frameIndex, renderScene, renderView);
+		m_shadowMapPass.UpdateConstants(frameIndex, renderView, sceneLight.directionLight);
 
-		// モデルを描く
-		// 深度はGバッファの段で書き、ライティングで読み、フォワードでまた書く。
+		// 影のパスはModelPassが書いた行列を読むため、定数を書いたあとに描く。
+		RenderShadowMap(renderContext, renderScene);
+		// RTVでGバッファに、DSVで深度バッファに描く。
 		RenderToGBuffer(renderContext, renderScene);
+		// バックバッファにGバッファと深度バッファを読んで、ライティングする。
 		DeferredLighting(renderContext, renderView);
+		// バックバッファにフォワードで描く。
 		ForwardRendering(renderContext, renderScene, renderView);
 
 		// 当たり判定の線、UI、デバッグ情報の順に上へ重ねる
@@ -99,13 +105,25 @@ namespace fangEngine::render
 	}
 
 
+	void RenderingEngine::RenderShadowMap(RenderContext& renderContext, const RenderScene& renderScene)
+	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
+
+		m_shadowMapPass.Render(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), frameIndex, renderScene, m_modelPass);
+
+		// シャドウマップの大きさに替えたため、画面の大きさに戻す
+		renderContext.SetBackBufferViewport();
+	}
+
+
 	void RenderingEngine::RenderToGBuffer(RenderContext& renderContext, const RenderScene& renderScene)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
 		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsv = renderContext.GetDescriptorHeaps().GetDSV();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsv = renderContext.GetDepthBuffer().GetDSV();
 		commandList->OMSetRenderTargets(enGBufferTarget_Num, m_gBuffer.GetRTVs().data(), FALSE, &dsv);
 
 		m_modelPass.BeginRender(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
@@ -122,13 +140,13 @@ namespace fangEngine::render
 		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTV = renderContext.GetBackBufferRTV();
 		commandList->OMSetRenderTargets(1, &backBufferRTV, FALSE, nullptr);
 		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-		renderContext.TransitionDepthBuffer(D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
 		m_deferredLightingPass.Render(
 			commandList,
 			renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(),
 			m_gBuffer,
-			renderContext.GetDepthSRV(),
+			renderContext.GetDepthBuffer().GetSRV(),
 			renderView,
 			m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex)
 		);
@@ -141,9 +159,9 @@ namespace fangEngine::render
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
 		// 深度を書く状態に戻してから、DSVを付け直す
-		renderContext.TransitionDepthBuffer(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTV = renderContext.GetBackBufferRTV();
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsv           = renderContext.GetDescriptorHeaps().GetDSV();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsv           = renderContext.GetDepthBuffer().GetDSV();
 		commandList->OMSetRenderTargets(1, &backBufferRTV, FALSE, &dsv);
 
 		// ライティングがルートシグネチャを替えたため、セットし直す

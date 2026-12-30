@@ -1,0 +1,38 @@
+﻿/**
+ * @file ShadowConstants.h
+ * @brief 影をライティングへ渡す定数バッファ(b3)の形
+ */
+#pragma once
+#include <cstddef>
+#include <cstdint>
+
+#include "Core/Math/Matrix.h"
+#include "Core/Math/Vector.h"
+
+#include "ShadowSettings.h"
+
+
+namespace fangEngine::render
+{
+	/**
+	 * @brief 影をライティングへ渡す定数バッファ(b3)の形
+	 * ライティングはこの行列で写して読むだけで、カスケードの分け方は知らない。
+	 */
+	struct ShadowConstants
+	{
+		core::Matrix	lightViewProjections[MAX_SHADOW_CASCADE_COUNT];	// ワールドの位置を、各カスケードのクリップ空間へ写す。細かい順
+		core::Vector4	normalOffsets;									// カスケードごとの、法線の向きへずらす長さ（m）
+		std::uint32_t	cascadeCount;									// 使う行列の数。0なら影を付けない。
+		std::uint32_t	shadowFilter;									// PCFの読む幅
+		float			shadowMapTexelSize;								// 1÷解像度
+		float			blendBandRatio;									// つなぎ目の帯の幅。球の半径に対する割合
+		float			shadowFadeStartDistance;						// 影を薄くし始める、カメラからの距離
+		float			shadowDistance;
+		std::uint32_t	isCascadeColorVisible;
+		float			padding;
+	};
+	static_assert(sizeof(ShadowConstants) == 304);
+	static_assert(offsetof(ShadowConstants, normalOffsets) == 256);
+	static_assert(offsetof(ShadowConstants, cascadeCount) == 272);
+	static_assert(offsetof(ShadowConstants, shadowFadeStartDistance) == 288);
+} // namespace fangEngine::render

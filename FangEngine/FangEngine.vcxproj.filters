@@ -88,6 +88,9 @@
     <ClCompile Include="Render\RenderTarget.cpp">
       <Filter>Render</Filter>
     </ClCompile>
+    <ClCompile Include="Render\DepthTarget.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Render\DescriptorHeaps.cpp">
       <Filter>Render</Filter>
     </ClCompile>
@@ -175,6 +178,9 @@
       <Filter>Resource\Model</Filter>
     </ClCompile>
     <ClCompile Include="Render\Pass\ModelPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Pass\ShadowMapPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
     <ClCompile Include="Render\Scene\GBuffer.cpp">
@@ -310,6 +316,9 @@
     </Filter>
     <Filter Include="Render\Scene\Light">
       <UniqueIdentifier>{9aeebd21-efee-47c5-a314-e29cf60f907d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Scene\Shadow">
+      <UniqueIdentifier>{6b1f2c3d-8e4a-4d5b-9f6c-3a2e1d0c4b7f}</UniqueIdentifier>
     </Filter>
     <Filter Include="Render\Pass">
       <UniqueIdentifier>{5d3c8e21-7a4b-4f6e-9c1d-2b8a6e4f7c93}</UniqueIdentifier>
@@ -496,6 +505,9 @@
     <ClInclude Include="Render\RenderTarget.h">
       <Filter>Render</Filter>
     </ClInclude>
+    <ClInclude Include="Render\DepthTarget.h">
+      <Filter>Render</Filter>
+    </ClInclude>
     <ClInclude Include="Render\DescriptorHeaps.h">
       <Filter>Render</Filter>
     </ClInclude>
@@ -612,6 +624,9 @@
     <ClInclude Include="Render\Pass\ModelPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
+    <ClInclude Include="Render\Pass\ShadowMapPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
     <ClInclude Include="Render\Scene\GBuffer.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
@@ -626,6 +641,15 @@
     </ClInclude>
     <ClInclude Include="Render\Scene\Light\LightConstants.h">
       <Filter>Render\Scene\Light</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\Shadow\ShadowCascade.h">
+      <Filter>Render\Scene\Shadow</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\Shadow\ShadowSettings.h">
+      <Filter>Render\Scene\Shadow</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\Shadow\ShadowConstants.h">
+      <Filter>Render\Scene\Shadow</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\ModelInitData.h">
       <Filter>Render\Scene</Filter>
@@ -701,6 +725,15 @@
     <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\SkinnedShadowMapVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Brdf.hlsli">
@@ -722,6 +755,12 @@
       <Filter>Shaders</Filter>
     </None>
     <None Include="Shaders\Material.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Skinning.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\ShadowMap.hlsli">
       <Filter>Shaders</Filter>
     </None>
   </ItemGroup>

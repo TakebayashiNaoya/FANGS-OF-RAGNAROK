@@ -53,9 +53,9 @@ Surface SampleSurface(VertexOutput input, out float alpha)
 {
 	float4 baseColor = baseColorTexture.Sample(textureSampler, input.uv) * baseColorFactor;
 
-	// 透明度が0.5未満のピクセルは描かない
+	// 透明度がしきい値未満のピクセルは描かない
 	float alphaMask = alphaTexture.Sample(textureSampler, input.secondUv).r;
-	clip(alphaMask - 0.5f);
+	clip(alphaMask - ALPHA_MASK_THRESHOLD);
 	alpha = alphaMask * baseColor.a;
 
 	float3 normal            = CalculateWorldNormal(input.worldNormal, input.worldTangent, input.uv);

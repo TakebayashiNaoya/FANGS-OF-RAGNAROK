@@ -62,10 +62,12 @@
     <ClCompile Include="Resource\Model\Model.cpp" />
     <ClCompile Include="Resource\Model\ModelData.cpp" />
     <ClCompile Include="Render\Pass\ModelPass.cpp" />
+    <ClCompile Include="Render\Pass\ShadowMapPass.cpp" />
     <ClCompile Include="Render\Pipeline\PipelineState.cpp" />
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
     <ClCompile Include="Render\RenderContext.cpp" />
     <ClCompile Include="Render\RenderTarget.cpp" />
+    <ClCompile Include="Render\DepthTarget.cpp" />
     <ClCompile Include="Render\DescriptorHeaps.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui_draw.cpp" />
@@ -170,14 +172,19 @@
     <ClInclude Include="Resource\Model\Model.h" />
     <ClInclude Include="Resource\Model\ModelData.h" />
     <ClInclude Include="Render\Pass\ModelPass.h" />
+    <ClInclude Include="Render\Pass\ShadowMapPass.h" />
     <ClInclude Include="Render\Scene\Light\SceneLight.h" />
     <ClInclude Include="Render\Scene\Light\LightConstants.h" />
+    <ClInclude Include="Render\Scene\Shadow\ShadowCascade.h" />
+    <ClInclude Include="Render\Scene\Shadow\ShadowConstants.h" />
+    <ClInclude Include="Render\Scene\Shadow\ShadowSettings.h" />
     <ClInclude Include="Render\Scene\ModelInitData.h" />
     <ClInclude Include="Render\Scene\RenderPath.h" />
     <ClInclude Include="Render\Pipeline\PipelineState.h" />
     <ClInclude Include="Render\Debug\ImGuiMemory.h" />
     <ClInclude Include="Render\RenderContext.h" />
     <ClInclude Include="Render\RenderTarget.h" />
+    <ClInclude Include="Render\DepthTarget.h" />
     <ClInclude Include="Render\DescriptorHeaps.h" />
     <ClInclude Include="..\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui.h" />
@@ -228,7 +235,16 @@
     <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\SkinnedShadowMapVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\UIImagePixelShader.hlsl">
@@ -249,6 +265,8 @@
     <None Include="Shaders\Material.hlsli" />
     <None Include="Shaders\ModelSurface.hlsli" />
     <None Include="Shaders\PositionReconstruction.hlsli" />
+    <None Include="Shaders\ShadowMap.hlsli" />
+    <None Include="Shaders\Skinning.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll" />
