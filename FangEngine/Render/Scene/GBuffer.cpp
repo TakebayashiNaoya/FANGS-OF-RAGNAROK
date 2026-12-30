@@ -17,7 +17,7 @@ namespace fangEngine::render
 		constexpr DXGI_FORMAT FORMATS[] =
 		{
 			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, // ベースカラー
-			DXGI_FORMAT_R16G16B16A16_FLOAT,  // 法線
+			DXGI_FORMAT_R10G10B10A2_UNORM,   // 法線
 			DXGI_FORMAT_R8G8_UNORM,          // metallicとroughness
 		};
 		static_assert(std::size(FORMATS) == enGBufferTarget_Num);

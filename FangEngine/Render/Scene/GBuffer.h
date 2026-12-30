@@ -22,7 +22,7 @@ namespace fangEngine::render
 	enum EnGBufferTarget
 	{
 		enGBufferTarget_BaseColor,         // rgb：ベースカラー
-		enGBufferTarget_Normal,            // xyz：法線
+		enGBufferTarget_Normal,            // rgb：法線
 		enGBufferTarget_MetallicRoughness, // r：metallic、g：roughness
 		enGBufferTarget_Num,
 	};
