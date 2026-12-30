@@ -12,6 +12,12 @@
 
 namespace fangEngine::core
 {
+	struct Quaternion;
+
+	// 作る関数の中身から呼ぶため、構造体の前に宣言だけ置く。
+	inline Quaternion ToQuaternion(DirectX::FXMVECTOR quaternion);
+
+
 	/**
 	 * @brief 回転を表すクォータニオン
 	 * a * bはaで回してからbで回す
@@ -26,13 +32,38 @@ namespace fangEngine::core
 		static const Quaternion IDENTITY; // 回さない回転
 
 		/** @brief 軸の周りに回す回転を作る */
-		static Quaternion AngleAxis(const Vector3& axis, float radians);
+		static Quaternion AngleAxis(const Vector3& axis, float radians)
+		{
+			return ToQuaternion(DirectX::XMQuaternionRotationAxis(ToXMVECTOR(axis), radians));
+		}
 
 		/** @brief Z、X、Yの順に回す回転を作る */
-		static Quaternion FromEuler(float pitch, float yaw, float roll);
+		static Quaternion FromEuler(float pitch, float yaw, float roll)
+		{
+			return ToQuaternion(DirectX::XMQuaternionRotationRollPitchYaw(pitch, yaw, roll));
+		}
 
 		/** @brief +Zをforwardへ向ける回転を作る */
-		static Quaternion LookRotation(const Vector3& forward, const Vector3& up = Vector3::UP);
+		static Quaternion LookRotation(const Vector3& forward, const Vector3& up = Vector3::UP)
+		{
+			const Vector3 newForward = Normalize(forward);
+			if (LengthSquared(newForward) == 0.0f) return IDENTITY;
+
+			// forwardとupが平行だと右の向きが決まらないため、upの代わりに+Zを使う
+			Vector3 newRight = Normalize(Cross(up, newForward));
+			if (LengthSquared(newRight) == 0.0f) {
+				newRight = Normalize(Cross(Vector3::FORWARD, newForward));
+			}
+			const Vector3 newUp = Cross(newForward, newRight);
+
+			// 行ベクトルの決まりのため、各行に回したあとの軸を並べる
+			const DirectX::XMMATRIX rotation(
+				newRight.x, newRight.y, newRight.z, 0.0f,
+				newUp.x, newUp.y, newUp.z, 0.0f,
+				newForward.x, newForward.y, newForward.z, 0.0f,
+				0.0f, 0.0f, 0.0f, 1.0f);
+			return ToQuaternion(DirectX::XMQuaternionRotationMatrix(rotation));
+		}
 	};
 
 	inline constexpr Quaternion Quaternion::IDENTITY{ 0.0f, 0.0f, 0.0f, 1.0f };
@@ -99,36 +130,4 @@ namespace fangEngine::core
 		return ToVector3(DirectX::XMVector3Rotate(ToXMVECTOR(vector), ToXMVECTOR(quaternion)));
 	}
 
-
-	// 作るための関数
-	inline Quaternion Quaternion::AngleAxis(const Vector3& axis, float radians)
-	{
-		return ToQuaternion(DirectX::XMQuaternionRotationAxis(ToXMVECTOR(axis), radians));
-	}
-
-	inline Quaternion Quaternion::FromEuler(float pitch, float yaw, float roll)
-	{
-		return ToQuaternion(DirectX::XMQuaternionRotationRollPitchYaw(pitch, yaw, roll));
-	}
-
-	inline Quaternion Quaternion::LookRotation(const Vector3& forward, const Vector3& up)
-	{
-		const Vector3 newForward = Normalize(forward);
-		if (LengthSquared(newForward) == 0.0f) return IDENTITY;
-
-		// forwardとupが平行だと右の向きが決まらないため、upの代わりに+Zを使う
-		Vector3 newRight = Normalize(Cross(up, newForward));
-		if (LengthSquared(newRight) == 0.0f) {
-			newRight = Normalize(Cross(Vector3::FORWARD, newForward));
-		}
-		const Vector3 newUp = Cross(newForward, newRight);
-
-		// 行ベクトルの決まりのため、各行に回したあとの軸を並べる
-		const DirectX::XMMATRIX rotation(
-			newRight.x, newRight.y, newRight.z, 0.0f,
-			newUp.x, newUp.y, newUp.z, 0.0f,
-			newForward.x, newForward.y, newForward.z, 0.0f,
-			0.0f, 0.0f, 0.0f, 1.0f);
-		return ToQuaternion(DirectX::XMQuaternionRotationMatrix(rotation));
-	}
 } // namespace fangEngine::core
