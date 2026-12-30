@@ -99,11 +99,6 @@ namespace fangEngine::render
 		inline float GetCpuFrameMilliseconds() const { return m_cpuProfiler.GetFrameMilliseconds(); }
 		/** @brief GPUの処理時間 */
 		inline float GetGpuFrameMilliseconds() const { return m_gpuProfiler.GetFrameMilliseconds(); }
-		inline float GetGpuSectionMilliseconds(EnGpuSection section) const { return m_gpuProfiler.GetSectionMilliseconds(section); }
-
-		/** @brief GPUの処理時間を区間ごとに測る */
-		inline void BeginGpuSection(EnGpuSection section) { m_gpuProfiler.BeginSection(m_commandList.Get(), m_backBufferIndex, section); }
-		inline void EndGpuSection(EnGpuSection section) { m_gpuProfiler.EndSection(m_commandList.Get(), m_backBufferIndex, section); }
 
 
 	private:

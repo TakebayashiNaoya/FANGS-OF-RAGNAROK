@@ -22,7 +22,6 @@
 
 #include "Render/RenderContext.h"
 #include "ImGuiMemory.h"
-#include "Render/Pass/GBufferDebugPass.h"
 
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -47,7 +46,6 @@ namespace fangEngine::render
 		constexpr float  MEMORY_BAR_WIDTH       = 360.0f;
 		constexpr float  MEMORY_BAR_HEIGHT      = 20.0f;
 		constexpr ImU32  MEMORY_BAR_BACKGROUND  = IM_COL32(60, 60, 60, 255);
-		constexpr float  GBUFFER_IMAGE_WIDTH    = 480.0f;
 
 		// EnMemoryCategoryの順に並べた、種類の名前と色。GPUの分は同じ色の暗いほうで塗る
 		constexpr const char8_t* CATEGORY_NAMES[] = { u8"アセット", u8"物理", u8"アニメ", u8"描画", u8"音", u8"開発用", u8"その他" };
@@ -74,10 +72,6 @@ namespace fangEngine::render
 		static_assert(std::size(CATEGORY_GPU_COLORS) == fangEngine::core::enMemoryCategory_Num);
 		constexpr ImU32 STARTUP_COLOR   = IM_COL32(105, 105, 105, 255);
 		constexpr ImU32 UNTRACKED_COLOR = IM_COL32(150, 150, 150, 255);
-
-		// EnGBufferDebugChannelの順に並べた、成分の名前
-		constexpr const char8_t* GBUFFER_CHANNEL_NAMES[] = { u8"なし", u8"ベースカラー", u8"法線", u8"metallic", u8"roughness", u8"深度" };
-		static_assert(std::size(GBUFFER_CHANNEL_NAMES) == enGBufferDebugChannel_Num);
 
 		/**
 		 * @brief UTF-8の文字列をImGuiが受け取る型に変える
@@ -259,36 +253,13 @@ namespace fangEngine::render
 		}
 
 
-		void DrawRenderingWindow(const RenderContext& renderContext, GBufferDebugPass& gBufferDebugPass)
+		void DrawRenderingWindow(const RenderContext& renderContext)
 		{
 			ImGui::SetNextWindowPos(RENDERING_WINDOW_POSITION, ImGuiCond_FirstUseEver);
 			if (ImGui::Begin(ToImGuiText(u8"描画"), nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 			{
-				ImGui::SeparatorText(ToImGuiText(u8"区間ごとのGPU処理"));
-				ImGui::Text(ToImGuiText(u8"Gバッファ: %.3f ms"), renderContext.GetGpuSectionMilliseconds(enGpuSection_RenderToGBuffer));
-				ImGui::Text(ToImGuiText(u8"ライティング: %.3f ms"), renderContext.GetGpuSectionMilliseconds(enGpuSection_DeferredLighting));
-				ImGui::Text(ToImGuiText(u8"フォワード: %.3f ms"), renderContext.GetGpuSectionMilliseconds(enGpuSection_ForwardRendering));
-
 				ImGui::SeparatorText(ToImGuiText(u8"ディスクリプタ"));
 				ImGui::Text(ToImGuiText(u8"配ったSRV: %u / %u"), renderContext.GetDescriptorHeaps().GetSRVCount(), DescriptorHeaps::SRV_MAX_COUNT);
-
-				ImGui::SeparatorText(ToImGuiText(u8"Gバッファ"));
-				const EnGBufferDebugChannel selectedChannel = gBufferDebugPass.GetChannel();
-				if (ImGui::BeginCombo(ToImGuiText(u8"成分"), ToImGuiText(GBUFFER_CHANNEL_NAMES[selectedChannel])))
-				{
-					for (int channel = 0; channel < enGBufferDebugChannel_Num; ++channel) {
-						if (ImGui::Selectable(ToImGuiText(GBUFFER_CHANNEL_NAMES[channel]), channel == selectedChannel)) {
-							gBufferDebugPass.SetChannel(static_cast<EnGBufferDebugChannel>(channel));
-						}
-					}
-					ImGui::EndCombo();
-				}
-
-				// 選んだフレームの絵はまだ描いていないため、描いてある成分があるときだけ出す
-				if (gBufferDebugPass.GetDisplayedChannel() != enGBufferDebugChannel_None) {
-					const float imageHeight = GBUFFER_IMAGE_WIDTH * renderContext.GetBackBufferHeight() / renderContext.GetBackBufferWidth();
-					ImGui::Image(ImTextureRef(static_cast<ImTextureID>(gBufferDebugPass.GetDisplaySRV().ptr)), ImVec2(GBUFFER_IMAGE_WIDTH, imageHeight));
-				}
 			}
 			ImGui::End();
 		}
@@ -360,7 +331,7 @@ namespace fangEngine::render
 	}
 
 
-	void DebugOverlay::Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext, GBufferDebugPass& gBufferDebugPass)
+	void DebugOverlay::Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext)
 	{
 		// ImGuiのフレームを始める
 		ImGui_ImplDX12_NewFrame();
@@ -417,7 +388,7 @@ namespace fangEngine::render
 		}
 
 		DrawMemoryWindow(memory, renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
-		DrawRenderingWindow(renderContext, gBufferDebugPass);
+		DrawRenderingWindow(renderContext);
 
 		// 組み立てた内容を描画データにする
 		ImGui::Render();
@@ -489,9 +460,8 @@ namespace fangEngine::render
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
 	void DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) {}
-	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&, GBufferDebugPass&) {}
+	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&) {}
 	void DebugOverlay::AddSlotView(const char*, const core::IdUsage&) {}
-	void DebugOverlay::AllocateDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE*, D3D12_GPU_DESCRIPTOR_HANDLE*) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 
 #endif // FANG_DEBUG_OR_PROFILE

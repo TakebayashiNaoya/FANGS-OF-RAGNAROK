@@ -17,7 +17,6 @@
 #include "GBuffer.h"
 #include "Render/Pass/ModelPass.h"
 #include "Render/Pass/DeferredLightingPass.h"
-#include "Render/Pass/GBufferDebugPass.h"
 #include "Render/Pass/DebugLinePass.h"
 #include "Render/Pass/UIPass.h"
 #include "Render/Debug/DebugOverlay.h"
@@ -35,7 +34,7 @@ namespace fangEngine::render
 		explicit RenderingEngine(core::Memory& memory);
 		void Initialize(HWND window, RenderContext& renderContext);
 
-		/** @brief Gバッファと、Gバッファを見せる絵を、バックバッファの大きさにそろえる */
+		/** @brief Gバッファを、バックバッファの大きさにそろえる */
 		void SetGBufferSize(RenderContext& renderContext, UINT width, UINT height);
 
 		/** @brief 1フレームを描く。BeginFrameとEndFrameの間で呼ぶ */
@@ -64,7 +63,6 @@ namespace fangEngine::render
 		ConstantBuffer<LightConstants> m_lightConstantBuffer; // フォワードとライティングが同じ値を読むため、ここで1回書く
 		DebugLinePass                  m_debugLinePass;
 		UIPass                         m_uiPass;
-		GBufferDebugPass               m_gBufferDebugPass;
 		DebugOverlay                   m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 	};
 } // namespace fangEngine::render

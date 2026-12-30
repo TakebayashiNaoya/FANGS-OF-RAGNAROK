@@ -40,7 +40,6 @@ namespace fangEngine::render
 		, m_deferredLightingPass(memory)
 		, m_debugLinePass(memory)
 		, m_uiPass(memory)
-		, m_gBufferDebugPass(memory)
 	{
 	}
 
@@ -51,24 +50,17 @@ namespace fangEngine::render
 		m_gBuffer.Initialize(renderContext);
 		m_deferredLightingPass.Initialize(renderContext);
 		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
-		m_gBufferDebugPass.Initialize(renderContext);
 		m_uiPass.Initialize(renderContext);
 		m_debugLinePass.Initialize(renderContext);
 
 		// DebugOverlayは起動時のメモリの量を覚えるため、ほかを全部作ってから作る
-		// 見せる絵のSRVはImGuiのヒープに置くため、ここで枠を渡す。
 		m_debugOverlay.Initialize(window, renderContext, m_memory);
-		D3D12_CPU_DESCRIPTOR_HANDLE displayCpuHandle{};
-		D3D12_GPU_DESCRIPTOR_HANDLE displayGpuHandle{};
-		m_debugOverlay.AllocateDescriptor(&displayCpuHandle, &displayGpuHandle);
-		m_gBufferDebugPass.SetDisplayDescriptor(displayCpuHandle, displayGpuHandle);
 	}
 
 
 	void RenderingEngine::SetGBufferSize(RenderContext& renderContext, UINT width, UINT height)
 	{
 		m_gBuffer.SetSize(renderContext, width, height);
-		m_gBufferDebugPass.SetSize(renderContext, width, height);
 	}
 
 
@@ -85,7 +77,6 @@ namespace fangEngine::render
 		// 深度はGバッファの段で書き、ライティングで読み、フォワードでまた書く。
 		RenderToGBuffer(renderContext, renderScene);
 		DeferredLighting(renderContext, renderView);
-		m_gBufferDebugPass.Render(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_gBuffer, renderContext.GetDepthSRV(), renderView);
 		ForwardRendering(renderContext, renderScene, renderView);
 
 		// 当たり判定の線、UI、デバッグ情報の順に上へ重ねる
@@ -103,16 +94,13 @@ namespace fangEngine::render
 			renderContext.GetCpuFrameMilliseconds(),
 			renderContext.GetGpuFrameMilliseconds(),
 			m_memory,
-			renderContext,
-			m_gBufferDebugPass
+			renderContext
 		);
 	}
 
 
 	void RenderingEngine::RenderToGBuffer(RenderContext& renderContext, const RenderScene& renderScene)
 	{
-		renderContext.BeginGpuSection(enGpuSection_RenderToGBuffer);
-
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
@@ -122,15 +110,11 @@ namespace fangEngine::render
 
 		m_modelPass.BeginRender(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 		m_modelPass.RenderDeferred(commandList, frameIndex, renderScene);
-
-		renderContext.EndGpuSection(enGpuSection_RenderToGBuffer);
 	}
 
 
 	void RenderingEngine::DeferredLighting(RenderContext& renderContext, const RenderView& renderView)
 	{
-		renderContext.BeginGpuSection(enGpuSection_DeferredLighting);
-
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
@@ -148,15 +132,11 @@ namespace fangEngine::render
 			renderView,
 			m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex)
 		);
-
-		renderContext.EndGpuSection(enGpuSection_DeferredLighting);
 	}
 
 
 	void RenderingEngine::ForwardRendering(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView)
 	{
-		renderContext.BeginGpuSection(enGpuSection_ForwardRendering);
-
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
@@ -170,7 +150,5 @@ namespace fangEngine::render
 		m_modelPass.BeginRender(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 		m_modelPass.RenderForwardOpaque(commandList, frameIndex, renderScene);
 		m_modelPass.RenderForwardTransparent(commandList, frameIndex, renderScene, renderView);
-
-		renderContext.EndGpuSection(enGpuSection_ForwardRendering);
 	}
 } // namespace fangEngine::render

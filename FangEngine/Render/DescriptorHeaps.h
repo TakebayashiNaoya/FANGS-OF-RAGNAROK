@@ -19,7 +19,6 @@ namespace fangEngine::render
 		enRTVSlot_GBuffer0,
 		enRTVSlot_GBuffer1,
 		enRTVSlot_GBuffer2,
-		enRTVSlot_GBufferDebug, // Releaseでは使わない
 		enRTVSlot_Num,
 	};
 

@@ -23,7 +23,6 @@ namespace fangEngine::core
 namespace fangEngine::render
 {
 	// 前方宣言
-	class GBufferDebugPass;
 	class RenderContext;
 
 
@@ -48,7 +47,7 @@ namespace fangEngine::render
 		void Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
 
 		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
-		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext, GBufferDebugPass& gBufferDebugPass);
+		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);
 
 		/** @brief 窓「メモリ」の枠の欄に、番号の使い方を足す */
 		void AddSlotView(const char* name, const core::IdUsage& ids);
@@ -58,13 +57,13 @@ namespace fangEngine::render
 
 		bool IsUsingMouse() const { return m_isUsingMouse; }
 
-		/** @brief ImGuiのヒープのディスクリプタを1つ割り当てる。ImGuiで見せる絵のSRVにも使う */
-		void AllocateDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);
-
 
 	private:
 		/** @brief ImGuiが使うSRVのヒープを作る */
 		void CreateSRVDescriptorHeap(ID3D12Device* device);
+
+		/** @brief ディスクリプタを1つ割り当てる */
+		void AllocateDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);
 
 		/** @brief ディスクリプタを空きに戻す */
 		void FreeDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle);

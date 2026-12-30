@@ -94,9 +94,6 @@
     <ClCompile Include="Render\Pass\DebugLinePass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Pass\GBufferDebugPass.cpp">
-      <Filter>Render\Pass</Filter>
-    </ClCompile>
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp">
       <Filter>Render\Debug</Filter>
     </ClCompile>
@@ -505,9 +502,6 @@
     <ClInclude Include="Render\Pass\DebugLinePass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Pass\GBufferDebugPass.h">
-      <Filter>Render\Pass</Filter>
-    </ClInclude>
     <ClInclude Include="Render\Debug\ImGuiMemory.h">
       <Filter>Render\Debug</Filter>
     </ClInclude>
@@ -690,9 +684,6 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">
-      <Filter>Shaders</Filter>
-    </FxCompile>
-    <FxCompile Include="Shaders\GBufferDebugPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">

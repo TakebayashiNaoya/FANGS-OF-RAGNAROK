@@ -55,7 +55,6 @@
     <ClCompile Include="Render\Debug\CpuProfiler.cpp" />
     <ClCompile Include="Render\Pass\DebugLinePass.cpp" />
     <ClCompile Include="Render\Debug\DebugOverlay.cpp" />
-    <ClCompile Include="Render\Pass\GBufferDebugPass.cpp" />
     <ClCompile Include="Render\GpuMemory.cpp" />
     <ClCompile Include="Render\Debug\GpuProfiler.cpp" />
     <ClCompile Include="Render\GpuResource.cpp" />
@@ -164,7 +163,6 @@
     <ClInclude Include="Render\Debug\CpuProfiler.h" />
     <ClInclude Include="Render\Pass\DebugLinePass.h" />
     <ClInclude Include="Render\Debug\DebugOverlay.h" />
-    <ClInclude Include="Render\Pass\GBufferDebugPass.h" />
     <ClInclude Include="Render\GpuMemory.h" />
     <ClInclude Include="Render\Debug\GpuProfiler.h" />
     <ClInclude Include="Render\GpuResource.h" />
@@ -223,10 +221,6 @@
     </FxCompile>
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\GBufferDebugPixelShader.hlsl">
-      <ShaderType>Pixel</ShaderType>
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
