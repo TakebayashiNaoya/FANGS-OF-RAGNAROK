@@ -15,8 +15,9 @@ namespace fangEngine::render
 		m_rtvHeapStart      = m_rtvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
 		m_rtvIncrementSize  = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
-		m_dsvDescriptorHeap = CreateDescriptorHeap(device, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
+		m_dsvDescriptorHeap = CreateDescriptorHeap(device, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, enDSVSlot_Num, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
 		m_dsvHeapStart      = m_dsvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
+		m_dsvIncrementSize  = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
 		// シェーダーから読むため、SRVのヒープだけSHADER_VISIBLEにする
 		m_srvDescriptorHeap = CreateDescriptorHeap(device, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, SRV_MAX_COUNT, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE);

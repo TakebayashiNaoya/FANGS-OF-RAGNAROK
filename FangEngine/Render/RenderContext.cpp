@@ -88,7 +88,7 @@ namespace fangEngine::render
 		TransitionBackBuffer(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTV();
-		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_descriptorHeaps.GetDSV();
+		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_descriptorHeaps.GetDSV(enDSVSlot_Depth);
 
 		// レンダーターゲットのクリア
 		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
@@ -354,7 +354,7 @@ namespace fangEngine::render
 		D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
 		dsvDesc.Format        = DEPTH_STENCIL_FORMAT;
 		dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
-		m_device->CreateDepthStencilView(m_depthStencilBufferResource.Get(), &dsvDesc, m_descriptorHeaps.GetDSV());
+		m_device->CreateDepthStencilView(m_depthStencilBufferResource.Get(), &dsvDesc, m_descriptorHeaps.GetDSV(enDSVSlot_Depth));
 
 		// 照らす段で位置を戻すため、深度をシェーダーから読むSRVも作る
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
