@@ -28,6 +28,7 @@ namespace fangEngine::render
 			UpdateViewProjection();
 		}
 		const CameraData&   GetCamera() const { return m_camera; }
+		float               GetAspectRatio() const { return m_aspectRatio; }
 		const core::Matrix& GetViewProjection() const { return m_viewProjection; }
 		const core::Matrix& GetInverseViewProjection() const { return m_inverseViewProjection; }
 

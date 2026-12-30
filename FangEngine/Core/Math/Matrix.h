@@ -43,6 +43,8 @@ namespace fangEngine::core
 		static Matrix LookAt(const Vector3& eye, const Vector3& target, const Vector3& up);
 		/** @brief 透視投影の行列を作る */
 		static Matrix Perspective(float verticalFieldOfView, float aspectRatio, float nearZ, float farZ);
+		/** @brief 正射影の行列を作る */
+		static Matrix Orthographic(float width, float height, float nearZ, float farZ);
 	};
 
 	inline constexpr Matrix Matrix::IDENTITY{};
@@ -128,5 +130,10 @@ namespace fangEngine::core
 	inline Matrix Matrix::Perspective(float verticalFieldOfView, float aspectRatio, float nearZ, float farZ)
 	{
 		return ToMatrix(DirectX::XMMatrixPerspectiveFovLH(verticalFieldOfView, aspectRatio, nearZ, farZ));
+	}
+
+	inline Matrix Matrix::Orthographic(float width, float height, float nearZ, float farZ)
+	{
+		return ToMatrix(DirectX::XMMatrixOrthographicLH(width, height, nearZ, farZ));
 	}
 } // namespace fangEngine::core

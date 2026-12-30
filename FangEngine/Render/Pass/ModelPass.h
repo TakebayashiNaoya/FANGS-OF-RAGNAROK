@@ -81,7 +81,7 @@ namespace fangEngine::render
 	private:
 		/** @brief 頂点シェーダーと裏面の描き方を替えて、不透明の組を作る */
 		void CreateOpaquePipelineStates(ID3D12Device* device, D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc, OpaquePipelineStates& pipelineStates);
-		/** @brief 道が合うメッシュだけを、組から選んだパイプラインステートで描く */
+		/** @brief パスが合うメッシュだけを、組から選んだパイプラインステートで描く */
 		void RenderOpaqueMeshes(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, RenderPath renderPath, const OpaquePipelineStates& pipelineStates);
 
 		/** @brief 物の行列と骨の行列の場所をセットする */

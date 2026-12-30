@@ -311,6 +311,9 @@
     <Filter Include="Render\Scene\Light">
       <UniqueIdentifier>{9aeebd21-efee-47c5-a314-e29cf60f907d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Render\Scene\Shadow">
+      <UniqueIdentifier>{6b1f2c3d-8e4a-4d5b-9f6c-3a2e1d0c4b7f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Render\Pass">
       <UniqueIdentifier>{5d3c8e21-7a4b-4f6e-9c1d-2b8a6e4f7c93}</UniqueIdentifier>
     </Filter>
@@ -626,6 +629,12 @@
     </ClInclude>
     <ClInclude Include="Render\Scene\Light\LightConstants.h">
       <Filter>Render\Scene\Light</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\Shadow\ShadowCascade.h">
+      <Filter>Render\Scene\Shadow</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\Shadow\ShadowSettings.h">
+      <Filter>Render\Scene\Shadow</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\ModelInitData.h">
       <Filter>Render\Scene</Filter>

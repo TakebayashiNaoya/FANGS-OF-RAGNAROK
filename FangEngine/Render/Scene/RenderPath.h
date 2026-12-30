@@ -1,6 +1,6 @@
 ﻿/**
  * @file RenderPath.h
- * @brief メッシュをどの道で描くかを決める関数と、半透明を描く順の並べ替え
+ * @brief メッシュをどのパスで描くかを決める関数と、半透明を描く順の並べ替え
  */
 #pragma once
 #include <algorithm>
@@ -14,7 +14,7 @@
 namespace fangEngine::render
 {
 	/**
-	 * @brief メッシュを描く道
+	 * @brief メッシュを描くパス
 	 */
 	enum class RenderPath
 	{
@@ -26,7 +26,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief メッシュを描く道を決める
+	 * @brief メッシュを描くパスを決める
 	 * @param isVisible 物が見えているか
 	 * @param alphaMode メッシュのアルファモード
 	 * @param isForwardRendering 物がフォワードで描くと決めたか
@@ -37,6 +37,13 @@ namespace fangEngine::render
 		if (alphaMode == resource::AlphaMode::Blend) return RenderPath::ForwardTransparent;
 		if (isForwardRendering) return RenderPath::ForwardOpaque;
 		return RenderPath::Deferred;
+	}
+
+
+	/** @brief 影を落とすパスか。半透明は影を落とさない */
+	inline bool IsShadowCaster(RenderPath renderPath)
+	{
+		return renderPath == RenderPath::Deferred || renderPath == RenderPath::ForwardOpaque;
 	}
 
 
