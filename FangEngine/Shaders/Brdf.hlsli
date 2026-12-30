@@ -2,6 +2,8 @@
  * @file Brdf.hlsli
  * @brief PBRで、光1つぶんの反射を出す式
  */
+#ifndef BRDF_HLSLI
+#define BRDF_HLSLI
 
 static const float PI = 3.14159265f;
 
@@ -62,3 +64,5 @@ float3 CalculatePbrReflection(float3 baseColor, float metallic, float roughness,
 
 	return ((1.0f - fresnel) * diffuseColor + PI * distribution * visibility * fresnel) * NdotL;
 }
+
+#endif // BRDF_HLSLI

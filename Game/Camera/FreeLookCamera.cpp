@@ -3,12 +3,16 @@
  * @brief 視点の入力で回し、キャラクターを追うカメラの実装
  */
 #include "FreeLookCamera.h"
-#include "Character/Character.h"
+
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
+
 #include "Input/Action/ActionSet.h"
+
 #include "Render/Scene/RenderView.h"
+
+#include "Character/Character.h"
 
 
 namespace game

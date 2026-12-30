@@ -11,12 +11,14 @@
 #include <span>
 #include <string_view>
 #include <vector>
-#include "AnimationSetJson.h"
+
 #include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+
 #include "Resource/ResourceBank.h"
+#include "AnimationSetJson.h"
 
 
 namespace fangEngine::resource

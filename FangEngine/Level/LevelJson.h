@@ -7,8 +7,9 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include "Core/Math/Quaternion.h"
+
 #include "Core/Math/Vector.h"
+#include "Core/Math/Quaternion.h"
 
 
 namespace fangEngine::level

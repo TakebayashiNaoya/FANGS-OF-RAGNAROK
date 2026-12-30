@@ -4,13 +4,16 @@
  */
 #pragma once
 #include <filesystem>
+
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+
+#include "Resource/ResourceBank.h"
+#include "ModelData.h"
+
 #include "Render/Buffer/VertexBuffer.h"
 #include "Render/Buffer/IndexBuffer.h"
-#include "ModelData.h"
-#include "Resource/ResourceBank.h"
 #include "Resource/Texture/Texture.h"
 
 

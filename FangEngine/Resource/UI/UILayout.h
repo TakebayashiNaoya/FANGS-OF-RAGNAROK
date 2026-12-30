@@ -6,10 +6,12 @@
 #include <cstdint>
 #include <filesystem>
 #include <variant>
+
 #include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+
 #include "Resource/ResourceBank.h"
 #include "UILayoutJson.h"
 

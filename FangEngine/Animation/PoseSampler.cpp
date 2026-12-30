@@ -3,14 +3,18 @@
  * @brief いくつかのクリップを重みで混ぜ、関節の行列を出す処理の実装
  */
 #include "PoseSampler.h"
-#include <ozz/animation/runtime/blending_job.h>
-#include <ozz/animation/runtime/local_to_model_job.h>
-#include <ozz/animation/runtime/sampling_job.h>
-#include <ozz/base/containers/vector.h>
-#include <ozz/base/maths/soa_transform.h>
+
 #include <array>
 #include <cassert>
+
+#include <ozz/base/containers/vector.h>
+#include <ozz/base/maths/soa_transform.h>
+#include <ozz/animation/runtime/sampling_job.h>
+#include <ozz/animation/runtime/blending_job.h>
+#include <ozz/animation/runtime/local_to_model_job.h>
+
 #include "Core/Memory/MemoryObject.h"
+
 #include "Resource/Animation/OzzResource.h"
 #include "Ozz/OzzMath.h"
 

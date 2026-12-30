@@ -85,8 +85,14 @@
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Debug\DebugLinePass.cpp">
-      <Filter>Render\Debug</Filter>
+    <ClCompile Include="Render\RenderTarget.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\DescriptorHeaps.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Pass\DebugLinePass.cpp">
+      <Filter>Render\Pass</Filter>
     </ClCompile>
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp">
       <Filter>Render\Debug</Filter>
@@ -168,7 +174,16 @@
     <ClCompile Include="Resource\Model\ModelData.cpp">
       <Filter>Resource\Model</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Scene\ModelPass.cpp">
+    <ClCompile Include="Render\Pass\ModelPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Scene\GBuffer.cpp">
+      <Filter>Render\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Pass\DeferredLightingPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Scene\RenderingEngine.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
     <ClCompile Include="UI\UITransform.cpp">
@@ -180,8 +195,8 @@
     <ClCompile Include="Render\UI\UIDrawList.cpp">
       <Filter>Render\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Render\UI\UIPass.cpp">
-      <Filter>Render\UI</Filter>
+    <ClCompile Include="Render\Pass\UIPass.cpp">
+      <Filter>Render\Pass</Filter>
     </ClCompile>
     <ClCompile Include="UI\Screen\UIScreen.cpp">
       <Filter>UI\Screen</Filter>
@@ -295,6 +310,9 @@
     </Filter>
     <Filter Include="Render\Scene\Light">
       <UniqueIdentifier>{9aeebd21-efee-47c5-a314-e29cf60f907d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Render\Pass">
+      <UniqueIdentifier>{5d3c8e21-7a4b-4f6e-9c1d-2b8a6e4f7c93}</UniqueIdentifier>
     </Filter>
     <Filter Include="Render\Debug">
       <UniqueIdentifier>{b7244218-86bb-4a0c-be5b-23b650032bcb}</UniqueIdentifier>
@@ -475,8 +493,14 @@
     <ClInclude Include="Render\RenderContext.h">
       <Filter>Render</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Debug\DebugLinePass.h">
-      <Filter>Render\Debug</Filter>
+    <ClInclude Include="Render\RenderTarget.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\DescriptorHeaps.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Pass\DebugLinePass.h">
+      <Filter>Render\Pass</Filter>
     </ClInclude>
     <ClInclude Include="Render\Debug\ImGuiMemory.h">
       <Filter>Render\Debug</Filter>
@@ -585,7 +609,16 @@
     <ClInclude Include="Resource\Model\ModelData.h">
       <Filter>Resource\Model</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Scene\ModelPass.h">
+    <ClInclude Include="Render\Pass\ModelPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\GBuffer.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Pass\DeferredLightingPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\RenderingEngine.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\Light\SceneLight.h">
@@ -612,8 +645,8 @@
     <ClInclude Include="Render\UI\UIBatch.h">
       <Filter>Render\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Render\UI\UIPass.h">
-      <Filter>Render\UI</Filter>
+    <ClInclude Include="Render\Pass\UIPass.h">
+      <Filter>Render\Pass</Filter>
     </ClInclude>
     <ClInclude Include="UI\Screen\UIScreen.h">
       <Filter>UI\Screen</Filter>
@@ -644,6 +677,15 @@
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\DeferredLightingVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
@@ -662,6 +704,15 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Brdf.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\ModelSurface.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\GBuffer.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\PositionReconstruction.hlsli">
       <Filter>Shaders</Filter>
     </None>
     <None Include="Shaders\ColorSpace.hlsli">

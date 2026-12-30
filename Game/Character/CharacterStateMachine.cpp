@@ -3,6 +3,7 @@
  * @brief 全キャラクターに共通のステートマシンの実装
  */
 #include "CharacterStateMachine.h"
+
 #include "Character.h"
 
 

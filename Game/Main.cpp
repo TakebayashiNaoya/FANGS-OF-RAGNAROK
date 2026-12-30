@@ -3,14 +3,18 @@
  * @brief メイン関数の実装
  */
 #include <cstdlib>
+
 #include "Application.h"
+
 #include "Audio/AudioSystem.h"
+
 #include "Scene/SceneManager.h"
+
+#include "CollisionLayer.h"
 #include "Character/CharacterStatus.h"
-#include "Scene/TitleScene.h"
 #include "Stage/Room.h"
 #include "UI/InGameScreen.h"
-#include "CollisionLayer.h"
+#include "Scene/TitleScene.h"
 
 
 int main()

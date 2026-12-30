@@ -5,8 +5,9 @@
  */
 #pragma once
 #include <DirectXMath.h>
-#include "Core/Math/Quaternion.h"
+
 #include "Core/Math/Vector.h"
+#include "Core/Math/Quaternion.h"
 
 
 namespace fangEngine::core

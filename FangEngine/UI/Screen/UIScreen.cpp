@@ -3,8 +3,11 @@
  * @brief UIの1画面と、そこに置くUIObjectとパーツの実装
  */
 #include "UIScreen.h"
+
 #include <algorithm>
+
 #include "Core/Log.h"
+
 #include "Render/UI/UIDrawList.h"
 
 

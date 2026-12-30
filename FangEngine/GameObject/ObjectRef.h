@@ -5,8 +5,9 @@
 #pragma once
 #include <cstdint>
 #include <type_traits>
-#include "GameObjectManager.h"
+
 #include "IGameObject.h"
+#include "GameObjectManager.h"
 
 
 namespace fangEngine::gameObject

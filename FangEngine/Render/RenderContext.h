@@ -8,13 +8,17 @@
 #include <wrl/client.h>
 #include <dxgi1_6.h>
 #include <utility>
+
 #include "Core/Noncopyable.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Memory/Stats/VideoMemory.h"
+
+#include "DescriptorHeaps.h"
+#include "GpuResource.h"
+
 #include "Render/Debug/CpuProfiler.h"
 #include "Render/Debug/GpuProfiler.h"
-#include "GpuResource.h"
 
 
 namespace fangEngine::render
@@ -28,8 +32,6 @@ namespace fangEngine::render
 		static constexpr int         RENDER_TARGET_COUNT  = 2;
 		static constexpr DXGI_FORMAT RENDER_TARGET_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
 		static constexpr DXGI_FORMAT DEPTH_STENCIL_FORMAT = DXGI_FORMAT_D32_FLOAT;
-
-		static constexpr UINT SHADER_RESOURCE_VIEW_COUNT = 256; // ディスクリプタヒープのSRVの数。これ以上はSRVを作れない。
 
 
 	public:
@@ -55,8 +57,8 @@ namespace fangEngine::render
 		/** @brief アップロードが終わるまでバッファを預かる */
 		inline void KeepUntilUploaded(GpuResource&& uploadBuffer) { m_uploadBuffers.push_back(std::move(uploadBuffer)); }
 
-		/** @brief SRVを1つ割り当てる */
-		void AllocateShaderResourceView(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);
+		/** @brief 深度バッファの状態を切り替える */
+		void TransitionDepthBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
 
 		/**
 		 * @brief GPUのリソースを作り、その量をGPUのカウンタの種類へ足す
@@ -71,13 +73,19 @@ namespace fangEngine::render
 		inline ID3D12Device* GetDevice() const { return m_device.Get(); }
 		inline ID3D12CommandQueue* GetCommandQueue() const { return m_commandQueue.Get(); }
 		inline ID3D12GraphicsCommandList* GetCommandList() const { return m_commandList.Get(); }
-		inline ID3D12DescriptorHeap* GetShaderResourceViewDescriptorHeap() const { return m_shaderResourceViewDescriptorHeap.Get(); }
+		inline DescriptorHeaps& GetDescriptorHeaps() { return m_descriptorHeaps; }
+		inline const DescriptorHeaps& GetDescriptorHeaps() const { return m_descriptorHeaps; }
 
 		/**
 		 * @brief 今描いているバックバッファの番号
 		 * @details BeginFrameの前だと前のフレームの番号が返るため、BeginFrameの後に呼ぶこと
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
+
+		/** @brief 今描いているバックバッファのRTV */
+		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTV() const { return m_descriptorHeaps.GetRTV(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + m_backBufferIndex)); }
+		/** @brief 深度バッファをシェーダーから読むSRV */
+		inline D3D12_GPU_DESCRIPTOR_HANDLE GetDepthSRV() const { return m_descriptorHeaps.GetSRVGpuHandle(enSRVSlot_Depth); }
 
 		/** @brief バックバッファの幅 */
 		inline float GetBackBufferWidth() const { return m_viewport.Width; }
@@ -91,11 +99,6 @@ namespace fangEngine::render
 		inline float GetCpuFrameMilliseconds() const { return m_cpuProfiler.GetFrameMilliseconds(); }
 		/** @brief GPUの処理時間 */
 		inline float GetGpuFrameMilliseconds() const { return m_gpuProfiler.GetFrameMilliseconds(); }
-		inline float GetGpuSectionMilliseconds(EnGpuSection section) const { return m_gpuProfiler.GetSectionMilliseconds(section); }
-
-		/** @brief GPUの処理時間を区間ごとに測る */
-		inline void BeginGpuSection(EnGpuSection section) { m_gpuProfiler.BeginSection(m_commandList.Get(), m_backBufferIndex, section); }
-		inline void EndGpuSection(EnGpuSection section) { m_gpuProfiler.EndSection(m_commandList.Get(), m_backBufferIndex, section); }
 
 
 	private:
@@ -105,20 +108,14 @@ namespace fangEngine::render
 		void CreateCommandQueue();
 		/** @brief スワップチェーンを作る */
 		void CreateSwapChain(HWND window);
-		/** @brief レンダーターゲットビューのディスクリプタヒープを作る */
-		void CreateRenderTargetViewDescriptorHeap();
-		/** @brief デプスステンシルビューのディスクリプタヒープを作る */
-		void CreateDepthStencilViewDescriptorHeap();
-		/** @brief レンダーターゲットビューを作る */
-		void CreateRenderTargetViews();
-		/** @brief デプスステンシルビューを作る */
-		void CreateDepthStencilView();
+		/** @brief バックバッファのRTVを作る */
+		void CreateBackBufferRTVs();
+		/** @brief 深度バッファと、そのDSV・SRVを作る */
+		void CreateDepthBuffer();
 		/** @brief コマンドアロケータとリストを作る */
 		void CreateCommandAllocatorAndList();
 		/** @brief フェンスを作る */
 		void CreateFence();
-		/** @brief SRVのディスクリプタヒープを作る */
-		void CreateShaderResourceViewDescriptorHeap();
 
 
 	private:
@@ -147,14 +144,12 @@ namespace fangEngine::render
 		Microsoft::WRL::ComPtr<IDXGISwapChain3>    m_swapChain;
 		Microsoft::WRL::ComPtr<IDXGIAdapter3>      m_adapter; // GPUのメモリの量を聞くため、デバイスと同じGPUを持つ
 
-		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_renderTargetViewDescriptorHeap;
-		Microsoft::WRL::ComPtr<ID3D12Resource>       m_swapChainBufferResources[RENDER_TARGET_COUNT];
-		D3D12_CPU_DESCRIPTOR_HANDLE                  m_renderTargetViewDescriptorHeapHandle{};
-		UINT                                         m_descriptorHandleIncrementSize = 0;
-		UINT                                         m_backBufferIndex = 0;                           // 現在描画中のバッファのインデックス
+		DescriptorHeaps m_descriptorHeaps; // RTV・DSV・SRVのヒープと、枠の番号の表を持つ
 
-		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_depthStencilViewDescriptorHeap;
-		GpuResource                                  m_depthStencilBufferResource;
+		Microsoft::WRL::ComPtr<ID3D12Resource> m_swapChainBufferResources[RENDER_TARGET_COUNT];
+		UINT                                   m_backBufferIndex = 0; // 現在描画中のバッファのインデックス
+
+		GpuResource m_depthStencilBufferResource;
 
 		D3D12_VIEWPORT m_viewport{};         // 描き先のどの範囲に描くか
 		D3D12_RECT     m_scissorRectangle{}; // この四角の外は描かない
@@ -171,9 +166,5 @@ namespace fangEngine::render
 		GpuProfiler m_gpuProfiler; // GPUの処理時間を測る
 
 		core::Vector<GpuResource> m_uploadBuffers; // コピーを終えるまで預かるUPLOADのバッファ
-
-		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_shaderResourceViewDescriptorHeap; // SRV用のディスクリプタヒープ
-		UINT m_shaderResourceViewDescriptorHandleIncrementSize = 0;                      // SRV用のディスクリプタヒープの1つ分のサイズ
-		UINT m_shaderResourceViewCount = 0;                                              // これまでに配ったSRVの数。
 	};
 } // namespace fangEngine::render

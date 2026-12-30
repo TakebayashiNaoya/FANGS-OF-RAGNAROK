@@ -3,21 +3,29 @@
  * @brief プレイヤーと敵に共通のキャラクターの実装
  */
 #include "Character.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <utility>
-#include "Animation/AnimationSystem.h"
-#include "Animation/RootMotion.h"
-#include "Audio/AudioSystem.h"
+
 #include "Core/GameTime.h"
 #include "Core/Math/Math.h"
-#include "Physics/PhysicsWorld.h"
+
+#include "Resource/ResourceManager.h"
+#include "Resource/Model/Model.h"
+#include "Resource/Animation/AnimationResource.h"
+
 #include "Render/Scene/ModelInitData.h"
 #include "Render/Scene/RenderScene.h"
-#include "Resource/Animation/AnimationResource.h"
-#include "Resource/Model/Model.h"
-#include "Resource/ResourceManager.h"
+
+#include "Animation/AnimationSystem.h"
+#include "Animation/RootMotion.h"
+
+#include "Physics/PhysicsWorld.h"
+
+#include "Audio/AudioSystem.h"
+
 #include "CharacterCommand.h"
 
 

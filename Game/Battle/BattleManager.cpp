@@ -3,9 +3,13 @@
  * @brief 戦闘の勝ち負けを見張るゲームオブジェクトの実装
  */
 #include "BattleManager.h"
+
 #include <algorithm>
+
 #include "Core/GameTime.h"
+
 #include "Scene/SceneManager.h"
+
 #include "Character/Character.h"
 #include "Scene/ResultScene.h"
 

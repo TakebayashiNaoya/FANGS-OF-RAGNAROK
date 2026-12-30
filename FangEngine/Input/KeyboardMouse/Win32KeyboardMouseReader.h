@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <Windows.h>
+
 #include "Core/Noncopyable.h"
 #include "Core/Math/Vector.h"
 

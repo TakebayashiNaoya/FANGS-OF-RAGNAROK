@@ -13,7 +13,7 @@ struct VertexInput
 	float4 boneWeights : BLENDWEIGHT;
 };
 
-// ForwardPixelShader.hlslが受け取る並びと同じにする
+// ModelSurface.hlsliが受け取る並びと同じにする
 struct VertexOutput
 {
 	float4 position      : SV_POSITION;

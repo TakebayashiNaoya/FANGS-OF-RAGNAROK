@@ -3,13 +3,17 @@
  * @brief SDL3でパッドを読むクラスの実装
  */
 #include "SdlGamepadReader.h"
+
 #include <iterator>
+
 #include <SDL3/SDL.h>
-#include "Input/Gamepad/GamepadState.h"
-#include "Input/Gamepad/DeadZone.h"
-#include "Input/Gamepad/SdlMemory.h"
+
 #include "Core/Log.h"
 #include "Core/Math/Math.h"
+
+#include "Input/Gamepad/SdlMemory.h"
+#include "Input/Gamepad/GamepadState.h"
+#include "Input/Gamepad/DeadZone.h"
 
 
 namespace fangEngine::input

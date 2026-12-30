@@ -6,9 +6,11 @@
 #include <cstdint>
 #include <cstring>
 #include <d3d12.h>
+
 #include "Core/Log.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
+
 #include "Render/GpuResource.h"
 #include "Render/RenderContext.h"
 

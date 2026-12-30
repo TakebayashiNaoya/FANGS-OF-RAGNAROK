@@ -3,8 +3,11 @@
  * @brief 頂点バッファを管理するクラスの実装
  */
 #include "VertexBuffer.h"
+
 #include <cstring>
+
 #include "Core/Log.h"
+
 #include "Render/RenderContext.h"
 
 

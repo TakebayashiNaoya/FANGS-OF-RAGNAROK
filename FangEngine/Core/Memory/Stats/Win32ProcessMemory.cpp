@@ -3,6 +3,7 @@
  * @brief Win32でメモリの使用量を聞く処理の実装
  */
 #include "ProcessMemory.h"
+
 #include <Windows.h>
 
 // psapi.hはWindows.hの型を使うため、あとで読む。

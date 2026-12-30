@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
 #include "Core/Noncopyable.h"

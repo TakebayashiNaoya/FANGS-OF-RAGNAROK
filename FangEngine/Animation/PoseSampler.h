@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <memory>
 #include <span>
+
 #include "Core/Math/Matrix.h"
 #include "Core/Noncopyable.h"
 

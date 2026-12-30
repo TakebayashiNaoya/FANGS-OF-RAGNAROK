@@ -3,6 +3,7 @@
  * @brief 骨格、クリップ、アニメーションセットの実装
  */
 #include "AnimationResource.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -11,11 +12,14 @@
 #include <optional>
 #include <string>
 #include <utility>
+
 #include <nlohmann/json.hpp>
 #include <ozz/base/io/archive.h>
 #include <ozz/base/io/stream.h>
 #include <ozz/animation/runtime/track_sampling_job.h>
+
 #include "Core/Log.h"
+
 #include "OzzResource.h"
 
 

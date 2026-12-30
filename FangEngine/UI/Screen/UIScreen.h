@@ -9,11 +9,13 @@
 #include <type_traits>
 #include <typeinfo>
 #include <utility>
+
 #include "Core/Log.h"
 #include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+
 #include "UI/UITransform.h"
 
 
@@ -37,8 +39,8 @@ namespace fangEngine::ui
 
 	/**
 	 * @brief UIObjectを足した順に持ち、名前で探す入れ物
-	 * 持ち主: UIScreenかUIObject
-	 * 持つもの: UIObject
+	 * 持ち主：UIScreenかUIObject
+	 * 持つもの：UIObject
 	 */
 	class UIObjectList : private core::Noncopyable
 	{
@@ -75,8 +77,8 @@ namespace fangEngine::ui
 
 	/**
 	 * @brief UIの1画面
-	 * 持ち主: UIScreenManager
-	 * 持つもの: UIObject(画面の直下)
+	 * 持ち主：UIScreenManager
+	 * 持つもの：UIObject(画面の直下)
 	 */
 	class UIScreen : public core::MemoryObject, private core::Noncopyable
 	{
@@ -141,8 +143,8 @@ namespace fangEngine::ui
 
 	/**
 	 * @brief 画面に置くUIの1つ
-	 * 持ち主: UIScreen(画面の直下)かUIObject(親)
-	 * 持つもの: UIObject、IUIParts
+	 * 持ち主：UIScreen(画面の直下)かUIObject(親)
+	 * 持つもの：UIObject、IUIParts
 	 * @details パーツの並びを作った後は、パーツも子も足せない。
 	 */
 	class UIObject final : public core::MemoryObject, private core::Noncopyable
@@ -205,8 +207,8 @@ namespace fangEngine::ui
 
 	/**
 	 * @brief UIObjectに付けるパーツ
-	 * 持ち主: UIObject
-	 * 持つもの: なし
+	 * 持ち主：UIObject
+	 * 持つもの：なし
 	 */
 	class IUIParts : public core::MemoryObject, private core::Noncopyable
 	{

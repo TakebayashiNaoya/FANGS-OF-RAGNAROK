@@ -6,11 +6,13 @@
 #include <cstdint>
 #include <memory>
 #include <span>
+
 #include "Core/Memory/SlotPool.h"
 #include "Core/Noncopyable.h"
 #include "Core/Math/Matrix.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
+
 #include "Resource/Model/ModelData.h"
 #include "ModelInitData.h"
 

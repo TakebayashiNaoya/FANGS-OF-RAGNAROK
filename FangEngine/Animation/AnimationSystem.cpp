@@ -3,7 +3,9 @@
  * @brief アニメーションをまとめて動かす仕組みの実装
  */
 #include "AnimationSystem.h"
+
 #include "Core/Log.h"
+
 #include "Animator.h"
 #include "Ozz/OzzMemory.h"
 

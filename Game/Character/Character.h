@@ -7,14 +7,20 @@
 #include <filesystem>
 #include <memory>
 #include <string_view>
-#include "Animation/Animator.h"
+
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
+
 #include "GameObject/IGameObject.h"
 #include "GameObject/ObjectRef.h"
+
 #include "Physics/CharacterMover.h"
 #include "Physics/Collider.h"
+
 #include "Render/Scene/ModelRender.h"
+
+#include "Animation/Animator.h"
+
 #include "CharacterStateMachine.h"
 #include "CharacterStatus.h"
 #include "ICharacterController.h"

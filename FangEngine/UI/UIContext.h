@@ -5,20 +5,22 @@
 #pragma once
 #include <filesystem>
 #include <utility>
+
 #include "Core/Noncopyable.h"
-#include "Layout/UILayoutBuilder.h"
-#include "Render/UI/UIDrawList.h"
+
 #include "Resource/ResourceManager.h"
 #include "Resource/UI/UILayout.h"
+#include "Layout/UILayoutBuilder.h"
 #include "Screen/UIScreenManager.h"
+#include "Render/UI/UIDrawList.h"
 
 
 namespace fangEngine::ui
 {
 	/**
 	 * @brief UI全体の入口
-	 * 持ち主: Application
-	 * 持つもの: UIScreenManager、render::UIDrawList
+	 * 持ち主：Application
+	 * 持つもの：UIScreenManager、render::UIDrawList
 	 */
 	class UIContext : private core::Noncopyable
 	{

@@ -3,6 +3,9 @@
  * @brief ピクセルの素材にシーンの光を当てる
  * @details フォワードとディファードが同じ関数を呼び、どちらで描いても同じ絵にする。
  */
+#ifndef LIGHTING_HLSLI
+#define LIGHTING_HLSLI
+
 #include "Brdf.hlsli"
 #include "Material.hlsli"
 
@@ -68,3 +71,5 @@ float3 CalculateLighting(Surface surface, float3 worldPosition)
 
 	return color;
 }
+
+#endif // LIGHTING_HLSLI

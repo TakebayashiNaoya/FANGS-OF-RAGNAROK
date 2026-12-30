@@ -3,7 +3,9 @@
  * @brief UIのQuadをバックバッファへ描くパスの実装
  */
 #include "UIPass.h"
+
 #include "Core/Log.h"
+
 #include "Resource/Texture/Texture.h"
 
 
@@ -12,9 +14,9 @@ namespace fangEngine::render
 	namespace
 	{
 		// シェーダーのファイル名
-		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME      = L"UIVertexShader.cso";
-		constexpr const wchar_t* SOLID_PIXEL_SHADER_FILE_NAME = L"UISolidPixelShader.cso";
-		constexpr const wchar_t* IMAGE_PIXEL_SHADER_FILE_NAME = L"UIImagePixelShader.cso";
+		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME			= L"UIVertexShader.cso";
+		constexpr const wchar_t*	SOLID_PIXEL_SHADER_FILE_NAME	= L"UISolidPixelShader.cso";
+		constexpr const wchar_t*	IMAGE_PIXEL_SHADER_FILE_NAME	= L"UIImagePixelShader.cso";
 
 		constexpr UINT MAX_VERTEX_COUNT = UIPass::MAX_QUAD_COUNT * UI_VERTEX_COUNT_PER_QUAD;
 
@@ -25,7 +27,12 @@ namespace fangEngine::render
 			{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 		};
 
-		constexpr UINT TEXTURE_ROOT_PARAMETER_INDEX = 0; // t0
+		// ルートパラメータの番号
+		enum EnRootParameter : UINT
+		{
+			enRootParameter_Texture,	// t0：Quadの画像
+			enRootParameter_Num
+		};
 	} // namespace
 
 
@@ -42,18 +49,23 @@ namespace fangEngine::render
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
-		// ルートシグネチャ
+		// シェーダーを読む
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_solidPixelShader.Load(SOLID_PIXEL_SHADER_FILE_NAME);
+		m_imagePixelShader.Load(IMAGE_PIXEL_SHADER_FILE_NAME);
+
+		// ルートシグネチャを作る
 		D3D12_DESCRIPTOR_RANGE textureDescriptorRange{};
 		textureDescriptorRange.RangeType                         = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
 		textureDescriptorRange.NumDescriptors                    = 1;
 		textureDescriptorRange.BaseShaderRegister                = 0;
 		textureDescriptorRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-		D3D12_ROOT_PARAMETER rootParameter{};
-		rootParameter.ParameterType                       = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-		rootParameter.DescriptorTable.NumDescriptorRanges = 1;
-		rootParameter.DescriptorTable.pDescriptorRanges   = &textureDescriptorRange;
-		rootParameter.ShaderVisibility                    = D3D12_SHADER_VISIBILITY_PIXEL;
+		D3D12_ROOT_PARAMETER rootParameters[enRootParameter_Num]{};
+		rootParameters[enRootParameter_Texture].ParameterType                       = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+		rootParameters[enRootParameter_Texture].DescriptorTable.NumDescriptorRanges = 1;
+		rootParameters[enRootParameter_Texture].DescriptorTable.pDescriptorRanges   = &textureDescriptorRange;
+		rootParameters[enRootParameter_Texture].ShaderVisibility                    = D3D12_SHADER_VISIBILITY_PIXEL;
 
 		// UIは画面に正対して描くため、異方性は要らない。端の外を取りに行かないようClampにする
 		D3D12_STATIC_SAMPLER_DESC staticSamplerDesc{};
@@ -68,17 +80,13 @@ namespace fangEngine::render
 
 		D3D12_ROOT_SIGNATURE_DESC rootSignatureDesc{};
 		rootSignatureDesc.Flags             = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
-		rootSignatureDesc.NumParameters     = 1;
-		rootSignatureDesc.pParameters       = &rootParameter;
+		rootSignatureDesc.NumParameters     = _countof(rootParameters);
+		rootSignatureDesc.pParameters       = rootParameters;
 		rootSignatureDesc.NumStaticSamplers = 1;
 		rootSignatureDesc.pStaticSamplers   = &staticSamplerDesc;
-
-		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
-		m_solidPixelShader.Load(SOLID_PIXEL_SHADER_FILE_NAME);
-		m_imagePixelShader.Load(IMAGE_PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 
-		// PSO。単色と画像で違うのはピクセルシェーダーだけ
+		// パイプラインステートを作る。単色と画像で違うのはピクセルシェーダーだけ
 		D3D12_RENDER_TARGET_BLEND_DESC blendDesc{};
 		blendDesc.BlendEnable           = TRUE;
 		blendDesc.SrcBlend              = D3D12_BLEND_SRC_ALPHA;
@@ -111,7 +119,7 @@ namespace fangEngine::render
 		pipelineStateDesc.PS = m_imagePixelShader.GetByteCode();
 		m_imagePipelineState.Initialize(device, pipelineStateDesc);
 
-		// フレームごとの頂点バッファ
+		// フレームごとの頂点バッファを作る
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
 		resourceDesc.Width            = sizeof(UIVertex) * MAX_VERTEX_COUNT;
@@ -138,7 +146,7 @@ namespace fangEngine::render
 
 	void UIPass::Render(
 		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
+		ID3D12DescriptorHeap* srvDescriptorHeap,
 		UINT frameIndex,
 		const UIDrawList& drawList,
 		float backBufferWidth,
@@ -162,18 +170,21 @@ namespace fangEngine::render
 		vertexBufferView.SizeInBytes    = static_cast<UINT>(sizeof(UIVertex) * quads.size() * UI_VERTEX_COUNT_PER_QUAD);
 		vertexBufferView.StrideInBytes  = sizeof(UIVertex);
 
-		ID3D12DescriptorHeap* descriptorHeaps[] = { shaderResourceViewDescriptorHeap };
+		// ルートシグネチャをセットする。パイプラインステートはQuadの種類で替える
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
+
+		// ヒープをセットする
+		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
-		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 
 		// 並べた順に描く
+		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 		for (const UIBatch& batch : m_batches)
 		{
 			commandList->SetPipelineState(GetPipelineState(batch.type).GetPipelineState());
 			if (batch.texture != nullptr) {
-				commandList->SetGraphicsRootDescriptorTable(TEXTURE_ROOT_PARAMETER_INDEX, batch.texture->GetGpuHandle());
+				commandList->SetGraphicsRootDescriptorTable(enRootParameter_Texture, batch.texture->GetGpuHandle());
 			}
 			commandList->DrawInstanced(batch.vertexCount, 1, batch.startVertex, 0);
 		}

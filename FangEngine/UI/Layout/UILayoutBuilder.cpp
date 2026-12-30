@@ -3,7 +3,9 @@
  * @brief 読んだレイアウトから、UIObjectの階層を組む関数の実装
  */
 #include "UILayoutBuilder.h"
+
 #include <vector>
+
 #include "Resource/UI/UILayout.h"
 #include "UI/Screen/UIScreen.h"
 

@@ -3,6 +3,7 @@
  * @brief 種類ごとのバンクを並べて持ち、ファイルを読ませるクラスの実装
  */
 #include "ResourceManager.h"
+
 #include <cwchar>
 #include <system_error>
 #include <vector>

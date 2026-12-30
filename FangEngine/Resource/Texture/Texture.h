@@ -4,9 +4,11 @@
  */
 #pragma once
 #include <filesystem>
+
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
+
 #include "Resource/ResourceBank.h"
 #include "Resource/Texture/TextureData.h"
 #include "Render/GpuResource.h"
@@ -57,7 +59,7 @@ namespace fangEngine::resource
 		void RecordCopy(ID3D12GraphicsCommandList* commandList, ID3D12Resource* uploadBuffer, const UploadLayout& uploadLayout);
 
 		/** @brief シェーダーが読むSRVを作る */
-		void CreateShaderResourceView(const TextureData& textureData);
+		void CreateSRV(const TextureData& textureData);
 
 
 	private:

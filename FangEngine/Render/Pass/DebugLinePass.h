@@ -4,14 +4,18 @@
  */
 #pragma once
 #include <d3d12.h>
+
 #include "Core/Noncopyable.h"
-#include "Core/Math/Vector.h"
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Memory/StlAllocator.h"
+#include "Core/Math/Vector.h"
+
 #include "Render/RenderContext.h"
+
+#include "Render/Pipeline/Shader.h"
 #include "Render/Pipeline/RootSignature.h"
 #include "Render/Pipeline/PipelineState.h"
-#include "Render/Pipeline/Shader.h"
+
 #include "Render/Scene/RenderView.h"
 
 
@@ -24,7 +28,7 @@ namespace fangEngine::render
 	class DebugLinePass : private core::Noncopyable
 	{
 	public:
-		static constexpr UINT MAX_LINE_COUNT = 16384; // 超えた分は描かない
+		static constexpr UINT	MAX_LINE_COUNT	= 16384;	// 超えた分は描かない
 
 
 	public:
@@ -33,6 +37,7 @@ namespace fangEngine::render
 			, m_pixelShader(memory, core::enMemoryCategory_Debug)
 			, m_pendingVertices(memory, core::enMemoryCategory_Debug, "DebugLinePass")
 		{}
+
 		void Initialize(RenderContext& renderContext);
 
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);
@@ -44,8 +49,8 @@ namespace fangEngine::render
 	private:
 		struct LineVertex
 		{
-			core::Vector3 position{};
-			core::Vector3 color{};
+			core::Vector3	position{};
+			core::Vector3	color{};
 		};
 
 
@@ -60,6 +65,6 @@ namespace fangEngine::render
 		LineVertex*	m_mappedVertices[RenderContext::RENDER_TARGET_COUNT]{};
 
 		// AddLineはBeginFrameの前に呼ばれ、書いてよいバッファがまだ決まらないため、いったんここへ積む
-		core::Vector<LineVertex> m_pendingVertices;
+		core::Vector<LineVertex>	m_pendingVertices;
 	};
 } // namespace fangEngine::render

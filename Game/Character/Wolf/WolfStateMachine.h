@@ -6,9 +6,11 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
+
 #include "Character/CharacterCommand.h"
 #include "Character/CharacterStateMachine.h"
 #include "WolfIState.h"

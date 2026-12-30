@@ -6,8 +6,9 @@
 #include <cstddef>
 #include <mutex>
 #include <vector>
-#include "MemoryCounter.h"
+
 #include "Core/Noncopyable.h"
+#include "MemoryCounter.h"
 
 
 namespace fangEngine::core

@@ -5,6 +5,7 @@
 #pragma once
 #include <DirectXMath.h>
 #include <cmath>
+
 #include "Core/Math/Math.h"
 #include "Core/Math/Vector.h"
 

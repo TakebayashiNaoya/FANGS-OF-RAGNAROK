@@ -3,6 +3,7 @@
  * @brief メモリ管理クラスの実装
  */
 #include "Memory.h"
+
 #include <algorithm>
 #include <cstdlib>
 #include <cstdint>

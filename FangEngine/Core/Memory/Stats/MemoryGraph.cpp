@@ -3,6 +3,7 @@
  * @brief メモリの横棒に描く量をまとめる処理の実装
  */
 #include "MemoryGraph.h"
+
 #include <algorithm>
 #include <cstring>
 

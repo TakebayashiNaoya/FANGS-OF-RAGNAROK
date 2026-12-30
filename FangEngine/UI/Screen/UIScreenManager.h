@@ -8,9 +8,11 @@
 #include <type_traits>
 #include <typeinfo>
 #include <utility>
+
 #include "Core/Log.h"
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Noncopyable.h"
+
 #include "UIScreen.h"
 
 
@@ -18,8 +20,8 @@ namespace fangEngine::ui
 {
 	/**
 	 * @brief UIの画面を持ち、開いている画面を重なる順に並べる
-	 * 持ち主: UIContext
-	 * 持つもの: UIScreen
+	 * 持ち主：UIContext
+	 * 持つもの：UIScreen
 	 */
 	class UIScreenManager : private core::Noncopyable
 	{

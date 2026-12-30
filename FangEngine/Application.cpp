@@ -3,11 +3,15 @@
  * @brief アプリケーションクラスの実装
  */
 #include "Application.h"
+
 #include <chrono>
-#include "Audio/AudioSystem.h"
+
 #include "Core/Log.h"
 #include "Core/GameTime.h"
+
 #include "Win32Window.h"
+#include "Audio/AudioSystem.h"
+#include "Render/Debug/DebugOverlay.h"
 
 
 namespace fangEngine
@@ -66,24 +70,18 @@ namespace fangEngine
 		// RenderContextを作る
 		m_renderContext.Initialize(m_window);
 
-		// ModelPassを作る
-		m_modelPass.Initialize(m_renderContext);
-		// UIPassを作る
-		m_uiPass.Initialize(m_renderContext);
-		// 当たり判定の形を描く線を作る
-		m_debugLinePass.Initialize(m_renderContext);
-
 		// シーンの光を作る
 		m_sceneLight.directionLight.direction = core::Normalize(core::Vector3(0.0f, -1.0f, 0.0f));
 		m_sceneLight.directionLight.color     = core::Vector3(1.0f, 1.0f, 1.0f);
 		m_sceneLight.ambientColor             = core::Vector3(0.2f, 0.2f, 0.2f);
 
-		// DebugOverlayを作る
-		m_debugOverlay.Initialize(m_window, m_renderContext, m_memory);
-		m_debugOverlay.AddSlotView("RenderScene", m_renderScene.GetRenderObjects().GetIds());
-		m_debugOverlay.AddSlotView("RenderScene BoneMatrices", m_renderScene.GetBoneMatrices().GetIds());
-		m_debugOverlay.AddSlotView("AnimationSystem", m_animationSystem.GetAnimators().GetIds());
-		m_debugOverlay.AddSlotView("GameObject", m_gameObjectManager.GetObjectIds());
+		// 描画のパスを作る
+		m_renderingEngine.Initialize(m_window, m_renderContext);
+		render::DebugOverlay& debugOverlay = m_renderingEngine.GetDebugOverlay();
+		debugOverlay.AddSlotView("RenderScene", m_renderScene.GetRenderObjects().GetIds());
+		debugOverlay.AddSlotView("RenderScene BoneMatrices", m_renderScene.GetBoneMatrices().GetIds());
+		debugOverlay.AddSlotView("AnimationSystem", m_animationSystem.GetAnimators().GetIds());
+		debugOverlay.AddSlotView("GameObject", m_gameObjectManager.GetObjectIds());
 
 		// InputManagerを作る
 		m_inputManager.Initialize(m_window, m_memory);
@@ -124,8 +122,9 @@ namespace fangEngine
 				continue;
 			}
 
-			// 大きさが変わっていたらバックバッファを作り直し、カメラの縦横比もそろえる
+			// 大きさが変わっていたらバックバッファとGバッファを作り直し、カメラの縦横比もそろえる
 			m_renderContext.SetBackBufferSize(clientWidth, clientHeight);
+			m_renderingEngine.SetGBufferSize(m_renderContext, clientWidth, clientHeight);
 			m_mainView.SetAspectRatio(static_cast<float>(clientWidth) / clientHeight);
 
 			// 時間の更新処理
@@ -138,7 +137,7 @@ namespace fangEngine
 			core::GameTime::GetInstance().SetDeltaTime(deltaTime);
 
 			// 入力の更新。フレームの中で値が変わらないよう、ゲームオブジェクトより先に1回だけ読む
-			m_inputManager.SetRelativeMouseMode(m_debugOverlay.IsUsingMouse() == false);
+			m_inputManager.SetRelativeMouseMode(m_renderingEngine.GetDebugOverlay().IsUsingMouse() == false);
 			m_inputManager.Update();
 
 			// シーンの更新。レベルを読む・捨てるのはここだけのため、物の更新より前に置く
@@ -163,44 +162,12 @@ namespace fangEngine
 			// 破棄予約したオブジェクトが描画されないように、描画前に破棄する
 			m_gameObjectManager.DestroyRequestedObjects();
 
-			// 描画の開始
+			// 当たり判定の形を線で積む。CPUの配列に積むだけのため、描画の開始より前に置ける
+			m_physicsWorld.DrawDebug(m_renderingEngine.GetDebugLinePass(), m_mainView.GetCamera().position);
+
+			// 描画
 			if (m_renderContext.BeginFrame() == false) return false;
-			// モデルの描画
-			m_renderContext.BeginGpuSection(render::enGpuSection_ForwardRendering);
-			m_modelPass.Render(
-				m_renderContext.GetCommandList(),
-				m_renderContext.GetShaderResourceViewDescriptorHeap(),
-				m_renderContext.GetBackBufferIndex(),
-				m_renderScene,
-				m_mainView,
-				m_sceneLight
-			);
-			m_renderContext.EndGpuSection(render::enGpuSection_ForwardRendering);
-			// 当たり判定の形の描画
-			m_physicsWorld.DrawDebug(m_debugLinePass, m_mainView.GetCamera().position);
-			m_debugLinePass.Render(
-				m_renderContext.GetCommandList(),
-				m_renderContext.GetBackBufferIndex(),
-				m_mainView
-			);
-			// UIの描画。当たり判定の線の上、デバッグ情報の下に出す
-			m_uiPass.Render(
-				m_renderContext.GetCommandList(),
-				m_renderContext.GetShaderResourceViewDescriptorHeap(),
-				m_renderContext.GetBackBufferIndex(),
-				m_uiContext.GetDrawList(),
-				m_renderContext.GetBackBufferWidth(),
-				m_renderContext.GetBackBufferHeight()
-			);
-			// デバッグ情報の描画
-			m_debugOverlay.Render(
-				m_renderContext.GetCommandList(),
-				m_renderContext.GetCpuFrameMilliseconds(),
-				m_renderContext.GetGpuFrameMilliseconds(),
-				m_memory,
-				m_renderContext
-			);
-			// 描画の終了
+			m_renderingEngine.Execute(m_renderContext, m_renderScene, m_mainView, m_sceneLight, m_uiContext.GetDrawList());
 			if (m_renderContext.EndFrame() == false) return false;
 		}
 

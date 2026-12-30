@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+
 #include "Core/Log.h"
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Memory/StlAllocator.h"

@@ -18,7 +18,10 @@
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="Win32Window.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
+    <ClCompile Include="Render\Pass\DeferredLightingPass.cpp" />
+    <ClCompile Include="Render\Scene\GBuffer.cpp" />
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
+    <ClCompile Include="Render\Scene\RenderingEngine.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
     <ClCompile Include="GameObject\GameObjectManager.cpp" />
     <ClCompile Include="Level\LevelJson.cpp" />
@@ -50,7 +53,7 @@
     <ClCompile Include="Core\Memory\Stats\RuntimeHeap.cpp" />
     <ClCompile Include="Core\Memory\Stats\Win32ProcessMemory.cpp" />
     <ClCompile Include="Render\Debug\CpuProfiler.cpp" />
-    <ClCompile Include="Render\Debug\DebugLinePass.cpp" />
+    <ClCompile Include="Render\Pass\DebugLinePass.cpp" />
     <ClCompile Include="Render\Debug\DebugOverlay.cpp" />
     <ClCompile Include="Render\GpuMemory.cpp" />
     <ClCompile Include="Render\Debug\GpuProfiler.cpp" />
@@ -58,10 +61,12 @@
     <ClCompile Include="Render\Buffer\IndexBuffer.cpp" />
     <ClCompile Include="Resource\Model\Model.cpp" />
     <ClCompile Include="Resource\Model\ModelData.cpp" />
-    <ClCompile Include="Render\Scene\ModelPass.cpp" />
+    <ClCompile Include="Render\Pass\ModelPass.cpp" />
     <ClCompile Include="Render\Pipeline\PipelineState.cpp" />
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
     <ClCompile Include="Render\RenderContext.cpp" />
+    <ClCompile Include="Render\RenderTarget.cpp" />
+    <ClCompile Include="Render\DescriptorHeaps.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui_draw.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui_tables.cpp" />
@@ -76,7 +81,7 @@
     <ClCompile Include="UI\UITransform.cpp" />
     <ClCompile Include="Render\UI\UIBatch.cpp" />
     <ClCompile Include="Render\UI\UIDrawList.cpp" />
-    <ClCompile Include="Render\UI\UIPass.cpp" />
+    <ClCompile Include="Render\Pass\UIPass.cpp" />
     <ClCompile Include="UI\Screen\UIScreen.cpp" />
     <ClCompile Include="UI\Screen\UIScreenManager.cpp" />
     <ClCompile Include="UI\UIContext.cpp" />
@@ -90,7 +95,10 @@
     <ClInclude Include="Resource\ResourceBank.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Render\Scene\CameraData.h" />
+    <ClInclude Include="Render\Pass\DeferredLightingPass.h" />
+    <ClInclude Include="Render\Scene\GBuffer.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
+    <ClInclude Include="Render\Scene\RenderingEngine.h" />
     <ClInclude Include="Render\Scene\RenderScene.h" />
     <ClInclude Include="Render\Scene\RenderView.h" />
     <ClInclude Include="Input\Action\Action.h" />
@@ -153,7 +161,7 @@
     <ClInclude Include="GameObject\GameObjectManager.h" />
     <ClInclude Include="Render\Buffer\ConstantBuffer.h" />
     <ClInclude Include="Render\Debug\CpuProfiler.h" />
-    <ClInclude Include="Render\Debug\DebugLinePass.h" />
+    <ClInclude Include="Render\Pass\DebugLinePass.h" />
     <ClInclude Include="Render\Debug\DebugOverlay.h" />
     <ClInclude Include="Render\GpuMemory.h" />
     <ClInclude Include="Render\Debug\GpuProfiler.h" />
@@ -161,7 +169,7 @@
     <ClInclude Include="Render\Buffer\IndexBuffer.h" />
     <ClInclude Include="Resource\Model\Model.h" />
     <ClInclude Include="Resource\Model\ModelData.h" />
-    <ClInclude Include="Render\Scene\ModelPass.h" />
+    <ClInclude Include="Render\Pass\ModelPass.h" />
     <ClInclude Include="Render\Scene\Light\SceneLight.h" />
     <ClInclude Include="Render\Scene\Light\LightConstants.h" />
     <ClInclude Include="Render\Scene\ModelInitData.h" />
@@ -169,6 +177,8 @@
     <ClInclude Include="Render\Pipeline\PipelineState.h" />
     <ClInclude Include="Render\Debug\ImGuiMemory.h" />
     <ClInclude Include="Render\RenderContext.h" />
+    <ClInclude Include="Render\RenderTarget.h" />
+    <ClInclude Include="Render\DescriptorHeaps.h" />
     <ClInclude Include="..\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui_internal.h" />
@@ -186,7 +196,7 @@
     <ClInclude Include="Render\UI\UIQuad.h" />
     <ClInclude Include="Render\UI\UIDrawList.h" />
     <ClInclude Include="Render\UI\UIBatch.h" />
-    <ClInclude Include="Render\UI\UIPass.h" />
+    <ClInclude Include="Render\Pass\UIPass.h" />
     <ClInclude Include="UI\Screen\UIScreen.h" />
     <ClInclude Include="UI\Screen\UIScreenManager.h" />
     <ClInclude Include="UI\UIContext.h" />
@@ -203,11 +213,20 @@
       <ShaderType>Vertex</ShaderType>
       <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </FxCompile>
+    <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\DeferredLightingVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\ModelVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
@@ -225,8 +244,11 @@
   <ItemGroup>
     <None Include="Shaders\Brdf.hlsli" />
     <None Include="Shaders\ColorSpace.hlsli" />
+    <None Include="Shaders\GBuffer.hlsli" />
     <None Include="Shaders\Lighting.hlsli" />
     <None Include="Shaders\Material.hlsli" />
+    <None Include="Shaders\ModelSurface.hlsli" />
+    <None Include="Shaders\PositionReconstruction.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll" />

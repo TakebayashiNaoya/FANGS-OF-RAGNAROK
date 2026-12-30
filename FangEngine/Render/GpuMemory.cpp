@@ -3,6 +3,7 @@
  * @brief GPUの物の大きさをGPUに聞く関数の実装
  */
 #include "GpuMemory.h"
+
 #include <cstdint>
 #include <wrl/client.h>
 

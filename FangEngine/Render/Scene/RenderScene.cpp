@@ -3,8 +3,11 @@
  * @brief 描く物の一覧の実装
  */
 #include "RenderScene.h"
+
 #include <algorithm>
+
 #include "Core/Log.h"
+
 #include "Resource/Model/Model.h"
 #include "ModelRender.h"
 

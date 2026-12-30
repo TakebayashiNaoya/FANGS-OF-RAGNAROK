@@ -6,6 +6,7 @@
 #include "Core/Math/Math.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
+
 #include "Resource/Animation/AnimationResource.h"
 
 

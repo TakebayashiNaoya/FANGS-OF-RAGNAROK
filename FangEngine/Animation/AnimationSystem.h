@@ -5,6 +5,7 @@
 #pragma once
 #include <cstdint>
 #include <memory>
+
 #include "Core/Memory/SlotPool.h"
 #include "Core/Noncopyable.h"
 

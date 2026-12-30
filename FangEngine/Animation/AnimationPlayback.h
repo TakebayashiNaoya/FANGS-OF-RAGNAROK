@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <span>
+
 #include "Resource/Animation/AnimationResource.h"
 
 

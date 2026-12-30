@@ -10,8 +10,8 @@ namespace game
 {
 	/**
 	 * @brief ゲーム中に出しておく画面。HPバーを持つ
-	 * 持ち主: UIScreenManager
-	 * 持つもの: なし
+	 * 持ち主：UIScreenManager
+	 * 持つもの：なし
 	 */
 	class InGameScreen final : public fangEngine::ui::UIScreen
 	{

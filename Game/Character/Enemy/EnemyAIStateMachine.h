@@ -5,8 +5,11 @@
 #pragma once
 #include <cstdint>
 #include <optional>
+
 #include "Core/Math/Vector.h"
+
 #include "Character/CharacterCommand.h"
+
 #include "StateMachine/StateMachineBase.h"
 #include "EnemyAIIState.h"
 

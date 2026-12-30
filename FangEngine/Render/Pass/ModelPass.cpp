@@ -3,12 +3,16 @@
  * @brief モデルを描くパス
  */
 #include "ModelPass.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <span>
-#include "Resource/Model/Model.h"
+
 #include "Render/RenderContext.h"
-#include "RenderPath.h"
+
+#include "Resource/Model/Model.h"
+#include "Render/Scene/RenderPath.h"
+#include "Render/Scene/GBuffer.h"
 
 
 namespace fangEngine::render
@@ -16,21 +20,22 @@ namespace fangEngine::render
 	namespace
 	{
 		// シェーダーのファイル名
-		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME         = L"ModelVertexShader.cso";
-		constexpr const wchar_t* SKINNED_VERTEX_SHADER_FILE_NAME = L"SkinnedModelVertexShader.cso";
-		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME          = L"ForwardPixelShader.cso";
+		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME			= L"ModelVertexShader.cso";
+		constexpr const wchar_t*	SKINNED_VERTEX_SHADER_FILE_NAME	= L"SkinnedModelVertexShader.cso";
+		constexpr const wchar_t*	FORWARD_PIXEL_SHADER_FILE_NAME	= L"ForwardPixelShader.cso";
+		constexpr const wchar_t*	GBUFFER_PIXEL_SHADER_FILE_NAME	= L"RenderToGBufferPixelShader.cso";
 
 		// ルートパラメータの番号
 		enum EnRootParameter : UINT
 		{
-			enRootParameter_ObjectConstants,          // b0：物ごとの行列（頂点シェーダー）
-			enRootParameter_MaterialConstants,        // b1：マテリアルの値（ピクセルシェーダー）
-			enRootParameter_LightConstants,           // b2：シーンの光（ピクセルシェーダー）
-			enRootParameter_BaseColorTexture,         // t0：ベースカラーのテクスチャ
-			enRootParameter_AlphaTexture,             // t1：透明度のテクスチャ
-			enRootParameter_NormalTexture,            // t2：法線のテクスチャ
-			enRootParameter_BoneMatrices,             // b3：骨の行列（頂点シェーダー）
-			enRootParameter_MetallicRoughnessTexture, // t3：metallicRoughnessのテクスチャ
+			enRootParameter_ObjectConstants,	// b0：物ごとの行列（頂点シェーダー）
+			enRootParameter_MaterialConstants,	// b1：マテリアルの値（ピクセルシェーダー）
+			enRootParameter_LightConstants,		// b2：シーンの光（ピクセルシェーダー）
+			enRootParameter_BaseColorTexture,	// t0：ベースカラーのテクスチャ
+			enRootParameter_AlphaTexture,		// t1：透明度のテクスチャ
+			enRootParameter_NormalTexture,		// t2：法線のテクスチャ
+			enRootParameter_BoneMatrices,		// b3：骨の行列（頂点シェーダー）
+			enRootParameter_MetallicRoughnessTexture,	// t3：metallicRoughnessのテクスチャ
 			enRootParameter_Num
 		};
 
@@ -59,11 +64,11 @@ namespace fangEngine::render
 		// メッシュごとのマテリアルの値(b1)。小さいため、定数バッファではなくルート定数で渡す
 		struct MaterialConstants
 		{
-			core::Vector4 baseColor;       // ベースカラーの係数
-			float         metallic;        // 金属らしさの係数
-			float         roughness;       // 表面の粗さの係数
-			float         metallicOffset;  // 物ごとに金属らしさへ足す値
-			float         roughnessOffset; // 物ごとに表面の粗さへ足す値
+			core::Vector4	baseColor;			// ベースカラーの係数
+			float			metallic;			// 金属らしさの係数
+			float			roughness;			// 表面の粗さの係数
+			float			metallicOffset;		// 物ごとに金属らしさへ足す値
+			float			roughnessOffset;	// 物ごとに表面の粗さへ足す値
 		};
 		static_assert(sizeof(MaterialConstants) == sizeof(std::uint32_t) * 8);
 	}
@@ -73,6 +78,13 @@ namespace fangEngine::render
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
+		// シェーダーを読む
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_skinnedVertexShader.Load(SKINNED_VERTEX_SHADER_FILE_NAME);
+		m_forwardPixelShader.Load(FORWARD_PIXEL_SHADER_FILE_NAME);
+		m_gBufferPixelShader.Load(GBUFFER_PIXEL_SHADER_FILE_NAME);
+
+		// ルートシグネチャを作る
 		// ベースカラーのテクスチャを使うための設定を作る
 		D3D12_DESCRIPTOR_RANGE baseColorTextureDescriptorRange{};
 		baseColorTextureDescriptorRange.RangeType                         = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;      // SRVを使う
@@ -171,21 +183,13 @@ namespace fangEngine::render
 		rootSignatureDesc.pParameters       = rootParameters;
 		rootSignatureDesc.NumStaticSamplers = 1;
 		rootSignatureDesc.pStaticSamplers   = &staticSamplerDesc;
-
-		// シェーダー、ルートシグネチャ、定数バッファを作る
-		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
-		m_skinnedVertexShader.Load(SKINNED_VERTEX_SHADER_FILE_NAME);
-		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
 		m_rootSignature.Initialize(device, rootSignatureDesc);
-		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_RENDER_OBJECT_COUNT);
-		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
-		m_boneMatricesConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_BONE_MATRICES_COUNT);
 
 		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
 		pipelineStateDesc.pRootSignature                                   = m_rootSignature.GetRootSignature();
 		pipelineStateDesc.VS                                               = m_vertexShader.GetByteCode();
-		pipelineStateDesc.PS                                               = m_pixelShader.GetByteCode();
+		pipelineStateDesc.PS                                               = m_forwardPixelShader.GetByteCode();
 		pipelineStateDesc.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;           // RGBA全部書き込む
 		pipelineStateDesc.SampleMask                                       = UINT_MAX;                               // 全てのピクセルを描く
 		pipelineStateDesc.RasterizerState.FillMode                         = D3D12_FILL_MODE_SOLID;                  // 中を塗る
@@ -200,18 +204,17 @@ namespace fangEngine::render
 		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;    // 描き先と同じ形式
 		pipelineStateDesc.DSVFormat                                        = RenderContext::DEPTH_STENCIL_FORMAT;    // 深度バッファと同じ形式
 		pipelineStateDesc.SampleDesc.Count                                 = 1;                                      // マルチサンプリングしない
-		m_pipelineState.Initialize(device, pipelineStateDesc);
+		CreateOpaquePipelineStates(device, pipelineStateDesc, m_forwardPipelineStates);
 
-		// 毛は裏から見ると透けてしまうため、裏面も描く
-		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
-		m_doubleSidedPipelineState.Initialize(device, pipelineStateDesc);
-
-		// 骨のあるモデルは、頂点シェーダーと頂点の読み方だけを替える
-		pipelineStateDesc.VS          = m_skinnedVertexShader.GetByteCode();
-		pipelineStateDesc.InputLayout = { SKINNED_INPUT_ELEMENT_DESCS, _countof(SKINNED_INPUT_ELEMENT_DESCS) };
-		m_skinnedDoubleSidedPipelineState.Initialize(device, pipelineStateDesc);
-		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
-		m_skinnedPipelineState.Initialize(device, pipelineStateDesc);
+		// Gバッファに描くときは、ピクセルシェーダーと描き先だけを替える
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC gBufferPipelineStateDesc = pipelineStateDesc;
+		gBufferPipelineStateDesc.PS               = m_gBufferPixelShader.GetByteCode();
+		gBufferPipelineStateDesc.NumRenderTargets = enGBufferTarget_Num;
+		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		{
+			gBufferPipelineStateDesc.RTVFormats[index] = GBuffer::GetFormat(static_cast<EnGBufferTarget>(index));
+		}
+		CreateOpaquePipelineStates(device, gBufferPipelineStateDesc, m_gBufferPipelineStates);
 
 		// 半透明は後ろの色と混ぜる
 		// 深度を書くと、後から描く奥の半透明が隠れるため、比べるだけにする。
@@ -225,47 +228,21 @@ namespace fangEngine::render
 		blendDesc.BlendOpAlpha   = D3D12_BLEND_OP_ADD;
 		blendDesc.LogicOp        = D3D12_LOGIC_OP_NOOP;
 		pipelineStateDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+		pipelineStateDesc.VS          = m_skinnedVertexShader.GetByteCode();
+		pipelineStateDesc.InputLayout = { SKINNED_INPUT_ELEMENT_DESCS, _countof(SKINNED_INPUT_ELEMENT_DESCS) };
 		m_skinnedTransparentPipelineState.Initialize(device, pipelineStateDesc);
 		pipelineStateDesc.VS          = m_vertexShader.GetByteCode();
 		pipelineStateDesc.InputLayout = { INPUT_ELEMENT_DESCS, _countof(INPUT_ELEMENT_DESCS) };
 		m_transparentPipelineState.Initialize(device, pipelineStateDesc);
+
+		// 定数バッファを作る
+		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_RENDER_OBJECT_COUNT);
+		m_boneMatricesConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render, RenderScene::MAX_BONE_MATRICES_COUNT);
 	}
 
 
-	void ModelPass::Render(
-		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap,
-		UINT frameIndex,
-		const RenderScene& renderScene,
-		const RenderView& renderView,
-		const SceneLight& sceneLight
-	)
+	void ModelPass::UpdateConstants(UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView)
 	{
-		UpdateConstants(frameIndex, renderScene, renderView, sceneLight);
-		BeginRender(commandList, shaderResourceViewDescriptorHeap, frameIndex);
-		RenderForwardOpaque(commandList, frameIndex, renderScene);
-		RenderForwardTransparent(commandList, frameIndex, renderScene, renderView);
-	}
-
-
-	void ModelPass::UpdateConstants(UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView, const SceneLight& sceneLight)
-	{
-		// シーンの光の情報を定数バッファ（b2）に書き込む
-		LightConstants lightConstants{};
-		lightConstants.direction           = sceneLight.directionLight.direction;
-		lightConstants.directionLightColor = sceneLight.directionLight.color;
-		lightConstants.ambientLightColor   = sceneLight.ambientColor;
-		lightConstants.cameraPosition      = renderView.GetCamera().position;
-		lightConstants.pointLightCount     = static_cast<std::uint32_t>(sceneLight.pointLightCount);
-		for (int pointLightIndex = 0; pointLightIndex < sceneLight.pointLightCount; ++pointLightIndex)
-		{
-			const PointLight& pointLight                         = sceneLight.pointLights[pointLightIndex];
-			lightConstants.pointLights[pointLightIndex].position = pointLight.position;
-			lightConstants.pointLights[pointLightIndex].range    = pointLight.range;
-			lightConstants.pointLights[pointLightIndex].color    = pointLight.color;
-		}
-		m_lightConstantBuffer.Copy(frameIndex, lightConstants);
-
 		// 物ごとの行列（b0）と骨の行列（b3）を、枠の番号の場所に書き込む
 		// GPUが読むのはコマンドリストを実行するときのため、物ごとに別の場所に書く。
 		const core::Matrix& viewProjection = renderView.GetViewProjection();
@@ -287,45 +264,32 @@ namespace fangEngine::render
 	}
 
 
-	void ModelPass::BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* shaderResourceViewDescriptorHeap, UINT frameIndex)
+	void ModelPass::BeginRender(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
 	{
+		// ルートシグネチャをセットする。パイプラインステートはメッシュごとに替える
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
-		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 
 		// テクスチャのSRVを探すヒープをセットする
-		ID3D12DescriptorHeap* descriptorHeaps[] = { shaderResourceViewDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
+
+		// ライトをセットする
+		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, lightConstantBufferAddress);
+
 		// インデックス3つにつき三角形1つを描くことを伝える
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	}
 
 
+	void ModelPass::RenderDeferred(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene)
+	{
+		RenderOpaqueMeshes(commandList, frameIndex, renderScene, RenderPath::Deferred, m_gBufferPipelineStates);
+	}
+
+
 	void ModelPass::RenderForwardOpaque(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene)
 	{
-		// ディファードはまだないため、不透明は全部フォワードで描く
-		const auto& renderObjects = renderScene.GetRenderObjects();
-		for (RenderObjectId renderObjectId = 0; renderObjectId < RenderScene::MAX_RENDER_OBJECT_COUNT; ++renderObjectId)
-		{
-			if (renderObjects.IsAllocated(renderObjectId) == false) continue;
-			const RenderObject& renderObject = renderObjects[renderObjectId];
-			BindObject(commandList, frameIndex, renderObjectId, renderObject);
-
-			const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
-			for (const resource::Mesh& mesh : renderObject.model->GetMeshes())
-			{
-				const RenderPath renderPath = SelectRenderPath(renderObject.isVisible, mesh.alphaMode, renderObject.isForwardRendering);
-				if (renderPath == RenderPath::None || renderPath == RenderPath::ForwardTransparent) continue;
-
-				// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
-				const bool doubleSided = mesh.alphaMode == resource::AlphaMode::Mask;
-				if (skinned) {
-					DrawMesh(commandList, renderObject, mesh, doubleSided ? m_skinnedDoubleSidedPipelineState.GetPipelineState() : m_skinnedPipelineState.GetPipelineState());
-				}
-				else {
-					DrawMesh(commandList, renderObject, mesh, doubleSided ? m_doubleSidedPipelineState.GetPipelineState() : m_pipelineState.GetPipelineState());
-				}
-			}
-		}
+		RenderOpaqueMeshes(commandList, frameIndex, renderScene, RenderPath::ForwardOpaque, m_forwardPipelineStates);
 	}
 
 
@@ -366,6 +330,53 @@ namespace fangEngine::render
 	}
 
 
+	void ModelPass::CreateOpaquePipelineStates(ID3D12Device* device, D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc, OpaquePipelineStates& pipelineStates)
+	{
+		pipelineStateDesc.VS                       = m_vertexShader.GetByteCode();
+		pipelineStateDesc.InputLayout              = { INPUT_ELEMENT_DESCS, _countof(INPUT_ELEMENT_DESCS) };
+		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+		pipelineStates.standard.Initialize(device, pipelineStateDesc);
+
+		// 毛は裏から見ると透けてしまうため、裏面も描く
+		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+		pipelineStates.doubleSided.Initialize(device, pipelineStateDesc);
+
+		// 骨のあるモデルは、頂点シェーダーと頂点の読み方だけを替える
+		pipelineStateDesc.VS          = m_skinnedVertexShader.GetByteCode();
+		pipelineStateDesc.InputLayout = { SKINNED_INPUT_ELEMENT_DESCS, _countof(SKINNED_INPUT_ELEMENT_DESCS) };
+		pipelineStates.skinnedDoubleSided.Initialize(device, pipelineStateDesc);
+		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+		pipelineStates.skinned.Initialize(device, pipelineStateDesc);
+	}
+
+
+	void ModelPass::RenderOpaqueMeshes(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, RenderPath renderPath, const OpaquePipelineStates& pipelineStates)
+	{
+		const auto& renderObjects = renderScene.GetRenderObjects();
+		for (RenderObjectId renderObjectId = 0; renderObjectId < RenderScene::MAX_RENDER_OBJECT_COUNT; ++renderObjectId)
+		{
+			if (renderObjects.IsAllocated(renderObjectId) == false) continue;
+			const RenderObject& renderObject = renderObjects[renderObjectId];
+			BindObject(commandList, frameIndex, renderObjectId, renderObject);
+
+			const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
+			for (const resource::Mesh& mesh : renderObject.model->GetMeshes())
+			{
+				if (SelectRenderPath(renderObject.isVisible, mesh.alphaMode, renderObject.isForwardRendering) != renderPath) continue;
+
+				// Maskのメッシュは裏面も描くため、パイプラインステートを切り替える
+				const bool doubleSided = mesh.alphaMode == resource::AlphaMode::Mask;
+				if (skinned) {
+					DrawMesh(commandList, renderObject, mesh, doubleSided ? pipelineStates.skinnedDoubleSided.GetPipelineState() : pipelineStates.skinned.GetPipelineState());
+				}
+				else {
+					DrawMesh(commandList, renderObject, mesh, doubleSided ? pipelineStates.doubleSided.GetPipelineState() : pipelineStates.standard.GetPipelineState());
+				}
+			}
+		}
+	}
+
+
 	void ModelPass::BindObject(ID3D12GraphicsCommandList* commandList, UINT frameIndex, RenderObjectId renderObjectId, const RenderObject& renderObject)
 	{
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, m_constantBuffer.GetGpuVirtualAddress(frameIndex, renderObjectId));
@@ -377,17 +388,10 @@ namespace fangEngine::render
 
 	void ModelPass::DrawMesh(ID3D12GraphicsCommandList* commandList, const RenderObject& renderObject, const resource::Mesh& mesh, ID3D12PipelineState* pipelineState)
 	{
+		// パイプラインステートをセットする
 		commandList->SetPipelineState(pipelineState);
-		// 頂点バッファをセットする。骨のあるモデルは、骨の番号と重みをスロット1に足す
-		if (renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID) {
-			const D3D12_VERTEX_BUFFER_VIEW views[] = { mesh.vertexBuffer.GetView(), mesh.skinVertexBuffer.GetView() };
-			commandList->IASetVertexBuffers(0, _countof(views), views);
-		}
-		else {
-			commandList->IASetVertexBuffers(0, 1, &mesh.vertexBuffer.GetView());
-		}
-		// インデックスバッファをセットする
-		commandList->IASetIndexBuffer(&mesh.indexBuffer.GetView());
+
+		// 定数とテクスチャをセットする
 		// b1にマテリアルの値を入れる
 		MaterialConstants materialConstants{};
 		materialConstants.baseColor = core::Vector4{ mesh.baseColorFactor[0], mesh.baseColorFactor[1], mesh.baseColorFactor[2], mesh.baseColorFactor[3] };
@@ -404,6 +408,18 @@ namespace fangEngine::render
 		commandList->SetGraphicsRootDescriptorTable(enRootParameter_NormalTexture, mesh.normalTexture->GetGpuHandle());
 		// t3にmetallicRoughnessのテクスチャのSRVを入れる
 		commandList->SetGraphicsRootDescriptorTable(enRootParameter_MetallicRoughnessTexture, mesh.metallicRoughnessTexture->GetGpuHandle());
+
+		// 描く
+		// 頂点バッファをセットする。骨のあるモデルは、骨の番号と重みをスロット1に足す
+		if (renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID) {
+			const D3D12_VERTEX_BUFFER_VIEW views[] = { mesh.vertexBuffer.GetView(), mesh.skinVertexBuffer.GetView() };
+			commandList->IASetVertexBuffers(0, _countof(views), views);
+		}
+		else {
+			commandList->IASetVertexBuffers(0, 1, &mesh.vertexBuffer.GetView());
+		}
+		// インデックスバッファをセットする
+		commandList->IASetIndexBuffer(&mesh.indexBuffer.GetView());
 		// メッシュを描く
 		commandList->DrawIndexedInstanced(mesh.indexCount, 1, 0, 0, 0);
 	}

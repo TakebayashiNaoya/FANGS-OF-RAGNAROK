@@ -3,7 +3,9 @@
  * @brief 当たりの形などを確かめるための線を描くクラスの実装
  */
 #include "DebugLinePass.h"
+
 #include <cstring>
+
 #include "Core/Log.h"
 
 
@@ -14,8 +16,8 @@ namespace fangEngine::render
 	namespace
 	{
 		// シェーダーのファイル名
-		constexpr const wchar_t* VERTEX_SHADER_FILE_NAME = L"DebugLineVertexShader.cso";
-		constexpr const wchar_t* PIXEL_SHADER_FILE_NAME  = L"DebugLinePixelShader.cso";
+		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME	= L"DebugLineVertexShader.cso";
+		constexpr const wchar_t*	PIXEL_SHADER_FILE_NAME	= L"DebugLinePixelShader.cso";
 
 		constexpr UINT MAX_VERTEX_COUNT = DebugLinePass::MAX_LINE_COUNT * 2;
 
@@ -23,6 +25,13 @@ namespace fangEngine::render
 		{
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 			{ "COLOR",    0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		};
+
+		// ルートパラメータの番号
+		enum EnRootParameter : UINT
+		{
+			enRootParameter_ViewProjection,	// b0：ビュー行列とプロジェクション行列の積
+			enRootParameter_Num
 		};
 
 		// ビュー行列とプロジェクション行列の積を、b0の32ビットの定数16個で渡す
@@ -34,21 +43,24 @@ namespace fangEngine::render
 	{
 		ID3D12Device* device = renderContext.GetDevice();
 
-		D3D12_ROOT_PARAMETER rootParameter{};
-		rootParameter.ParameterType            = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-		rootParameter.Constants.ShaderRegister = 0;
-		rootParameter.Constants.Num32BitValues = VIEW_PROJECTION_VALUE_COUNT;
-		rootParameter.ShaderVisibility         = D3D12_SHADER_VISIBILITY_VERTEX;
+		// シェーダーを読む
+		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
+		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
+
+		// ルートシグネチャを作る
+		D3D12_ROOT_PARAMETER rootParameters[enRootParameter_Num]{};
+		rootParameters[enRootParameter_ViewProjection].ParameterType            = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+		rootParameters[enRootParameter_ViewProjection].Constants.ShaderRegister = 0;
+		rootParameters[enRootParameter_ViewProjection].Constants.Num32BitValues = VIEW_PROJECTION_VALUE_COUNT;
+		rootParameters[enRootParameter_ViewProjection].ShaderVisibility         = D3D12_SHADER_VISIBILITY_VERTEX;
 
 		D3D12_ROOT_SIGNATURE_DESC rootSignatureDesc{};
 		rootSignatureDesc.Flags         = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
-		rootSignatureDesc.NumParameters = 1;
-		rootSignatureDesc.pParameters   = &rootParameter;
-
-		m_vertexShader.Load(VERTEX_SHADER_FILE_NAME);
-		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
+		rootSignatureDesc.NumParameters = _countof(rootParameters);
+		rootSignatureDesc.pParameters   = rootParameters;
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 
+		// パイプラインステートを作る
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC pipelineStateDesc{};
 		pipelineStateDesc.pRootSignature                                   = m_rootSignature.GetRootSignature();
 		pipelineStateDesc.VS                                               = m_vertexShader.GetByteCode();
@@ -67,6 +79,7 @@ namespace fangEngine::render
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
 		m_pipelineState.Initialize(device, pipelineStateDesc);
 
+		// フレームごとの頂点バッファを作る
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
 		resourceDesc.Width            = sizeof(LineVertex) * MAX_VERTEX_COUNT;
@@ -114,9 +127,14 @@ namespace fangEngine::render
 		vertexBufferView.SizeInBytes    = sizeof(LineVertex) * vertexCount;
 		vertexBufferView.StrideInBytes  = sizeof(LineVertex);
 
+		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
-		commandList->SetGraphicsRoot32BitConstants(0, VIEW_PROJECTION_VALUE_COUNT, &renderView.GetViewProjection().elements, 0);
+
+		// 定数をセットする
+		commandList->SetGraphicsRoot32BitConstants(enRootParameter_ViewProjection, VIEW_PROJECTION_VALUE_COUNT, &renderView.GetViewProjection().elements, 0);
+
+		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
 		commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 		commandList->DrawInstanced(vertexCount, 1, 0, 0);

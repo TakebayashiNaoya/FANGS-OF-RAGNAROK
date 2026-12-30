@@ -4,10 +4,12 @@
  */
 #pragma once
 #include <span>
+
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
 #include "Core/Math/Quaternion.h"
 #include "Core/Math/Vector.h"
+
 #include "RenderScene.h"
 
 

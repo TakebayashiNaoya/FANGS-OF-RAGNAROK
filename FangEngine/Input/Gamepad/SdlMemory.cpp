@@ -3,10 +3,13 @@
  * @brief SDLの確保をcore::Memoryに通す関数の実装
  */
 #include "SdlMemory.h"
-#include <SDL3/SDL.h>
+
 #include <cassert>
 #include <cstdint>
 #include <cstring>
+
+#include <SDL3/SDL.h>
+
 #include "Core/Log.h"
 #include "Core/Memory/Memory.h"
 

@@ -4,8 +4,10 @@
  */
 #pragma once
 #include <cstdint>
+
 #include "Core/Memory/MemoryObject.h"
 #include "Core/Noncopyable.h"
+
 #include "UpdateGroup.h"
 
 
