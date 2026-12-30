@@ -17,7 +17,7 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief カスケードの奥の距離を、細かい順に返す
-	 * @param logarithmicSplitRatio 0で等間隔、1で対数。間は2つを混ぜる
+	 * @param logarithmicSplitRatio 0で等間隔、1で対数になり、間は2つを混ぜる。
 	 */
 	inline std::array<float, MAX_SHADOW_CASCADE_COUNT> CalculateCascadeFarDistances(float nearClip, float shadowDistance, std::uint32_t cascadeCount, float logarithmicSplitRatio)
 	{
@@ -29,7 +29,7 @@ namespace fangEngine::render
 			farDistances[index] = logarithmicSplitRatio * logarithmic + (1.0f - logarithmicSplitRatio) * uniform;
 		}
 
-		// 計算の誤差で影の距離からずれないよう、最後はちょうどにする
+		// 計算の誤差で影の距離からずれないよう、最後はちょうどにする。
 		farDistances[cascadeCount - 1] = shadowDistance;
 		return farDistances;
 	}
@@ -47,7 +47,8 @@ namespace fangEngine::render
 
 	/**
 	 * @brief 視錐台の1区間を囲む、一番小さい球を返す
-	 * カメラの位置と向きを受け取らないのは、半径を毎フレーム同じ値にするため。半径が揺れるとテクセルの幅が変わり、スナップしても縁がちらつく。
+	 * 半径を毎フレーム同じ値にするため、カメラの位置と向きを受け取らない。
+	 * 半径が揺れるとテクセルの幅が変わり、スナップしても縁がちらつく。
 	 */
 	inline FrustumSphere CalculateFrustumSphere(float nearDistance, float farDistance, float verticalFieldOfView, float aspectRatio)
 	{
@@ -55,12 +56,12 @@ namespace fangEngine::render
 		const float tangent = std::tan(verticalFieldOfView * 0.5f);
 		const float spreadSquared = (1.0f + aspectRatio * aspectRatio) * tangent * tangent;
 
-		// 奥の面の隅が一番遠いなら、奥の面の中央が中心になる
+		// 奥の面の隅が一番遠いなら、奥の面の中央が中心になる。
 		if (spreadSquared >= (farDistance - nearDistance) / (farDistance + nearDistance)) {
 			return FrustumSphere{ farDistance, farDistance * std::sqrt(spreadSquared) };
 		}
 
-		// そうでなければ、手前と奥の隅から同じ距離の点が中心になる
+		// そうでなければ、手前と奥の隅から同じ距離の点が中心になる。
 		const float centerDistance = (farDistance + nearDistance) * (1.0f + spreadSquared) * 0.5f;
 		const float alongDistance = farDistance - centerDistance;
 		return FrustumSphere{ centerDistance, std::sqrt(alongDistance * alongDistance + farDistance * farDistance * spreadSquared) };
@@ -69,11 +70,11 @@ namespace fangEngine::render
 
 	/**
 	 * @brief ワールドの原点に置いた、ライトの向きの回転だけの行列を返す
-	 * 原点に固定するのは、カメラが動いても格子の向きと位置を変えないため。
+	 * カメラが動いても格子の向きと位置を変えないため、原点に固定する。
 	 */
 	inline core::Matrix CalculateLightRotation(const core::Vector3& lightDirection)
 	{
-		// 太陽がほぼ真上か真下だと、上の向きと重なって行列が作れない
+		// 太陽がほぼ真上か真下だと、上の向きと重なって行列が作れない。
 		const core::Vector3 up = std::abs(lightDirection.y) > 0.99f ? core::Vector3::FORWARD : core::Vector3::UP;
 		return core::Matrix::LookAt(core::Vector3::ZERO, lightDirection, up);
 	}
@@ -102,7 +103,7 @@ namespace fangEngine::render
 
 	/**
 	 * @brief 球を写すライトのビュー射影行列を作る
-	 * 幅は直径に2テクセルを足す。スナップで中心が半テクセルまで動いても、球がはみ出さないため。
+	 * スナップで中心が半テクセルまで動いても球がはみ出さないため、幅は直径に2テクセルを足す。
 	 */
 	inline LightViewProjection CalculateLightViewProjection(const core::Vector3& lightDirection, const core::Vector3& sphereCenter, float radius, std::uint32_t shadowMapSize)
 	{
@@ -113,7 +114,7 @@ namespace fangEngine::render
 		const core::Matrix rotation = CalculateLightRotation(lightDirection);
 		const core::Vector3 lightCenter = SnapToTexel(core::TransformPoint(rotation, sphereCenter), texelWorldSize);
 
-		// 奥行きは球の手前の端を0、奥の端を直径にする
+		// 奥行きは球の手前の端を0、奥の端を直径にする。
 		const core::Matrix view = rotation * core::Matrix::Translation(core::Vector3{ -lightCenter.x, -lightCenter.y, radius - lightCenter.z });
 		const core::Matrix projection = core::Matrix::Orthographic(width, width, 0.0f, diameter);
 		return LightViewProjection{ view * projection, texelWorldSize };

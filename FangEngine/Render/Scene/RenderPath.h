@@ -40,7 +40,10 @@ namespace fangEngine::render
 	}
 
 
-	/** @brief 影を落とすパスか。半透明は影を落とさない */
+	/**
+	 * @brief 影を落とすパスか
+	 * 半透明は影を落とさない。
+	 */
 	inline bool IsShadowCaster(RenderPath renderPath)
 	{
 		return renderPath == RenderPath::Deferred || renderPath == RenderPath::ForwardOpaque;

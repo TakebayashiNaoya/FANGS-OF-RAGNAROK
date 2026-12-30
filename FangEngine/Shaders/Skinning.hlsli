@@ -12,7 +12,7 @@ cbuffer BoneMatricesConstants : register(b3)
 };
 
 // TODO：キャラが増えたら、コンピュートシェーダーで先に1回だけスキニングする形とmsを比べる。
-// 本描画と影で同じ式を使う。ずれると影が体からずれるため
+// ずれると影が体からずれるため、本描画と影で同じ式を使う。
 float4x4 CalculateSkinMatrix(uint4 boneIndices, float4 boneWeights)
 {
 	return bones[boneIndices.x] * boneWeights.x

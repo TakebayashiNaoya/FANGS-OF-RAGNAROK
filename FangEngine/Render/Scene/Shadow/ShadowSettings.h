@@ -9,7 +9,7 @@
 
 namespace fangEngine::render
 {
-	// リソースかPSOに焼き込むため、書き換えてビルドし直して比べる
+	// リソースかPSOに焼き込むため、書き換えてビルドし直して比べる。
 	constexpr std::uint32_t	MAX_SHADOW_CASCADE_COUNT	= 4;
 	constexpr std::uint32_t	SHADOW_CASCADE_COUNT		= 3;
 	constexpr std::uint32_t	SHADOW_MAP_SIZE				= 2048;
@@ -38,7 +38,7 @@ namespace fangEngine::render
 		ShadowFilter	filter					= ShadowFilter::Pcf3x3;
 		float			blendBandRatio			= 0.1f;		// つなぎ目の帯の幅。球の半径に対する割合
 		float			normalOffsetTexels		= 1.0f;		// 法線の向きへずらす量。テクセルの数
-		float			shadowDistance			= 50.0f;	// 影の距離(m)
+		float			shadowDistance			= 50.0f;	// 影の距離（m）
 		bool			isCascadeColorVisible	= false;
 	};
 } // namespace fangEngine::render
