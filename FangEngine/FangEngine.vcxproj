@@ -66,6 +66,7 @@
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
     <ClCompile Include="Render\RenderContext.cpp" />
     <ClCompile Include="Render\RenderTarget.cpp" />
+    <ClCompile Include="Render\DepthTarget.cpp" />
     <ClCompile Include="Render\DescriptorHeaps.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui_draw.cpp" />
@@ -180,6 +181,7 @@
     <ClInclude Include="Render\Debug\ImGuiMemory.h" />
     <ClInclude Include="Render\RenderContext.h" />
     <ClInclude Include="Render\RenderTarget.h" />
+    <ClInclude Include="Render\DepthTarget.h" />
     <ClInclude Include="Render\DescriptorHeaps.h" />
     <ClInclude Include="..\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui.h" />

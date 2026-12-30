@@ -88,7 +88,7 @@ namespace fangEngine::render
 		TransitionBackBuffer(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTV();
-		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_descriptorHeaps.GetDSV(enDSVSlot_Depth);
+		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSV();
 
 		// レンダーターゲットのクリア
 		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
@@ -178,18 +178,6 @@ namespace fangEngine::render
 		m_uploadBuffers.clear();
 
 		return true;
-	}
-
-
-	void RenderContext::TransitionDepthBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
-	{
-		D3D12_RESOURCE_BARRIER resourceBarrier{};
-		resourceBarrier.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-		resourceBarrier.Transition.pResource   = m_depthStencilBufferResource.Get();
-		resourceBarrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-		resourceBarrier.Transition.StateBefore = before;
-		resourceBarrier.Transition.StateAfter  = after;
-		m_commandList->ResourceBarrier(1, &resourceBarrier);
 	}
 
 
@@ -332,37 +320,18 @@ namespace fangEngine::render
 		HRESULT getSwapChainDescResult = m_swapChain->GetDesc1(&swapChainDesc);
 		core::FatalIfFailed(getSwapChainDescResult, L"スワップチェーンの記述の取得に失敗しました。");
 
-		// デプスステンシルバッファの作成
-		D3D12_RESOURCE_DESC resourceDesc{};
-		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-		resourceDesc.Width            = swapChainDesc.Width;
-		resourceDesc.Height           = swapChainDesc.Height;
-		resourceDesc.DepthOrArraySize = 1;
-		resourceDesc.MipLevels        = 1;
-		resourceDesc.Format           = DXGI_FORMAT_R32_TYPELESS; // DSVとSRVで同じ1枚を見るため、形式はビューで決める
-		resourceDesc.SampleDesc.Count = 1;
-		resourceDesc.Flags            = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-
-		D3D12_CLEAR_VALUE clearValue{};
-		clearValue.Format             = DEPTH_STENCIL_FORMAT;
-		clearValue.DepthStencil.Depth = 1.0f;
-
-		HRESULT createResourceResult = CreateResource(core::enMemoryCategory_Render, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &clearValue, m_depthStencilBufferResource);
-		core::FatalIfFailed(createResourceResult, L"デプスステンシルバッファの作成に失敗しました。");
-
-		// デプスステンシルビューの作成
-		D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
-		dsvDesc.Format        = DEPTH_STENCIL_FORMAT;
-		dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
-		m_device->CreateDepthStencilView(m_depthStencilBufferResource.Get(), &dsvDesc, m_descriptorHeaps.GetDSV(enDSVSlot_Depth));
-
-		// 照らす段で位置を戻すため、深度をシェーダーから読むSRVも作る
-		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
-		srvDesc.Format                  = DXGI_FORMAT_R32_FLOAT;
-		srvDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
-		srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-		srvDesc.Texture2D.MipLevels     = 1;
-		m_device->CreateShaderResourceView(m_depthStencilBufferResource.Get(), &srvDesc, m_descriptorHeaps.GetSRVCpuHandle(enSRVSlot_Depth));
+		// 照らす段で位置を戻すため、深度をシェーダーから読むSRVも作る。
+		// BeginFrameがすぐに消すため、書く状態で作る。
+		DepthTargetDesc desc{};
+		desc.format = DEPTH_STENCIL_FORMAT;
+		desc.width = swapChainDesc.Width;
+		desc.height = swapChainDesc.Height;
+		desc.sliceCount = 1;
+		desc.srvDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+		desc.initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
+		desc.firstDSVSlot = enDSVSlot_Depth;
+		desc.srvSlot = enSRVSlot_Depth;
+		m_depthBuffer.Create(*this, desc);
 	}
 
 

@@ -14,6 +14,7 @@
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Memory/Stats/VideoMemory.h"
 
+#include "DepthTarget.h"
 #include "DescriptorHeaps.h"
 #include "GpuResource.h"
 
@@ -57,9 +58,6 @@ namespace fangEngine::render
 		/** @brief アップロードが終わるまでバッファを預かる */
 		inline void KeepUntilUploaded(GpuResource&& uploadBuffer) { m_uploadBuffers.push_back(std::move(uploadBuffer)); }
 
-		/** @brief 深度バッファの状態を切り替える */
-		void TransitionDepthBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
-
 		/**
 		 * @brief GPUのリソースを作り、その量をGPUのカウンタの種類へ足す
 		 * 失敗したときはresourceを変えずに、失敗のHRESULTを返す。
@@ -84,8 +82,8 @@ namespace fangEngine::render
 
 		/** @brief 今描いているバックバッファのRTV */
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTV() const { return m_descriptorHeaps.GetRTV(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + m_backBufferIndex)); }
-		/** @brief 深度バッファをシェーダーから読むSRV */
-		inline D3D12_GPU_DESCRIPTOR_HANDLE GetDepthSRV() const { return m_descriptorHeaps.GetSRVGpuHandle(enSRVSlot_Depth); }
+		/** @brief カメラから見た深度を書く深度バッファ */
+		inline DepthTarget& GetDepthBuffer() { return m_depthBuffer; }
 
 		/** @brief バックバッファの幅 */
 		inline float GetBackBufferWidth() const { return m_viewport.Width; }
@@ -110,7 +108,7 @@ namespace fangEngine::render
 		void CreateSwapChain(HWND window);
 		/** @brief バックバッファのRTVを作る */
 		void CreateBackBufferRTVs();
-		/** @brief 深度バッファと、そのDSV・SRVを作る */
+		/** @brief 深度バッファを、バックバッファと同じ大きさで作る */
 		void CreateDepthBuffer();
 		/** @brief コマンドアロケータとリストを作る */
 		void CreateCommandAllocatorAndList();
@@ -149,7 +147,7 @@ namespace fangEngine::render
 		Microsoft::WRL::ComPtr<ID3D12Resource> m_swapChainBufferResources[RENDER_TARGET_COUNT];
 		UINT                                   m_backBufferIndex = 0; // 現在描画中のバッファのインデックス
 
-		GpuResource m_depthStencilBufferResource;
+		DepthTarget m_depthBuffer;
 
 		D3D12_VIEWPORT m_viewport{};         // 描き先のどの範囲に描くか
 		D3D12_RECT     m_scissorRectangle{}; // この四角の外は描かない

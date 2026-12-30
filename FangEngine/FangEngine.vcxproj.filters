@@ -88,6 +88,9 @@
     <ClCompile Include="Render\RenderTarget.cpp">
       <Filter>Render</Filter>
     </ClCompile>
+    <ClCompile Include="Render\DepthTarget.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Render\DescriptorHeaps.cpp">
       <Filter>Render</Filter>
     </ClCompile>
@@ -497,6 +500,9 @@
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderTarget.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\DepthTarget.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\DescriptorHeaps.h">
