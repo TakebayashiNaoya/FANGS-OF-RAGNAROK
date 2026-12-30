@@ -180,6 +180,9 @@
     <ClCompile Include="Render\Pass\ModelPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
+    <ClCompile Include="Render\Pass\ShadowMapPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
     <ClCompile Include="Render\Scene\GBuffer.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
@@ -621,6 +624,9 @@
     <ClInclude Include="Render\Pass\ModelPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
+    <ClInclude Include="Render\Pass\ShadowMapPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
     <ClInclude Include="Render\Scene\GBuffer.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
@@ -640,6 +646,9 @@
       <Filter>Render\Scene\Shadow</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\Shadow\ShadowSettings.h">
+      <Filter>Render\Scene\Shadow</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\Shadow\ShadowConstants.h">
       <Filter>Render\Scene\Shadow</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\ModelInitData.h">
@@ -716,6 +725,15 @@
     <FxCompile Include="Shaders\UIVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\SkinnedShadowMapVertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Brdf.hlsli">
@@ -740,6 +758,9 @@
       <Filter>Shaders</Filter>
     </None>
     <None Include="Shaders\Skinning.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\ShadowMap.hlsli">
       <Filter>Shaders</Filter>
     </None>
   </ItemGroup>

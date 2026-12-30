@@ -45,6 +45,9 @@ namespace fangEngine::render
 
 		/** @brief 1フレームの描画の始めと終わり */
 		bool BeginFrame();
+
+		/** @brief ビューポートとシザー矩形を、バックバッファの大きさでセットする */
+		void SetBackBufferViewport();
 		bool EndFrame();
 
 		/** @brief GPUが今の処理を終えるまで待つ */

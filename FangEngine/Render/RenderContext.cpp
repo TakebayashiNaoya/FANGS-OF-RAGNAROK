@@ -98,12 +98,17 @@ namespace fangEngine::render
 		// レンダーターゲットと深度バッファをセットする
 		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
 
-		// ビューポートとシザー矩形をセットする。
 		// Resetで設定が消えるため、毎フレームセットする。
-		m_commandList->RSSetViewports(1, &m_viewport);
-		m_commandList->RSSetScissorRects(1, &m_scissorRectangle);
+		SetBackBufferViewport();
 
 		return true;
+	}
+
+
+	void RenderContext::SetBackBufferViewport()
+	{
+		m_commandList->RSSetViewports(1, &m_viewport);
+		m_commandList->RSSetScissorRects(1, &m_scissorRectangle);
 	}
 
 

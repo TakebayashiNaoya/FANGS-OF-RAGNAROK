@@ -36,6 +36,7 @@ namespace fangEngine::render
 
 	RenderingEngine::RenderingEngine(core::Memory& memory)
 		: m_memory(memory)
+		, m_shadowMapPass(memory)
 		, m_modelPass(memory)
 		, m_deferredLightingPass(memory)
 		, m_debugLinePass(memory)
@@ -46,6 +47,7 @@ namespace fangEngine::render
 
 	void RenderingEngine::Initialize(HWND window, RenderContext& renderContext)
 	{
+		m_shadowMapPass.Initialize(renderContext);
 		m_modelPass.Initialize(renderContext);
 		m_gBuffer.Initialize(renderContext);
 		m_deferredLightingPass.Initialize(renderContext);
@@ -72,7 +74,10 @@ namespace fangEngine::render
 		// 定数バッファを書く
 		m_lightConstantBuffer.Copy(frameIndex, CreateLightConstants(sceneLight, renderView));
 		m_modelPass.UpdateConstants(frameIndex, renderScene, renderView);
+		m_shadowMapPass.UpdateConstants(frameIndex, renderView, sceneLight.directionLight);
 
+		// 影のパスはModelPassが書いた行列を読むため、定数を書いたあとに描く。
+		RenderShadowMap(renderContext, renderScene);
 		// RTVでGバッファに、DSVで深度バッファに描く。
 		RenderToGBuffer(renderContext, renderScene);
 		// バックバッファにGバッファと深度バッファを読んで、ライティングする。
@@ -97,6 +102,18 @@ namespace fangEngine::render
 			m_memory,
 			renderContext
 		);
+	}
+
+
+	void RenderingEngine::RenderShadowMap(RenderContext& renderContext, const RenderScene& renderScene)
+	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
+
+		m_shadowMapPass.Render(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), frameIndex, renderScene, m_modelPass);
+
+		// シャドウマップの大きさに替えたため、画面の大きさに戻す
+		renderContext.SetBackBufferViewport();
 	}
 
 

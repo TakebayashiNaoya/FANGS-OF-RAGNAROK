@@ -62,6 +62,7 @@
     <ClCompile Include="Resource\Model\Model.cpp" />
     <ClCompile Include="Resource\Model\ModelData.cpp" />
     <ClCompile Include="Render\Pass\ModelPass.cpp" />
+    <ClCompile Include="Render\Pass\ShadowMapPass.cpp" />
     <ClCompile Include="Render\Pipeline\PipelineState.cpp" />
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
     <ClCompile Include="Render\RenderContext.cpp" />
@@ -171,9 +172,11 @@
     <ClInclude Include="Resource\Model\Model.h" />
     <ClInclude Include="Resource\Model\ModelData.h" />
     <ClInclude Include="Render\Pass\ModelPass.h" />
+    <ClInclude Include="Render\Pass\ShadowMapPass.h" />
     <ClInclude Include="Render\Scene\Light\SceneLight.h" />
     <ClInclude Include="Render\Scene\Light\LightConstants.h" />
     <ClInclude Include="Render\Scene\Shadow\ShadowCascade.h" />
+    <ClInclude Include="Render\Scene\Shadow\ShadowConstants.h" />
     <ClInclude Include="Render\Scene\Shadow\ShadowSettings.h" />
     <ClInclude Include="Render\Scene\ModelInitData.h" />
     <ClInclude Include="Render\Scene\RenderPath.h" />
@@ -232,7 +235,16 @@
     <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\ShadowMapVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shaders\SkinnedModelVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\SkinnedShadowMapVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\UIImagePixelShader.hlsl">
@@ -253,6 +265,7 @@
     <None Include="Shaders\Material.hlsli" />
     <None Include="Shaders\ModelSurface.hlsli" />
     <None Include="Shaders\PositionReconstruction.hlsli" />
+    <None Include="Shaders\ShadowMap.hlsli" />
     <None Include="Shaders\Skinning.hlsli" />
   </ItemGroup>
   <ItemGroup>

@@ -17,6 +17,7 @@ namespace fangEngine::render
 	constexpr float			SLOPE_SCALED_DEPTH_BIAS		= 2.0f;
 
 	static_assert(SHADOW_CASCADE_COUNT >= 1 && SHADOW_CASCADE_COUNT <= MAX_SHADOW_CASCADE_COUNT);
+	static_assert(SHADOW_MAP_FORMAT == DXGI_FORMAT_D32_FLOAT || SHADOW_MAP_FORMAT == DXGI_FORMAT_D16_UNORM);
 
 
 	/** @brief PCFで読む幅 */

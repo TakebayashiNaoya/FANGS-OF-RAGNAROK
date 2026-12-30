@@ -17,6 +17,9 @@ cbuffer MaterialConstants : register(b1)
 // 0だとGGXの割り算が0除算になるため、下限を置く
 static const float MIN_ROUGHNESS = 0.045f;
 
+// これより透明なMASKのピクセルは描かない。本描画と影で同じ値を使う
+static const float ALPHA_MASK_THRESHOLD = 0.5f;
+
 struct Surface
 {
 	float3 baseColor;

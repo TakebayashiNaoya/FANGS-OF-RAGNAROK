@@ -59,6 +59,10 @@ namespace fangEngine::render
 		/** @brief 半透明のメッシュを集め、奥から順に描く */
 		void RenderForwardTransparent(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderScene& renderScene, const RenderView& renderView);
 
+		// 影のパスが同じ行列を読むため、場所を渡す
+		inline D3D12_GPU_VIRTUAL_ADDRESS GetObjectConstantBufferAddress(UINT frameIndex, RenderObjectId renderObjectId) const { return m_constantBuffer.GetGpuVirtualAddress(frameIndex, renderObjectId); }
+		inline D3D12_GPU_VIRTUAL_ADDRESS GetBoneMatricesConstantBufferAddress(UINT frameIndex, BoneMatricesId boneMatricesId) const { return m_boneMatricesConstantBuffer.GetGpuVirtualAddress(frameIndex, boneMatricesId); }
+
 
 	private:
 		// 物ごとの行列をまとめた構造体(b0)
