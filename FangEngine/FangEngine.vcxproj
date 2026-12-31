@@ -98,6 +98,7 @@
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Render\Scene\CameraData.h" />
     <ClInclude Include="Render\Pass\DeferredLightingPass.h" />
+    <ClInclude Include="Render\Scene\FrameData.h" />
     <ClInclude Include="Render\Scene\GBuffer.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
     <ClInclude Include="Render\Scene\RenderingEngine.h" />

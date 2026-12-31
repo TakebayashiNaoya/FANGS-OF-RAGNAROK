@@ -14,6 +14,7 @@
 #include "Light/LightConstants.h"
 #include "Light/SceneLight.h"
 
+#include "FrameData.h"
 #include "GBuffer.h"
 #include "Render/Pass/ShadowMapPass.h"
 #include "Render/Pass/ModelPass.h"
@@ -51,14 +52,13 @@ namespace fangEngine::render
 		void RenderShadowMap(RenderContext& renderContext, const RenderScene& renderScene);
 		/** @brief ディファードのメッシュの素材を、Gバッファに書く */
 		void RenderToGBuffer(RenderContext& renderContext, const RenderScene& renderScene);
-		/** @brief Gバッファと深度を読み、バックバッファにライトを当てた色を書く */
-		void DeferredLighting(RenderContext& renderContext, const RenderView& renderView);
 		/** @brief フォワードの不透明と半透明のメッシュを、バックバッファに描く */
 		void ForwardRendering(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView);
 
 
 	private:
 		core::Memory& m_memory;
+		FrameData     m_frameData; // パスの間で受け渡す物
 
 		ShadowMapPass                  m_shadowMapPass;
 		ModelPass                      m_modelPass;

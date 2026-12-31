@@ -57,6 +57,16 @@ namespace fangEngine::render
 
 		// DebugOverlayは起動時のメモリの量を覚えるため、ほかを全部作ってから作る
 		m_debugOverlay.Initialize(window, renderContext, m_memory);
+
+		// 場所が変わらない物を置く
+		// SRVは表の枠に書くため、描き先を作り直しても同じ場所にある。
+		const DescriptorHeaps& descriptorHeaps = renderContext.GetDescriptorHeaps();
+		m_frameData.shadowMapSRV = descriptorHeaps.GetSRVGpuHandle(enSRVSlot_ShadowMap);
+		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		{
+			m_frameData.gBufferSRVs[index] = descriptorHeaps.GetSRVGpuHandle(static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index));
+		}
+		m_frameData.depthSRV = descriptorHeaps.GetSRVGpuHandle(enSRVSlot_Depth);
 	}
 
 
@@ -71,6 +81,13 @@ namespace fangEngine::render
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
+		// このフレームにパスが読む物を置く
+		m_frameData.lightConstantBufferAddress = m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex);
+		m_frameData.renderScene = &renderScene;
+		m_frameData.renderView = &renderView;
+		m_frameData.sceneLight = &sceneLight;
+		m_frameData.uiDrawList = &uiDrawList;
+
 		// 定数バッファを書く
 		m_lightConstantBuffer.Copy(frameIndex, CreateLightConstants(sceneLight, renderView));
 		m_modelPass.UpdateConstants(frameIndex, renderScene, renderView);
@@ -81,7 +98,7 @@ namespace fangEngine::render
 		// RTVでGバッファに、DSVで深度バッファに描く。
 		RenderToGBuffer(renderContext, renderScene);
 		// バックバッファにGバッファと深度バッファを読んで、ライティングする。
-		DeferredLighting(renderContext, renderView);
+		m_deferredLightingPass.Render(renderContext, m_frameData);
 		// バックバッファにフォワードで描く。
 		ForwardRendering(renderContext, renderScene, renderView);
 
@@ -128,28 +145,9 @@ namespace fangEngine::render
 
 		m_modelPass.BeginRender(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 		m_modelPass.RenderDeferred(commandList, frameIndex, renderScene);
-	}
 
-
-	void RenderingEngine::DeferredLighting(RenderContext& renderContext, const RenderView& renderView)
-	{
-		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
-		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
-
-		// 深度を読む状態にする前に、DSVを外す
-		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTV = renderContext.GetBackBufferRTV();
-		commandList->OMSetRenderTargets(1, &backBufferRTV, FALSE, nullptr);
+		// 読むパスはSRVしか受け取らないため、読む状態に戻してから出る。
 		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-
-		m_deferredLightingPass.Render(
-			commandList,
-			renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(),
-			m_gBuffer,
-			renderContext.GetDepthBuffer().GetSRV(),
-			renderView,
-			m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex)
-		);
 	}
 
 

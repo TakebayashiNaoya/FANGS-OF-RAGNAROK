@@ -56,14 +56,13 @@ namespace fangEngine::render
 		 */
 		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
+		/** @brief スライスごとのDSVを返す */
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetDSV(std::uint32_t sliceIndex = 0) const { return m_dsvs[sliceIndex]; }
-		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRV() const { return m_srv; }
 
 
 	private:
 		GpuResource					m_resource;
 		D3D12_CPU_DESCRIPTOR_HANDLE	m_dsvs[MAX_SLICE_COUNT]{};	// スライスごとのDSV
-		D3D12_GPU_DESCRIPTOR_HANDLE	m_srv{};					// 全部のスライスを読むSRV
 		D3D12_RESOURCE_STATES		m_state = D3D12_RESOURCE_STATE_COMMON;	// 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

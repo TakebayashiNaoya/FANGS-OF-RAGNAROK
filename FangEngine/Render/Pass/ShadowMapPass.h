@@ -54,7 +54,6 @@ namespace fangEngine::render
 
 		inline ShadowSettings& GetSettings() { return m_settings; }
 		inline D3D12_GPU_VIRTUAL_ADDRESS GetConstantBufferAddress(UINT frameIndex) const { return m_constantBuffer.GetGpuVirtualAddress(frameIndex); }
-		inline D3D12_GPU_DESCRIPTOR_HANDLE GetShadowMapSRV() const { return m_shadowMap.GetSRV(); }
 
 
 	private:

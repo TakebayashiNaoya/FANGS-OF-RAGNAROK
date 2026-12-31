@@ -73,7 +73,7 @@ namespace fangEngine::render
 
 		inline ID3D12Device* GetDevice() const { return m_device.Get(); }
 		inline ID3D12CommandQueue* GetCommandQueue() const { return m_commandQueue.Get(); }
-		inline ID3D12GraphicsCommandList* GetCommandList() const { return m_commandList.Get(); }
+		inline ID3D12GraphicsCommandList* GetCommandList() { return m_commandList.Get(); }
 		inline DescriptorHeaps& GetDescriptorHeaps() { return m_descriptorHeaps; }
 		inline const DescriptorHeaps& GetDescriptorHeaps() const { return m_descriptorHeaps; }
 

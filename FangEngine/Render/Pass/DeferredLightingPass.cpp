@@ -6,7 +6,7 @@
 
 #include "Render/RenderContext.h"
 
-#include "Render/Scene/GBuffer.h"
+#include "Render/Scene/FrameData.h"
 #include "Render/Scene/RenderView.h"
 
 
@@ -102,31 +102,33 @@ namespace fangEngine::render
 	}
 
 
-	void DeferredLightingPass::Render(
-		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* srvDescriptorHeap,
-		const GBuffer& gBuffer,
-		D3D12_GPU_DESCRIPTOR_HANDLE depthSRV,
-		const RenderView& renderView,
-		D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress
-	)
+	void DeferredLightingPass::Render(RenderContext& renderContext, const FrameData& frameData)
 	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
+		// バックバッファだけを描き先にする
+		// 深度はSRVで読むため、DSVを外してから読む状態にする。
+		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTV = renderContext.GetBackBufferRTV();
+		commandList->OMSetRenderTargets(1, &backBufferRTV, FALSE, nullptr);
+		renderContext.SetBackBufferViewport();
+		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
 		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
 
 		// ヒープをセットする
-		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// 定数とテクスチャをセットする
-		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &renderView.GetInverseViewProjection().elements, 0);
-		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, lightConstantBufferAddress);
+		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &frameData.renderView->GetInverseViewProjection().elements, 0);
+		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, frameData.lightConstantBufferAddress);
 		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
 		{
-			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, gBuffer.GetSRV(static_cast<EnGBufferTarget>(index)));
+			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, frameData.gBufferSRVs[index]);
 		}
-		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, depthSRV);
+		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, frameData.depthSRV);
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

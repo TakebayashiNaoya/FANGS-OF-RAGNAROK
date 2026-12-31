@@ -44,8 +44,8 @@ namespace fangEngine::render
 		/** @brief 3枚を同じ次の状態へ切り替える */
 		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
+		/** @brief RTVの配列を返す */
 		const std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferTarget_Num>& GetRTVs() const { return m_rtvs; }
-		D3D12_GPU_DESCRIPTOR_HANDLE GetSRV(EnGBufferTarget target) const { return m_renderTargets[target].GetSRV(); }
 
 		/** @brief パイプラインステートを作る側が、描き先の形式を読む */
 		static DXGI_FORMAT GetFormat(EnGBufferTarget target);

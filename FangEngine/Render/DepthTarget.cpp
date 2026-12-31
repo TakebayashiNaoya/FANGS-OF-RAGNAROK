@@ -83,7 +83,6 @@ namespace fangEngine::render
 			srvDesc.Texture2D.MipLevels = 1;
 		}
 		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &srvDesc, descriptorHeaps.GetSRVCpuHandle(desc.srvSlot));
-		m_srv = descriptorHeaps.GetSRVGpuHandle(desc.srvSlot);
 
 		m_state = desc.initialState;
 	}
