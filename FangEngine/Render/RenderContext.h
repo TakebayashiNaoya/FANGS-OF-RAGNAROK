@@ -14,6 +14,7 @@
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Memory/Stats/VideoMemory.h"
 
+#include "BackBufferTarget.h"
 #include "DepthTarget.h"
 #include "DescriptorHeaps.h"
 #include "GpuResource.h"
@@ -48,7 +49,7 @@ namespace fangEngine::render
 
 		/**
 		 * @brief バックバッファと深度バッファを描き先にする
-		 * 深度は書く状態に切り替え、ビューポートもバックバッファの大きさにする。
+		 * どちらも書く状態に切り替え、ビューポートもバックバッファの大きさにする。
 		 */
 		void SetBackBufferAndDepthBuffer();
 		/** @brief ビューポートとシザー矩形を、バックバッファの大きさでセットする */
@@ -89,7 +90,7 @@ namespace fangEngine::render
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
 		/** @brief 今描いているバックバッファのRTV */
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTVHandle() const { return m_descriptorHeaps.GetRTVHandle(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + m_backBufferIndex)); }
+		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTVHandle() const { return m_currentBackBufferTarget->GetRTVHandle(); }
 		/** @brief カメラから見た深度を書く深度バッファ */
 		inline DepthTarget& GetDepthBuffer() { return m_depthBuffer; }
 
@@ -114,8 +115,8 @@ namespace fangEngine::render
 		void CreateCommandQueue();
 		/** @brief スワップチェーンを作る */
 		void CreateSwapChain(HWND window);
-		/** @brief バックバッファのRTVを作る */
-		void CreateBackBufferRTVs();
+		/** @brief スワップチェーンのバッファを取り出し、バックバッファを作る */
+		void CreateBackBuffers();
 		/** @brief 深度バッファを、バックバッファと同じ大きさで作る */
 		void CreateDepthBuffer();
 		/** @brief コマンドアロケータとリストを作る */
@@ -126,7 +127,7 @@ namespace fangEngine::render
 
 	private:
 		/** @brief ResizeBuffersの前に、バックバッファへの参照を手放す */
-		void ReleaseSwapChainBuffers();
+		void ReleaseBackBuffers();
 
 		/** @brief ビューポートとシザー矩形を、描き先の大きさに合わせる */
 		void SetViewportAndScissorRectangle(UINT width, UINT height);
@@ -137,9 +138,6 @@ namespace fangEngine::render
 
 		/** @brief GPUがその番号まで終えるのを待つ */
 		bool WaitForFenceValue(UINT64 fenceValue);
-
-		/** @brief バックバッファの状態を切り替える */
-		void TransitionBackBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
 
 
 	private:
@@ -152,8 +150,9 @@ namespace fangEngine::render
 
 		DescriptorHeaps m_descriptorHeaps; // RTV・DSV・SRVのヒープと、枠の番号の表を持つ
 
-		Microsoft::WRL::ComPtr<ID3D12Resource> m_swapChainBufferResources[RENDER_TARGET_COUNT];
-		UINT                                   m_backBufferIndex = 0; // 現在描画中のバッファのインデックス
+		BackBufferTarget  m_backBufferTargets[RENDER_TARGET_COUNT];
+		UINT              m_backBufferIndex         = 0;       // 現在描画中のバッファのインデックス
+		BackBufferTarget* m_currentBackBufferTarget = nullptr; // 現在描画中のバッファ。BeginFrameで番号と一緒に替える
 
 		DepthTarget m_depthBuffer;
 

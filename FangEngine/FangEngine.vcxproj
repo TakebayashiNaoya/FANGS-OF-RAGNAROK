@@ -66,6 +66,7 @@
     <ClCompile Include="Render\Pipeline\PipelineState.cpp" />
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
     <ClCompile Include="Render\RenderContext.cpp" />
+    <ClCompile Include="Render\BackBufferTarget.cpp" />
     <ClCompile Include="Render\RenderTarget.cpp" />
     <ClCompile Include="Render\DepthTarget.cpp" />
     <ClCompile Include="Render\DescriptorHeaps.cpp" />
@@ -184,6 +185,7 @@
     <ClInclude Include="Render\Pipeline\PipelineState.h" />
     <ClInclude Include="Render\Debug\ImGuiMemory.h" />
     <ClInclude Include="Render\RenderContext.h" />
+    <ClInclude Include="Render\BackBufferTarget.h" />
     <ClInclude Include="Render\RenderTarget.h" />
     <ClInclude Include="Render\DepthTarget.h" />
     <ClInclude Include="Render\DescriptorHeaps.h" />

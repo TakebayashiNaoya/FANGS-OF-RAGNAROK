@@ -85,6 +85,9 @@
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
     </ClCompile>
+    <ClCompile Include="Render\BackBufferTarget.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Render\RenderTarget.cpp">
       <Filter>Render</Filter>
     </ClCompile>
@@ -500,6 +503,9 @@
       <Filter>Core\Memory\Stats</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderContext.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\BackBufferTarget.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderTarget.h">

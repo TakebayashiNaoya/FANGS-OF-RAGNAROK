@@ -6,8 +6,6 @@
 
 #include "Core/Log.h"
 
-#include "GpuMemory.h"
-
 
 namespace fangEngine::render
 {
@@ -34,7 +32,7 @@ namespace fangEngine::render
 		CreateSwapChain(window);
 		// ビューを書く先が要るため、バックバッファと深度バッファより先にヒープを作る
 		m_descriptorHeaps.Initialize(m_device.Get());
-		CreateBackBufferRTVs();
+		CreateBackBuffers();
 		CreateDepthBuffer();
 		CreateCommandAllocatorAndList();
 		CreateFence();
@@ -51,12 +49,12 @@ namespace fangEngine::render
 		WaitForGpu();
 
 		// 参照が1つでも残っているとResizeBuffersが失敗するため、先に手放す
-		ReleaseSwapChainBuffers();
+		ReleaseBackBuffers();
 		HRESULT resizeBuffersResult = m_swapChain->ResizeBuffers(RENDER_TARGET_COUNT, width, height, RENDER_TARGET_FORMAT, 0);
 		core::FatalIfFailed(resizeBuffersResult, L"スワップチェーンのバッファの作り直しに失敗しました。");
 
 		// ヒープはそのままにし、同じ場所にビューを書き直す
-		CreateBackBufferRTVs();
+		CreateBackBuffers();
 		CreateDepthBuffer();
 		SetViewportAndScissorRectangle(width, height);
 	}
@@ -64,8 +62,9 @@ namespace fangEngine::render
 
 	bool RenderContext::BeginFrame()
 	{
-		// 今描くバッファのインデックスを取得する
+		// 今描くバッファに切り替える
 		m_backBufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+		m_currentBackBufferTarget = &m_backBufferTargets[m_backBufferIndex];
 
 		// このアロケータのコマンドをGPUが終えるのを待つ。
 		// GPUが読んでいる途中にResetすると、コマンドが上書きされるため、Resetの前に待つ。
@@ -84,16 +83,13 @@ namespace fangEngine::render
 		// 2フレーム前の結果を読み、このフレームのGPU処理の計測を始める
 		m_gpuProfiler.BeginFrame(m_commandList.Get(), m_backBufferIndex);
 
-		// 今描くバッファをPRESENTからRENDER_TARGETへ
-		TransitionBackBuffer(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-
 		// Resetで設定が消えるため、毎フレームセットする。
-		// 深度を書く状態にしてから消すため、クリアより前に呼ぶ。
+		// 書く状態にしてから消すため、クリアより前に呼ぶ。
 		SetBackBufferAndDepthBuffer();
 
 		// レンダーターゲットのクリア
 		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
-		m_commandList->ClearRenderTargetView(GetBackBufferRTVHandle(), clearColor, 0, nullptr);
+		m_commandList->ClearRenderTargetView(m_currentBackBufferTarget->GetRTVHandle(), clearColor, 0, nullptr);
 		// デプスステンシルバッファのクリア
 		m_commandList->ClearDepthStencilView(m_depthBuffer.GetDSVHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
@@ -103,12 +99,13 @@ namespace fangEngine::render
 
 	void RenderContext::SetBackBufferAndDepthBuffer()
 	{
-		// 深度バッファを書ける状態にする。
+		// 2つの描き先を書ける状態にする。
+		m_currentBackBufferTarget->Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET);
 		m_depthBuffer.Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 		// 色（ピクセルシェーダーが返す）を、RTV（今描いているバックバッファ）に描く。
 		// カメラからの奥行き（頂点シェーダーが返す）を、DSV（深度バッファ）に描く。
-		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_currentBackBufferTarget->GetRTVHandle();
 		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSVHandle();
 		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
 
@@ -126,8 +123,8 @@ namespace fangEngine::render
 
 	bool RenderContext::EndFrame()
 	{
-		// 今描いたバッファをRENDER_TARGETからPRESENTへ
-		TransitionBackBuffer(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+		// 今描いたバッファを、画面に出す状態にする。
+		m_currentBackBufferTarget->Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_PRESENT);
 
 		// GPUの処理時間を測り終える
 		m_gpuProfiler.EndFrame(m_commandList.Get(), m_backBufferIndex);
@@ -314,16 +311,17 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::CreateBackBufferRTVs()
+	void RenderContext::CreateBackBuffers()
 	{
 		for (int renderTargetIndex = 0; renderTargetIndex < RENDER_TARGET_COUNT; ++renderTargetIndex)
 		{
-			HRESULT getBufferResult = m_swapChain->GetBuffer(renderTargetIndex, IID_PPV_ARGS(&m_swapChainBufferResources[renderTargetIndex]));
+			Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+			HRESULT getBufferResult = m_swapChain->GetBuffer(renderTargetIndex, IID_PPV_ARGS(&resource));
 			core::FatalIfFailed(getBufferResult, L"スワップチェーンのバッファの取得に失敗しました。");
-			m_gpuMemoryCounter.Add(core::enMemoryCategory_Render, QueryGpuMemorySize(m_swapChainBufferResources[renderTargetIndex].Get()));
-			m_device->CreateRenderTargetView(
-				m_swapChainBufferResources[renderTargetIndex].Get(),
-				nullptr,
+
+			m_backBufferTargets[renderTargetIndex].Create(
+				m_device.Get(),
+				GpuResource(std::move(resource), m_gpuMemoryCounter, core::enMemoryCategory_Render),
 				m_descriptorHeaps.GetRTVHandle(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + renderTargetIndex))
 			);
 		}
@@ -390,12 +388,11 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::ReleaseSwapChainBuffers()
+	void RenderContext::ReleaseBackBuffers()
 	{
-		for (Microsoft::WRL::ComPtr<ID3D12Resource>& swapChainBufferResource : m_swapChainBufferResources)
+		for (BackBufferTarget& backBufferTarget : m_backBufferTargets)
 		{
-			m_gpuMemoryCounter.Subtract(core::enMemoryCategory_Render, QueryGpuMemorySize(swapChainBufferResource.Get()));
-			swapChainBufferResource.Reset();
+			backBufferTarget.Release();
 		}
 	}
 
@@ -436,17 +433,5 @@ namespace fangEngine::render
 		WaitForSingleObject(m_fenceEvent, INFINITE);
 
 		return true;
-	}
-
-
-	void RenderContext::TransitionBackBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
-	{
-		D3D12_RESOURCE_BARRIER resourceBarrier{};
-		resourceBarrier.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-		resourceBarrier.Transition.pResource   = m_swapChainBufferResources[m_backBufferIndex].Get();
-		resourceBarrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-		resourceBarrier.Transition.StateBefore = before;
-		resourceBarrier.Transition.StateAfter  = after;
-		m_commandList->ResourceBarrier(1, &resourceBarrier);
 	}
 } // namespace fangEngine::render
