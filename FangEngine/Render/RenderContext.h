@@ -46,6 +46,11 @@ namespace fangEngine::render
 		/** @brief 1フレームの描画の始めと終わり */
 		bool BeginFrame();
 
+		/**
+		 * @brief バックバッファと深度バッファを描き先にする
+		 * 深度は書く状態に切り替え、ビューポートもバックバッファの大きさにする。
+		 */
+		void SetBackBufferAndDepthBuffer();
 		/** @brief ビューポートとシザー矩形を、バックバッファの大きさでセットする */
 		void SetBackBufferViewport();
 		bool EndFrame();

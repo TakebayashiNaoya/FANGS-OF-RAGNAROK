@@ -87,21 +87,33 @@ namespace fangEngine::render
 		// 今描くバッファをPRESENTからRENDER_TARGETへ
 		TransitionBackBuffer(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
-		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTVHandle();
-		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSVHandle();
+		// Resetで設定が消えるため、毎フレームセットする。
+		// 深度を書く状態にしてから消すため、クリアより前に呼ぶ。
+		SetBackBufferAndDepthBuffer();
 
 		// レンダーターゲットのクリア
 		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
-		m_commandList->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
+		m_commandList->ClearRenderTargetView(GetBackBufferRTVHandle(), clearColor, 0, nullptr);
 		// デプスステンシルバッファのクリア
-		m_commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-		// レンダーターゲットと深度バッファをセットする
-		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
-
-		// Resetで設定が消えるため、毎フレームセットする。
-		SetBackBufferViewport();
+		m_commandList->ClearDepthStencilView(m_depthBuffer.GetDSVHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 		return true;
+	}
+
+
+	void RenderContext::SetBackBufferAndDepthBuffer()
+	{
+		// 深度バッファを書ける状態にする。
+		m_depthBuffer.Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE);
+
+		// 色（ピクセルシェーダーが返す）を、RTV（今描いているバックバッファ）に描く。
+		// カメラからの奥行き（頂点シェーダーが返す）を、DSV（深度バッファ）に描く。
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSVHandle();
+		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
+
+		// ビューポートとシザー矩形を、描き先の大きさに合わせる。
+		SetBackBufferViewport();
 	}
 
 
