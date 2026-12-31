@@ -39,13 +39,30 @@ namespace fangEngine::render
 	public:
 		explicit RenderContext(core::Memory& memory);
 		~RenderContext();
+
+
+		//=====================================//
+		// 大元の関数群（呼ばれる順）
+		//=====================================//
 		void Initialize(HWND window);
+
+		/** @brief 起動のときだけ使うアップロードの始めと終わり */
+		bool BeginUpload();
+		bool EndUpload();
 
 		/** @brief バックバッファと深度バッファを引数の大きさで作り直す */
 		void SetBackBufferSize(UINT width, UINT height);
 
 		/** @brief 1フレームの描画の始めと終わり */
 		bool BeginFrame();
+		bool EndFrame();
+
+
+		//=====================================//
+		// 2か所以上から呼ぶ関数群
+		//=====================================//
+		/** @brief GPUが今の処理を終えるまで待つ */
+		bool WaitForGpu();
 
 		/**
 		 * @brief バックバッファと深度バッファを描き先にする
@@ -54,16 +71,11 @@ namespace fangEngine::render
 		void SetBackBufferAndDepthBuffer();
 		/** @brief ビューポートとシザー矩形を、バックバッファの大きさでセットする */
 		void SetBackBufferViewport();
-		bool EndFrame();
-
-		/** @brief GPUが今の処理を終えるまで待つ */
-		bool WaitForGpu();
 
 
-		/** @brief 起動のときだけ使うアップロードの始めと終わり */
-		bool BeginUpload();
-		bool EndUpload();
-
+		//=====================================//
+		// ほかのクラスが使う関数群
+		//=====================================//
 		/** @brief アップロードが終わるまでバッファを預かる */
 		inline void KeepUntilUploaded(GpuResource&& uploadBuffer) { m_uploadBuffers.push_back(std::move(uploadBuffer)); }
 
@@ -72,7 +84,6 @@ namespace fangEngine::render
 		 * 失敗したときはresourceを変えずに、失敗のHRESULTを返す。
 		 */
 		HRESULT CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource);
-
 
 		/** @brief GPUのメモリの使用量と予算をDXGIに聞く */
 		core::VideoMemory QueryVideoMemory() const;
@@ -109,33 +120,32 @@ namespace fangEngine::render
 
 
 	private:
+		//=====================================//
+		// Initializeの中だけで呼ぶ関数群
+		//=====================================//
 		/** @brief デバイスを作る */
 		void CreateDevice();
 		/** @brief コマンドキューを作る */
 		void CreateCommandQueue();
 		/** @brief スワップチェーンを作る */
 		void CreateSwapChain(HWND window);
-		/** @brief スワップチェーンのバッファを取り出し、バックバッファを作る */
-		void CreateBackBuffers();
-		/** @brief 深度バッファを、バックバッファと同じ大きさで作る */
-		void CreateDepthBuffer();
 		/** @brief コマンドアロケータとリストを作る */
 		void CreateCommandAllocatorAndList();
 		/** @brief フェンスを作る */
 		void CreateFence();
 
 
-	private:
-		/** @brief ResizeBuffersの前に、バックバッファへの参照を手放す */
-		void ReleaseBackBuffers();
-
+		//=====================================//
+		// 2か所以上から呼ぶ関数群
+		//=====================================//
+		/** @brief スワップチェーンのバッファを取り出し、バックバッファを作る */
+		void CreateBackBuffers();
+		/** @brief 深度バッファを、バックバッファと同じ大きさで作る */
+		void CreateDepthBuffer();
 		/** @brief ビューポートとシザー矩形を、描き先の大きさに合わせる */
 		void SetViewportAndScissorRectangle(UINT width, UINT height);
-
-
 		/** @brief 新しい番号を発行してQueueの最後に積む */
 		bool SignalFence();
-
 		/** @brief GPUがその番号まで終えるのを待つ */
 		bool WaitForFenceValue(UINT64 fenceValue);
 

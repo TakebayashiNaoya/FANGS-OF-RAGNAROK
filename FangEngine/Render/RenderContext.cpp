@@ -25,6 +25,11 @@ namespace fangEngine::render
 	}
 
 
+
+
+	//=====================================//
+	// 大元の関数群（呼ばれる順）
+	//=====================================//
 	void RenderContext::Initialize(HWND window)
 	{
 		CreateDevice();
@@ -41,6 +46,37 @@ namespace fangEngine::render
 	}
 
 
+	bool RenderContext::BeginUpload()
+	{
+		// コマンドアロケータのリセット
+		HRESULT resetCommandAllocatorResult = m_commandAllocators[0]->Reset();
+		if (core::LogIfFailed(resetCommandAllocatorResult, L"コマンドアロケータのリセットに失敗しました。")) return false;
+		// コマンドリストのリセット
+		HRESULT resetCommandListResult = m_commandList->Reset(m_commandAllocators[0].Get(), nullptr);
+		if (core::LogIfFailed(resetCommandListResult, L"コマンドリストのリセットに失敗しました。")) return false;
+
+		return true;
+	}
+
+
+	bool RenderContext::EndUpload()
+	{
+		// コマンドリストのクローズ
+		HRESULT closeCommandListResult = m_commandList->Close();
+		if (core::LogIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。")) return false;
+
+		// コマンドリストの実行
+		ID3D12CommandList* commandLists[] = { m_commandList.Get() };
+		m_commandQueue->ExecuteCommandLists(1, commandLists);
+
+		// GPUがコピーしている途中でUPLOADのバッファを消すと、消えたメモリを読んでしまうため、GPUの処理が終わるまで待つ
+		if (WaitForGpu() == false) return false;
+		m_uploadBuffers.clear();
+
+		return true;
+	}
+
+
 	void RenderContext::SetBackBufferSize(UINT width, UINT height)
 	{
 		if (width == static_cast<UINT>(m_scissorRectangle.right) && height == static_cast<UINT>(m_scissorRectangle.bottom)) return;
@@ -49,7 +85,10 @@ namespace fangEngine::render
 		WaitForGpu();
 
 		// 参照が1つでも残っているとResizeBuffersが失敗するため、先に手放す
-		ReleaseBackBuffers();
+		for (BackBufferTarget& backBufferTarget : m_backBufferTargets)
+		{
+			backBufferTarget.Release();
+		}
 		HRESULT resizeBuffersResult = m_swapChain->ResizeBuffers(RENDER_TARGET_COUNT, width, height, RENDER_TARGET_FORMAT, 0);
 		core::FatalIfFailed(resizeBuffersResult, L"スワップチェーンのバッファの作り直しに失敗しました。");
 
@@ -97,30 +136,6 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::SetBackBufferAndDepthBuffer()
-	{
-		// 2つの描き先を書ける状態にする。
-		m_currentBackBufferTarget->Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET);
-		m_depthBuffer.Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE);
-
-		// 色（ピクセルシェーダーが返す）を、RTV（今描いているバックバッファ）に描く。
-		// カメラからの奥行き（頂点シェーダーが返す）を、DSV（深度バッファ）に描く。
-		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_currentBackBufferTarget->GetRTVHandle();
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSVHandle();
-		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
-
-		// ビューポートとシザー矩形を、描き先の大きさに合わせる。
-		SetBackBufferViewport();
-	}
-
-
-	void RenderContext::SetBackBufferViewport()
-	{
-		m_commandList->RSSetViewports(1, &m_viewport);
-		m_commandList->RSSetScissorRects(1, &m_scissorRectangle);
-	}
-
-
 	bool RenderContext::EndFrame()
 	{
 		// 今描いたバッファを、画面に出す状態にする。
@@ -153,81 +168,11 @@ namespace fangEngine::render
 	}
 
 
-	bool RenderContext::WaitForGpu()
-	{
-		// m_fenceEventは最後に作るため、これがなければGPUに渡した処理もない
-		if (m_fenceEvent == nullptr) return true;
-
-		if (SignalFence() == false) return false;
-
-		return WaitForFenceValue(m_fenceValue);
-	}
 
 
-	bool RenderContext::BeginUpload()
-	{
-		// コマンドアロケータのリセット
-		HRESULT resetCommandAllocatorResult = m_commandAllocators[0]->Reset();
-		if (core::LogIfFailed(resetCommandAllocatorResult, L"コマンドアロケータのリセットに失敗しました。")) return false;
-		// コマンドリストのリセット
-		HRESULT resetCommandListResult = m_commandList->Reset(m_commandAllocators[0].Get(), nullptr);
-		if (core::LogIfFailed(resetCommandListResult, L"コマンドリストのリセットに失敗しました。")) return false;
-
-		return true;
-	}
-
-
-	bool RenderContext::EndUpload()
-	{
-		// コマンドリストのクローズ
-		HRESULT closeCommandListResult = m_commandList->Close();
-		if (core::LogIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。")) return false;
-
-		// コマンドリストの実行
-		ID3D12CommandList* commandLists[] = { m_commandList.Get() };
-		m_commandQueue->ExecuteCommandLists(1, commandLists);
-
-		// GPUがコピーしている途中でUPLOADのバッファを消すと、消えたメモリを読んでしまうため、GPUの処理が終わるまで待つ
-		if (WaitForGpu() == false) return false;
-		m_uploadBuffers.clear();
-
-		return true;
-	}
-
-
-	HRESULT RenderContext::CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource)
-	{
-		D3D12_HEAP_PROPERTIES heapProperties{};
-		heapProperties.Type = heapType;
-
-		Microsoft::WRL::ComPtr<ID3D12Resource> createdResource;
-		HRESULT result = m_device->CreateCommittedResource(
-			&heapProperties,
-			D3D12_HEAP_FLAG_NONE,
-			&resourceDesc,
-			initialState,
-			clearValue,
-			IID_PPV_ARGS(&createdResource)
-		);
-		if (FAILED(result)) return result;
-
-		resource = GpuResource(std::move(createdResource), m_gpuMemoryCounter, category);
-		return result;
-	}
-
-
-	core::VideoMemory RenderContext::QueryVideoMemory() const
-	{
-		DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo{};
-		m_adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &videoMemoryInfo);
-
-		core::VideoMemory videoMemory;
-		videoMemory.usedSize  = static_cast<size_t>(videoMemoryInfo.CurrentUsage);
-		videoMemory.limitSize = static_cast<size_t>(videoMemoryInfo.Budget);
-		return videoMemory;
-	}
-
-
+	//=====================================//
+	// Initializeの中だけで呼ぶ関数群
+	//=====================================//
 	void RenderContext::CreateDevice()
 	{
 #ifdef _DEBUG
@@ -311,6 +256,49 @@ namespace fangEngine::render
 	}
 
 
+	void RenderContext::CreateCommandAllocatorAndList()
+	{
+		for (int allocatorIndex = 0; allocatorIndex < RENDER_TARGET_COUNT; ++allocatorIndex)
+		{
+			// コマンドアロケータの作成
+			HRESULT createCommandAllocatorResult = m_device->CreateCommandAllocator(
+				D3D12_COMMAND_LIST_TYPE_DIRECT,
+				IID_PPV_ARGS(&m_commandAllocators[allocatorIndex])
+			);
+			core::FatalIfFailed(createCommandAllocatorResult, L"コマンドアロケータの作成に失敗しました。");
+		}
+
+		// コマンドリストの作成
+		HRESULT createCommandListResult = m_device->CreateCommandList(
+			0,
+			D3D12_COMMAND_LIST_TYPE_DIRECT,
+			m_commandAllocators[0].Get(),
+			nullptr,
+			IID_PPV_ARGS(&m_commandList)
+		);
+		core::FatalIfFailed(createCommandListResult, L"コマンドリストの作成に失敗しました。");
+		// 作成直後のリストは書き込み中であり、その最中にリセットを呼ぶとエラーになるため、Closeを呼んで書き込み中を解除する
+		HRESULT closeCommandListResult = m_commandList->Close();
+		core::FatalIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。");
+	}
+
+
+	void RenderContext::CreateFence()
+	{
+		HRESULT result = m_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence));
+		core::FatalIfFailed(result, L"フェンスの作成に失敗しました。");
+		m_fenceEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+		if (m_fenceEvent == nullptr) {
+			core::Fatal(L"フェンスイベントの作成に失敗しました。");
+		}
+	}
+
+
+
+
+	//=====================================//
+	// 2か所以上から呼ぶ関数群
+	//=====================================//
 	void RenderContext::CreateBackBuffers()
 	{
 		for (int renderTargetIndex = 0; renderTargetIndex < RENDER_TARGET_COUNT; ++renderTargetIndex)
@@ -350,53 +338,6 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::CreateCommandAllocatorAndList()
-	{
-		for (int allocatorIndex = 0; allocatorIndex < RENDER_TARGET_COUNT; ++allocatorIndex)
-		{
-			// コマンドアロケータの作成
-			HRESULT createCommandAllocatorResult = m_device->CreateCommandAllocator(
-				D3D12_COMMAND_LIST_TYPE_DIRECT,
-				IID_PPV_ARGS(&m_commandAllocators[allocatorIndex])
-			);
-			core::FatalIfFailed(createCommandAllocatorResult, L"コマンドアロケータの作成に失敗しました。");
-		}
-
-		// コマンドリストの作成
-		HRESULT createCommandListResult = m_device->CreateCommandList(
-			0,
-			D3D12_COMMAND_LIST_TYPE_DIRECT,
-			m_commandAllocators[0].Get(),
-			nullptr,
-			IID_PPV_ARGS(&m_commandList)
-		);
-		core::FatalIfFailed(createCommandListResult, L"コマンドリストの作成に失敗しました。");
-		// 作成直後のリストは書き込み中であり、その最中にリセットを呼ぶとエラーになるため、Closeを呼んで書き込み中を解除する
-		HRESULT closeCommandListResult = m_commandList->Close();
-		core::FatalIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。");
-	}
-
-
-	void RenderContext::CreateFence()
-	{
-		HRESULT result = m_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence));
-		core::FatalIfFailed(result, L"フェンスの作成に失敗しました。");
-		m_fenceEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-		if (m_fenceEvent == nullptr) {
-			core::Fatal(L"フェンスイベントの作成に失敗しました。");
-		}
-	}
-
-
-	void RenderContext::ReleaseBackBuffers()
-	{
-		for (BackBufferTarget& backBufferTarget : m_backBufferTargets)
-		{
-			backBufferTarget.Release();
-		}
-	}
-
-
 	void RenderContext::SetViewportAndScissorRectangle(UINT width, UINT height)
 	{
 		// ビューポート：頂点の座標(-1〜1)を、描き先のどのピクセルの範囲に広げるか。
@@ -406,6 +347,41 @@ namespace fangEngine::render
 		m_viewport.MaxDepth       = 1.0f;
 		m_scissorRectangle.right  = static_cast<LONG>(width);
 		m_scissorRectangle.bottom = static_cast<LONG>(height);
+	}
+
+
+	void RenderContext::SetBackBufferAndDepthBuffer()
+	{
+		// 2つの描き先を書ける状態にする。
+		m_currentBackBufferTarget->Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_depthBuffer.Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE);
+
+		// 色（ピクセルシェーダーが返す）を、RTV（今描いているバックバッファ）に描く。
+		// カメラからの奥行き（頂点シェーダーが返す）を、DSV（深度バッファ）に描く。
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_currentBackBufferTarget->GetRTVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSVHandle();
+		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
+
+		// ビューポートとシザー矩形を、描き先の大きさに合わせる。
+		SetBackBufferViewport();
+	}
+
+
+	void RenderContext::SetBackBufferViewport()
+	{
+		m_commandList->RSSetViewports(1, &m_viewport);
+		m_commandList->RSSetScissorRects(1, &m_scissorRectangle);
+	}
+
+
+	bool RenderContext::WaitForGpu()
+	{
+		// m_fenceEventは最後に作るため、これがなければGPUに渡した処理もない
+		if (m_fenceEvent == nullptr) return true;
+
+		if (SignalFence() == false) return false;
+
+		return WaitForFenceValue(m_fenceValue);
 	}
 
 
@@ -433,5 +409,43 @@ namespace fangEngine::render
 		WaitForSingleObject(m_fenceEvent, INFINITE);
 
 		return true;
+	}
+
+
+
+
+	//=====================================//
+	// ほかのクラスが使う関数群
+	//=====================================//
+	HRESULT RenderContext::CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource)
+	{
+		D3D12_HEAP_PROPERTIES heapProperties{};
+		heapProperties.Type = heapType;
+
+		Microsoft::WRL::ComPtr<ID3D12Resource> createdResource;
+		HRESULT result = m_device->CreateCommittedResource(
+			&heapProperties,
+			D3D12_HEAP_FLAG_NONE,
+			&resourceDesc,
+			initialState,
+			clearValue,
+			IID_PPV_ARGS(&createdResource)
+		);
+		if (FAILED(result)) return result;
+
+		resource = GpuResource(std::move(createdResource), m_gpuMemoryCounter, category);
+		return result;
+	}
+
+
+	core::VideoMemory RenderContext::QueryVideoMemory() const
+	{
+		DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo{};
+		m_adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &videoMemoryInfo);
+
+		core::VideoMemory videoMemory;
+		videoMemory.usedSize  = static_cast<size_t>(videoMemoryInfo.CurrentUsage);
+		videoMemory.limitSize = static_cast<size_t>(videoMemoryInfo.Budget);
+		return videoMemory;
 	}
 } // namespace fangEngine::render
