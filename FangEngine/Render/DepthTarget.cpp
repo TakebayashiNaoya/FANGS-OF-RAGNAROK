@@ -84,17 +84,22 @@ namespace fangEngine::render
 		}
 		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &srvDesc, descriptorHeaps.GetSRVCpuHandle(desc.srvSlot));
 		m_srv = descriptorHeaps.GetSRVGpuHandle(desc.srvSlot);
+
+		m_state = desc.initialState;
 	}
 
 
-	void DepthTarget::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+	void DepthTarget::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after)
 	{
+		if (after == m_state) return;
+
 		D3D12_RESOURCE_BARRIER resourceBarrier{};
 		resourceBarrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 		resourceBarrier.Transition.pResource = m_resource.Get();
 		resourceBarrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-		resourceBarrier.Transition.StateBefore = before;
+		resourceBarrier.Transition.StateBefore = m_state;
 		resourceBarrier.Transition.StateAfter = after;
 		commandList->ResourceBarrier(1, &resourceBarrier);
+		m_state = after;
 	}
 } // namespace fangEngine::render

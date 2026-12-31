@@ -213,7 +213,7 @@ namespace fangEngine::render
 		commandList->RSSetViewports(1, &viewport);
 		commandList->RSSetScissorRects(1, &scissorRectangle);
 
-		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 		const auto& renderObjects = renderScene.GetRenderObjects();
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
@@ -262,6 +262,6 @@ namespace fangEngine::render
 			}
 		}
 
-		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 	}
 } // namespace fangEngine::render

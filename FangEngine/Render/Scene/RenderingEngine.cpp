@@ -122,7 +122,7 @@ namespace fangEngine::render
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
-		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
 		const D3D12_CPU_DESCRIPTOR_HANDLE dsv = renderContext.GetDepthBuffer().GetDSV();
 		commandList->OMSetRenderTargets(enGBufferTarget_Num, m_gBuffer.GetRTVs().data(), FALSE, &dsv);
 
@@ -139,8 +139,8 @@ namespace fangEngine::render
 		// 深度を読む状態にする前に、DSVを外す
 		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTV = renderContext.GetBackBufferRTV();
 		commandList->OMSetRenderTargets(1, &backBufferRTV, FALSE, nullptr);
-		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
 		m_deferredLightingPass.Render(
 			commandList,
@@ -159,7 +159,7 @@ namespace fangEngine::render
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
 		// 深度を書く状態に戻してから、DSVを付け直す
-		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTV = renderContext.GetBackBufferRTV();
 		const D3D12_CPU_DESCRIPTOR_HANDLE dsv           = renderContext.GetDepthBuffer().GetDSV();
 		commandList->OMSetRenderTargets(1, &backBufferRTV, FALSE, &dsv);

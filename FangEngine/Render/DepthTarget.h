@@ -50,8 +50,11 @@ namespace fangEngine::render
 		 */
 		void Create(RenderContext& renderContext, const DepthTargetDesc& desc);
 
-		/** @brief 全部のスライスの状態を切り替える */
-		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
+		/**
+		 * @brief 全部のスライスを次の状態へ切り替える
+		 * 今と同じ状態なら、バリアを出さない。
+		 */
+		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetDSV(std::uint32_t sliceIndex = 0) const { return m_dsvs[sliceIndex]; }
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRV() const { return m_srv; }
@@ -61,5 +64,6 @@ namespace fangEngine::render
 		GpuResource					m_resource;
 		D3D12_CPU_DESCRIPTOR_HANDLE	m_dsvs[MAX_SLICE_COUNT]{};	// スライスごとのDSV
 		D3D12_GPU_DESCRIPTOR_HANDLE	m_srv{};					// 全部のスライスを読むSRV
+		D3D12_RESOURCE_STATES		m_state = D3D12_RESOURCE_STATE_COMMON;	// 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

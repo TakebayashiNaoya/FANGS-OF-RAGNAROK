@@ -52,11 +52,11 @@ namespace fangEngine::render
 	}
 
 
-	void GBuffer::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+	void GBuffer::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after)
 	{
 		for (RenderTarget& renderTarget : m_renderTargets)
 		{
-			renderTarget.Transition(commandList, before, after);
+			renderTarget.Transition(commandList, after);
 		}
 	}
 

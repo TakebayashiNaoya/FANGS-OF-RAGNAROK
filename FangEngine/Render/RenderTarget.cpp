@@ -44,17 +44,22 @@ namespace fangEngine::render
 		srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		srvDesc.Texture2D.MipLevels     = 1;
 		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &srvDesc, m_srvCpuHandle);
+
+		m_state = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 	}
 
 
-	void RenderTarget::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+	void RenderTarget::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after)
 	{
+		if (after == m_state) return;
+
 		D3D12_RESOURCE_BARRIER resourceBarrier{};
 		resourceBarrier.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 		resourceBarrier.Transition.pResource   = m_resource.Get();
 		resourceBarrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-		resourceBarrier.Transition.StateBefore = before;
+		resourceBarrier.Transition.StateBefore = m_state;
 		resourceBarrier.Transition.StateAfter  = after;
 		commandList->ResourceBarrier(1, &resourceBarrier);
+		m_state = after;
 	}
 } // namespace fangEngine::render

@@ -37,8 +37,11 @@ namespace fangEngine::render
 		 */
 		void Create(RenderContext& renderContext, DXGI_FORMAT format, UINT width, UINT height);
 
-		/** @brief リソースの状態を切り替える */
-		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
+		/**
+		 * @brief 次の状態へ切り替える
+		 * 今と同じ状態なら、バリアを出さない。
+		 */
+		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetRTV() const { return m_rtv; }
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRV() const { return m_srvGpuHandle; }
@@ -50,5 +53,6 @@ namespace fangEngine::render
 		D3D12_CPU_DESCRIPTOR_HANDLE m_rtv{};
 		D3D12_CPU_DESCRIPTOR_HANDLE m_srvCpuHandle{};
 		D3D12_GPU_DESCRIPTOR_HANDLE m_srvGpuHandle{};
+		D3D12_RESOURCE_STATES       m_state = D3D12_RESOURCE_STATE_COMMON; // 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

@@ -41,8 +41,8 @@ namespace fangEngine::render
 		/** @brief 大きさが今と違うときだけ、GPUを待って作り直す */
 		void SetSize(RenderContext& renderContext, UINT width, UINT height);
 
-		/** @brief 描き先の状態を全部切り替える */
-		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
+		/** @brief 3枚を同じ次の状態へ切り替える */
+		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
 		const std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferTarget_Num>& GetRTVs() const { return m_rtvs; }
 		D3D12_GPU_DESCRIPTOR_HANDLE GetSRV(EnGBufferTarget target) const { return m_renderTargets[target].GetSRV(); }
