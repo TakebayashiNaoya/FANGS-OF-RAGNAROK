@@ -218,9 +218,9 @@ namespace fangEngine::render
 		const auto& renderObjects = renderScene.GetRenderObjects();
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
 			// カスケードのスライスを消して描き先にする
-			const D3D12_CPU_DESCRIPTOR_HANDLE dsv = m_shadowMap.GetDSV(cascadeIndex);
-			commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-			commandList->OMSetRenderTargets(0, nullptr, FALSE, &dsv);
+			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_shadowMap.GetDSVHandle(cascadeIndex);
+			commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+			commandList->OMSetRenderTargets(0, nullptr, FALSE, &dsvHandle);
 			commandList->SetGraphicsRoot32BitConstants(enRootParameter_LightViewProjection, MATRIX_VALUE_COUNT, &m_lightViewProjections[cascadeIndex], 0);
 
 			// カスケードごとに物を絞らず、影を落とす物を全部描く。

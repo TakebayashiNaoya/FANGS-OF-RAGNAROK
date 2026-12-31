@@ -50,12 +50,12 @@ namespace fangEngine::render
 		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
 		/** @brief RTVを返す */
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetRTV() const { return m_rtv; }
+		inline D3D12_CPU_DESCRIPTOR_HANDLE GetRTVHandle() const { return m_rtvHandle; }
 
 
 	private:
 		GpuResource                 m_resource;
-		D3D12_CPU_DESCRIPTOR_HANDLE m_rtv{};
+		D3D12_CPU_DESCRIPTOR_HANDLE m_rtvHandle{};
 		D3D12_RESOURCE_STATES       m_state = D3D12_RESOURCE_STATE_COMMON; // 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

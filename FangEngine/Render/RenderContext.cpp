@@ -87,8 +87,8 @@ namespace fangEngine::render
 		// 今描くバッファをPRESENTからRENDER_TARGETへ
 		TransitionBackBuffer(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
-		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTV();
-		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSV();
+		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTVHandle();
+		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSVHandle();
 
 		// レンダーターゲットのクリア
 		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
@@ -312,7 +312,7 @@ namespace fangEngine::render
 			m_device->CreateRenderTargetView(
 				m_swapChainBufferResources[renderTargetIndex].Get(),
 				nullptr,
-				m_descriptorHeaps.GetRTV(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + renderTargetIndex))
+				m_descriptorHeaps.GetRTVHandle(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + renderTargetIndex))
 			);
 		}
 	}

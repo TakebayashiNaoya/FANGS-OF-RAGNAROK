@@ -42,7 +42,7 @@ namespace fangEngine::render
 		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
 		/** @brief RTVの配列を返す */
-		const std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferTarget_Num>& GetRTVs() const { return m_rtvs; }
+		const std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferTarget_Num>& GetRTVHandles() const { return m_rtvHandles; }
 
 		/** @brief パイプラインステートを作る側が、描き先の形式を読む */
 		static DXGI_FORMAT GetFormat(EnGBufferTarget target);
@@ -50,7 +50,7 @@ namespace fangEngine::render
 
 	private:
 		std::array<RenderTarget, enGBufferTarget_Num>                m_renderTargets;
-		std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferTarget_Num> m_rtvs{}; // OMSetRenderTargetsにまとめて渡すため、並べて持つ
+		std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferTarget_Num> m_rtvHandles{}; // OMSetRenderTargetsにまとめて渡すため、並べて持つ
 		UINT                                                         m_width  = 0;
 		UINT                                                         m_height = 0;
 	};

@@ -27,8 +27,8 @@ namespace fangEngine::render
 		core::FatalIfFailed(createResourceResult, L"レンダーターゲットの作成に失敗しました。");
 
 		const DescriptorHeaps& descriptorHeaps = renderContext.GetDescriptorHeaps();
-		m_rtv = descriptorHeaps.GetRTV(desc.rtvSlot);
-		renderContext.GetDevice()->CreateRenderTargetView(m_resource.Get(), nullptr, m_rtv);
+		m_rtvHandle = descriptorHeaps.GetRTVHandle(desc.rtvSlot);
+		renderContext.GetDevice()->CreateRenderTargetView(m_resource.Get(), nullptr, m_rtvHandle);
 
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 		srvDesc.Format                  = desc.format;

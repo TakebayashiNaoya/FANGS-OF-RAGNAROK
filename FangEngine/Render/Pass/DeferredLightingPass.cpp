@@ -108,8 +108,8 @@ namespace fangEngine::render
 
 		// バックバッファだけを描き先にする
 		// 深度はSRVで読むため、DSVを外してから読む状態にする。
-		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTV = renderContext.GetBackBufferRTV();
-		commandList->OMSetRenderTargets(1, &backBufferRTV, FALSE, nullptr);
+		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTVHandle = renderContext.GetBackBufferRTVHandle();
+		commandList->OMSetRenderTargets(1, &backBufferRTVHandle, FALSE, nullptr);
 		renderContext.SetBackBufferViewport();
 		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 

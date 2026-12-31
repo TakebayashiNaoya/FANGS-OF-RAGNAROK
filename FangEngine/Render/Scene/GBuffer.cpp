@@ -43,7 +43,7 @@ namespace fangEngine::render
 			desc.srvSlot = static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index);
 
 			m_renderTargets[index].Create(renderContext, desc);
-			m_rtvs[index] = m_renderTargets[index].GetRTV();
+			m_rtvHandles[index] = m_renderTargets[index].GetRTVHandle();
 		}
 
 		m_width  = width;

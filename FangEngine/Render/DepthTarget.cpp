@@ -65,8 +65,8 @@ namespace fangEngine::render
 			dsvDesc.Texture2DArray.MipSlice = 0;
 			dsvDesc.Texture2DArray.FirstArraySlice = sliceIndex;
 			dsvDesc.Texture2DArray.ArraySize = 1;
-			m_dsvs[sliceIndex] = descriptorHeaps.GetDSV(static_cast<EnDSVSlot>(desc.firstDSVSlot + sliceIndex));
-			renderContext.GetDevice()->CreateDepthStencilView(m_resource.Get(), &dsvDesc, m_dsvs[sliceIndex]);
+			m_dsvHandles[sliceIndex] = descriptorHeaps.GetDSVHandle(static_cast<EnDSVSlot>(desc.firstDSVSlot + sliceIndex));
+			renderContext.GetDevice()->CreateDepthStencilView(m_resource.Get(), &dsvDesc, m_dsvHandles[sliceIndex]);
 		}
 
 		// 全部のスライスを1つのSRVで読む

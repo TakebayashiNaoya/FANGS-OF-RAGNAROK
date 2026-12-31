@@ -84,7 +84,7 @@ namespace fangEngine::render
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
 		/** @brief 今描いているバックバッファのRTV */
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTV() const { return m_descriptorHeaps.GetRTV(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + m_backBufferIndex)); }
+		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTVHandle() const { return m_descriptorHeaps.GetRTVHandle(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + m_backBufferIndex)); }
 		/** @brief カメラから見た深度を書く深度バッファ */
 		inline DepthTarget& GetDepthBuffer() { return m_depthBuffer; }
 
