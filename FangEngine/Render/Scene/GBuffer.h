@@ -35,10 +35,7 @@ namespace fangEngine::render
 	class GBuffer : private core::Noncopyable
 	{
 	public:
-		/** @brief RTVとSRVの枠を表から引いて、描き先に渡す */
-		void Initialize(RenderContext& renderContext);
-
-		/** @brief 大きさが今と違うときだけ、GPUを待って作り直す */
+		/** @brief ウィンドウの大きさに合わせて、GBufferの大きさを設定する */
 		void SetSize(RenderContext& renderContext, UINT width, UINT height);
 
 		/** @brief 3枚を同じ次の状態へ切り替える */

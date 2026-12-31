@@ -24,29 +24,28 @@ namespace fangEngine::render
 	}
 
 
-	void GBuffer::Initialize(RenderContext& renderContext)
-	{
-		DescriptorHeaps& descriptorHeaps = renderContext.GetDescriptorHeaps();
-		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
-		{
-			const EnRTVSlot rtvSlot = static_cast<EnRTVSlot>(enRTVSlot_GBuffer0 + index);
-			const EnSRVSlot srvSlot = static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index);
-			m_renderTargets[index].Initialize(core::enMemoryCategory_Render, descriptorHeaps.GetRTV(rtvSlot), descriptorHeaps.GetSRVCpuHandle(srvSlot), descriptorHeaps.GetSRVGpuHandle(srvSlot));
-			m_rtvs[index] = descriptorHeaps.GetRTV(rtvSlot);
-		}
-	}
-
-
 	void GBuffer::SetSize(RenderContext& renderContext, UINT width, UINT height)
 	{
 		if (width == m_width && height == m_height) return;
 
-		// 前のフレームのコマンドが今の描き先を読んでいるかもしれないため、手放す前に待つ
+		// 前のフレームのコマンドが今の描き先を読んでいるかもしれないため、手放す前に待機。
 		renderContext.WaitForGpu();
+
+		// 渡された幅と高さで作る。
 		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
 		{
-			m_renderTargets[index].Create(renderContext, FORMATS[index], width, height);
+			RenderTargetDesc desc{};
+			desc.format = FORMATS[index];
+			desc.width = width;
+			desc.height = height;
+			desc.initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+			desc.rtvSlot = static_cast<EnRTVSlot>(enRTVSlot_GBuffer0 + index);
+			desc.srvSlot = static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index);
+
+			m_renderTargets[index].Create(renderContext, desc);
+			m_rtvs[index] = m_renderTargets[index].GetRTV();
 		}
+
 		m_width  = width;
 		m_height = height;
 	}

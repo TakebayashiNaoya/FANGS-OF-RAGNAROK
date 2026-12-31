@@ -11,41 +11,33 @@
 
 namespace fangEngine::render
 {
-	void RenderTarget::Initialize(core::EnMemoryCategory category, D3D12_CPU_DESCRIPTOR_HANDLE rtv, D3D12_CPU_DESCRIPTOR_HANDLE srvCpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE srvGpuHandle)
-	{
-		m_category = category;
-		m_rtv = rtv;
-		m_srvCpuHandle = srvCpuHandle;
-		m_srvGpuHandle = srvGpuHandle;
-	}
-
-
-	void RenderTarget::Create(RenderContext& renderContext, DXGI_FORMAT format, UINT width, UINT height)
+	void RenderTarget::Create(RenderContext& renderContext, const RenderTargetDesc& desc)
 	{
 		D3D12_RESOURCE_DESC resourceDesc{};
 		resourceDesc.Dimension        = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-		resourceDesc.Width            = width;
-		resourceDesc.Height           = height;
+		resourceDesc.Width            = desc.width;
+		resourceDesc.Height           = desc.height;
 		resourceDesc.DepthOrArraySize = 1;
 		resourceDesc.MipLevels        = 1;
-		resourceDesc.Format           = format;
+		resourceDesc.Format           = desc.format;
 		resourceDesc.SampleDesc.Count = 1;
 		resourceDesc.Flags            = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
 
-		// 描く前に必ず切り替えるため、読む状態で作る
-		HRESULT createResourceResult = renderContext.CreateResource(m_category, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, nullptr, m_resource);
+		HRESULT createResourceResult = renderContext.CreateResource(core::enMemoryCategory_Render, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, desc.initialState, nullptr, m_resource);
 		core::FatalIfFailed(createResourceResult, L"レンダーターゲットの作成に失敗しました。");
 
+		const DescriptorHeaps& descriptorHeaps = renderContext.GetDescriptorHeaps();
+		m_rtv = descriptorHeaps.GetRTV(desc.rtvSlot);
 		renderContext.GetDevice()->CreateRenderTargetView(m_resource.Get(), nullptr, m_rtv);
 
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
-		srvDesc.Format                  = format;
+		srvDesc.Format                  = desc.format;
 		srvDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
 		srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		srvDesc.Texture2D.MipLevels     = 1;
-		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &srvDesc, m_srvCpuHandle);
+		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &srvDesc, descriptorHeaps.GetSRVCpuHandle(desc.srvSlot));
 
-		m_state = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+		m_state = desc.initialState;
 	}
 
 

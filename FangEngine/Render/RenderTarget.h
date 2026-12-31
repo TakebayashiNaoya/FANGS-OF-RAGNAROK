@@ -6,9 +6,9 @@
 #include <d3d12.h>
 #include <dxgi.h>
 
-#include "Core/Memory/MemoryCounter.h"
 #include "Core/Noncopyable.h"
 
+#include "DescriptorHeaps.h"
 #include "GpuResource.h"
 
 
@@ -16,6 +16,18 @@ namespace fangEngine::render
 {
 	// 前方宣言
 	class RenderContext;
+
+
+	/** @brief 描き先の作り方 */
+	struct RenderTargetDesc
+	{
+		DXGI_FORMAT           format       = DXGI_FORMAT_R8G8B8A8_UNORM;
+		UINT                  width        = 0;
+		UINT                  height       = 0;
+		D3D12_RESOURCE_STATES initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+		EnRTVSlot             rtvSlot      = enRTVSlot_GBuffer0;
+		EnSRVSlot             srvSlot      = enSRVSlot_GBuffer0;
+	};
 
 
 	/**
@@ -26,16 +38,10 @@ namespace fangEngine::render
 	{
 	public:
 		/**
-		 * @brief RTVとSRVの枠を覚える
-		 * 読む側によってSRVのヒープが違うため、枠は呼ぶ側が渡す。
-		 */
-		void Initialize(core::EnMemoryCategory category, D3D12_CPU_DESCRIPTOR_HANDLE rtv, D3D12_CPU_DESCRIPTOR_HANDLE srvCpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE srvGpuHandle);
-
-		/**
-		 * @brief リソースを作り、RTVとSRVを同じ枠に書く
+		 * @brief リソースを作り、RTVとSRVを枠に書く
 		 * 前のリソースはここで手放すため、呼ぶ側が先にGPUを待つこと。
 		 */
-		void Create(RenderContext& renderContext, DXGI_FORMAT format, UINT width, UINT height);
+		void Create(RenderContext& renderContext, const RenderTargetDesc& desc);
 
 		/**
 		 * @brief 次の状態へ切り替える
@@ -43,16 +49,13 @@ namespace fangEngine::render
 		 */
 		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
+		/** @brief RTVを返す */
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetRTV() const { return m_rtv; }
-		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRV() const { return m_srvGpuHandle; }
 
 
 	private:
 		GpuResource                 m_resource;
-		core::EnMemoryCategory      m_category = core::enMemoryCategory_Render;
 		D3D12_CPU_DESCRIPTOR_HANDLE m_rtv{};
-		D3D12_CPU_DESCRIPTOR_HANDLE m_srvCpuHandle{};
-		D3D12_GPU_DESCRIPTOR_HANDLE m_srvGpuHandle{};
 		D3D12_RESOURCE_STATES       m_state = D3D12_RESOURCE_STATE_COMMON; // 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

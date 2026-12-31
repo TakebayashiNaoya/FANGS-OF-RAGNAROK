@@ -49,7 +49,6 @@ namespace fangEngine::render
 	{
 		m_shadowMapPass.Initialize(renderContext);
 		m_modelPass.Initialize(renderContext);
-		m_gBuffer.Initialize(renderContext);
 		m_deferredLightingPass.Initialize(renderContext);
 		m_lightConstantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
 		m_uiPass.Initialize(renderContext);
