@@ -103,7 +103,7 @@ namespace fangEngine::render
 		/** @brief 今描いているバックバッファのRTV */
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTVHandle() const { return m_currentBackBufferTarget->GetRTVHandle(); }
 		/** @brief カメラから見た深度を書く深度バッファ */
-		inline DepthTarget& GetDepthBuffer() { return m_depthBuffer; }
+		inline DepthTarget& GetDepthBufferTarget() { return m_depthBufferTarget; }
 
 		/** @brief バックバッファの幅 */
 		inline float GetBackBufferWidth() const { return m_viewport.Width; }
@@ -164,7 +164,7 @@ namespace fangEngine::render
 		UINT              m_backBufferIndex         = 0;       // 現在描画中のバッファのインデックス
 		BackBufferTarget* m_currentBackBufferTarget = nullptr; // 現在描画中のバッファ。BeginFrameで番号と一緒に替える
 
-		DepthTarget m_depthBuffer;
+		DepthTarget m_depthBufferTarget;
 
 		D3D12_VIEWPORT m_viewport{};         // 描き先のどの範囲に描くか
 		D3D12_RECT     m_scissorRectangle{}; // この四角の外は描かない

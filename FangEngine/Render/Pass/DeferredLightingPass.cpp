@@ -111,7 +111,7 @@ namespace fangEngine::render
 		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTVHandle = renderContext.GetBackBufferRTVHandle();
 		commandList->OMSetRenderTargets(1, &backBufferRTVHandle, FALSE, nullptr);
 		renderContext.SetBackBufferViewport();
-		renderContext.GetDepthBuffer().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		renderContext.GetDepthBufferTarget().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
 		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());

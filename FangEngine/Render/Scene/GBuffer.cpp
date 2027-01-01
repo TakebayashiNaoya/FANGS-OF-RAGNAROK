@@ -42,8 +42,8 @@ namespace fangEngine::render
 			desc.rtvSlot = static_cast<EnRTVSlot>(enRTVSlot_GBuffer0 + index);
 			desc.srvSlot = static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index);
 
-			m_renderTargets[index].Create(renderContext, desc);
-			m_rtvHandles[index] = m_renderTargets[index].GetRTVHandle();
+			m_gBufferTargets[index].Create(renderContext, desc);
+			m_rtvHandles[index] = m_gBufferTargets[index].GetRTVHandle();
 		}
 
 		m_width  = width;
@@ -53,7 +53,7 @@ namespace fangEngine::render
 
 	void GBuffer::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after)
 	{
-		for (RenderTarget& renderTarget : m_renderTargets)
+		for (RenderTarget& renderTarget : m_gBufferTargets)
 		{
 			renderTarget.Transition(commandList, after);
 		}

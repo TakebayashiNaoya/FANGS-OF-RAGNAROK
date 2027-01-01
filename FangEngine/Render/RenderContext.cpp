@@ -130,7 +130,7 @@ namespace fangEngine::render
 		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
 		m_commandList->ClearRenderTargetView(m_currentBackBufferTarget->GetRTVHandle(), clearColor, 0, nullptr);
 		// デプスステンシルバッファのクリア
-		m_commandList->ClearDepthStencilView(m_depthBuffer.GetDSVHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+		m_commandList->ClearDepthStencilView(m_depthBufferTarget.GetDSVHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 		return true;
 	}
@@ -334,7 +334,7 @@ namespace fangEngine::render
 		desc.initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
 		desc.firstDSVSlot = enDSVSlot_Depth;
 		desc.srvSlot = enSRVSlot_Depth;
-		m_depthBuffer.Create(*this, desc);
+		m_depthBufferTarget.Create(*this, desc);
 	}
 
 
@@ -354,12 +354,12 @@ namespace fangEngine::render
 	{
 		// 2つの描き先を書ける状態にする。
 		m_currentBackBufferTarget->Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET);
-		m_depthBuffer.Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		m_depthBufferTarget.Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 		// 色（ピクセルシェーダーが返す）を、RTV（今描いているバックバッファ）に描く。
 		// カメラからの奥行き（頂点シェーダーが返す）を、DSV（深度バッファ）に描く。
 		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_currentBackBufferTarget->GetRTVHandle();
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBufferTarget.GetDSVHandle();
 		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
 
 		// ビューポートとシザー矩形を、描き先の大きさに合わせる。

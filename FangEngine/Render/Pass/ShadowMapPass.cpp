@@ -160,7 +160,7 @@ namespace fangEngine::render
 		shadowMapDesc.initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 		shadowMapDesc.firstDSVSlot = enDSVSlot_ShadowMap0;
 		shadowMapDesc.srvSlot = enSRVSlot_ShadowMap;
-		m_shadowMap.Create(renderContext, shadowMapDesc);
+		m_shadowMapTarget.Create(renderContext, shadowMapDesc);
 	}
 
 
@@ -213,12 +213,12 @@ namespace fangEngine::render
 		commandList->RSSetViewports(1, &viewport);
 		commandList->RSSetScissorRects(1, &scissorRectangle);
 
-		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		m_shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 		const auto& renderObjects = renderScene.GetRenderObjects();
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
 			// カスケードのスライスを消して描き先にする
-			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_shadowMap.GetDSVHandle(cascadeIndex);
+			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_shadowMapTarget.GetDSVHandle(cascadeIndex);
 			commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 			commandList->OMSetRenderTargets(0, nullptr, FALSE, &dsvHandle);
 			commandList->SetGraphicsRoot32BitConstants(enRootParameter_LightViewProjection, MATRIX_VALUE_COUNT, &m_lightViewProjections[cascadeIndex], 0);
@@ -262,6 +262,6 @@ namespace fangEngine::render
 			}
 		}
 
-		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 	}
 } // namespace fangEngine::render

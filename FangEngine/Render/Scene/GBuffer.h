@@ -49,7 +49,7 @@ namespace fangEngine::render
 
 
 	private:
-		std::array<RenderTarget, enGBufferTarget_Num>                m_renderTargets;
+		std::array<RenderTarget, enGBufferTarget_Num>                m_gBufferTargets;
 		std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferTarget_Num> m_rtvHandles{}; // OMSetRenderTargetsにまとめて渡すため、並べて持つ
 		UINT                                                         m_width  = 0;
 		UINT                                                         m_height = 0;
