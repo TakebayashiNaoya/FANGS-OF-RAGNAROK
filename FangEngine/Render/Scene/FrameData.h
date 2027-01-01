@@ -5,8 +5,6 @@
 #pragma once
 #include <d3d12.h>
 
-#include "GBufferTarget.h"
-
 
 namespace fangEngine::render
 {
@@ -23,11 +21,6 @@ namespace fangEngine::render
 	 */
 	struct FrameData
 	{
-		// Initializeで1回だけ置く物
-		D3D12_GPU_DESCRIPTOR_HANDLE	shadowMapSRV{};
-		D3D12_GPU_DESCRIPTOR_HANDLE	gBufferSRVs[enGBufferSurface_Num]{};
-		D3D12_GPU_DESCRIPTOR_HANDLE	depthSRV{};
-
 		// 毎フレームExecuteの頭で置く物
 		D3D12_GPU_VIRTUAL_ADDRESS	lightConstantBufferAddress	= 0;
 		const RenderScene*	renderScene	= nullptr;

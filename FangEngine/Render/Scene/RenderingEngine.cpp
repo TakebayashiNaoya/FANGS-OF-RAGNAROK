@@ -58,16 +58,6 @@ namespace fangEngine::render
 
 		// DebugOverlayは起動時のメモリの量を覚えるため、ほかを全部作ってから作る
 		m_debugOverlay.Initialize(window, renderContext, m_memory);
-
-		// 場所が変わらない物を置く
-		// SRVは表の枠に書くため、描き先を作り直しても同じ場所にある。
-		const DescriptorHeaps& descriptorHeaps = renderContext.GetDescriptorHeaps();
-		m_frameData.shadowMapSRV = descriptorHeaps.GetSRVGpuHandle(enSRVSlot_ShadowMap);
-		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
-		{
-			m_frameData.gBufferSRVs[index] = descriptorHeaps.GetSRVGpuHandle(static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index));
-		}
-		m_frameData.depthSRV = descriptorHeaps.GetSRVGpuHandle(enSRVSlot_Depth);
 	}
 
 
@@ -186,9 +176,6 @@ namespace fangEngine::render
 
 		m_modelPass.BeginRender(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 		m_modelPass.RenderDeferred(commandList, frameIndex, renderScene);
-
-		// 読むパスはSRVしか受け取らないため、読む状態に戻してから出る。
-		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 	}
 
 

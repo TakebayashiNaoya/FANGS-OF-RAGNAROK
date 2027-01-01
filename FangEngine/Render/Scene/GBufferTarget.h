@@ -46,6 +46,8 @@ namespace fangEngine::render
 
 		/** @brief RTVの配列を返す */
 		const std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferSurface_Num>& GetRTVHandles() const { return m_rtvHandles; }
+		/** @brief 1枚のSRVを返す */
+		D3D12_GPU_DESCRIPTOR_HANDLE GetSRVHandle(EnGBufferSurface surface) const { return m_surfaceTargets[surface].GetSRVHandle(); }
 
 		/** @brief パイプラインステートを作る側が、描き先の形式を読む */
 		static DXGI_FORMAT GetFormat(EnGBufferSurface surface);

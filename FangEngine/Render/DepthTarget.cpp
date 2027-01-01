@@ -70,6 +70,7 @@ namespace fangEngine::render
 		}
 
 		// 全部のスライスを1つのSRVで読む
+		m_srvHandle = descriptorHeaps.GetSRVGpuHandle(desc.srvSlot);
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 		srvDesc.Format = formats.srv;
 		srvDesc.ViewDimension = desc.srvDimension;

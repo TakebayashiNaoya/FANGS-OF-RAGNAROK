@@ -107,8 +107,9 @@ namespace fangEngine::render
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		// sceneTargetを描き先にし、深度バッファを読む状態にする
+		// sceneTargetを描き先にし、Gバッファと深度バッファを読む状態にする
 		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 		frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = frameTargets.sceneTarget.GetRTVHandle();
 		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, nullptr);
@@ -130,9 +131,9 @@ namespace fangEngine::render
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, frameData.lightConstantBufferAddress);
 		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
-			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, frameData.gBufferSRVs[index]);
+			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, frameTargets.gBufferTarget.GetSRVHandle(static_cast<EnGBufferSurface>(index)));
 		}
-		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, frameData.depthSRV);
+		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, frameTargets.depthBufferTarget.GetSRVHandle());
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
