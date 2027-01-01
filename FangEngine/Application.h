@@ -62,7 +62,7 @@ namespace fangEngine
 		animation::AnimationSystem m_animationSystem; // 骨格とクリップを読む前にozzの確保をMemoryに通すため、ResourceManagerより上に置く。GameObjectのAnimatorが枠を返すため、GameObjectより後に壊れる
 
 		// 描画
-		resource::ResourceManager m_resourceManager{ m_renderContext, m_memory }; // モデルのGPUの物をRenderContextより先に捨てるため、下に置く
+		resource::ResourceManager m_resourceManager{ m_renderContext }; // モデルのGPUの物をRenderContextより先に捨てるため、下に置く
 		render::RenderScene       m_renderScene{ m_memory }; // GameObjectのModelRenderが枠を返すため、GameObjectより後に壊れるように上に置く
 		render::RenderingEngine   m_renderingEngine{ m_memory }; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 		render::RenderView        m_mainView;

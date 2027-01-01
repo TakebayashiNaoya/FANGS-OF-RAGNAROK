@@ -15,9 +15,9 @@
 
 namespace fangEngine::resource
 {
-	UILayout::UILayout(core::Memory& memory)
-		: m_objects(memory, core::enMemoryCategory_Asset, "UILayout")
-		, m_uiParts(memory, core::enMemoryCategory_Asset, "UILayout")
+	UILayout::UILayout()
+		: m_objects(core::enMemoryCategory_Asset, "UILayout")
+		, m_uiParts(core::enMemoryCategory_Asset, "UILayout")
 	{
 	}
 
@@ -82,7 +82,7 @@ namespace fangEngine::resource
 
 	void UILayoutBank::Load(const std::filesystem::path& path)
 	{
-		std::unique_ptr<UILayout> layout(new (GetMemory(), core::enMemoryCategory_Asset, "UILayout") UILayout(GetMemory()));
+		std::unique_ptr<UILayout> layout(new (core::enMemoryCategory_Asset, "UILayout") UILayout());
 		layout->Load(path, m_textureBank);
 		Register(path, std::move(layout));
 	}

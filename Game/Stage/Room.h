@@ -47,8 +47,6 @@ namespace game
 	class StageParameterBank : public fangEngine::resource::ResourceBank<StageParameter>
 	{
 	public:
-		explicit StageParameterBank(fangEngine::core::Memory& memory) : ResourceBank(memory) {}
-
 		const wchar_t* GetExtension() const override { return L".stage.json"; }
 		void Load(const std::filesystem::path& path) override { Register(path, std::make_unique<StageParameter>(LoadJsonFile<StageParameter>(path))); }
 	};

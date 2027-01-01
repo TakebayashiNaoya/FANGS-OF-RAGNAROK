@@ -46,15 +46,11 @@ namespace fangEngine::resource
 	class Model : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
-		/**
-		 * @param memory モデルを読む間の置き場も、ここから取る
-		 * @param renderContext バッファを作るため
-		 */
-		Model(core::Memory& memory, render::RenderContext& renderContext)
-			: m_memory(memory)
-			, m_renderContext(renderContext)
-			, m_meshes(memory, core::enMemoryCategory_Asset, "Model")
-			, m_bones(memory, core::enMemoryCategory_Asset, "Model") {}
+		/** @param renderContext バッファを作るため */
+		explicit Model(render::RenderContext& renderContext)
+			: m_renderContext(renderContext)
+			, m_meshes(core::enMemoryCategory_Asset, "Model")
+			, m_bones(core::enMemoryCategory_Asset, "Model") {}
 
 		/** @brief .fmodelを読んでバッファを作り、テクスチャを先に読んだ物から引く */
 		void Load(const std::filesystem::path& path, const TextureBank& textureBank);
@@ -67,7 +63,6 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&          m_memory;
 		render::RenderContext& m_renderContext;
 
 		core::Vector<Mesh>      m_meshes; // メッシュの配列
@@ -81,8 +76,8 @@ namespace fangEngine::resource
 	class ModelBank : public ResourceBank<Model>
 	{
 	public:
-		ModelBank(core::Memory& memory, render::RenderContext& renderContext, const TextureBank& textureBank)
-			: ResourceBank(memory), m_renderContext(renderContext), m_textureBank(textureBank) {}
+		ModelBank(render::RenderContext& renderContext, const TextureBank& textureBank)
+			: m_renderContext(renderContext), m_textureBank(textureBank) {}
 
 		const wchar_t* GetExtension() const override { return L".fmodel"; }
 		void Load(const std::filesystem::path& path) override;

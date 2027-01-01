@@ -26,7 +26,7 @@ namespace fangEngine::resource
 
 	void Texture::Load(const std::filesystem::path& path)
 	{
-		TextureData textureData(m_memory);
+		TextureData textureData;
 		LoadTexture(path, textureData);
 
 		// 1枚ずつ送り、終わるまで待つ
@@ -180,7 +180,7 @@ namespace fangEngine::resource
 
 	void TextureBank::Load(const std::filesystem::path& path)
 	{
-		std::unique_ptr<Texture> texture(new (GetMemory(), core::enMemoryCategory_Asset, "Texture") Texture(GetMemory(), m_renderContext));
+		std::unique_ptr<Texture> texture(new (core::enMemoryCategory_Asset, "Texture") Texture(m_renderContext));
 		texture->Load(path);
 		Register(path, std::move(texture));
 	}

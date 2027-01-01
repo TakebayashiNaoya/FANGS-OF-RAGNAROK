@@ -104,9 +104,9 @@ namespace fangEngine::resource
 	struct ModelData
 	{
 		// 読む間だけ持つため、アセットではなくその他で数える
-		explicit ModelData(core::Memory& memory) : 
-			meshes(memory, core::enMemoryCategory_Other, "Load"),
-			bones(memory, core::enMemoryCategory_Other, "Load")
+		ModelData() : 
+			meshes(core::enMemoryCategory_Other, "Load"),
+			bones(core::enMemoryCategory_Other, "Load")
 		{}
 
 		core::Vector<MeshData>  meshes; // メッシュの配列

@@ -26,7 +26,7 @@
 namespace fangEngine::resource
 {
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
-	Skeleton::Skeleton(core::Memory& memory) : m_memory(memory) {}
+	Skeleton::Skeleton() = default;
 	Skeleton::~Skeleton() = default;
 
 
@@ -38,7 +38,7 @@ namespace fangEngine::resource
 		}
 
 		// ozzは版の違うファイルを読むと、止まらずに空の骨格を返すため、関節の数で確かめる
-		m_impl.reset(new (m_memory, core::enMemoryCategory_Animation, "Skeleton") Impl());
+		m_impl.reset(new (core::enMemoryCategory_Animation, "Skeleton") Impl());
 		ozz::io::IArchive archive(&file);
 		if (archive.TestTag<ozz::animation::Skeleton>() == false) {
 			core::Fatal((L"骨格の形式ではありません: " + path.native()).c_str());
@@ -64,7 +64,7 @@ namespace fangEngine::resource
 
 	void SkeletonBank::Load(const std::filesystem::path& path)
 	{
-		std::unique_ptr<Skeleton> skeleton(new (GetMemory(), core::enMemoryCategory_Animation, "Skeleton") Skeleton(GetMemory()));
+		std::unique_ptr<Skeleton> skeleton(new (core::enMemoryCategory_Animation, "Skeleton") Skeleton());
 		skeleton->Load(path);
 		Register(path, std::move(skeleton));
 	}
@@ -194,9 +194,9 @@ namespace fangEngine::resource
 	} // namespace
 
 
-	std::optional<AnimationClipJson> ParseAnimationClipJson(std::string_view text, float duration, core::Memory& memory)
+	std::optional<AnimationClipJson> ParseAnimationClipJson(std::string_view text, float duration)
 	{
-		AnimationClipJson clipJson(memory);
+		AnimationClipJson clipJson;
 
 		// json読み込み
 		const nlohmann::json json = nlohmann::json::parse(text, nullptr, false);
@@ -226,11 +226,10 @@ namespace fangEngine::resource
 
 
 	// unique_ptr<Impl>を作ったり壊したりするにはImplの定義が要るため、ここに書く
-	AnimationClip::AnimationClip(core::Memory& memory)
-		: m_memory(memory)
-		, m_instantEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
-		, m_intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
-		, m_speedSections(memory, core::enMemoryCategory_Animation, "AnimationClip")
+	AnimationClip::AnimationClip()
+		: m_instantEvents(core::enMemoryCategory_Animation, "AnimationClip")
+		, m_intervalEvents(core::enMemoryCategory_Animation, "AnimationClip")
+		, m_speedSections(core::enMemoryCategory_Animation, "AnimationClip")
 	{
 	}
 	AnimationClip::~AnimationClip() = default;
@@ -244,7 +243,7 @@ namespace fangEngine::resource
 		if (file.opened() == false) {
 			core::Fatal((L"クリップのファイルを開けませんでした: " + path.native()).c_str());
 		}
-		m_impl.reset(new (m_memory, core::enMemoryCategory_Animation, "AnimationClip") Impl());
+		m_impl.reset(new (core::enMemoryCategory_Animation, "AnimationClip") Impl());
 		ozz::io::IArchive archive(&file);
 		if (archive.TestTag<ozz::animation::Animation>() == false) {
 			core::Fatal((L"クリップの形式ではありません: " + path.native()).c_str());
@@ -263,7 +262,7 @@ namespace fangEngine::resource
 			core::Fatal((L"クリップの設定のファイルがありません: " + settingsPath.native()).c_str());
 		}
 		const std::string text((std::istreambuf_iterator<char>(settingsFile)), std::istreambuf_iterator<char>());
-		std::optional<AnimationClipJson> clipJson = ParseAnimationClipJson(text, GetDuration(), m_memory);
+		std::optional<AnimationClipJson> clipJson = ParseAnimationClipJson(text, GetDuration());
 		if (clipJson.has_value() == false) {
 			core::Fatal((L"クリップの設定を読めないか、イベントの時刻がクリップの長さを越えています: " + settingsPath.native()).c_str());
 		}
@@ -345,7 +344,7 @@ namespace fangEngine::resource
 
 	void AnimationClipBank::Load(const std::filesystem::path& path)
 	{
-		std::unique_ptr<AnimationClip> clip(new (GetMemory(), core::enMemoryCategory_Animation, "AnimationClip") AnimationClip(GetMemory()));
+		std::unique_ptr<AnimationClip> clip(new (core::enMemoryCategory_Animation, "AnimationClip") AnimationClip());
 		clip->Load(path);
 		Register(path, std::move(clip));
 	}
@@ -389,7 +388,7 @@ namespace fangEngine::resource
 		for (size_t stateIndex = 0; stateIndex < animationSetJson.states.size(); ++stateIndex)
 		{
 			const AnimationSetJson::State& source = animationSetJson.states[stateIndex];
-			State& state = m_states.emplace_back(State{ {}, core::Vector<AnimationSample>(m_memory, core::enMemoryCategory_Animation, "AnimationSet") });
+			State& state = m_states.emplace_back(State{ {}, core::Vector<AnimationSample>(core::enMemoryCategory_Animation, "AnimationSet") });
 			std::memcpy(state.name, source.name.data(), source.name.size());
 			state.speed = source.speed;
 
@@ -417,7 +416,7 @@ namespace fangEngine::resource
 
 	void AnimationSetBank::Load(const std::filesystem::path& path)
 	{
-		std::unique_ptr<AnimationSet> animationSet(new (GetMemory(), core::enMemoryCategory_Animation, "AnimationSet") AnimationSet(GetMemory()));
+		std::unique_ptr<AnimationSet> animationSet(new (core::enMemoryCategory_Animation, "AnimationSet") AnimationSet());
 		animationSet->Load(path, m_skeletonBank, m_animationClipBank);
 		Register(path, std::move(animationSet));
 	}
