@@ -1,6 +1,6 @@
 /**
  * @file ModelSurface.hlsli
- * @brief モデルのテクスチャを読み、ピクセルの素材を組む
+ * @brief モデルのテクスチャを読み、ピクセルの表面の情報を組む
  * @details フォワードとGバッファのピクセルシェーダーが同じ関数を呼び、どちらで描いても同じ絵にする。
  */
 #ifndef MODEL_SURFACE_HLSLI
@@ -46,7 +46,7 @@ float3 CalculateWorldNormal(float3 worldNormal, float4 worldTangent, float2 uv)
 }
 
 /**
- * @brief テクスチャを読んで素材を組む
+ * @brief テクスチャを読んで表面の情報を組む
  * @param alpha 半透明で後ろと混ぜる割合
  */
 Surface SampleSurface(VertexOutput input, out float alpha)

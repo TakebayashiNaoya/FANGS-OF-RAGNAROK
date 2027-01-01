@@ -42,7 +42,7 @@ namespace fangEngine::render
 		{
 			enRootParameter_ObjectConstants,          // b0：物ごとの行列（頂点シェーダー）
 			enRootParameter_MaterialConstants,        // b1：マテリアルの値（ピクセルシェーダー）
-			enRootParameter_LightConstants,           // b2：シーンの光（ピクセルシェーダー）
+			enRootParameter_LightConstants,           // b2：シーンのライト（ピクセルシェーダー）
 			enRootParameter_BaseColorTexture,         // t0：ベースカラーのテクスチャ
 			enRootParameter_AlphaTexture,             // t1：透明度のテクスチャ
 			enRootParameter_NormalTexture,            // t2：法線のテクスチャ

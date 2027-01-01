@@ -1,6 +1,6 @@
 /**
  * @file GBuffer.hlsli
- * @brief 素材をGバッファの形に詰める処理と、戻す処理
+ * @brief 表面の情報をGバッファの形に詰める処理と、戻す処理
  * @details 並びはGBufferTarget.hのEnGBufferSurfaceと、GBufferTarget.cppの形式の表に合わせる。
  */
 #ifndef GBUFFER_HLSLI

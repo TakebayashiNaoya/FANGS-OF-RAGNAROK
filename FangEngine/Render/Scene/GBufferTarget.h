@@ -1,6 +1,6 @@
 ﻿/**
  * @file GBufferTarget.h
- * @brief ディファードで素材を書き込む描き先をまとめたクラス
+ * @brief ライティングに使う、モデルの表面の情報を書き込む描き先をまとめたクラス
  */
 #pragma once
 #include <array>
@@ -21,15 +21,15 @@ namespace fangEngine::render
 	/** @brief Gバッファの3枚が、それぞれ何を書く描き先か */
 	enum EnGBufferSurface
 	{
-		enGBufferSurface_BaseColor,         // rgb：ベースカラー
-		enGBufferSurface_Normal,            // xyz：法線
-		enGBufferSurface_MetallicRoughness, // r：metallic、g：roughness
+		enGBufferSurface_BaseColor,			// rgb：ベースカラー
+		enGBufferSurface_Normal,			// xyz：法線
+		enGBufferSurface_MetallicRoughness,	// r：metallic、g：roughness
 		enGBufferSurface_Num,
 	};
 
 
 	/**
-	 * @brief ディファードで素材を書き込む描き先をまとめたクラス
+	 * @brief ライティングに使う、モデルの表面の情報を書き込む描き先をまとめたクラス
 	 * 何をどの形式で書くかは、GBufferTarget.cppの表とGBuffer.hlsliで決める。
 	 */
 	class GBufferTarget : private core::Noncopyable
@@ -54,7 +54,7 @@ namespace fangEngine::render
 
 
 	private:
-		std::array<RenderTarget, enGBufferSurface_Num>                m_surfaceTargets;
-		std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferSurface_Num> m_rtvHandles{}; // OMSetRenderTargetsにまとめて渡すため、並べて持つ
+		std::array<RenderTarget, enGBufferSurface_Num>					m_surfaceTargets;
+		std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferSurface_Num>	m_rtvHandles{};	// OMSetRenderTargetsにまとめて渡すため、並べて持つ
 	};
 } // namespace fangEngine::render

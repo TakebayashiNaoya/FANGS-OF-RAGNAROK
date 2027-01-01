@@ -213,7 +213,7 @@ namespace fangEngine::render
 		rootParameters[enRootParameter_MaterialConstants].Constants.RegisterSpace  = 0;                                                   // レジスタの空間の番号
 		rootParameters[enRootParameter_MaterialConstants].Constants.Num32BitValues = sizeof(MaterialConstants) / sizeof(std::uint32_t); // 8つ使う
 		rootParameters[enRootParameter_MaterialConstants].ShaderVisibility         = D3D12_SHADER_VISIBILITY_PIXEL;                       // ピクセルシェーダーで使う
-		// b2：シーンの光（ピクセルシェーダー）
+		// b2：シーンのライト（ピクセルシェーダー）
 		rootParameters[enRootParameter_LightConstants].ParameterType             = D3D12_ROOT_PARAMETER_TYPE_CBV; // 定数バッファを使う
 		rootParameters[enRootParameter_LightConstants].Descriptor.ShaderRegister = 2;                             // b2
 		rootParameters[enRootParameter_LightConstants].Descriptor.RegisterSpace  = 0;                             // レジスタの空間の番号

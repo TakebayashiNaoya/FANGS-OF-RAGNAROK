@@ -1,6 +1,6 @@
 /**
  * @file Material.hlsli
- * @brief テクスチャで読んだ値から、ピクセルの素材を組む
+ * @brief テクスチャで読んだ値から、ピクセルの表面の情報を組む
  */
 #ifndef MATERIAL_HLSLI
 #define MATERIAL_HLSLI
@@ -29,7 +29,7 @@ struct Surface
 };
 
 /**
- * @brief 係数とオフセットを当てて、ピクセルの素材を組む
+ * @brief 係数とオフセットを当てて、ピクセルの表面の情報を組む
  */
 Surface CreateSurface(float3 baseColor, float4 metallicRoughness, float3 normal)
 {

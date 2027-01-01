@@ -1,6 +1,6 @@
 ﻿/**
  * @file DepthTarget.cpp
- * @brief 深度を書き、あとの段でシェーダーから読む描き先を持つクラスの実装
+ * @brief 深度を書き、あとのパスでシェーダーから読む描き先を持つクラスの実装
  */
 #include "DepthTarget.h"
 

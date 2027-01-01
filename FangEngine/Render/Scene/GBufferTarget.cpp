@@ -1,6 +1,6 @@
 ﻿/**
  * @file GBufferTarget.cpp
- * @brief ディファードで素材を書き込む描き先をまとめたクラスの実装
+ * @brief ライティングに使う、モデルの表面の情報を書き込む描き先をまとめたクラスの実装
  */
 #include "GBufferTarget.h"
 

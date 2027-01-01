@@ -1,6 +1,6 @@
 /**
  * @file RenderToGBufferPixelShader.hlsl
- * @brief モデルの素材をGバッファに書くピクセルシェーダー
+ * @brief モデルの表面の情報をGバッファに書くピクセルシェーダー
  */
 #include "GBuffer.hlsli"
 #include "ModelSurface.hlsli"

@@ -1,6 +1,6 @@
 ﻿/**
  * @file DepthTarget.h
- * @brief 深度を書き、あとの段でシェーダーから読む描き先を持つクラス
+ * @brief 深度を書き、あとのパスでシェーダーから読む描き先を持つクラス
  */
 #pragma once
 #include <cstdint>
@@ -34,7 +34,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief 深度を書き、あとの段でシェーダーから読む描き先を持つクラス
+	 * @brief 深度を書き、あとのパスでシェーダーから読む描き先を持つクラス
 	 * カメラの深度バッファとシャドウマップの両方をこれで作る。
 	 */
 	class DepthTarget : private core::Noncopyable

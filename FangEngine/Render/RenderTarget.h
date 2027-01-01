@@ -22,19 +22,19 @@ namespace fangEngine::render
 	/** @brief 描き先の作り方 */
 	struct RenderTargetDesc
 	{
-		DXGI_FORMAT           format       = DXGI_FORMAT_R8G8B8A8_UNORM;
-		UINT                  width        = 0;
-		UINT                  height       = 0;
-		D3D12_RESOURCE_STATES initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-		std::array<float, 4>  clearColor{}; // 消すときに塗る色
-		EnRTVSlot             rtvSlot      = enRTVSlot_GBuffer0;
-		EnSRVSlot             srvSlot      = enSRVSlot_GBuffer0;
+		DXGI_FORMAT				format			= DXGI_FORMAT_R8G8B8A8_UNORM;
+		UINT					width			= 0;
+		UINT					height			= 0;
+		D3D12_RESOURCE_STATES	initialState	= D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+		std::array<float, 4>	clearColor{};	// 消すときに塗る色
+		EnRTVSlot				rtvSlot			= enRTVSlot_GBuffer0;
+		EnSRVSlot				srvSlot			= enSRVSlot_GBuffer0;
 	};
 
 
 	/**
 	 * @brief 画面の外に描く描き先を1枚持つクラス
-	 * 描いた物を後の段でシェーダーから読むため、RTVとSRVを同じリソースに作る。
+	 * 描いた物をあとのパスでシェーダーから読むため、RTVとSRVを同じリソースに作る。
 	 */
 	class RenderTarget : private core::Noncopyable
 	{
@@ -58,9 +58,9 @@ namespace fangEngine::render
 
 
 	private:
-		GpuResource                 m_resource;
-		D3D12_CPU_DESCRIPTOR_HANDLE m_rtvHandle{};
-		D3D12_GPU_DESCRIPTOR_HANDLE m_srvHandle{};
-		D3D12_RESOURCE_STATES       m_state = D3D12_RESOURCE_STATE_COMMON; // 最後に積んだバリアの後の状態
+		GpuResource					m_resource;
+		D3D12_CPU_DESCRIPTOR_HANDLE	m_rtvHandle{};
+		D3D12_GPU_DESCRIPTOR_HANDLE	m_srvHandle{};
+		D3D12_RESOURCE_STATES		m_state	= D3D12_RESOURCE_STATE_COMMON;	// 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

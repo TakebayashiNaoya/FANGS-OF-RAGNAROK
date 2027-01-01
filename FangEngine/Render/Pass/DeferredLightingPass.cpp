@@ -24,7 +24,7 @@ namespace fangEngine::render
 		enum EnRootParameter : UINT
 		{
 			enRootParameter_InverseViewProjection,	// b0：逆ビュー射影行列
-			enRootParameter_LightConstants,			// b2：シーンの光
+			enRootParameter_LightConstants,			// b2：シーンのライト
 			enRootParameter_GBuffer0,				// t0：Gバッファの1枚目
 			enRootParameter_GBuffer1,				// t1：Gバッファの2枚目
 			enRootParameter_GBuffer2,				// t2：Gバッファの3枚目

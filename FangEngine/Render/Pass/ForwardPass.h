@@ -60,13 +60,13 @@ namespace fangEngine::render
 		static constexpr std::uint32_t MAX_TRANSPARENT_DRAW_COUNT = RenderScene::MAX_RENDER_OBJECT_COUNT * resource::MAX_MESH_COUNT;
 
 
-		Shader                                           m_vertexShader;                    // 頂点の位置を決めるシェーダー
-		Shader                                           m_skinnedVertexShader;             // 骨の行列で頂点を動かしてから位置を決めるシェーダー
-		Shader                                           m_pixelShader;                     // PBRの式で光を当て、アルファが0.5未満のピクセルを描かないシェーダー
-		RootSignature                                    m_rootSignature;
-		ModelDrawer::OpaquePipelineStates                m_opaquePipelineStates;
-		PipelineState                                    m_transparentPipelineState;        // 後ろの色と混ぜ、深度を書かないパイプラインステート
-		PipelineState                                    m_skinnedTransparentPipelineState; // 骨のあるモデルの半透明のメッシュを描くパイプラインステート
-		std::array<MeshDraw, MAX_TRANSPARENT_DRAW_COUNT> m_transparentDraws{};
+		Shader												m_vertexShader;						// 頂点の位置を決めるシェーダー
+		Shader												m_skinnedVertexShader;				// 骨の行列で頂点を動かしてから位置を決めるシェーダー
+		Shader												m_pixelShader;						// PBRの式でライトを当て、アルファが0.5未満のピクセルを描かないシェーダー
+		RootSignature										m_rootSignature;
+		ModelDrawer::OpaquePipelineStates					m_opaquePipelineStates;
+		PipelineState										m_transparentPipelineState;			// 後ろの色と混ぜ、深度を書かないパイプラインステート
+		PipelineState										m_skinnedTransparentPipelineState;	// 骨のあるモデルの半透明のメッシュを描くパイプラインステート
+		std::array<MeshDraw, MAX_TRANSPARENT_DRAW_COUNT>	m_transparentDraws{};
 	};
 } // namespace fangEngine::render

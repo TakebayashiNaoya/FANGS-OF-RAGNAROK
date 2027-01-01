@@ -1,6 +1,6 @@
 ﻿/**
  * @file GBufferPass.cpp
- * @brief ディファードのメッシュの素材を、Gバッファに描くパスの実装
+ * @brief ディファードのメッシュの表面の情報を、Gバッファに描くパスの実装
  */
 #include "GBufferPass.h"
 
