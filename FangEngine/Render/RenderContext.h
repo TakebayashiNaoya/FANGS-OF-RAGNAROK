@@ -15,7 +15,6 @@
 #include "Core/Memory/Stats/VideoMemory.h"
 
 #include "BackBufferTarget.h"
-#include "DepthTarget.h"
 #include "DescriptorHeaps.h"
 #include "GpuResource.h"
 
@@ -33,7 +32,6 @@ namespace fangEngine::render
 	public:
 		static constexpr int         RENDER_TARGET_COUNT  = 2;
 		static constexpr DXGI_FORMAT RENDER_TARGET_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
-		static constexpr DXGI_FORMAT DEPTH_STENCIL_FORMAT = DXGI_FORMAT_D32_FLOAT;
 
 
 	public:
@@ -51,7 +49,7 @@ namespace fangEngine::render
 		bool EndUpload();
 
 		/**
-		 * @brief バックバッファと深度バッファを引数の大きさで作り直す
+		 * @brief バックバッファを引数の大きさで作り直す
 		 * 前のバッファはここで手放すため、呼ぶ側が先にGPUを待つこと。
 		 */
 		void SetBackBufferSize(UINT width, UINT height);
@@ -100,8 +98,6 @@ namespace fangEngine::render
 
 		/** @brief 今描いているバックバッファ。BeginFrameの後に呼ぶこと */
 		inline BackBufferTarget* GetCurrentBackBufferTarget() { return m_currentBackBufferTarget; }
-		/** @brief カメラから見た深度を書く深度バッファ */
-		inline DepthTarget& GetDepthBufferTarget() { return m_depthBufferTarget; }
 
 		/** @brief バックバッファの幅 */
 		inline float GetBackBufferWidth() const { return m_viewport.Width; }
@@ -138,8 +134,6 @@ namespace fangEngine::render
 		//=====================================//
 		/** @brief スワップチェーンのバッファを取り出し、バックバッファを作る */
 		void CreateBackBuffers();
-		/** @brief 深度バッファを、バックバッファと同じ大きさで作る */
-		void CreateDepthBuffer();
 		/** @brief ビューポートとシザー矩形を、描き先の大きさに合わせる */
 		void SetViewportAndScissorRectangle(UINT width, UINT height);
 		/** @brief 新しい番号を発行してQueueの最後に積む */
@@ -161,8 +155,6 @@ namespace fangEngine::render
 		BackBufferTarget  m_backBufferTargets[RENDER_TARGET_COUNT];
 		UINT              m_backBufferIndex         = 0;       // 現在描画中のバッファのインデックス
 		BackBufferTarget* m_currentBackBufferTarget = nullptr; // 現在描画中のバッファ。BeginFrameで番号と一緒に替える
-
-		DepthTarget m_depthBufferTarget;
 
 		D3D12_VIEWPORT m_viewport{};         // 描き先のどの範囲に描くか
 		D3D12_RECT     m_scissorRectangle{}; // この四角の外は描かない

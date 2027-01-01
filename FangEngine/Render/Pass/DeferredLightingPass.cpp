@@ -109,7 +109,7 @@ namespace fangEngine::render
 
 		// sceneTargetを描き先にし、深度バッファを読む状態にする
 		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		renderContext.GetDepthBufferTarget().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = frameTargets.sceneTarget.GetRTVHandle();
 		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, nullptr);
 		renderContext.SetBackBufferViewport();

@@ -35,10 +35,9 @@ namespace fangEngine::render
 		CreateDevice();
 		CreateCommandQueue();
 		CreateSwapChain(window);
-		// ビューを書く先が要るため、バックバッファと深度バッファより先にヒープを作る
+		// ビューを書く先が要るため、バックバッファより先にヒープを作る
 		m_descriptorHeaps.Initialize(m_device.Get());
 		CreateBackBuffers();
-		CreateDepthBuffer();
 		CreateCommandAllocatorAndList();
 		CreateFence();
 
@@ -91,7 +90,6 @@ namespace fangEngine::render
 
 		// ヒープはそのままにし、同じ場所にビューを書き直す
 		CreateBackBuffers();
-		CreateDepthBuffer();
 		SetViewportAndScissorRectangle(width, height);
 	}
 
@@ -300,28 +298,6 @@ namespace fangEngine::render
 				m_descriptorHeaps.GetRTVHandle(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + renderTargetIndex))
 			);
 		}
-	}
-
-
-	void RenderContext::CreateDepthBuffer()
-	{
-		// 深度バッファをバックバッファと同じ大きさで作るため、スワップチェーンの設定を読む
-		DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
-		HRESULT getSwapChainDescResult = m_swapChain->GetDesc1(&swapChainDesc);
-		core::FatalIfFailed(getSwapChainDescResult, L"スワップチェーンの記述の取得に失敗しました。");
-
-		// 照らす段で位置を戻すため、深度をシェーダーから読むSRVも作る。
-		// 最初に使うのはGバッファに描くときで、そこで消して書くため、書く状態で作る。
-		DepthTargetDesc desc{};
-		desc.format = DEPTH_STENCIL_FORMAT;
-		desc.width = swapChainDesc.Width;
-		desc.height = swapChainDesc.Height;
-		desc.sliceCount = 1;
-		desc.srvDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-		desc.initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
-		desc.firstDSVSlot = enDSVSlot_Depth;
-		desc.srvSlot = enSRVSlot_Depth;
-		m_depthBufferTarget.Create(*this, desc);
 	}
 
 

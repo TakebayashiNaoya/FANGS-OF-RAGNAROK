@@ -79,6 +79,19 @@ namespace fangEngine::render
 		renderContext.WaitForGpu();
 
 		renderContext.SetBackBufferSize(width, height);
+
+		// 最初に使うGバッファの段が書くため、書く状態で作る。
+		DepthTargetDesc depthBufferDesc{};
+		depthBufferDesc.format = FrameTargets::DEPTH_BUFFER_TARGET_FORMAT;
+		depthBufferDesc.width = width;
+		depthBufferDesc.height = height;
+		depthBufferDesc.sliceCount = 1;
+		depthBufferDesc.srvDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+		depthBufferDesc.initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
+		depthBufferDesc.firstDSVSlot = enDSVSlot_Depth;
+		depthBufferDesc.srvSlot = enSRVSlot_Depth;
+		m_frameTargets.depthBufferTarget.Create(renderContext, depthBufferDesc);
+
 		m_frameTargets.gBufferTarget.Create(renderContext, width, height);
 
 		// 最初に使うライティングのパスが書くため、書く状態で作る。
@@ -166,8 +179,8 @@ namespace fangEngine::render
 
 		// Gバッファと深度バッファを描き先にし、深度を消す
 		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		renderContext.GetDepthBufferTarget().Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = renderContext.GetDepthBufferTarget().GetDSVHandle();
+		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_frameTargets.depthBufferTarget.GetDSVHandle();
 		commandList->OMSetRenderTargets(enGBufferSurface_Num, m_frameTargets.gBufferTarget.GetRTVHandles().data(), FALSE, &dsvHandle);
 		commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
@@ -186,9 +199,9 @@ namespace fangEngine::render
 
 		// sceneTargetと深度バッファを描き先にする
 		m_frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		renderContext.GetDepthBufferTarget().Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = m_frameTargets.sceneTarget.GetRTVHandle();
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = renderContext.GetDepthBufferTarget().GetDSVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_frameTargets.depthBufferTarget.GetDSVHandle();
 		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, &dsvHandle);
 
 		// ライティングがルートシグネチャを替えたため、セットし直す
