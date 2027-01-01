@@ -38,10 +38,6 @@ namespace fangEngine::core
 		StlAllocator(EnMemoryCategory category, const char* tag)
 			: m_category(category), m_tag(tag) {}
 
-		// TODO：Memory&を渡す所がなくなったら消す
-		StlAllocator(Memory&, EnMemoryCategory category, const char* tag)
-			: StlAllocator(category, tag) {}
-
 		// mapやデバッグ版のvectorは、要素とは別の型を同じ種類とタグで取るため
 		template <typename U>
 		StlAllocator(const StlAllocator<U>& other)
@@ -95,10 +91,6 @@ namespace fangEngine::core
 
 		Vector(EnMemoryCategory category, const char* tag)
 			: Base(StlAllocator<T>(category, tag)) {}
-
-		// TODO：Memory&を渡す所がなくなったら消す
-		Vector(Memory&, EnMemoryCategory category, const char* tag)
-			: Vector(category, tag) {}
 	};
 
 
@@ -122,10 +114,6 @@ namespace fangEngine::core
 
 		Map(EnMemoryCategory category, const char* tag)
 			: Base(typename Base::allocator_type(category, tag)) {}
-
-		// TODO：Memory&を渡す所がなくなったら消す
-		Map(Memory&, EnMemoryCategory category, const char* tag)
-			: Map(category, tag) {}
 	};
 
 
@@ -149,9 +137,5 @@ namespace fangEngine::core
 
 		UnorderedMap(EnMemoryCategory category, const char* tag)
 			: Base(typename Base::allocator_type(category, tag)) {}
-
-		// TODO：Memory&を渡す所がなくなったら消す
-		UnorderedMap(Memory&, EnMemoryCategory category, const char* tag)
-			: UnorderedMap(category, tag) {}
 	};
 } // namespace fangEngine::core

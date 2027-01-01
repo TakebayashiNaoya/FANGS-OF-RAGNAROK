@@ -27,10 +27,6 @@ namespace fangEngine::core
 		SlotPool(EnMemoryCategory category, const char* tag)
 			: m_slots(category, tag, N) {}
 
-		// TODO：Memory&を渡す所がなくなったら消す
-		SlotPool(Memory&, EnMemoryCategory category, const char* tag)
-			: SlotPool(category, tag) {}
-
 		/** @brief 空いている枠に値を入れ、その番号を返す。空きがなければINVALID_IDを返す */
 		[[nodiscard]] std::uint32_t Add(const T& value)
 		{

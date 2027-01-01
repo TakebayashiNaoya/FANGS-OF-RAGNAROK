@@ -60,8 +60,8 @@ namespace fangEngine::core
 		 */
 		void* ReallocMemory(void* data, size_t size, EnMemoryCategory category, const char* tag);
 
-		/** @brief メモリを解放する。確保したMemoryへ返す */
-		static void FreeMemory(void* data);
+		/** @brief メモリを解放する */
+		void FreeMemory(void* data);
 
 		std::vector<BlockInformation> GetRemainingBlocks() const;
 		size_t GetTotalMemorySize() const;

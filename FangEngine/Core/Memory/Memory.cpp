@@ -17,7 +17,7 @@ namespace fangEngine::core
 #ifdef FANG_DEBUG_OR_PROFILE
 		constexpr size_t HEADER_SIZE = 48;
 #else
-		constexpr size_t HEADER_SIZE = 32;
+		constexpr size_t HEADER_SIZE = 16;
 #endif // FANG_DEBUG_OR_PROFILE
 	}
 
@@ -26,7 +26,6 @@ namespace fangEngine::core
 	{
 		size_t           size;     // メモリブロックのサイズ
 		EnMemoryCategory category; // 返すときに同じ種類から引くため、Releaseでも持つ
-		Memory*          owner;    // 返すときに、確保したMemoryから引くため
 
 #ifdef FANG_DEBUG_OR_PROFILE
 		// A→B→C順に確保した場合、BのnextはA、previousはCを指す
@@ -91,6 +90,7 @@ namespace fangEngine::core
 		// Joltは16バイト境界の番地を求めるため、ヘッダーの後ろも16バイト境界にそろえる
 		static_assert(sizeof(Header) <= HEADER_SIZE);
 		static_assert(HEADER_SIZE % 16 == 0);
+		static_assert(HEADER_SIZE - sizeof(Header) < 16); // 必要より大きく取らないため
 
 		// ヘッダーを含めた合計サイズがsize_t型の最大値を超える場合nullptrを返す
 		if (size > SIZE_MAX - HEADER_SIZE) return nullptr;
@@ -104,7 +104,6 @@ namespace fangEngine::core
 		Header* header = static_cast<Header*>(block);
 		header->size     = size;
 		header->category = category;
-		header->owner    = this;
 		// ヘッダーの後ろのメモリ領域を返す
 		void* data = static_cast<std::byte*>(block) + HEADER_SIZE;
 
@@ -160,13 +159,12 @@ namespace fangEngine::core
 		void* block = static_cast<std::byte*>(data) - HEADER_SIZE;
 		// ヘッダーに格納されたサイズ情報を取得する
 		Header* header = static_cast<Header*>(block);
-		Memory& owner = *header->owner;
 		{
-			std::lock_guard lock(owner.m_mutex);
+			std::lock_guard lock(m_mutex);
 			// 種類ごとの量を更新する
-			owner.m_counter.Subtract(header->category, header->size);
+			m_counter.Subtract(header->category, header->size);
 			// 確保したメモリの数を更新する
-			owner.m_count--;
+			m_count--;
 
 #ifdef FANG_DEBUG_OR_PROFILE
 			// メモリブロックの前後のリンクを更新する
@@ -177,8 +175,8 @@ namespace fangEngine::core
 				header->previous->next = header->next;
 			}
 			// 今解放しようとしているメモリブロックの先頭がm_headである場合、m_headを一つ前に更新する
-			if (owner.m_head == header) {
-				owner.m_head = header->next;
+			if (m_head == header) {
+				m_head = header->next;
 			}
 #endif // FANG_DEBUG_OR_PROFILE
 		}

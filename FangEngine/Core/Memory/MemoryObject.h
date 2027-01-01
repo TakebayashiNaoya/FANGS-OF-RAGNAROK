@@ -31,11 +31,6 @@ namespace fangEngine::core
 		// コンストラクタが例外を投げたときだけ呼ばれる
 		static void operator delete(void* data, EnMemoryCategory, const char*) { Memory::GetInstance().FreeMemory(data); }
 
-		// TODO：Memory&を渡す所がなくなったら消す
-		static void* operator new(size_t size, Memory&, EnMemoryCategory category, const char* tag) noexcept { return operator new(size, category, tag); }
-		static void* operator new(size_t size, std::align_val_t alignment, Memory&, EnMemoryCategory category, const char* tag) noexcept = delete;
-		static void operator delete(void* data, Memory&, EnMemoryCategory, const char*) { Memory::GetInstance().FreeMemory(data); }
-
 
 	protected:
 		// 基底のポインタからdeleteさせない

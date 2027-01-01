@@ -5,8 +5,6 @@
 #pragma once
 #include <Windows.h>
 
-#include "Core/Memory/Memory.h"
-
 #include "Render/RenderContext.h"
 #include "Render/Scene/RenderScene.h"
 #include "Render/Scene/RenderingEngine.h"
@@ -55,7 +53,6 @@ namespace fangEngine
 
 	private:
 		// 土台
-		core::Memory&         m_memory = core::Memory::GetInstance(); // TODO：Memory&を渡す所がなくなったら消す
 		render::RenderContext m_renderContext;
 
 		// アニメーション

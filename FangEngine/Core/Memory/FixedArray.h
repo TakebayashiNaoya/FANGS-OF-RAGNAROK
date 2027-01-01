@@ -35,10 +35,6 @@ namespace fangEngine::core
 			std::uninitialized_value_construct_n(m_data, size);
 		}
 
-		// TODO：Memory&を渡す所がなくなったら消す
-		FixedArray(Memory&, EnMemoryCategory category, const char* tag, size_t size)
-			: FixedArray(category, tag, size) {}
-
 		~FixedArray()
 		{
 			std::destroy_n(m_data, m_size);
