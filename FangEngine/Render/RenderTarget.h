@@ -3,6 +3,7 @@
  * @brief 画面の外に描く描き先を1枚持つクラス
  */
 #pragma once
+#include <array>
 #include <d3d12.h>
 #include <dxgi.h>
 
@@ -25,6 +26,7 @@ namespace fangEngine::render
 		UINT                  width        = 0;
 		UINT                  height       = 0;
 		D3D12_RESOURCE_STATES initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+		std::array<float, 4>  clearColor{}; // 消すときに塗る色
 		EnRTVSlot             rtvSlot      = enRTVSlot_GBuffer0;
 		EnSRVSlot             srvSlot      = enSRVSlot_GBuffer0;
 	};

@@ -4,6 +4,8 @@
  */
 #include "RenderTarget.h"
 
+#include <algorithm>
+
 #include "Core/Log.h"
 
 #include "RenderContext.h"
@@ -23,7 +25,13 @@ namespace fangEngine::render
 		resourceDesc.SampleDesc.Count = 1;
 		resourceDesc.Flags            = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
 
-		HRESULT createResourceResult = renderContext.CreateResource(core::enMemoryCategory_Render, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, desc.initialState, nullptr, m_resource);
+		// 作るときに渡した色で消すと速いため、先に伝える。
+		// 違う色で消すと警告が出る。
+		D3D12_CLEAR_VALUE clearValue{};
+		clearValue.Format = desc.format;
+		std::copy(desc.clearColor.begin(), desc.clearColor.end(), clearValue.Color);
+
+		HRESULT createResourceResult = renderContext.CreateResource(core::enMemoryCategory_Render, D3D12_HEAP_TYPE_DEFAULT, resourceDesc, desc.initialState, &clearValue, m_resource);
 		core::FatalIfFailed(createResourceResult, L"レンダーターゲットの作成に失敗しました。");
 
 		const DescriptorHeaps& descriptorHeaps = renderContext.GetDescriptorHeaps();
