@@ -43,7 +43,6 @@ namespace fangEngine::render
 	class RenderingEngine : private core::Noncopyable
 	{
 	public:
-		explicit RenderingEngine(core::Memory& memory);
 		void Initialize(HWND window, RenderContext& renderContext);
 
 		/** @brief 大きさが変わっていたら、ウィンドウと同じ大きさの描き先を全部作り直す */
@@ -75,8 +74,6 @@ namespace fangEngine::render
 
 
 	private:
-		core::Memory& m_memory;
-
 		// 描き先
 		DepthTarget			m_shadowMapTarget;			// 太陽から見た深度
 		DepthTarget			m_depthBufferTarget;		// カメラから見た深度

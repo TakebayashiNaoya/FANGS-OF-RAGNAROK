@@ -28,9 +28,9 @@ namespace fangEngine::render
 	class DeferredLightingPass : private core::Noncopyable
 	{
 	public:
-		explicit DeferredLightingPass(core::Memory& memory)
-			: m_vertexShader(memory, core::enMemoryCategory_Render)
-			, m_pixelShader(memory, core::enMemoryCategory_Render)
+		DeferredLightingPass()
+			: m_vertexShader(core::enMemoryCategory_Render)
+			, m_pixelShader(core::enMemoryCategory_Render)
 		{}
 
 		void Initialize(RenderContext& renderContext);

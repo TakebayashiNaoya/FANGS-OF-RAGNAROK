@@ -214,9 +214,9 @@ namespace fangEngine::render
 		}
 
 
-		void DrawMemoryWindow(const core::Memory& memory, const RenderContext& renderContext, size_t startupMemorySize, std::span<const DebugOverlay::SlotView> slotViews)
+		void DrawMemoryWindow(const RenderContext& renderContext, size_t startupMemorySize, std::span<const DebugOverlay::SlotView> slotViews)
 		{
-			const core::MemoryGraph graph = core::BuildMemoryGraph(core::QueryProcessMemory(), renderContext.QueryVideoMemory(), memory.GetCounter(), renderContext.GetGpuMemoryCounter(), startupMemorySize);
+			const core::MemoryGraph graph = core::BuildMemoryGraph(core::QueryProcessMemory(), renderContext.QueryVideoMemory(), core::Memory::GetInstance().GetCounter(), renderContext.GetGpuMemoryCounter(), startupMemorySize);
 			const auto processBarSegments = MakeProcessBarSegments(graph);
 
 			ImGui::SetNextWindowPos(MEMORY_WINDOW_POSITION, ImGuiCond_FirstUseEver);
@@ -278,13 +278,11 @@ namespace fangEngine::render
 	}
 
 
-	void DebugOverlay::Initialize(HWND window, RenderContext& renderContext, core::Memory& memory)
+	void DebugOverlay::Initialize(HWND window, RenderContext& renderContext)
 	{
-		m_memory = &memory;
-
 		// ImGuiが取る前に、OSやドライバが起動で使った量を覚える
 		const size_t usedSize    = core::QueryProcessMemory().usedSize;
-		const size_t countedSize = memory.GetTotalMemorySize();
+		const size_t countedSize = core::Memory::GetInstance().GetTotalMemorySize();
 		m_startupMemorySize = usedSize > countedSize ? usedSize - countedSize : 0;
 
 		// ディスクリプタヒープの作成
@@ -361,10 +359,10 @@ namespace fangEngine::render
 
 			if (ImGui::BeginMenu(ToImGuiText(u8"メモリ")))
 			{
-				ImGui::Text(ToImGuiText(u8"メモリ数: %zu"), m_memory->GetMemoryCount());
-				ImGui::Text(ToImGuiText(u8"メモリサイズ: %zu bytes"), m_memory->GetTotalMemorySize());
+				ImGui::Text(ToImGuiText(u8"メモリ数: %zu"), core::Memory::GetInstance().GetMemoryCount());
+				ImGui::Text(ToImGuiText(u8"メモリサイズ: %zu bytes"), core::Memory::GetInstance().GetTotalMemorySize());
 #ifdef _DEBUG
-				const size_t bypassSize = core::CalculateBypassSize(core::QueryRuntimeHeapSize(), m_memory->GetTotalMemorySize(), m_memory->GetOverheadSize());
+				const size_t bypassSize = core::CalculateBypassSize(core::QueryRuntimeHeapSize(), core::Memory::GetInstance().GetTotalMemorySize(), core::Memory::GetInstance().GetOverheadSize());
 				ImGui::Text(ToImGuiText(u8"素通り: %.2f MiB"), static_cast<double>(bypassSize) / BYTES_PER_MEBIBYTE);
 #endif // _DEBUG
 				ImGui::Separator();
@@ -374,7 +372,7 @@ namespace fangEngine::render
 					ImGui::TableSetupColumn(ToImGuiText(u8"個数"));
 					ImGui::TableSetupColumn(ToImGuiText(u8"バイト"));
 					ImGui::TableHeadersRow();
-					for (const core::TagSummary& summary : core::SummarizeByTag(m_memory->GetRemainingBlocks())) {
+					for (const core::TagSummary& summary : core::SummarizeByTag(core::Memory::GetInstance().GetRemainingBlocks())) {
 						ImGui::TableNextRow();
 						ImGui::TableNextColumn();
 						ImGui::TextUnformatted(summary.tag);
@@ -391,7 +389,7 @@ namespace fangEngine::render
 			ImGui::EndMainMenuBar();
 		}
 
-		DrawMemoryWindow(*m_memory, renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
+		DrawMemoryWindow(renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
 		DrawRenderingWindow(renderContext);
 
 		// 組み立てた内容を描画データにする
@@ -463,7 +461,7 @@ namespace fangEngine::render
 
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
-	void DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) {}
+	void DebugOverlay::Initialize(HWND, RenderContext&) {}
 	void DebugOverlay::Render(RenderContext&) {}
 	void DebugOverlay::AddSlotView(const char*, const core::IdUsage&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }

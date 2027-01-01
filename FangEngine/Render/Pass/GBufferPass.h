@@ -27,10 +27,10 @@ namespace fangEngine::render
 	class GBufferPass : private core::Noncopyable
 	{
 	public:
-		explicit GBufferPass(core::Memory& memory)
-			: m_vertexShader(memory, core::enMemoryCategory_Render)
-			, m_skinnedVertexShader(memory, core::enMemoryCategory_Render)
-			, m_pixelShader(memory, core::enMemoryCategory_Render)
+		GBufferPass()
+			: m_vertexShader(core::enMemoryCategory_Render)
+			, m_skinnedVertexShader(core::enMemoryCategory_Render)
+			, m_pixelShader(core::enMemoryCategory_Render)
 		{}
 
 		void Initialize(RenderContext& renderContext);

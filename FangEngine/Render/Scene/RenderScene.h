@@ -17,12 +17,6 @@
 #include "ModelInitData.h"
 
 
-namespace fangEngine::core
-{
-	class Memory;
-} // namespace fangEngine::core
-
-
 namespace fangEngine::resource
 {
 	class Model;
@@ -84,10 +78,9 @@ namespace fangEngine::render
 
 
 	public:
-		explicit RenderScene(core::Memory& memory)
-			: m_memory(memory)
-			, m_renderObjects(memory, core::enMemoryCategory_Render, "RenderScene")
-			, m_boneMatrices(memory, core::enMemoryCategory_Render, "RenderScene") {}
+		RenderScene()
+			: m_renderObjects(core::enMemoryCategory_Render, "RenderScene")
+			, m_boneMatrices(core::enMemoryCategory_Render, "RenderScene") {}
 
 		/**
 		 * @brief モデルを一覧に載せ、動かすための部品を返す
@@ -120,7 +113,6 @@ namespace fangEngine::render
 
 
 	private:
-		core::Memory&    m_memory;
 		RenderObjectPool m_renderObjects; // 描く物の一覧
 		BoneMatricesPool m_boneMatrices;  // 骨の行列の一覧
 

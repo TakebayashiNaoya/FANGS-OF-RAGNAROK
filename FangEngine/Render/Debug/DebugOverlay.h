@@ -13,13 +13,6 @@
 #include "Core/Noncopyable.h"
 
 
-namespace fangEngine::core
-{
-	// 前方宣言
-	class Memory;
-} // namespace fangEngine::core
-
-
 namespace fangEngine::render
 {
 	// 前方宣言
@@ -43,12 +36,11 @@ namespace fangEngine::render
 		};
 
 		~DebugOverlay();
-		/** @param memory 窓「メモリ」に出すために覚え、ImGuiの確保の届け先にもする */
-		void Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
+		void Initialize(HWND window, RenderContext& renderContext);
 
 		/**
 		 * @brief メニューバーとデバッグの窓を、いちばん上に描く
-		 * 受け取る物：なし。処理時間はRenderContextから、メモリの量はInitializeで覚えたMemoryから読む
+		 * 受け取る物：なし。処理時間はRenderContextから、メモリの量はcore::Memoryから読む
 		 * 描き先：outputTarget（今のバックバッファ）
 		 * 描き方：ImGuiで窓を組み立て、ImGuiのシェーダーで描く
 		 */
@@ -83,8 +75,7 @@ namespace fangEngine::render
 		std::array<SlotView, MAX_SLOT_VIEW_COUNT> m_slotViews{};
 		size_t                                    m_slotViewCount = 0;
 
-		const core::Memory* m_memory            = nullptr; // Renderが窓「メモリ」に出す
-		size_t              m_startupMemorySize = 0;       // ImGuiを作る前の、タグを付けていない量
+		size_t m_startupMemorySize = 0; // ImGuiを作る前の、タグを付けていない量
 
 		bool m_initialized  = false; // Initializeが最後まで終わったらtrue
 #ifdef FANG_DEBUG_OR_PROFILE

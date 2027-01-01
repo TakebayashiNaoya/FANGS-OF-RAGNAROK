@@ -16,8 +16,8 @@ namespace fangEngine::render
 	class Shader
 	{
 	public:
-		Shader(core::Memory& memory, core::EnMemoryCategory category)
-			: m_byteCode(memory, category, "Shader")
+		explicit Shader(core::EnMemoryCategory category)
+			: m_byteCode(category, "Shader")
 		{}
 
 		/** @brief .csoを読み込む */

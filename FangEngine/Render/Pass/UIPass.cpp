@@ -37,11 +37,11 @@ namespace fangEngine::render
 	} // namespace
 
 
-	UIPass::UIPass(core::Memory& memory)
-		: m_vertexShader(memory, core::enMemoryCategory_Render)
-		, m_solidPixelShader(memory, core::enMemoryCategory_Render)
-		, m_imagePixelShader(memory, core::enMemoryCategory_Render)
-		, m_batches(memory, core::enMemoryCategory_Render, "UIPass")
+	UIPass::UIPass()
+		: m_vertexShader(core::enMemoryCategory_Render)
+		, m_solidPixelShader(core::enMemoryCategory_Render)
+		, m_imagePixelShader(core::enMemoryCategory_Render)
+		, m_batches(core::enMemoryCategory_Render, "UIPass")
 	{
 	}
 

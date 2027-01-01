@@ -42,19 +42,6 @@ namespace fangEngine::render
 	}
 
 
-	RenderingEngine::RenderingEngine(core::Memory& memory)
-		: m_memory(memory)
-		, m_shadowMapPass(memory)
-		, m_gBufferPass(memory)
-		, m_deferredLightingPass(memory)
-		, m_forwardPass(memory)
-		, m_debugLinePass(memory)
-		, m_outputPass(memory)
-		, m_uiPass(memory)
-	{
-	}
-
-
 	void RenderingEngine::Initialize(HWND window, RenderContext& renderContext)
 	{
 		// シャドウマップはウィンドウの大きさで変わらないため、ここで1回だけ作る。
@@ -81,7 +68,7 @@ namespace fangEngine::render
 		m_outputPass.Initialize(renderContext);
 
 		// DebugOverlayは起動時のメモリの量を覚えるため、ほかを全部作ってから作る
-		m_debugOverlay.Initialize(window, renderContext, m_memory);
+		m_debugOverlay.Initialize(window, renderContext);
 	}
 
 
