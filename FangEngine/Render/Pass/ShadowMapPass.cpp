@@ -8,9 +8,11 @@
 #include <cstdint>
 
 #include "Render/RenderContext.h"
-#include "Render/Pass/ModelPass.h"
 
 #include "Resource/Model/Model.h"
+#include "Render/Scene/FrameData.h"
+#include "Render/Scene/FrameTargets.h"
+#include "Render/Scene/ModelDrawer.h"
 #include "Render/Scene/RenderPath.h"
 #include "Render/Scene/Shadow/ShadowCascade.h"
 
@@ -75,7 +77,7 @@ namespace fangEngine::render
 		alphaTextureDescriptorRange.RegisterSpace = 0;
 		alphaTextureDescriptorRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-		// レジスタの番号は、同じ値を読むModelPassとそろえる。
+		// レジスタの番号は、同じ値を読むModelDrawerとそろえる。
 		D3D12_ROOT_PARAMETER rootParameters[enRootParameter_Num]{};
 		// b0：物ごとの行列（頂点シェーダー）
 		rootParameters[enRootParameter_ObjectConstants].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
@@ -164,8 +166,9 @@ namespace fangEngine::render
 	}
 
 
-	void ShadowMapPass::UpdateConstants(UINT frameIndex, const RenderView& renderView, const DirectionLight& directionLight)
+	void ShadowMapPass::UpdateConstants(const RenderContext& renderContext, const FrameData& frameData)
 	{
+		const RenderView& renderView = *frameData.renderView;
 		const CameraData& camera = renderView.GetCamera();
 		const core::Vector3 cameraForward = core::Normalize(camera.target - camera.position);
 		const auto farDistances = CalculateCascadeFarDistances(camera.nearClip, m_settings.shadowDistance, SHADOW_CASCADE_COUNT, m_settings.logarithmicSplitRatio);
@@ -177,7 +180,7 @@ namespace fangEngine::render
 			// 区間を囲む球を、カメラの前の向きに置く
 			const FrustumSphere sphere = CalculateFrustumSphere(nearDistance, farDistances[cascadeIndex], camera.verticalFieldOfView, renderView.GetAspectRatio());
 			const core::Vector3 sphereCenter = camera.position + cameraForward * sphere.centerDistance;
-			const LightViewProjection lightViewProjection = CalculateLightViewProjection(directionLight.direction, sphereCenter, sphere.radius, SHADOW_MAP_SIZE);
+			const LightViewProjection lightViewProjection = CalculateLightViewProjection(frameData.sceneLight->directionLight.direction, sphereCenter, sphere.radius, SHADOW_MAP_SIZE);
 
 			m_lightViewProjections[cascadeIndex] = lightViewProjection.viewProjection;
 			shadowConstants.lightViewProjections[cascadeIndex] = lightViewProjection.viewProjection;
@@ -193,17 +196,21 @@ namespace fangEngine::render
 		shadowConstants.shadowFadeStartDistance = m_settings.shadowDistance * SHADOW_FADE_START_RATE;
 		shadowConstants.shadowDistance = m_settings.shadowDistance;
 		shadowConstants.isCascadeColorVisible = m_settings.isCascadeColorVisible ? 1 : 0;
-		m_constantBuffer.Copy(frameIndex, shadowConstants);
+		m_constantBuffer.Copy(renderContext.GetBackBufferIndex(), shadowConstants);
 	}
 
 
-	void ShadowMapPass::Render(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap, UINT frameIndex, const RenderScene& renderScene, const ModelPass& modelPass)
+	void ShadowMapPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
 	{
 		if (m_settings.isEnabled == false) return;
 
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
+		const ModelDrawer& modelDrawer = *frameData.modelDrawer;
+
 		// ルートシグネチャとヒープをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
-		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
@@ -215,7 +222,7 @@ namespace fangEngine::render
 
 		m_shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
-		const auto& renderObjects = renderScene.GetRenderObjects();
+		const auto& renderObjects = frameData.renderScene->GetRenderObjects();
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
 			// カスケードのスライスを消して描き先にする
 			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_shadowMapTarget.GetDSVHandle(cascadeIndex);
@@ -229,9 +236,9 @@ namespace fangEngine::render
 				const RenderObject& renderObject = renderObjects[renderObjectId];
 
 				const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
-				commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, modelPass.GetObjectConstantBufferAddress(frameIndex, renderObjectId));
+				commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, modelDrawer.GetObjectConstantBufferAddress(frameIndex, renderObjectId));
 				if (skinned) {
-					commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, modelPass.GetBoneMatricesConstantBufferAddress(frameIndex, renderObject.boneMatricesId));
+					commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, modelDrawer.GetBoneMatricesConstantBufferAddress(frameIndex, renderObject.boneMatricesId));
 				}
 
 				for (const resource::Mesh& mesh : renderObject.model->GetMeshes()) {

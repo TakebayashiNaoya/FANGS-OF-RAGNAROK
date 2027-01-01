@@ -180,13 +180,19 @@
     <ClCompile Include="Resource\Model\ModelData.cpp">
       <Filter>Resource\Model</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Pass\ModelPass.cpp">
+    <ClCompile Include="Render\Pass\GBufferPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Pass\ForwardPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
     <ClCompile Include="Render\Pass\ShadowMapPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
     <ClCompile Include="Render\Scene\GBufferTarget.cpp">
+      <Filter>Render\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Scene\ModelDrawer.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp">
@@ -630,7 +636,10 @@
     <ClInclude Include="Resource\Model\ModelData.h">
       <Filter>Resource\Model</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Pass\ModelPass.h">
+    <ClInclude Include="Render\Pass\GBufferPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Pass\ForwardPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
     <ClInclude Include="Render\Pass\ShadowMapPass.h">
@@ -643,6 +652,9 @@
       <Filter>Render\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\GBufferTarget.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\ModelDrawer.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Render\Pass\DeferredLightingPass.h">

@@ -5,7 +5,7 @@
 #ifndef SHADOW_MAP_HLSLI
 #define SHADOW_MAP_HLSLI
 
-// ModelPassが書いた物ごとの行列を、同じ並びで読む
+// ModelDrawerが書いた物ごとの行列を、同じ並びで読む
 cbuffer ObjectConstants : register(b0)
 {
 	row_major float4x4 worldViewProjection;

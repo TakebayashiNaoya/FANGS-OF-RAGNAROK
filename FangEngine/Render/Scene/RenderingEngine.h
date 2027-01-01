@@ -16,9 +16,11 @@
 
 #include "FrameData.h"
 #include "FrameTargets.h"
+#include "ModelDrawer.h"
 #include "Render/Pass/ShadowMapPass.h"
-#include "Render/Pass/ModelPass.h"
+#include "Render/Pass/GBufferPass.h"
 #include "Render/Pass/DeferredLightingPass.h"
+#include "Render/Pass/ForwardPass.h"
 #include "Render/Pass/DebugLinePass.h"
 #include "Render/Pass/OutputPass.h"
 #include "Render/Pass/UIPass.h"
@@ -49,15 +51,6 @@ namespace fangEngine::render
 
 
 	private:
-		/** @brief 影を落とす物を、シャドウマップに描く */
-		void RenderShadowMap(RenderContext& renderContext, const RenderScene& renderScene);
-		/** @brief ディファードのメッシュの素材を、Gバッファに書く */
-		void RenderToGBuffer(RenderContext& renderContext, const RenderScene& renderScene);
-		/** @brief フォワードの不透明と半透明のメッシュを、sceneTargetに描く */
-		void ForwardRendering(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView);
-
-
-	private:
 		core::Memory& m_memory;
 		FrameData     m_frameData;             // パスの間で受け渡す物
 		FrameTargets  m_frameTargets;          // パスの描き先
@@ -65,9 +58,11 @@ namespace fangEngine::render
 		UINT          m_frameTargetsHeight = 0;
 
 		ShadowMapPass                  m_shadowMapPass;
-		ModelPass                      m_modelPass;
+		GBufferPass                    m_gBufferPass;
 		DeferredLightingPass           m_deferredLightingPass;
+		ForwardPass                    m_forwardPass;
 		ConstantBuffer<LightConstants> m_lightConstantBuffer; // フォワードとライティングが同じ値を読むため、ここで1回書く
+		ModelDrawer                    m_modelDrawer;         // 影・Gバッファ・フォワードが同じ行列を読むため、ここで1回書く
 		DebugLinePass                  m_debugLinePass;
 		OutputPass                     m_outputPass;
 		UIPass                         m_uiPass;

@@ -21,6 +21,7 @@
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp" />
     <ClCompile Include="Render\Pass\OutputPass.cpp" />
     <ClCompile Include="Render\Scene\GBufferTarget.cpp" />
+    <ClCompile Include="Render\Scene\ModelDrawer.cpp" />
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
     <ClCompile Include="Render\Scene\RenderingEngine.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
@@ -62,7 +63,8 @@
     <ClCompile Include="Render\Buffer\IndexBuffer.cpp" />
     <ClCompile Include="Resource\Model\Model.cpp" />
     <ClCompile Include="Resource\Model\ModelData.cpp" />
-    <ClCompile Include="Render\Pass\ModelPass.cpp" />
+    <ClCompile Include="Render\Pass\GBufferPass.cpp" />
+    <ClCompile Include="Render\Pass\ForwardPass.cpp" />
     <ClCompile Include="Render\Pass\ShadowMapPass.cpp" />
     <ClCompile Include="Render\Pipeline\PipelineState.cpp" />
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
@@ -104,6 +106,7 @@
     <ClInclude Include="Render\Scene\FrameData.h" />
     <ClInclude Include="Render\Scene\FrameTargets.h" />
     <ClInclude Include="Render\Scene\GBufferTarget.h" />
+    <ClInclude Include="Render\Scene\ModelDrawer.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
     <ClInclude Include="Render\Scene\RenderingEngine.h" />
     <ClInclude Include="Render\Scene\RenderScene.h" />
@@ -176,7 +179,8 @@
     <ClInclude Include="Render\Buffer\IndexBuffer.h" />
     <ClInclude Include="Resource\Model\Model.h" />
     <ClInclude Include="Resource\Model\ModelData.h" />
-    <ClInclude Include="Render\Pass\ModelPass.h" />
+    <ClInclude Include="Render\Pass\GBufferPass.h" />
+    <ClInclude Include="Render\Pass\ForwardPass.h" />
     <ClInclude Include="Render\Pass\ShadowMapPass.h" />
     <ClInclude Include="Render\Scene\Light\SceneLight.h" />
     <ClInclude Include="Render\Scene\Light\LightConstants.h" />

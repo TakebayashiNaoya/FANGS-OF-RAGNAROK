@@ -9,6 +9,7 @@
 namespace fangEngine::render
 {
 	// 前方宣言
+	class ModelDrawer;
 	class RenderScene;
 	class RenderView;
 	class UIDrawList;
@@ -21,6 +22,9 @@ namespace fangEngine::render
 	 */
 	struct FrameData
 	{
+		// Initializeで1回だけ置く物
+		const ModelDrawer*	modelDrawer	= nullptr;	// 物の行列と骨の行列を持ち、メッシュを描く
+
 		// 毎フレームExecuteの頭で置く物
 		D3D12_GPU_VIRTUAL_ADDRESS	lightConstantBufferAddress	= 0;
 		const RenderScene*	renderScene	= nullptr;

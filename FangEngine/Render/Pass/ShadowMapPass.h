@@ -10,6 +10,7 @@
 #include "Core/Math/Matrix.h"
 
 #include "Render/DepthTarget.h"
+#include "Render/RenderContext.h"
 #include "Render/Pipeline/Shader.h"
 #include "Render/Pipeline/RootSignature.h"
 #include "Render/Pipeline/PipelineState.h"
@@ -25,7 +26,8 @@
 namespace fangEngine::render
 {
 	// 前方宣言
-	class ModelPass;
+	struct FrameData;
+	struct FrameTargets;
 
 
 	// TODO：Crosslight Hullと比べて確かめる。
@@ -45,15 +47,15 @@ namespace fangEngine::render
 		void Initialize(RenderContext& renderContext);
 
 		/** @brief カスケードごとのライトの行列を作り、影の定数を書く */
-		void UpdateConstants(UINT frameIndex, const RenderView& renderView, const DirectionLight& directionLight);
+		void UpdateConstants(const RenderContext& renderContext, const FrameData& frameData);
 		/**
 		 * @brief 影を落とす物を、カスケードごとにシャドウマップへ描く
-		 * 物の行列と骨の行列は、ModelPassがこのフレームに書いた物を読む。
+		 * 物の行列と骨の行列は、ModelDrawerがこのフレームに書いた物を読む。
 		 */
-		void Render(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap, UINT frameIndex, const RenderScene& renderScene, const ModelPass& modelPass);
+		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
 
 		inline ShadowSettings& GetSettings() { return m_settings; }
-		inline D3D12_GPU_VIRTUAL_ADDRESS GetConstantBufferAddress(UINT frameIndex) const { return m_constantBuffer.GetGpuVirtualAddress(frameIndex); }
+		inline D3D12_GPU_VIRTUAL_ADDRESS GetConstantBufferAddress(const RenderContext& renderContext) const { return m_constantBuffer.GetGpuVirtualAddress(renderContext.GetBackBufferIndex()); }
 
 
 	private:
