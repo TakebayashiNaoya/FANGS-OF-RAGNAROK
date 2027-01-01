@@ -75,7 +75,7 @@ namespace fangEngine::render
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
 		pipelineStateDesc.NumRenderTargets                                 = 1;
 		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;
-		pipelineStateDesc.DSVFormat                                        = RenderContext::DEPTH_STENCIL_FORMAT;
+		pipelineStateDesc.DSVFormat                                        = DXGI_FORMAT_UNKNOWN; // 深度を比べないため、DSVは付けない
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
 		m_pipelineState.Initialize(device, pipelineStateDesc);
 
