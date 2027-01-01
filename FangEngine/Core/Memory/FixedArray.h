@@ -25,20 +25,24 @@ namespace fangEngine::core
 
 
 	public:
-		FixedArray(Memory& memory, EnMemoryCategory category, const char* tag, size_t size)
+		FixedArray(EnMemoryCategory category, const char* tag, size_t size)
 			: m_size(size)
 		{
-			m_data = static_cast<T*>(memory.MallocMemory(sizeof(T) * size, category, tag));
+			m_data = static_cast<T*>(Memory::GetInstance().MallocMemory(sizeof(T) * size, category, tag));
 			if (m_data == nullptr) {
 				Fatal(L"FixedArrayの確保に失敗しました。");
 			}
 			std::uninitialized_value_construct_n(m_data, size);
 		}
 
+		// TODO：Memory&を渡す所がなくなったら消す
+		FixedArray(Memory&, EnMemoryCategory category, const char* tag, size_t size)
+			: FixedArray(category, tag, size) {}
+
 		~FixedArray()
 		{
 			std::destroy_n(m_data, m_size);
-			Memory::FreeMemory(m_data);
+			Memory::GetInstance().FreeMemory(m_data);
 		}
 
 		T& operator[](size_t index)

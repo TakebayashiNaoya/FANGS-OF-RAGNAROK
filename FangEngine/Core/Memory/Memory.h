@@ -3,6 +3,7 @@
  * @brief メモリ管理クラス
  */
 #pragma once
+#include <cassert>
 #include <cstddef>
 #include <mutex>
 #include <vector>
@@ -30,6 +31,22 @@ namespace fangEngine::core
 
 
 	public:
+		static void CreateInstance()
+		{
+			assert(s_instance == nullptr);
+			s_instance = new Memory();
+		}
+		static Memory& GetInstance()
+		{
+			assert(s_instance != nullptr);
+			return *s_instance;
+		}
+		static void DeleteInstance()
+		{
+			delete s_instance;
+			s_instance = nullptr;
+		}
+
 		/**
 		 * @brief メモリを確保する
 		 * @param category 量を数える種類
@@ -58,6 +75,13 @@ namespace fangEngine::core
 
 
 	private:
+		Memory() = default;
+		~Memory() = default;
+
+
+	private:
+		static inline Memory* s_instance = nullptr;
+
 		struct Header;
 #ifdef FANG_DEBUG_OR_PROFILE
 		Header* m_head = nullptr; // 最後に確保したメモリブロックの先頭

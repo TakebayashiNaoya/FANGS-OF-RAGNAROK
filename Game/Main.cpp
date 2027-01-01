@@ -6,6 +6,8 @@
 
 #include "Application.h"
 
+#include "Core/Memory/Memory.h"
+
 #include "Audio/AudioSystem.h"
 
 #include "Scene/SceneManager.h"
@@ -19,6 +21,10 @@
 
 int main()
 {
+	// Applicationのメンバが作られるときに使うため、先に作る。
+	// Applicationが壊れるときにも使うため消さず、片付けはOSに任せる。
+	fangEngine::core::Memory::CreateInstance();
+
 	// アプリケーションの初期化
 	fangEngine::Application application;
 	application.Initialize();
