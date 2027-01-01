@@ -43,11 +43,16 @@ namespace fangEngine::render
 		};
 
 		~DebugOverlay();
-		/** @param memory 起動したときの、タグを付けていない量を覚え、ImGuiの確保の届け先にする */
+		/** @param memory 窓「メモリ」に出すために覚え、ImGuiの確保の届け先にもする */
 		void Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
 
-		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
-		void Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext);
+		/**
+		 * @brief メニューバーとデバッグの窓を、いちばん上に描く
+		 * 受け取る物：なし。処理時間はRenderContextから、メモリの量はInitializeで覚えたMemoryから読む
+		 * 描き先：outputTarget（今のバックバッファ）
+		 * 描き方：ImGuiで窓を組み立て、ImGuiのシェーダーで描く
+		 */
+		void Render(RenderContext& renderContext);
 
 		/** @brief 窓「メモリ」の枠の欄に、番号の使い方を足す */
 		void AddSlotView(const char* name, const core::IdUsage& ids);
@@ -78,7 +83,8 @@ namespace fangEngine::render
 		std::array<SlotView, MAX_SLOT_VIEW_COUNT> m_slotViews{};
 		size_t                                    m_slotViewCount = 0;
 
-		size_t m_startupMemorySize = 0; // ImGuiを作る前の、タグを付けていない量
+		const core::Memory* m_memory            = nullptr; // Renderが窓「メモリ」に出す
+		size_t              m_startupMemorySize = 0;       // ImGuiを作る前の、タグを付けていない量
 
 		bool m_initialized  = false; // Initializeが最後まで終わったらtrue
 #ifdef FANG_DEBUG_OR_PROFILE

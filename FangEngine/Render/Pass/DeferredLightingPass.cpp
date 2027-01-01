@@ -4,9 +4,11 @@
  */
 #include "DeferredLightingPass.h"
 
+#include "Render/DepthTarget.h"
 #include "Render/RenderContext.h"
 
-#include "Render/Scene/GBuffer.h"
+#include "Render/Scene/FrameTargetFormats.h"
+#include "Render/Scene/GBufferTarget.h"
 #include "Render/Scene/RenderView.h"
 
 
@@ -15,14 +17,14 @@ namespace fangEngine::render
 	namespace
 	{
 		// シェーダーのファイル名
-		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME	= L"DeferredLightingVertexShader.cso";
+		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME	= L"FullScreenVertexShader.cso";
 		constexpr const wchar_t*	PIXEL_SHADER_FILE_NAME	= L"DeferredLightingPixelShader.cso";
 
 		// ルートパラメータの番号
 		enum EnRootParameter : UINT
 		{
 			enRootParameter_InverseViewProjection,	// b0：逆ビュー射影行列
-			enRootParameter_LightConstants,			// b2：シーンの光
+			enRootParameter_LightConstants,			// b2：シーンのライト
 			enRootParameter_GBuffer0,				// t0：Gバッファの1枚目
 			enRootParameter_GBuffer1,				// t1：Gバッファの2枚目
 			enRootParameter_GBuffer2,				// t2：Gバッファの3枚目
@@ -95,38 +97,33 @@ namespace fangEngine::render
 		pipelineStateDesc.DepthStencilState.DepthEnable                    = FALSE;
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 		pipelineStateDesc.NumRenderTargets                                 = 1;
-		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;
+		pipelineStateDesc.RTVFormats[0]                                    = SCENE_TARGET_FORMAT;
 		pipelineStateDesc.DSVFormat                                        = DXGI_FORMAT_UNKNOWN; // 深度はSRVで読むため、DSVは付けない
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
 		m_pipelineState.Initialize(device, pipelineStateDesc);
 	}
 
 
-	void DeferredLightingPass::Render(
-		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* srvDescriptorHeap,
-		const GBuffer& gBuffer,
-		D3D12_GPU_DESCRIPTOR_HANDLE depthSRV,
-		const RenderView& renderView,
-		D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress
-	)
+	void DeferredLightingPass::Render(RenderContext& renderContext, const GBufferTarget& gBufferTarget, const DepthTarget& depthBufferTarget, const RenderView& renderView, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
 	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
 		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
 
 		// ヒープをセットする
-		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// 定数とテクスチャをセットする
 		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &renderView.GetInverseViewProjection().elements, 0);
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, lightConstantBufferAddress);
-		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
-			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, gBuffer.GetSRV(static_cast<EnGBufferTarget>(index)));
+			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, gBufferTarget.GetSRVHandle(static_cast<EnGBufferSurface>(index)));
 		}
-		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, depthSRV);
+		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, depthBufferTarget.GetSRVHandle());
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

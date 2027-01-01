@@ -19,7 +19,9 @@
     <ClCompile Include="Win32Window.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp" />
-    <ClCompile Include="Render\Scene\GBuffer.cpp" />
+    <ClCompile Include="Render\Pass\OutputPass.cpp" />
+    <ClCompile Include="Render\Scene\GBufferTarget.cpp" />
+    <ClCompile Include="Render\Scene\ModelDrawer.cpp" />
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
     <ClCompile Include="Render\Scene\RenderingEngine.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
@@ -61,11 +63,13 @@
     <ClCompile Include="Render\Buffer\IndexBuffer.cpp" />
     <ClCompile Include="Resource\Model\Model.cpp" />
     <ClCompile Include="Resource\Model\ModelData.cpp" />
-    <ClCompile Include="Render\Pass\ModelPass.cpp" />
+    <ClCompile Include="Render\Pass\GBufferPass.cpp" />
+    <ClCompile Include="Render\Pass\ForwardPass.cpp" />
     <ClCompile Include="Render\Pass\ShadowMapPass.cpp" />
     <ClCompile Include="Render\Pipeline\PipelineState.cpp" />
     <ClCompile Include="Render\Debug\ImGuiMemory.cpp" />
     <ClCompile Include="Render\RenderContext.cpp" />
+    <ClCompile Include="Render\BackBufferTarget.cpp" />
     <ClCompile Include="Render\RenderTarget.cpp" />
     <ClCompile Include="Render\DepthTarget.cpp" />
     <ClCompile Include="Render\DescriptorHeaps.cpp" />
@@ -98,7 +102,10 @@
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Render\Scene\CameraData.h" />
     <ClInclude Include="Render\Pass\DeferredLightingPass.h" />
-    <ClInclude Include="Render\Scene\GBuffer.h" />
+    <ClInclude Include="Render\Pass\OutputPass.h" />
+    <ClInclude Include="Render\Scene\FrameTargetFormats.h" />
+    <ClInclude Include="Render\Scene\GBufferTarget.h" />
+    <ClInclude Include="Render\Scene\ModelDrawer.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
     <ClInclude Include="Render\Scene\RenderingEngine.h" />
     <ClInclude Include="Render\Scene\RenderScene.h" />
@@ -171,7 +178,8 @@
     <ClInclude Include="Render\Buffer\IndexBuffer.h" />
     <ClInclude Include="Resource\Model\Model.h" />
     <ClInclude Include="Resource\Model\ModelData.h" />
-    <ClInclude Include="Render\Pass\ModelPass.h" />
+    <ClInclude Include="Render\Pass\GBufferPass.h" />
+    <ClInclude Include="Render\Pass\ForwardPass.h" />
     <ClInclude Include="Render\Pass\ShadowMapPass.h" />
     <ClInclude Include="Render\Scene\Light\SceneLight.h" />
     <ClInclude Include="Render\Scene\Light\LightConstants.h" />
@@ -183,6 +191,7 @@
     <ClInclude Include="Render\Pipeline\PipelineState.h" />
     <ClInclude Include="Render\Debug\ImGuiMemory.h" />
     <ClInclude Include="Render\RenderContext.h" />
+    <ClInclude Include="Render\BackBufferTarget.h" />
     <ClInclude Include="Render\RenderTarget.h" />
     <ClInclude Include="Render\DepthTarget.h" />
     <ClInclude Include="Render\DescriptorHeaps.h" />
@@ -220,10 +229,13 @@
       <ShaderType>Vertex</ShaderType>
       <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </FxCompile>
+    <FxCompile Include="Shaders\OutputPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shaders\DeferredLightingVertexShader.hlsl">
+    <FxCompile Include="Shaders\FullScreenVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">

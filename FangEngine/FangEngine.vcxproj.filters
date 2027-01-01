@@ -85,6 +85,9 @@
     <ClCompile Include="Render\RenderContext.cpp">
       <Filter>Render</Filter>
     </ClCompile>
+    <ClCompile Include="Render\BackBufferTarget.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Render\RenderTarget.cpp">
       <Filter>Render</Filter>
     </ClCompile>
@@ -177,16 +180,25 @@
     <ClCompile Include="Resource\Model\ModelData.cpp">
       <Filter>Resource\Model</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Pass\ModelPass.cpp">
+    <ClCompile Include="Render\Pass\GBufferPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Pass\ForwardPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
     <ClCompile Include="Render\Pass\ShadowMapPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Scene\GBuffer.cpp">
+    <ClCompile Include="Render\Scene\GBufferTarget.cpp">
+      <Filter>Render\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Scene\ModelDrawer.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\Pass\OutputPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
     <ClCompile Include="Render\Scene\RenderingEngine.cpp">
@@ -502,6 +514,9 @@
     <ClInclude Include="Render\RenderContext.h">
       <Filter>Render</Filter>
     </ClInclude>
+    <ClInclude Include="Render\BackBufferTarget.h">
+      <Filter>Render</Filter>
+    </ClInclude>
     <ClInclude Include="Render\RenderTarget.h">
       <Filter>Render</Filter>
     </ClInclude>
@@ -621,16 +636,28 @@
     <ClInclude Include="Resource\Model\ModelData.h">
       <Filter>Resource\Model</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Pass\ModelPass.h">
+    <ClInclude Include="Render\Pass\GBufferPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Pass\ForwardPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
     <ClInclude Include="Render\Pass\ShadowMapPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Scene\GBuffer.h">
+    <ClInclude Include="Render\Scene\FrameTargetFormats.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\GBufferTarget.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Scene\ModelDrawer.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Render\Pass\DeferredLightingPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Pass\OutputPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
     <ClInclude Include="Render\Scene\RenderingEngine.h">
@@ -701,10 +728,13 @@
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="Shaders\DeferredLightingVertexShader.hlsl">
+    <FxCompile Include="Shaders\FullScreenVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\OutputPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">

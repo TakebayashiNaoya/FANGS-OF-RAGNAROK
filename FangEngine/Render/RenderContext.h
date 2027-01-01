@@ -14,7 +14,7 @@
 #include "Core/Memory/StlAllocator.h"
 #include "Core/Memory/Stats/VideoMemory.h"
 
-#include "DepthTarget.h"
+#include "BackBufferTarget.h"
 #include "DescriptorHeaps.h"
 #include "GpuResource.h"
 
@@ -32,32 +32,46 @@ namespace fangEngine::render
 	public:
 		static constexpr int         RENDER_TARGET_COUNT  = 2;
 		static constexpr DXGI_FORMAT RENDER_TARGET_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
-		static constexpr DXGI_FORMAT DEPTH_STENCIL_FORMAT = DXGI_FORMAT_D32_FLOAT;
 
 
 	public:
 		explicit RenderContext(core::Memory& memory);
 		~RenderContext();
+
+
+		//=====================================//
+		// 大元の関数群（呼ばれる順）
+		//=====================================//
 		void Initialize(HWND window);
-
-		/** @brief バックバッファと深度バッファを引数の大きさで作り直す */
-		void SetBackBufferSize(UINT width, UINT height);
-
-		/** @brief 1フレームの描画の始めと終わり */
-		bool BeginFrame();
-
-		/** @brief ビューポートとシザー矩形を、バックバッファの大きさでセットする */
-		void SetBackBufferViewport();
-		bool EndFrame();
-
-		/** @brief GPUが今の処理を終えるまで待つ */
-		bool WaitForGpu();
-
 
 		/** @brief 起動のときだけ使うアップロードの始めと終わり */
 		bool BeginUpload();
 		bool EndUpload();
 
+		/**
+		 * @brief バックバッファを引数の大きさで作り直す
+		 * 前のバッファはここで手放すため、呼ぶ側が先にGPUを待つこと。
+		 */
+		void SetBackBufferSize(UINT width, UINT height);
+
+		/** @brief 1フレームの描画の始めと終わり */
+		bool BeginFrame();
+		bool EndFrame();
+
+
+		//=====================================//
+		// 2か所以上から呼ぶ関数群
+		//=====================================//
+		/** @brief GPUが今の処理を終えるまで待つ */
+		bool WaitForGpu();
+
+		/** @brief ビューポートとシザー矩形を、バックバッファの大きさでセットする */
+		void SetBackBufferViewport();
+
+
+		//=====================================//
+		// ほかのクラスが使う関数群
+		//=====================================//
 		/** @brief アップロードが終わるまでバッファを預かる */
 		inline void KeepUntilUploaded(GpuResource&& uploadBuffer) { m_uploadBuffers.push_back(std::move(uploadBuffer)); }
 
@@ -67,13 +81,12 @@ namespace fangEngine::render
 		 */
 		HRESULT CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource);
 
-
 		/** @brief GPUのメモリの使用量と予算をDXGIに聞く */
 		core::VideoMemory QueryVideoMemory() const;
 
 		inline ID3D12Device* GetDevice() const { return m_device.Get(); }
 		inline ID3D12CommandQueue* GetCommandQueue() const { return m_commandQueue.Get(); }
-		inline ID3D12GraphicsCommandList* GetCommandList() const { return m_commandList.Get(); }
+		inline ID3D12GraphicsCommandList* GetCommandList() { return m_commandList.Get(); }
 		inline DescriptorHeaps& GetDescriptorHeaps() { return m_descriptorHeaps; }
 		inline const DescriptorHeaps& GetDescriptorHeaps() const { return m_descriptorHeaps; }
 
@@ -83,10 +96,8 @@ namespace fangEngine::render
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
-		/** @brief 今描いているバックバッファのRTV */
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTV() const { return m_descriptorHeaps.GetRTV(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + m_backBufferIndex)); }
-		/** @brief カメラから見た深度を書く深度バッファ */
-		inline DepthTarget& GetDepthBuffer() { return m_depthBuffer; }
+		/** @brief 今描いているバックバッファ。BeginFrameの後に呼ぶこと */
+		inline BackBufferTarget* GetCurrentBackBufferTarget() { return m_currentBackBufferTarget; }
 
 		/** @brief バックバッファの幅 */
 		inline float GetBackBufferWidth() const { return m_viewport.Width; }
@@ -103,38 +114,32 @@ namespace fangEngine::render
 
 
 	private:
+		//=====================================//
+		// Initializeの中だけで呼ぶ関数群
+		//=====================================//
 		/** @brief デバイスを作る */
 		void CreateDevice();
 		/** @brief コマンドキューを作る */
 		void CreateCommandQueue();
 		/** @brief スワップチェーンを作る */
 		void CreateSwapChain(HWND window);
-		/** @brief バックバッファのRTVを作る */
-		void CreateBackBufferRTVs();
-		/** @brief 深度バッファを、バックバッファと同じ大きさで作る */
-		void CreateDepthBuffer();
 		/** @brief コマンドアロケータとリストを作る */
 		void CreateCommandAllocatorAndList();
 		/** @brief フェンスを作る */
 		void CreateFence();
 
 
-	private:
-		/** @brief ResizeBuffersの前に、バックバッファへの参照を手放す */
-		void ReleaseSwapChainBuffers();
-
+		//=====================================//
+		// 2か所以上から呼ぶ関数群
+		//=====================================//
+		/** @brief スワップチェーンのバッファを取り出し、バックバッファを作る */
+		void CreateBackBuffers();
 		/** @brief ビューポートとシザー矩形を、描き先の大きさに合わせる */
 		void SetViewportAndScissorRectangle(UINT width, UINT height);
-
-
 		/** @brief 新しい番号を発行してQueueの最後に積む */
 		bool SignalFence();
-
 		/** @brief GPUがその番号まで終えるのを待つ */
 		bool WaitForFenceValue(UINT64 fenceValue);
-
-		/** @brief バックバッファの状態を切り替える */
-		void TransitionBackBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
 
 
 	private:
@@ -147,10 +152,9 @@ namespace fangEngine::render
 
 		DescriptorHeaps m_descriptorHeaps; // RTV・DSV・SRVのヒープと、枠の番号の表を持つ
 
-		Microsoft::WRL::ComPtr<ID3D12Resource> m_swapChainBufferResources[RENDER_TARGET_COUNT];
-		UINT                                   m_backBufferIndex = 0; // 現在描画中のバッファのインデックス
-
-		DepthTarget m_depthBuffer;
+		BackBufferTarget  m_backBufferTargets[RENDER_TARGET_COUNT];
+		UINT              m_backBufferIndex         = 0;       // 現在描画中のバッファのインデックス
+		BackBufferTarget* m_currentBackBufferTarget = nullptr; // 現在描画中のバッファ。BeginFrameで番号と一緒に替える
 
 		D3D12_VIEWPORT m_viewport{};         // 描き先のどの範囲に描くか
 		D3D12_RECT     m_scissorRectangle{}; // この四角の外は描かない

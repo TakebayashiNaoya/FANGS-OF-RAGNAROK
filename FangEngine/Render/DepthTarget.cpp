@@ -1,6 +1,6 @@
 ﻿/**
  * @file DepthTarget.cpp
- * @brief 深度を書き、あとの段でシェーダーから読む描き先を持つクラスの実装
+ * @brief 深度を書き、あとのパスでシェーダーから読む描き先を持つクラスの実装
  */
 #include "DepthTarget.h"
 
@@ -65,11 +65,12 @@ namespace fangEngine::render
 			dsvDesc.Texture2DArray.MipSlice = 0;
 			dsvDesc.Texture2DArray.FirstArraySlice = sliceIndex;
 			dsvDesc.Texture2DArray.ArraySize = 1;
-			m_dsvs[sliceIndex] = descriptorHeaps.GetDSV(static_cast<EnDSVSlot>(desc.firstDSVSlot + sliceIndex));
-			renderContext.GetDevice()->CreateDepthStencilView(m_resource.Get(), &dsvDesc, m_dsvs[sliceIndex]);
+			m_dsvHandles[sliceIndex] = descriptorHeaps.GetDSVHandle(static_cast<EnDSVSlot>(desc.firstDSVSlot + sliceIndex));
+			renderContext.GetDevice()->CreateDepthStencilView(m_resource.Get(), &dsvDesc, m_dsvHandles[sliceIndex]);
 		}
 
 		// 全部のスライスを1つのSRVで読む
+		m_srvHandle = descriptorHeaps.GetSRVGpuHandle(desc.srvSlot);
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 		srvDesc.Format = formats.srv;
 		srvDesc.ViewDimension = desc.srvDimension;
@@ -83,18 +84,22 @@ namespace fangEngine::render
 			srvDesc.Texture2D.MipLevels = 1;
 		}
 		renderContext.GetDevice()->CreateShaderResourceView(m_resource.Get(), &srvDesc, descriptorHeaps.GetSRVCpuHandle(desc.srvSlot));
-		m_srv = descriptorHeaps.GetSRVGpuHandle(desc.srvSlot);
+
+		m_state = desc.initialState;
 	}
 
 
-	void DepthTarget::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+	void DepthTarget::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after)
 	{
+		if (after == m_state) return;
+
 		D3D12_RESOURCE_BARRIER resourceBarrier{};
 		resourceBarrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 		resourceBarrier.Transition.pResource = m_resource.Get();
 		resourceBarrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-		resourceBarrier.Transition.StateBefore = before;
+		resourceBarrier.Transition.StateBefore = m_state;
 		resourceBarrier.Transition.StateAfter = after;
 		commandList->ResourceBarrier(1, &resourceBarrier);
+		m_state = after;
 	}
 } // namespace fangEngine::render

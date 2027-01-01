@@ -1,7 +1,7 @@
 /**
- * @file DeferredLightingVertexShader.hlsl
+ * @file FullScreenVertexShader.hlsl
  * @brief 画面を覆う三角形を出す頂点シェーダー
- * @details 頂点バッファを使わず、頂点の番号から位置とuvを作る。ライティングとGバッファの表示が使う。
+ * @details 頂点バッファを使わず、頂点の番号から位置とuvを作る。画面全体を1回で塗るパスが使う。
  */
 struct VertexOutput
 {

@@ -19,6 +19,7 @@ namespace fangEngine::render
 		enRTVSlot_GBuffer0,
 		enRTVSlot_GBuffer1,
 		enRTVSlot_GBuffer2,
+		enRTVSlot_Scene,
 		enRTVSlot_Num,
 	};
 
@@ -46,6 +47,7 @@ namespace fangEngine::render
 		enSRVSlot_GBuffer1,
 		enSRVSlot_GBuffer2,
 		enSRVSlot_ShadowMap,
+		enSRVSlot_Scene,
 		enSRVSlot_Num,
 	};
 
@@ -67,8 +69,8 @@ namespace fangEngine::render
 		/** @brief テクスチャのSRVを1つ割り当てる */
 		void AllocateSRV(D3D12_CPU_DESCRIPTOR_HANDLE* cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* gpuHandle);
 
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetRTV(EnRTVSlot slot) const { return D3D12_CPU_DESCRIPTOR_HANDLE{ m_rtvHeapStart.ptr + slot * m_rtvIncrementSize }; }
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetDSV(EnDSVSlot slot) const { return D3D12_CPU_DESCRIPTOR_HANDLE{ m_dsvHeapStart.ptr + slot * m_dsvIncrementSize }; }
+		inline D3D12_CPU_DESCRIPTOR_HANDLE GetRTVHandle(EnRTVSlot slot) const { return D3D12_CPU_DESCRIPTOR_HANDLE{ m_rtvHeapStart.ptr + slot * m_rtvIncrementSize }; }
+		inline D3D12_CPU_DESCRIPTOR_HANDLE GetDSVHandle(EnDSVSlot slot) const { return D3D12_CPU_DESCRIPTOR_HANDLE{ m_dsvHeapStart.ptr + slot * m_dsvIncrementSize }; }
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetSRVCpuHandle(EnSRVSlot slot) const { return D3D12_CPU_DESCRIPTOR_HANDLE{ m_srvCpuHeapStart.ptr + slot * m_srvIncrementSize }; }
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRVGpuHandle(EnSRVSlot slot) const { return D3D12_GPU_DESCRIPTOR_HANDLE{ m_srvGpuHeapStart.ptr + slot * m_srvIncrementSize }; }
 		inline ID3D12DescriptorHeap* GetSRVDescriptorHeap() const { return m_srvDescriptorHeap.Get(); }

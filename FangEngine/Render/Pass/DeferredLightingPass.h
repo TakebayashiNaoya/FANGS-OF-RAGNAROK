@@ -16,7 +16,8 @@
 namespace fangEngine::render
 {
 	// 前方宣言
-	class GBuffer;
+	class DepthTarget;
+	class GBufferTarget;
 	class RenderContext;
 	class RenderView;
 
@@ -34,15 +35,13 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		/** @brief 画面を覆う三角形を1つ描く。描き先とリソースの状態は呼ぶ側がそろえる */
-		void Render(
-			ID3D12GraphicsCommandList* commandList,
-			ID3D12DescriptorHeap* srvDescriptorHeap,
-			const GBuffer& gBuffer,
-			D3D12_GPU_DESCRIPTOR_HANDLE depthSRV,
-			const RenderView& renderView,
-			D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress
-		);
+		/**
+		 * @brief Gバッファの表面の情報にライトを当て、シーンの絵を作る
+		 * 受け取る物：Gバッファ（モデルの表面の情報）、深度バッファとカメラ（ピクセルの位置を戻す）、ライトの定数の番地
+		 * 描き先：sceneTarget
+		 * 描き方：画面を覆う三角形を1つ描き、ピクセルごとにライトを計算する
+		 */
+		void Render(RenderContext& renderContext, const GBufferTarget& gBufferTarget, const DepthTarget& depthBufferTarget, const RenderView& renderView, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress);
 
 
 	private:

@@ -1,6 +1,6 @@
 /**
  * @file Lighting.hlsli
- * @brief ピクセルの素材にシーンの光を当てる
+ * @brief ピクセルの表面の情報に、シーンのライトを当てる
  * @details フォワードとディファードが同じ関数を呼び、どちらで描いても同じ絵にする。
  */
 #ifndef LIGHTING_HLSLI

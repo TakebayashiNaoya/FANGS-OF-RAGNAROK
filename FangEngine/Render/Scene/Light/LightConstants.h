@@ -1,6 +1,6 @@
 ﻿/**
  * @file LightConstants.h
- * @brief シーンの光をシェーダーへ渡す定数バッファ(b2)の形
+ * @brief シーンのライトをシェーダーへ渡す定数バッファ(b2)の形
  */
 #pragma once
 #include <cstddef>
@@ -28,7 +28,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief シーンの光をシェーダーへ渡す定数バッファ(b2)の形
+	 * @brief シーンのライトをシェーダーへ渡す定数バッファ(b2)の形
 	 * @details ライティングのパスとフォワードの両方が読むため、パスの外に置く。
 	 */
 	struct LightConstants

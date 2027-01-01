@@ -16,11 +16,13 @@
 #include "Render/Pipeline/RootSignature.h"
 #include "Render/Pipeline/PipelineState.h"
 
-#include "Render/Scene/RenderView.h"
-
 
 namespace fangEngine::render
 {
+	// 前方宣言
+	class RenderView;
+
+
 	/**
 	 * @brief AddLineで積んだ線を、Renderで描いて空にするクラス
 	 * Debug/Profileだけで動き、Releaseでは何もしない。
@@ -42,8 +44,13 @@ namespace fangEngine::render
 
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);
 
-		/** @brief 積んだ線を奥行きで隠さずに描き、次のフレームのために空にする */
-		void Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderView& renderView);
+		/**
+		 * @brief 積んだ線をシーンの絵に重ね、次のフレームのために空にする
+		 * 受け取る物：カメラ。線はAddLineで積んだ物を使う
+		 * 描き先：sceneTarget
+		 * 描き方：深度と比べず、物の中にある線も見えるように描く
+		 */
+		void Render(RenderContext& renderContext, const RenderView& renderView);
 
 
 	private:

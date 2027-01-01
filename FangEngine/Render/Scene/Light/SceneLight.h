@@ -1,6 +1,6 @@
 ﻿/**
  * @file SceneLight.h
- * @brief シーンの光をまとめた構造体
+ * @brief シーンのライトをまとめた構造体
  */
 #pragma once
 #include "Core/Math/Vector.h"
@@ -34,7 +34,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief シーンの光をまとめた構造体
+	 * @brief シーンのライトをまとめた構造体
 	 */
 	struct SceneLight
 	{

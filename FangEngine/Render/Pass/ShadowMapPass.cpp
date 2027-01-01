@@ -7,10 +7,11 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "Render/DepthTarget.h"
 #include "Render/RenderContext.h"
-#include "Render/Pass/ModelPass.h"
 
 #include "Resource/Model/Model.h"
+#include "Render/Scene/ModelDrawer.h"
 #include "Render/Scene/RenderPath.h"
 #include "Render/Scene/Shadow/ShadowCascade.h"
 
@@ -75,7 +76,7 @@ namespace fangEngine::render
 		alphaTextureDescriptorRange.RegisterSpace = 0;
 		alphaTextureDescriptorRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-		// レジスタの番号は、同じ値を読むModelPassとそろえる。
+		// レジスタの番号は、同じ値を読むModelDrawerとそろえる。
 		D3D12_ROOT_PARAMETER rootParameters[enRootParameter_Num]{};
 		// b0：物ごとの行列（頂点シェーダー）
 		rootParameters[enRootParameter_ObjectConstants].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
@@ -148,23 +149,12 @@ namespace fangEngine::render
 		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
 		m_pipelineStates.skinned.Initialize(device, pipelineStateDesc);
 
-		// 定数バッファとシャドウマップを作る
+		// 定数バッファを作る
 		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
-		// シャドウマップは描く前に必ず切り替えるため、読む状態で作る。
-		DepthTargetDesc shadowMapDesc{};
-		shadowMapDesc.format = SHADOW_MAP_FORMAT;
-		shadowMapDesc.width = SHADOW_MAP_SIZE;
-		shadowMapDesc.height = SHADOW_MAP_SIZE;
-		shadowMapDesc.sliceCount = SHADOW_CASCADE_COUNT;
-		shadowMapDesc.srvDimension = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
-		shadowMapDesc.initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-		shadowMapDesc.firstDSVSlot = enDSVSlot_ShadowMap0;
-		shadowMapDesc.srvSlot = enSRVSlot_ShadowMap;
-		m_shadowMap.Create(renderContext, shadowMapDesc);
 	}
 
 
-	void ShadowMapPass::UpdateConstants(UINT frameIndex, const RenderView& renderView, const DirectionLight& directionLight)
+	void ShadowMapPass::UpdateConstants(const RenderContext& renderContext, const RenderView& renderView, const DirectionLight& directionLight)
 	{
 		const CameraData& camera = renderView.GetCamera();
 		const core::Vector3 cameraForward = core::Normalize(camera.target - camera.position);
@@ -193,34 +183,29 @@ namespace fangEngine::render
 		shadowConstants.shadowFadeStartDistance = m_settings.shadowDistance * SHADOW_FADE_START_RATE;
 		shadowConstants.shadowDistance = m_settings.shadowDistance;
 		shadowConstants.isCascadeColorVisible = m_settings.isCascadeColorVisible ? 1 : 0;
-		m_constantBuffer.Copy(frameIndex, shadowConstants);
+		m_constantBuffer.Copy(renderContext.GetBackBufferIndex(), shadowConstants);
 	}
 
 
-	void ShadowMapPass::Render(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap, UINT frameIndex, const RenderScene& renderScene, const ModelPass& modelPass)
+	void ShadowMapPass::Render(RenderContext& renderContext, const DepthTarget& shadowMapTarget, const RenderScene& renderScene, const ModelDrawer& modelDrawer)
 	{
 		if (m_settings.isEnabled == false) return;
 
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
+
 		// ルートシグネチャとヒープをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
-		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-		// シャドウマップの大きさに描く
-		const D3D12_VIEWPORT viewport{ 0.0f, 0.0f, static_cast<float>(SHADOW_MAP_SIZE), static_cast<float>(SHADOW_MAP_SIZE), 0.0f, 1.0f };
-		const D3D12_RECT scissorRectangle{ 0, 0, static_cast<LONG>(SHADOW_MAP_SIZE), static_cast<LONG>(SHADOW_MAP_SIZE) };
-		commandList->RSSetViewports(1, &viewport);
-		commandList->RSSetScissorRects(1, &scissorRectangle);
-
-		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 		const auto& renderObjects = renderScene.GetRenderObjects();
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
 			// カスケードのスライスを消して描き先にする
-			const D3D12_CPU_DESCRIPTOR_HANDLE dsv = m_shadowMap.GetDSV(cascadeIndex);
-			commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-			commandList->OMSetRenderTargets(0, nullptr, FALSE, &dsv);
+			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = shadowMapTarget.GetDSVHandle(cascadeIndex);
+			commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+			commandList->OMSetRenderTargets(0, nullptr, FALSE, &dsvHandle);
 			commandList->SetGraphicsRoot32BitConstants(enRootParameter_LightViewProjection, MATRIX_VALUE_COUNT, &m_lightViewProjections[cascadeIndex], 0);
 
 			// カスケードごとに物を絞らず、影を落とす物を全部描く。
@@ -229,9 +214,9 @@ namespace fangEngine::render
 				const RenderObject& renderObject = renderObjects[renderObjectId];
 
 				const bool skinned = renderObject.boneMatricesId != RenderScene::INVALID_BONE_MATRICES_ID;
-				commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, modelPass.GetObjectConstantBufferAddress(frameIndex, renderObjectId));
+				commandList->SetGraphicsRootConstantBufferView(enRootParameter_ObjectConstants, modelDrawer.GetObjectConstantBufferAddress(frameIndex, renderObjectId));
 				if (skinned) {
-					commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, modelPass.GetBoneMatricesConstantBufferAddress(frameIndex, renderObject.boneMatricesId));
+					commandList->SetGraphicsRootConstantBufferView(enRootParameter_BoneMatrices, modelDrawer.GetBoneMatricesConstantBufferAddress(frameIndex, renderObject.boneMatricesId));
 				}
 
 				for (const resource::Mesh& mesh : renderObject.model->GetMeshes()) {
@@ -261,7 +246,5 @@ namespace fangEngine::render
 				}
 			}
 		}
-
-		m_shadowMap.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 	}
 } // namespace fangEngine::render

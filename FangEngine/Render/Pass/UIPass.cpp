@@ -7,6 +7,7 @@
 #include "Core/Log.h"
 
 #include "Resource/Texture/Texture.h"
+#include "Render/UI/UIDrawList.h"
 
 
 namespace fangEngine::render
@@ -111,7 +112,7 @@ namespace fangEngine::render
 		pipelineStateDesc.PrimitiveTopologyType           = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 		pipelineStateDesc.NumRenderTargets                = 1;
 		pipelineStateDesc.RTVFormats[0]                   = RenderContext::RENDER_TARGET_FORMAT;
-		pipelineStateDesc.DSVFormat                       = RenderContext::DEPTH_STENCIL_FORMAT;
+		pipelineStateDesc.DSVFormat                       = DXGI_FORMAT_UNKNOWN; // 深度を比べないため、DSVは付けない
 		pipelineStateDesc.SampleDesc.Count                = 1;
 
 		pipelineStateDesc.PS = m_solidPixelShader.GetByteCode();
@@ -144,16 +145,9 @@ namespace fangEngine::render
 	}
 
 
-	void UIPass::Render(
-		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* srvDescriptorHeap,
-		UINT frameIndex,
-		const UIDrawList& drawList,
-		float backBufferWidth,
-		float backBufferHeight
-	)
+	void UIPass::Render(RenderContext& renderContext, const UIDrawList& uiDrawList)
 	{
-		const core::Vector<UIQuad>& quads = drawList.GetQuads();
+		const core::Vector<UIQuad>& quads = uiDrawList.GetQuads();
 		if (quads.empty()) return;
 
 		// 黙って描かずにいると、レイアウトの書き過ぎに気づけない
@@ -161,8 +155,11 @@ namespace fangEngine::render
 			core::Fatal(L"UIのQuadが上限を超えました。レイアウトを見直してください。");
 		}
 
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
+
 		// 頂点とドローの切れ目を作る
-		BuildUIVertices(quads, backBufferWidth, backBufferHeight, m_mappedVertices[frameIndex]);
+		BuildUIVertices(quads, renderContext.GetBackBufferWidth(), renderContext.GetBackBufferHeight(), m_mappedVertices[frameIndex]);
 		BuildUIBatches(quads, m_batches);
 
 		D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
@@ -174,7 +171,7 @@ namespace fangEngine::render
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 
 		// ヒープをセットする
-		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// 並べた順に描く

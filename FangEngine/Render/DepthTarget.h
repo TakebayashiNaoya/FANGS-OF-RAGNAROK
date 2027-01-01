@@ -1,6 +1,6 @@
 ﻿/**
  * @file DepthTarget.h
- * @brief 深度を書き、あとの段でシェーダーから読む描き先を持つクラス
+ * @brief 深度を書き、あとのパスでシェーダーから読む描き先を持つクラス
  */
 #pragma once
 #include <cstdint>
@@ -34,7 +34,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief 深度を書き、あとの段でシェーダーから読む描き先を持つクラス
+	 * @brief 深度を書き、あとのパスでシェーダーから読む描き先を持つクラス
 	 * カメラの深度バッファとシャドウマップの両方をこれで作る。
 	 */
 	class DepthTarget : private core::Noncopyable
@@ -50,16 +50,22 @@ namespace fangEngine::render
 		 */
 		void Create(RenderContext& renderContext, const DepthTargetDesc& desc);
 
-		/** @brief 全部のスライスの状態を切り替える */
-		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
+		/**
+		 * @brief 全部のスライスを次の状態へ切り替える
+		 * 今と同じ状態なら、バリアを出さない。
+		 */
+		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
 
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetDSV(std::uint32_t sliceIndex = 0) const { return m_dsvs[sliceIndex]; }
-		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRV() const { return m_srv; }
+		/** @brief スライスごとのDSVを返す */
+		inline D3D12_CPU_DESCRIPTOR_HANDLE GetDSVHandle(std::uint32_t sliceIndex = 0) const { return m_dsvHandles[sliceIndex]; }
+		/** @brief 全部のスライスを読むSRVを返す */
+		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRVHandle() const { return m_srvHandle; }
 
 
 	private:
 		GpuResource					m_resource;
-		D3D12_CPU_DESCRIPTOR_HANDLE	m_dsvs[MAX_SLICE_COUNT]{};	// スライスごとのDSV
-		D3D12_GPU_DESCRIPTOR_HANDLE	m_srv{};					// 全部のスライスを読むSRV
+		D3D12_CPU_DESCRIPTOR_HANDLE	m_dsvHandles[MAX_SLICE_COUNT]{};	// スライスごとのDSV
+		D3D12_GPU_DESCRIPTOR_HANDLE	m_srvHandle{};
+		D3D12_RESOURCE_STATES		m_state = D3D12_RESOURCE_STATE_COMMON;	// 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

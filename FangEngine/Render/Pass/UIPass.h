@@ -18,11 +18,14 @@
 #include "Render/Pipeline/PipelineState.h"
 
 #include "Render/UI/UIBatch.h"
-#include "Render/UI/UIDrawList.h"
 
 
 namespace fangEngine::render
 {
+	// 前方宣言
+	class UIDrawList;
+
+
 	/**
 	 * @brief UIDrawListのQuadを、並べた順にバックバッファへ描くパス
 	 */
@@ -37,14 +40,13 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		void Render(
-			ID3D12GraphicsCommandList* commandList,
-			ID3D12DescriptorHeap* srvDescriptorHeap,
-			UINT frameIndex,
-			const UIDrawList& drawList,
-			float backBufferWidth,
-			float backBufferHeight
-		);
+		/**
+		 * @brief UIのQuadを、シーンの絵の上に描く
+		 * 受け取る物：UIDrawList（このフレームに出すQuadを、描く順に並べた物）
+		 * 描き先：outputTarget（今のバックバッファ）
+		 * 描き方：同じ種類とテクスチャが続くQuadをまとめ、並べた順に描く
+		 */
+		void Render(RenderContext& renderContext, const UIDrawList& uiDrawList);
 
 
 	private:

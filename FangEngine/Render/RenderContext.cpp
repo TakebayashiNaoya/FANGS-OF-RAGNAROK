@@ -6,8 +6,6 @@
 
 #include "Core/Log.h"
 
-#include "GpuMemory.h"
-
 
 namespace fangEngine::render
 {
@@ -27,131 +25,23 @@ namespace fangEngine::render
 	}
 
 
+
+
+	//=====================================//
+	// 大元の関数群（呼ばれる順）
+	//=====================================//
 	void RenderContext::Initialize(HWND window)
 	{
 		CreateDevice();
 		CreateCommandQueue();
 		CreateSwapChain(window);
-		// ビューを書く先が要るため、バックバッファと深度バッファより先にヒープを作る
+		// ビューを書く先が要るため、バックバッファより先にヒープを作る
 		m_descriptorHeaps.Initialize(m_device.Get());
-		CreateBackBufferRTVs();
-		CreateDepthBuffer();
+		CreateBackBuffers();
 		CreateCommandAllocatorAndList();
 		CreateFence();
 
 		m_gpuProfiler.Initialize(*this);
-	}
-
-
-	void RenderContext::SetBackBufferSize(UINT width, UINT height)
-	{
-		if (width == static_cast<UINT>(m_scissorRectangle.right) && height == static_cast<UINT>(m_scissorRectangle.bottom)) return;
-
-		// 前のフレームのコマンドも今のバッファを使っているかもしれないため、全部終わるまで待つ
-		WaitForGpu();
-
-		// 参照が1つでも残っているとResizeBuffersが失敗するため、先に手放す
-		ReleaseSwapChainBuffers();
-		HRESULT resizeBuffersResult = m_swapChain->ResizeBuffers(RENDER_TARGET_COUNT, width, height, RENDER_TARGET_FORMAT, 0);
-		core::FatalIfFailed(resizeBuffersResult, L"スワップチェーンのバッファの作り直しに失敗しました。");
-
-		// ヒープはそのままにし、同じ場所にビューを書き直す
-		CreateBackBufferRTVs();
-		CreateDepthBuffer();
-		SetViewportAndScissorRectangle(width, height);
-	}
-
-
-	bool RenderContext::BeginFrame()
-	{
-		// 今描くバッファのインデックスを取得する
-		m_backBufferIndex = m_swapChain->GetCurrentBackBufferIndex();
-
-		// このアロケータのコマンドをGPUが終えるのを待つ。
-		// GPUが読んでいる途中にResetすると、コマンドが上書きされるため、Resetの前に待つ。
-		if (WaitForFenceValue(m_frameFenceValues[m_backBufferIndex]) == false) return false;
-
-		// 待ちを除いたCPUの処理時間を測り始める
-		m_cpuProfiler.BeginFrame();
-
-		// コマンドアロケータのリセット
-		HRESULT resetCommandAllocatorResult = m_commandAllocators[m_backBufferIndex]->Reset();
-		if (core::LogIfFailed(resetCommandAllocatorResult, L"コマンドアロケータのリセットに失敗しました。")) return false;
-		// コマンドリストのリセット
-		HRESULT resetCommandListResult = m_commandList->Reset(m_commandAllocators[m_backBufferIndex].Get(), nullptr);
-		if (core::LogIfFailed(resetCommandListResult, L"コマンドリストのリセットに失敗しました。")) return false;
-
-		// 2フレーム前の結果を読み、このフレームのGPU処理の計測を始める
-		m_gpuProfiler.BeginFrame(m_commandList.Get(), m_backBufferIndex);
-
-		// 今描くバッファをPRESENTからRENDER_TARGETへ
-		TransitionBackBuffer(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-
-		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = GetBackBufferRTV();
-		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDSV();
-
-		// レンダーターゲットのクリア
-		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
-		m_commandList->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
-		// デプスステンシルバッファのクリア
-		m_commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-		// レンダーターゲットと深度バッファをセットする
-		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
-
-		// Resetで設定が消えるため、毎フレームセットする。
-		SetBackBufferViewport();
-
-		return true;
-	}
-
-
-	void RenderContext::SetBackBufferViewport()
-	{
-		m_commandList->RSSetViewports(1, &m_viewport);
-		m_commandList->RSSetScissorRects(1, &m_scissorRectangle);
-	}
-
-
-	bool RenderContext::EndFrame()
-	{
-		// 今描いたバッファをRENDER_TARGETからPRESENTへ
-		TransitionBackBuffer(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
-
-		// GPUの処理時間を測り終える
-		m_gpuProfiler.EndFrame(m_commandList.Get(), m_backBufferIndex);
-
-		// コマンドリストのクローズ
-		HRESULT closeCommandListResult = m_commandList->Close();
-		if (core::LogIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。")) return false;
-
-		// コマンドリストの実行
-		ID3D12CommandList* commandLists[] = { m_commandList.Get() };
-		m_commandQueue->ExecuteCommandLists(1, commandLists);
-
-		// 画面の待ちが入らないように、Presentの前で測り終える
-		m_cpuProfiler.EndFrame();
-
-		// 画面を差し替える
-		HRESULT presentResult = m_swapChain->Present(1, 0);
-		if (core::LogIfFailed(presentResult, L"DXGIスワップチェーンの表示に失敗しました。")) return false;
-
-		// フェンスのシグナル送信
-		if (SignalFence() == false) return false;
-		// このアロケータの最後のSignalの値を保存する。Resetの前にここまで待つ。
-		m_frameFenceValues[m_backBufferIndex] = m_fenceValue;
-
-		return true;
-	}
-
-
-	bool RenderContext::WaitForGpu()
-	{
-		// m_fenceEventは最後に作るため、これがなければGPUに渡した処理もない
-		if (m_fenceEvent == nullptr) return true;
-
-		if (SignalFence() == false) return false;
-
-		return WaitForFenceValue(m_fenceValue);
 	}
 
 
@@ -186,39 +76,88 @@ namespace fangEngine::render
 	}
 
 
-	HRESULT RenderContext::CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource)
+	void RenderContext::SetBackBufferSize(UINT width, UINT height)
 	{
-		D3D12_HEAP_PROPERTIES heapProperties{};
-		heapProperties.Type = heapType;
+		if (width == static_cast<UINT>(m_scissorRectangle.right) && height == static_cast<UINT>(m_scissorRectangle.bottom)) return;
 
-		Microsoft::WRL::ComPtr<ID3D12Resource> createdResource;
-		HRESULT result = m_device->CreateCommittedResource(
-			&heapProperties,
-			D3D12_HEAP_FLAG_NONE,
-			&resourceDesc,
-			initialState,
-			clearValue,
-			IID_PPV_ARGS(&createdResource)
-		);
-		if (FAILED(result)) return result;
+		// 参照が1つでも残っているとResizeBuffersが失敗するため、先に手放す
+		for (BackBufferTarget& backBufferTarget : m_backBufferTargets)
+		{
+			backBufferTarget.Release();
+		}
+		HRESULT resizeBuffersResult = m_swapChain->ResizeBuffers(RENDER_TARGET_COUNT, width, height, RENDER_TARGET_FORMAT, 0);
+		core::FatalIfFailed(resizeBuffersResult, L"スワップチェーンのバッファの作り直しに失敗しました。");
 
-		resource = GpuResource(std::move(createdResource), m_gpuMemoryCounter, category);
-		return result;
+		// ヒープはそのままにし、同じ場所にビューを書き直す
+		CreateBackBuffers();
+		SetViewportAndScissorRectangle(width, height);
 	}
 
 
-	core::VideoMemory RenderContext::QueryVideoMemory() const
+	bool RenderContext::BeginFrame()
 	{
-		DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo{};
-		m_adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &videoMemoryInfo);
+		// 今描くバッファに切り替える
+		m_backBufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+		m_currentBackBufferTarget = &m_backBufferTargets[m_backBufferIndex];
 
-		core::VideoMemory videoMemory;
-		videoMemory.usedSize  = static_cast<size_t>(videoMemoryInfo.CurrentUsage);
-		videoMemory.limitSize = static_cast<size_t>(videoMemoryInfo.Budget);
-		return videoMemory;
+		// このアロケータのコマンドをGPUが終えるのを待つ。
+		// GPUが読んでいる途中にResetすると、コマンドが上書きされるため、Resetの前に待つ。
+		if (WaitForFenceValue(m_frameFenceValues[m_backBufferIndex]) == false) return false;
+
+		// 待ちを除いたCPUの処理時間を測り始める
+		m_cpuProfiler.BeginFrame();
+
+		// コマンドアロケータのリセット
+		HRESULT resetCommandAllocatorResult = m_commandAllocators[m_backBufferIndex]->Reset();
+		if (core::LogIfFailed(resetCommandAllocatorResult, L"コマンドアロケータのリセットに失敗しました。")) return false;
+		// コマンドリストのリセット
+		HRESULT resetCommandListResult = m_commandList->Reset(m_commandAllocators[m_backBufferIndex].Get(), nullptr);
+		if (core::LogIfFailed(resetCommandListResult, L"コマンドリストのリセットに失敗しました。")) return false;
+
+		// 2フレーム前の結果を読み、このフレームのGPU処理の計測を始める
+		m_gpuProfiler.BeginFrame(m_commandList.Get(), m_backBufferIndex);
+
+		return true;
 	}
 
 
+	bool RenderContext::EndFrame()
+	{
+		// 今描いたバッファを、画面に出す状態にする。
+		m_currentBackBufferTarget->Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_PRESENT);
+
+		// GPUの処理時間を測り終える
+		m_gpuProfiler.EndFrame(m_commandList.Get(), m_backBufferIndex);
+
+		// コマンドリストのクローズ
+		HRESULT closeCommandListResult = m_commandList->Close();
+		if (core::LogIfFailed(closeCommandListResult, L"コマンドリストのクローズに失敗しました。")) return false;
+
+		// コマンドリストの実行
+		ID3D12CommandList* commandLists[] = { m_commandList.Get() };
+		m_commandQueue->ExecuteCommandLists(1, commandLists);
+
+		// 画面の待ちが入らないように、Presentの前で測り終える
+		m_cpuProfiler.EndFrame();
+
+		// 画面を差し替える
+		HRESULT presentResult = m_swapChain->Present(1, 0);
+		if (core::LogIfFailed(presentResult, L"DXGIスワップチェーンの表示に失敗しました。")) return false;
+
+		// フェンスのシグナル送信
+		if (SignalFence() == false) return false;
+		// このアロケータの最後のSignalの値を保存する。Resetの前にここまで待つ。
+		m_frameFenceValues[m_backBufferIndex] = m_fenceValue;
+
+		return true;
+	}
+
+
+
+
+	//=====================================//
+	// Initializeの中だけで呼ぶ関数群
+	//=====================================//
 	void RenderContext::CreateDevice()
 	{
 #ifdef _DEBUG
@@ -302,44 +241,6 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::CreateBackBufferRTVs()
-	{
-		for (int renderTargetIndex = 0; renderTargetIndex < RENDER_TARGET_COUNT; ++renderTargetIndex)
-		{
-			HRESULT getBufferResult = m_swapChain->GetBuffer(renderTargetIndex, IID_PPV_ARGS(&m_swapChainBufferResources[renderTargetIndex]));
-			core::FatalIfFailed(getBufferResult, L"スワップチェーンのバッファの取得に失敗しました。");
-			m_gpuMemoryCounter.Add(core::enMemoryCategory_Render, QueryGpuMemorySize(m_swapChainBufferResources[renderTargetIndex].Get()));
-			m_device->CreateRenderTargetView(
-				m_swapChainBufferResources[renderTargetIndex].Get(),
-				nullptr,
-				m_descriptorHeaps.GetRTV(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + renderTargetIndex))
-			);
-		}
-	}
-
-
-	void RenderContext::CreateDepthBuffer()
-	{
-		// 深度バッファをバックバッファと同じ大きさで作るため、スワップチェーンの設定を読む
-		DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
-		HRESULT getSwapChainDescResult = m_swapChain->GetDesc1(&swapChainDesc);
-		core::FatalIfFailed(getSwapChainDescResult, L"スワップチェーンの記述の取得に失敗しました。");
-
-		// 照らす段で位置を戻すため、深度をシェーダーから読むSRVも作る。
-		// BeginFrameがすぐに消すため、書く状態で作る。
-		DepthTargetDesc desc{};
-		desc.format = DEPTH_STENCIL_FORMAT;
-		desc.width = swapChainDesc.Width;
-		desc.height = swapChainDesc.Height;
-		desc.sliceCount = 1;
-		desc.srvDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-		desc.initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
-		desc.firstDSVSlot = enDSVSlot_Depth;
-		desc.srvSlot = enSRVSlot_Depth;
-		m_depthBuffer.Create(*this, desc);
-	}
-
-
 	void RenderContext::CreateCommandAllocatorAndList()
 	{
 		for (int allocatorIndex = 0; allocatorIndex < RENDER_TARGET_COUNT; ++allocatorIndex)
@@ -378,12 +279,24 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::ReleaseSwapChainBuffers()
+
+
+	//=====================================//
+	// 2か所以上から呼ぶ関数群
+	//=====================================//
+	void RenderContext::CreateBackBuffers()
 	{
-		for (Microsoft::WRL::ComPtr<ID3D12Resource>& swapChainBufferResource : m_swapChainBufferResources)
+		for (int renderTargetIndex = 0; renderTargetIndex < RENDER_TARGET_COUNT; ++renderTargetIndex)
 		{
-			m_gpuMemoryCounter.Subtract(core::enMemoryCategory_Render, QueryGpuMemorySize(swapChainBufferResource.Get()));
-			swapChainBufferResource.Reset();
+			Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+			HRESULT getBufferResult = m_swapChain->GetBuffer(renderTargetIndex, IID_PPV_ARGS(&resource));
+			core::FatalIfFailed(getBufferResult, L"スワップチェーンのバッファの取得に失敗しました。");
+
+			m_backBufferTargets[renderTargetIndex].Create(
+				m_device.Get(),
+				GpuResource(std::move(resource), m_gpuMemoryCounter, core::enMemoryCategory_Render),
+				m_descriptorHeaps.GetRTVHandle(static_cast<EnRTVSlot>(enRTVSlot_BackBuffer0 + renderTargetIndex))
+			);
 		}
 	}
 
@@ -397,6 +310,24 @@ namespace fangEngine::render
 		m_viewport.MaxDepth       = 1.0f;
 		m_scissorRectangle.right  = static_cast<LONG>(width);
 		m_scissorRectangle.bottom = static_cast<LONG>(height);
+	}
+
+
+	void RenderContext::SetBackBufferViewport()
+	{
+		m_commandList->RSSetViewports(1, &m_viewport);
+		m_commandList->RSSetScissorRects(1, &m_scissorRectangle);
+	}
+
+
+	bool RenderContext::WaitForGpu()
+	{
+		// m_fenceEventは最後に作るため、これがなければGPUに渡した処理もない
+		if (m_fenceEvent == nullptr) return true;
+
+		if (SignalFence() == false) return false;
+
+		return WaitForFenceValue(m_fenceValue);
 	}
 
 
@@ -427,14 +358,40 @@ namespace fangEngine::render
 	}
 
 
-	void RenderContext::TransitionBackBuffer(D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+
+
+	//=====================================//
+	// ほかのクラスが使う関数群
+	//=====================================//
+	HRESULT RenderContext::CreateResource(core::EnMemoryCategory category, D3D12_HEAP_TYPE heapType, const D3D12_RESOURCE_DESC& resourceDesc, D3D12_RESOURCE_STATES initialState, const D3D12_CLEAR_VALUE* clearValue, GpuResource& resource)
 	{
-		D3D12_RESOURCE_BARRIER resourceBarrier{};
-		resourceBarrier.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-		resourceBarrier.Transition.pResource   = m_swapChainBufferResources[m_backBufferIndex].Get();
-		resourceBarrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-		resourceBarrier.Transition.StateBefore = before;
-		resourceBarrier.Transition.StateAfter  = after;
-		m_commandList->ResourceBarrier(1, &resourceBarrier);
+		D3D12_HEAP_PROPERTIES heapProperties{};
+		heapProperties.Type = heapType;
+
+		Microsoft::WRL::ComPtr<ID3D12Resource> createdResource;
+		HRESULT result = m_device->CreateCommittedResource(
+			&heapProperties,
+			D3D12_HEAP_FLAG_NONE,
+			&resourceDesc,
+			initialState,
+			clearValue,
+			IID_PPV_ARGS(&createdResource)
+		);
+		if (FAILED(result)) return result;
+
+		resource = GpuResource(std::move(createdResource), m_gpuMemoryCounter, category);
+		return result;
+	}
+
+
+	core::VideoMemory RenderContext::QueryVideoMemory() const
+	{
+		DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo{};
+		m_adapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &videoMemoryInfo);
+
+		core::VideoMemory videoMemory;
+		videoMemory.usedSize  = static_cast<size_t>(videoMemoryInfo.CurrentUsage);
+		videoMemory.limitSize = static_cast<size_t>(videoMemoryInfo.Budget);
+		return videoMemory;
 	}
 } // namespace fangEngine::render

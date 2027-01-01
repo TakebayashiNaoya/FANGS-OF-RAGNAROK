@@ -18,7 +18,7 @@ namespace fangEngine::render
 
 	/**
 	 * @brief GPUのリソースと、その量を足したカウンタを持つクラス
-	 * RenderContext::CreateResourceで作ったときに足し、壊すときに同じ量を引く。
+	 * RenderContextが作ったときに足し、壊すときに同じ量を引く。
 	 */
 	class GpuResource : private core::Noncopyable
 	{

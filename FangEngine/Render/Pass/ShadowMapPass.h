@@ -9,7 +9,7 @@
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Math/Matrix.h"
 
-#include "Render/DepthTarget.h"
+#include "Render/RenderContext.h"
 #include "Render/Pipeline/Shader.h"
 #include "Render/Pipeline/RootSignature.h"
 #include "Render/Pipeline/PipelineState.h"
@@ -25,7 +25,8 @@
 namespace fangEngine::render
 {
 	// 前方宣言
-	class ModelPass;
+	class DepthTarget;
+	class ModelDrawer;
 
 
 	// TODO：Crosslight Hullと比べて確かめる。
@@ -44,17 +45,22 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		/** @brief カスケードごとのライトの行列を作り、影の定数を書く */
-		void UpdateConstants(UINT frameIndex, const RenderView& renderView, const DirectionLight& directionLight);
 		/**
-		 * @brief 影を落とす物を、カスケードごとにシャドウマップへ描く
-		 * 物の行列と骨の行列は、ModelPassがこのフレームに書いた物を読む。
+		 * @brief カスケードごとのライトの行列を作り、影の定数を書く
+		 * 受け取る物：カメラ（カスケードの分け方）、平行光の向き
 		 */
-		void Render(ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap, UINT frameIndex, const RenderScene& renderScene, const ModelPass& modelPass);
+		void UpdateConstants(const RenderContext& renderContext, const RenderView& renderView, const DirectionLight& directionLight);
+
+		/**
+		 * @brief 影を落とす物を、シャドウマップに描く
+		 * 受け取る物：描く物の一覧、物の行列と骨の行列（ModelDrawerがこのフレームに書いた物）
+		 * 描き先：シャドウマップ。カスケードごとのDSVは、ここでセットする
+		 * 描き方：カスケードごとに、影を落とす物を全部、太陽から見た深度だけで描く
+		 */
+		void Render(RenderContext& renderContext, const DepthTarget& shadowMapTarget, const RenderScene& renderScene, const ModelDrawer& modelDrawer);
 
 		inline ShadowSettings& GetSettings() { return m_settings; }
-		inline D3D12_GPU_VIRTUAL_ADDRESS GetConstantBufferAddress(UINT frameIndex) const { return m_constantBuffer.GetGpuVirtualAddress(frameIndex); }
-		inline D3D12_GPU_DESCRIPTOR_HANDLE GetShadowMapSRV() const { return m_shadowMap.GetSRV(); }
+		inline D3D12_GPU_VIRTUAL_ADDRESS GetConstantBufferAddress(const RenderContext& renderContext) const { return m_constantBuffer.GetGpuVirtualAddress(renderContext.GetBackBufferIndex()); }
 
 
 	private:
@@ -74,7 +80,6 @@ namespace fangEngine::render
 		Shader							m_pixelShader;										// MASKのメッシュの抜ける所を描かないシェーダー
 		RootSignature					m_rootSignature;
 		PipelineStates					m_pipelineStates;
-		DepthTarget						m_shadowMap;
 		ConstantBuffer<ShadowConstants>	m_constantBuffer;									// ライティングへ渡す影の定数
 		ShadowSettings					m_settings;											// 窓で替える設定
 		core::Matrix					m_lightViewProjections[MAX_SHADOW_CASCADE_COUNT]{};	// カスケードごとに頂点シェーダーへ渡す行列
