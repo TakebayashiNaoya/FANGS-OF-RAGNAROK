@@ -713,7 +713,7 @@
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="Shaders\DeferredLightingVertexShader.hlsl">
+    <FxCompile Include="Shaders\FullScreenVertexShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">

@@ -15,7 +15,7 @@ namespace fangEngine::render
 	namespace
 	{
 		// シェーダーのファイル名
-		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME	= L"DeferredLightingVertexShader.cso";
+		constexpr const wchar_t*	VERTEX_SHADER_FILE_NAME	= L"FullScreenVertexShader.cso";
 		constexpr const wchar_t*	PIXEL_SHADER_FILE_NAME	= L"DeferredLightingPixelShader.cso";
 
 		// ルートパラメータの番号

@@ -227,7 +227,7 @@
     <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shaders\DeferredLightingVertexShader.hlsl">
+    <FxCompile Include="Shaders\FullScreenVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\ForwardPixelShader.hlsl">

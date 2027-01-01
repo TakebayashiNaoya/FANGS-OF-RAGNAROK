@@ -7,7 +7,7 @@
 #include "Lighting.hlsli"
 #include "PositionReconstruction.hlsli"
 
-// DeferredLightingVertexShader.hlslが出す並びと同じにする
+// FullScreenVertexShader.hlslが出す並びと同じにする
 struct VertexOutput
 {
 	float4 position : SV_POSITION;
