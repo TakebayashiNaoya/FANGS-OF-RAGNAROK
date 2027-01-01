@@ -7,6 +7,7 @@
 #include "Render/RenderContext.h"
 
 #include "Render/Scene/FrameData.h"
+#include "Render/Scene/FrameTargets.h"
 #include "Render/Scene/RenderView.h"
 
 
@@ -95,23 +96,26 @@ namespace fangEngine::render
 		pipelineStateDesc.DepthStencilState.DepthEnable                    = FALSE;
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 		pipelineStateDesc.NumRenderTargets                                 = 1;
-		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;
+		pipelineStateDesc.RTVFormats[0]                                    = FrameTargets::SCENE_TARGET_FORMAT;
 		pipelineStateDesc.DSVFormat                                        = DXGI_FORMAT_UNKNOWN; // 深度はSRVで読むため、DSVは付けない
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
 		m_pipelineState.Initialize(device, pipelineStateDesc);
 	}
 
 
-	void DeferredLightingPass::Render(RenderContext& renderContext, const FrameData& frameData)
+	void DeferredLightingPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		// バックバッファだけを描き先にする
-		// 深度はSRVで読むため、DSVを外してから読む状態にする。
-		const D3D12_CPU_DESCRIPTOR_HANDLE backBufferRTVHandle = renderContext.GetBackBufferRTVHandle();
-		commandList->OMSetRenderTargets(1, &backBufferRTVHandle, FALSE, nullptr);
-		renderContext.SetBackBufferViewport();
+		// sceneTargetを描き先にし、深度バッファを読む状態にする
+		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
 		renderContext.GetDepthBufferTarget().Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = frameTargets.sceneTarget.GetRTVHandle();
+		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, nullptr);
+		renderContext.SetBackBufferViewport();
+
+		// モデルのない所はこのパスが描かないため、先に消す
+		commandList->ClearRenderTargetView(sceneRTVHandle, FrameTargets::SCENE_TARGET_CLEAR_COLOR.data(), 0, nullptr);
 
 		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());

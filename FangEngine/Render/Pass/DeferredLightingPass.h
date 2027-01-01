@@ -18,6 +18,7 @@ namespace fangEngine::render
 	// 前方宣言
 	class RenderContext;
 	struct FrameData;
+	struct FrameTargets;
 
 
 	/**
@@ -34,7 +35,7 @@ namespace fangEngine::render
 		void Initialize(RenderContext& renderContext);
 
 		/** @brief 画面を覆う三角形を1つ描く */
-		void Render(RenderContext& renderContext, const FrameData& frameData);
+		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
 
 
 	private:

@@ -12,7 +12,7 @@
 
 #include "Resource/Model/Model.h"
 #include "Render/Scene/RenderPath.h"
-#include "Render/Scene/GBufferTarget.h"
+#include "Render/Scene/FrameTargets.h"
 
 
 namespace fangEngine::render
@@ -201,7 +201,7 @@ namespace fangEngine::render
 		pipelineStateDesc.InputLayout                                      = { INPUT_ELEMENT_DESCS, _countof(INPUT_ELEMENT_DESCS) };
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE; // 三角形を描く
 		pipelineStateDesc.NumRenderTargets                                 = 1;                                      // 描き先は1つ
-		pipelineStateDesc.RTVFormats[0]                                    = RenderContext::RENDER_TARGET_FORMAT;    // 描き先と同じ形式
+		pipelineStateDesc.RTVFormats[0]                                    = FrameTargets::SCENE_TARGET_FORMAT;      // 描き先と同じ形式
 		pipelineStateDesc.DSVFormat                                        = RenderContext::DEPTH_STENCIL_FORMAT;    // 深度バッファと同じ形式
 		pipelineStateDesc.SampleDesc.Count                                 = 1;                                      // マルチサンプリングしない
 		CreateOpaquePipelineStates(device, pipelineStateDesc, m_forwardPipelineStates);

@@ -20,6 +20,7 @@
 #include "Render/Pass/ModelPass.h"
 #include "Render/Pass/DeferredLightingPass.h"
 #include "Render/Pass/DebugLinePass.h"
+#include "Render/Pass/OutputPass.h"
 #include "Render/Pass/UIPass.h"
 #include "Render/Debug/DebugOverlay.h"
 
@@ -52,7 +53,7 @@ namespace fangEngine::render
 		void RenderShadowMap(RenderContext& renderContext, const RenderScene& renderScene);
 		/** @brief ディファードのメッシュの素材を、Gバッファに書く */
 		void RenderToGBuffer(RenderContext& renderContext, const RenderScene& renderScene);
-		/** @brief フォワードの不透明と半透明のメッシュを、バックバッファに描く */
+		/** @brief フォワードの不透明と半透明のメッシュを、sceneTargetに描く */
 		void ForwardRendering(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView);
 
 
@@ -68,6 +69,7 @@ namespace fangEngine::render
 		DeferredLightingPass           m_deferredLightingPass;
 		ConstantBuffer<LightConstants> m_lightConstantBuffer; // フォワードとライティングが同じ値を読むため、ここで1回書く
 		DebugLinePass                  m_debugLinePass;
+		OutputPass                     m_outputPass;
 		UIPass                         m_uiPass;
 		DebugOverlay                   m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
 	};

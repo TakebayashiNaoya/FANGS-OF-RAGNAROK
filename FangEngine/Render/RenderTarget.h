@@ -53,11 +53,14 @@ namespace fangEngine::render
 
 		/** @brief RTVを返す */
 		inline D3D12_CPU_DESCRIPTOR_HANDLE GetRTVHandle() const { return m_rtvHandle; }
+		/** @brief SRVを返す */
+		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRVHandle() const { return m_srvHandle; }
 
 
 	private:
 		GpuResource                 m_resource;
 		D3D12_CPU_DESCRIPTOR_HANDLE m_rtvHandle{};
+		D3D12_GPU_DESCRIPTOR_HANDLE m_srvHandle{};
 		D3D12_RESOURCE_STATES       m_state = D3D12_RESOURCE_STATE_COMMON; // 最後に積んだバリアの後の状態
 	};
 } // namespace fangEngine::render

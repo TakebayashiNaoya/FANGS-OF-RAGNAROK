@@ -192,6 +192,9 @@
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
+    <ClCompile Include="Render\Pass\OutputPass.cpp">
+      <Filter>Render\Pass</Filter>
+    </ClCompile>
     <ClCompile Include="Render\Scene\RenderingEngine.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
@@ -645,6 +648,9 @@
     <ClInclude Include="Render\Pass\DeferredLightingPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
+    <ClInclude Include="Render\Pass\OutputPass.h">
+      <Filter>Render\Pass</Filter>
+    </ClInclude>
     <ClInclude Include="Render\Scene\RenderingEngine.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
@@ -717,6 +723,9 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\OutputPixelShader.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\RenderToGBufferPixelShader.hlsl">

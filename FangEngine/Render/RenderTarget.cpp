@@ -38,6 +38,7 @@ namespace fangEngine::render
 		m_rtvHandle = descriptorHeaps.GetRTVHandle(desc.rtvSlot);
 		renderContext.GetDevice()->CreateRenderTargetView(m_resource.Get(), nullptr, m_rtvHandle);
 
+		m_srvHandle = descriptorHeaps.GetSRVGpuHandle(desc.srvSlot);
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 		srvDesc.Format                  = desc.format;
 		srvDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;

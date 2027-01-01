@@ -19,6 +19,7 @@ namespace fangEngine::render
 		enRTVSlot_GBuffer0,
 		enRTVSlot_GBuffer1,
 		enRTVSlot_GBuffer2,
+		enRTVSlot_Scene,
 		enRTVSlot_Num,
 	};
 
@@ -46,6 +47,7 @@ namespace fangEngine::render
 		enSRVSlot_GBuffer1,
 		enSRVSlot_GBuffer2,
 		enSRVSlot_ShadowMap,
+		enSRVSlot_Scene,
 		enSRVSlot_Num,
 	};
 

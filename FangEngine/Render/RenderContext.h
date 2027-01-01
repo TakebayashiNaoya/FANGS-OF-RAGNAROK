@@ -67,11 +67,6 @@ namespace fangEngine::render
 		/** @brief GPUが今の処理を終えるまで待つ */
 		bool WaitForGpu();
 
-		/**
-		 * @brief バックバッファと深度バッファを描き先にする
-		 * どちらも書く状態に切り替え、ビューポートもバックバッファの大きさにする。
-		 */
-		void SetBackBufferAndDepthBuffer();
 		/** @brief ビューポートとシザー矩形を、バックバッファの大きさでセットする */
 		void SetBackBufferViewport();
 
@@ -103,8 +98,8 @@ namespace fangEngine::render
 		 */
 		inline UINT GetBackBufferIndex() const { return m_backBufferIndex; }
 
-		/** @brief 今描いているバックバッファのRTV */
-		inline D3D12_CPU_DESCRIPTOR_HANDLE GetBackBufferRTVHandle() const { return m_currentBackBufferTarget->GetRTVHandle(); }
+		/** @brief 今描いているバックバッファ。BeginFrameの後に呼ぶこと */
+		inline BackBufferTarget* GetCurrentBackBufferTarget() { return m_currentBackBufferTarget; }
 		/** @brief カメラから見た深度を書く深度バッファ */
 		inline DepthTarget& GetDepthBufferTarget() { return m_depthBufferTarget; }
 

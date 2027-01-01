@@ -119,16 +119,6 @@ namespace fangEngine::render
 		// 2フレーム前の結果を読み、このフレームのGPU処理の計測を始める
 		m_gpuProfiler.BeginFrame(m_commandList.Get(), m_backBufferIndex);
 
-		// Resetで設定が消えるため、毎フレームセットする。
-		// 書く状態にしてから消すため、クリアより前に呼ぶ。
-		SetBackBufferAndDepthBuffer();
-
-		// レンダーターゲットのクリア
-		const float clearColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
-		m_commandList->ClearRenderTargetView(m_currentBackBufferTarget->GetRTVHandle(), clearColor, 0, nullptr);
-		// デプスステンシルバッファのクリア
-		m_commandList->ClearDepthStencilView(m_depthBufferTarget.GetDSVHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-
 		return true;
 	}
 
@@ -321,7 +311,7 @@ namespace fangEngine::render
 		core::FatalIfFailed(getSwapChainDescResult, L"スワップチェーンの記述の取得に失敗しました。");
 
 		// 照らす段で位置を戻すため、深度をシェーダーから読むSRVも作る。
-		// BeginFrameがすぐに消すため、書く状態で作る。
+		// 最初に使うのはGバッファに描くときで、そこで消して書くため、書く状態で作る。
 		DepthTargetDesc desc{};
 		desc.format = DEPTH_STENCIL_FORMAT;
 		desc.width = swapChainDesc.Width;
@@ -344,23 +334,6 @@ namespace fangEngine::render
 		m_viewport.MaxDepth       = 1.0f;
 		m_scissorRectangle.right  = static_cast<LONG>(width);
 		m_scissorRectangle.bottom = static_cast<LONG>(height);
-	}
-
-
-	void RenderContext::SetBackBufferAndDepthBuffer()
-	{
-		// 2つの描き先を書ける状態にする。
-		m_currentBackBufferTarget->Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET);
-		m_depthBufferTarget.Transition(m_commandList.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE);
-
-		// 色（ピクセルシェーダーが返す）を、RTV（今描いているバックバッファ）に描く。
-		// カメラからの奥行き（頂点シェーダーが返す）を、DSV（深度バッファ）に描く。
-		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_currentBackBufferTarget->GetRTVHandle();
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBufferTarget.GetDSVHandle();
-		m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
-
-		// ビューポートとシザー矩形を、描き先の大きさに合わせる。
-		SetBackBufferViewport();
 	}
 
 

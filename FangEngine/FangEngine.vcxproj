@@ -19,6 +19,7 @@
     <ClCompile Include="Win32Window.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp" />
+    <ClCompile Include="Render\Pass\OutputPass.cpp" />
     <ClCompile Include="Render\Scene\GBufferTarget.cpp" />
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
     <ClCompile Include="Render\Scene\RenderingEngine.cpp" />
@@ -99,6 +100,7 @@
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Render\Scene\CameraData.h" />
     <ClInclude Include="Render\Pass\DeferredLightingPass.h" />
+    <ClInclude Include="Render\Pass\OutputPass.h" />
     <ClInclude Include="Render\Scene\FrameData.h" />
     <ClInclude Include="Render\Scene\FrameTargets.h" />
     <ClInclude Include="Render\Scene\GBufferTarget.h" />
@@ -223,6 +225,9 @@
     <FxCompile Include="Shaders\DebugLineVertexShader.hlsl">
       <ShaderType>Vertex</ShaderType>
       <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\OutputPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shaders\DeferredLightingPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
