@@ -6,7 +6,6 @@
 
 #include "Render/RenderContext.h"
 
-#include "Render/Scene/FrameData.h"
 #include "Render/Scene/FrameTargets.h"
 #include "Render/Scene/RenderView.h"
 
@@ -103,7 +102,7 @@ namespace fangEngine::render
 	}
 
 
-	void DeferredLightingPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
+	void DeferredLightingPass::Render(RenderContext& renderContext, const GBufferTarget& gBufferTarget, const DepthTarget& depthBufferTarget, const RenderView& renderView, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
@@ -116,13 +115,13 @@ namespace fangEngine::render
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// 定数とテクスチャをセットする
-		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &frameData.renderView->GetInverseViewProjection().elements, 0);
-		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, frameData.lightConstantBufferAddress);
+		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &renderView.GetInverseViewProjection().elements, 0);
+		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, lightConstantBufferAddress);
 		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
-			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, frameTargets.gBufferTarget.GetSRVHandle(static_cast<EnGBufferSurface>(index)));
+			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, gBufferTarget.GetSRVHandle(static_cast<EnGBufferSurface>(index)));
 		}
-		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, frameTargets.depthBufferTarget.GetSRVHandle());
+		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, depthBufferTarget.GetSRVHandle());
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

@@ -8,7 +8,6 @@
 
 #include "Core/Log.h"
 
-#include "Render/Scene/FrameData.h"
 #include "Render/Scene/FrameTargets.h"
 #include "Render/Scene/RenderView.h"
 
@@ -118,7 +117,7 @@ namespace fangEngine::render
 	}
 
 
-	void DebugLinePass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
+	void DebugLinePass::Render(RenderContext& renderContext, const RenderView& renderView)
 	{
 		if (m_pendingVertices.empty()) return;
 
@@ -140,7 +139,7 @@ namespace fangEngine::render
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
 
 		// 定数をセットする
-		commandList->SetGraphicsRoot32BitConstants(enRootParameter_ViewProjection, VIEW_PROJECTION_VALUE_COUNT, &frameData.renderView->GetViewProjection().elements, 0);
+		commandList->SetGraphicsRoot32BitConstants(enRootParameter_ViewProjection, VIEW_PROJECTION_VALUE_COUNT, &renderView.GetViewProjection().elements, 0);
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
@@ -152,7 +151,7 @@ namespace fangEngine::render
 
 	void DebugLinePass::Initialize(RenderContext&) {}
 	void DebugLinePass::AddLine(const core::Vector3&, const core::Vector3&, const core::Vector3&) {}
-	void DebugLinePass::Render(RenderContext&, FrameTargets&, const FrameData&) {}
+	void DebugLinePass::Render(RenderContext&, const RenderView&) {}
 
 #endif // FANG_DEBUG_OR_PROFILE
 } // namespace fangEngine::render

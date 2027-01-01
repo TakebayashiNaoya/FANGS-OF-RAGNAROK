@@ -5,8 +5,7 @@
 #include "OutputPass.h"
 
 #include "Render/RenderContext.h"
-
-#include "Render/Scene/FrameTargets.h"
+#include "Render/RenderTarget.h"
 
 
 namespace fangEngine::render
@@ -75,7 +74,7 @@ namespace fangEngine::render
 	}
 
 
-	void OutputPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData&)
+	void OutputPass::Render(RenderContext& renderContext, const RenderTarget& sceneTarget)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
@@ -86,7 +85,7 @@ namespace fangEngine::render
 		// ヒープとテクスチャをセットする
 		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
-		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Scene, frameTargets.sceneTarget.GetSRVHandle());
+		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Scene, sceneTarget.GetSRVHandle());
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

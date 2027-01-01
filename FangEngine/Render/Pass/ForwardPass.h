@@ -25,8 +25,6 @@ namespace fangEngine::render
 {
 	// 前方宣言
 	class RenderContext;
-	struct FrameData;
-	struct FrameTargets;
 
 
 	/**
@@ -43,8 +41,13 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		/** @brief 不透明を描き、その上に半透明を描く */
-		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
+		/**
+		 * @brief フォワードのメッシュを、シーンの絵に重ねる
+		 * 受け取る物：描く物の一覧、カメラ（半透明を並べる距離）、行列とメッシュを描く処理（ModelDrawer）、ライトの定数の番地
+		 * 描き先：sceneTargetと深度バッファ
+		 * 描き方：不透明を描いてから、半透明を奥から順に混ぜる。ライトはメッシュを描きながら計算する
+		 */
+		void Render(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView, const ModelDrawer& modelDrawer, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress);
 
 
 	private:

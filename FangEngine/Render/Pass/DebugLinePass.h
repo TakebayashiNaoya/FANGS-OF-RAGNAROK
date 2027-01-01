@@ -20,8 +20,7 @@
 namespace fangEngine::render
 {
 	// 前方宣言
-	struct FrameData;
-	struct FrameTargets;
+	class RenderView;
 
 
 	/**
@@ -45,8 +44,13 @@ namespace fangEngine::render
 
 		void AddLine(const core::Vector3& start, const core::Vector3& end, const core::Vector3& color);
 
-		/** @brief 積んだ線を奥行きで隠さずに描き、次のフレームのために空にする */
-		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
+		/**
+		 * @brief 積んだ線をシーンの絵に重ね、次のフレームのために空にする
+		 * 受け取る物：カメラ。線はAddLineで積んだ物を使う
+		 * 描き先：sceneTarget
+		 * 描き方：深度と比べず、物の中にある線も見えるように描く
+		 */
+		void Render(RenderContext& renderContext, const RenderView& renderView);
 
 
 	private:

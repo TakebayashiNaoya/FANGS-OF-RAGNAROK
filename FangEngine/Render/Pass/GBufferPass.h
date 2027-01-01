@@ -19,8 +19,6 @@ namespace fangEngine::render
 {
 	// 前方宣言
 	class RenderContext;
-	struct FrameData;
-	struct FrameTargets;
 
 
 	/**
@@ -37,8 +35,13 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		/** @brief ディファードのメッシュを、Gバッファと深度バッファに描く */
-		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
+		/**
+		 * @brief ディファードのメッシュの素材を、Gバッファに描く
+		 * 受け取る物：描く物の一覧、行列とメッシュを描く処理（ModelDrawer）
+		 * 描き先：Gバッファ3枚と深度バッファ
+		 * 描き方：メッシュごとに、色や法線などの素材を3枚に分けて書く。ライトはまだ当てない
+		 */
+		void Render(RenderContext& renderContext, const RenderScene& renderScene, const ModelDrawer& modelDrawer);
 
 
 	private:

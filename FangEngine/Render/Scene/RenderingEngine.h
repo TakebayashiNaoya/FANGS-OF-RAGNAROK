@@ -14,7 +14,6 @@
 #include "Light/LightConstants.h"
 #include "Light/SceneLight.h"
 
-#include "FrameData.h"
 #include "FrameTargets.h"
 #include "ModelDrawer.h"
 #include "Render/Pass/ShadowMapPass.h"
@@ -29,6 +28,10 @@
 
 namespace fangEngine::render
 {
+	// 前方宣言
+	class UIDrawList;
+
+
 	/**
 	 * @brief 描画のパスを全部持ち、1フレームを描く順に並べるクラス
 	 * 描く順とパスの持ち主を、ここを読めばわかるようにする。
@@ -69,8 +72,7 @@ namespace fangEngine::render
 
 	private:
 		core::Memory& m_memory;
-		FrameData     m_frameData;             // パスの間で受け渡す物
-		FrameTargets  m_frameTargets;          // パスの描き先
+		FrameTargets  m_frameTargets; // パスの描き先
 		UINT          m_frameTargetsWidth  = 0;
 		UINT          m_frameTargetsHeight = 0;
 

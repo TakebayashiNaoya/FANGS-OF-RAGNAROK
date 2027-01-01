@@ -25,8 +25,8 @@
 namespace fangEngine::render
 {
 	// 前方宣言
-	struct FrameData;
-	struct FrameTargets;
+	class DepthTarget;
+	class ModelDrawer;
 
 
 	// TODO：Crosslight Hullと比べて確かめる。
@@ -45,13 +45,19 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		/** @brief カスケードごとのライトの行列を作り、影の定数を書く */
-		void UpdateConstants(const RenderContext& renderContext, const FrameData& frameData);
 		/**
-		 * @brief 影を落とす物を、カスケードごとにシャドウマップへ描く
-		 * 物の行列と骨の行列は、ModelDrawerがこのフレームに書いた物を読む。
+		 * @brief カスケードごとのライトの行列を作り、影の定数を書く
+		 * 受け取る物：カメラ（カスケードの分け方）、平行光の向き
 		 */
-		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
+		void UpdateConstants(const RenderContext& renderContext, const RenderView& renderView, const DirectionLight& directionLight);
+
+		/**
+		 * @brief 影を落とす物を、シャドウマップに描く
+		 * 受け取る物：描く物の一覧、物の行列と骨の行列（ModelDrawerがこのフレームに書いた物）
+		 * 描き先：シャドウマップ。カスケードごとのDSVは、ここでセットする
+		 * 描き方：カスケードごとに、影を落とす物を全部、太陽から見た深度だけで描く
+		 */
+		void Render(RenderContext& renderContext, const DepthTarget& shadowMapTarget, const RenderScene& renderScene, const ModelDrawer& modelDrawer);
 
 		inline ShadowSettings& GetSettings() { return m_settings; }
 		inline D3D12_GPU_VIRTUAL_ADDRESS GetConstantBufferAddress(const RenderContext& renderContext) const { return m_constantBuffer.GetGpuVirtualAddress(renderContext.GetBackBufferIndex()); }

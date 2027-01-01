@@ -76,9 +76,6 @@ namespace fangEngine::render
 
 		// DebugOverlayは起動時のメモリの量を覚えるため、ほかを全部作ってから作る
 		m_debugOverlay.Initialize(window, renderContext, m_memory);
-
-		// 場所が変わらない物を置く
-		m_frameData.modelDrawer = &m_modelDrawer;
 	}
 
 
@@ -125,42 +122,38 @@ namespace fangEngine::render
 	{
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
 
-		// このフレームの描き先と、パスが読む物を置く
+		// 今のバックバッファを借りる
 		m_frameTargets.outputTarget = renderContext.GetCurrentBackBufferTarget();
-		m_frameData.lightConstantBufferAddress = m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex);
-		m_frameData.renderScene = &renderScene;
-		m_frameData.renderView = &renderView;
-		m_frameData.sceneLight = &sceneLight;
-		m_frameData.uiDrawList = &uiDrawList;
 
 		// 定数バッファを書く
 		// 影のパスも同じ行列を読むため、描く前に全部書く。
 		m_lightConstantBuffer.Copy(frameIndex, CreateLightConstants(sceneLight, renderView));
 		m_modelDrawer.UpdateConstants(frameIndex, renderScene, renderView);
-		m_shadowMapPass.UpdateConstants(renderContext, m_frameData);
+		m_shadowMapPass.UpdateConstants(renderContext, renderView, sceneLight.directionLight);
+		const D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress = m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex);
 
-		// 影を落とす物を、シャドウマップに描く。
+		// 影を落とす物を、太陽から見た深度としてシャドウマップに描く。
 		SetShadowMapTarget(renderContext);
-		m_shadowMapPass.Render(renderContext, m_frameTargets, m_frameData);
+		m_shadowMapPass.Render(renderContext, m_frameTargets.shadowMapTarget, renderScene, m_modelDrawer);
 
-		// RTVでGバッファに、DSVで深度バッファに描く。
+		// ディファードで描きたい物を、Gバッファと深度バッファに描く。
 		SetGBufferTarget(renderContext);
-		m_gBufferPass.Render(renderContext, m_frameTargets, m_frameData);
+		m_gBufferPass.Render(renderContext, renderScene, m_modelDrawer);
 
 		// Gバッファと深度バッファを読んで、sceneTargetにライティングの結果を書く。
 		SetSceneTarget(renderContext);
-		m_deferredLightingPass.Render(renderContext, m_frameTargets, m_frameData);
+		m_deferredLightingPass.Render(renderContext, m_frameTargets.gBufferTarget, m_frameTargets.depthBufferTarget, renderView, lightConstantBufferAddress);
 
 		// 深度バッファも描き先に足し、sceneTargetにフォワードの物と当たり判定の線を重ねる。
 		SetSceneTargetWithDepth(renderContext);
-		m_forwardPass.Render(renderContext, m_frameTargets, m_frameData);
-		m_debugLinePass.Render(renderContext, m_frameTargets, m_frameData);
+		m_forwardPass.Render(renderContext, renderScene, renderView, m_modelDrawer, lightConstantBufferAddress);
+		m_debugLinePass.Render(renderContext, renderView);
 
 		// outputTargetにシーンの絵を写し、UI、デバッグ情報の順に重ねる。
 		SetOutputTarget(renderContext);
-		m_outputPass.Render(renderContext, m_frameTargets, m_frameData);
-		m_uiPass.Render(renderContext, m_frameTargets, m_frameData);
-		m_debugOverlay.Render(renderContext, m_frameTargets, m_frameData);
+		m_outputPass.Render(renderContext, m_frameTargets.sceneTarget);
+		m_uiPass.Render(renderContext, uiDrawList);
+		m_debugOverlay.Render(renderContext);
 	}
 
 

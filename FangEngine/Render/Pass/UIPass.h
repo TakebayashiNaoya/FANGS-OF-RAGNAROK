@@ -23,8 +23,7 @@
 namespace fangEngine::render
 {
 	// 前方宣言
-	struct FrameData;
-	struct FrameTargets;
+	class UIDrawList;
 
 
 	/**
@@ -41,8 +40,13 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		/** @brief UIのQuadを、シーンの絵の上に描く */
-		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
+		/**
+		 * @brief UIのQuadを、シーンの絵の上に描く
+		 * 受け取る物：UIDrawList（このフレームに出すQuadを、描く順に並べた物）
+		 * 描き先：outputTarget（今のバックバッファ）
+		 * 描き方：同じ種類とテクスチャが続くQuadをまとめ、並べた順に描く
+		 */
+		void Render(RenderContext& renderContext, const UIDrawList& uiDrawList);
 
 
 	private:

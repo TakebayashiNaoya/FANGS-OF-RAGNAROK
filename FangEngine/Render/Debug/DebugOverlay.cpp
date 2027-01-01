@@ -333,7 +333,7 @@ namespace fangEngine::render
 	}
 
 
-	void DebugOverlay::Render(RenderContext& renderContext, FrameTargets&, const FrameData&)
+	void DebugOverlay::Render(RenderContext& renderContext)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
@@ -464,7 +464,7 @@ namespace fangEngine::render
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
 	void DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) {}
-	void DebugOverlay::Render(RenderContext&, FrameTargets&, const FrameData&) {}
+	void DebugOverlay::Render(RenderContext&) {}
 	void DebugOverlay::AddSlotView(const char*, const core::IdUsage&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 

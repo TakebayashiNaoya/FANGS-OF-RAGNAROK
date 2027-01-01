@@ -6,7 +6,6 @@
 
 #include "Render/RenderContext.h"
 
-#include "Render/Scene/FrameData.h"
 #include "Render/Scene/FrameTargets.h"
 
 
@@ -58,7 +57,7 @@ namespace fangEngine::render
 	}
 
 
-	void GBufferPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
+	void GBufferPass::Render(RenderContext& renderContext, const RenderScene& renderScene, const ModelDrawer& modelDrawer)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
@@ -68,11 +67,8 @@ namespace fangEngine::render
 		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
-		// ライトをセットする
-		commandList->SetGraphicsRootConstantBufferView(ModelDrawer::enRootParameter_LightConstants, frameData.lightConstantBufferAddress);
-
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		frameData.modelDrawer->RenderOpaqueMeshes(commandList, frameIndex, *frameData.renderScene, RenderPath::Deferred, m_pipelineStates);
+		modelDrawer.RenderOpaqueMeshes(commandList, frameIndex, renderScene, RenderPath::Deferred, m_pipelineStates);
 	}
 } // namespace fangEngine::render

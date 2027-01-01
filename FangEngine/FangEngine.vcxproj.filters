@@ -645,9 +645,6 @@
     <ClInclude Include="Render\Pass\ShadowMapPass.h">
       <Filter>Render\Pass</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Scene\FrameData.h">
-      <Filter>Render\Scene</Filter>
-    </ClInclude>
     <ClInclude Include="Render\Scene\FrameTargets.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>

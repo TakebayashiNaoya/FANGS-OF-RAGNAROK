@@ -17,8 +17,7 @@ namespace fangEngine::render
 {
 	// 前方宣言
 	class RenderContext;
-	struct FrameData;
-	struct FrameTargets;
+	class RenderTarget;
 
 
 	/**
@@ -34,8 +33,13 @@ namespace fangEngine::render
 
 		void Initialize(RenderContext& renderContext);
 
-		/** @brief 画面を覆う三角形を1つ描く */
-		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
+		/**
+		 * @brief シーンの絵を、画面に出す描き先へ写す
+		 * 受け取る物：sceneTarget（ライティングから線までを描き終えた絵）
+		 * 描き先：outputTarget（今のバックバッファ）
+		 * 描き方：画面を覆う三角形を1つ描き、ピクセルの色をそのまま写す
+		 */
+		void Render(RenderContext& renderContext, const RenderTarget& sceneTarget);
 
 
 	private:

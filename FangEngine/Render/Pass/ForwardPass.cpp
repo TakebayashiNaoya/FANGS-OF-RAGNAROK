@@ -10,7 +10,6 @@
 
 #include "Resource/Model/Model.h"
 
-#include "Render/Scene/FrameData.h"
 #include "Render/Scene/FrameTargets.h"
 
 
@@ -78,11 +77,10 @@ namespace fangEngine::render
 	}
 
 
-	void ForwardPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
+	void ForwardPass::Render(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView, const ModelDrawer& modelDrawer, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
-		const ModelDrawer& modelDrawer = *frameData.modelDrawer;
 
 		// ルートシグネチャとヒープをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
@@ -90,12 +88,12 @@ namespace fangEngine::render
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// ライトをセットする
-		commandList->SetGraphicsRootConstantBufferView(ModelDrawer::enRootParameter_LightConstants, frameData.lightConstantBufferAddress);
+		commandList->SetGraphicsRootConstantBufferView(ModelDrawer::enRootParameter_LightConstants, lightConstantBufferAddress);
 
 		// 不透明、半透明の順に描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		modelDrawer.RenderOpaqueMeshes(commandList, frameIndex, *frameData.renderScene, RenderPath::ForwardOpaque, m_opaquePipelineStates);
-		RenderForwardTransparent(commandList, frameIndex, *frameData.renderScene, *frameData.renderView, modelDrawer);
+		modelDrawer.RenderOpaqueMeshes(commandList, frameIndex, renderScene, RenderPath::ForwardOpaque, m_opaquePipelineStates);
+		RenderForwardTransparent(commandList, frameIndex, renderScene, renderView, modelDrawer);
 	}
 
 

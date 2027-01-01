@@ -24,8 +24,6 @@ namespace fangEngine::render
 {
 	// 前方宣言
 	class RenderContext;
-	struct FrameData;
-	struct FrameTargets;
 
 
 	/**
@@ -48,8 +46,13 @@ namespace fangEngine::render
 		/** @param memory 窓「メモリ」に出すために覚え、ImGuiの確保の届け先にもする */
 		void Initialize(HWND window, RenderContext& renderContext, core::Memory& memory);
 
-		/** @brief メニューバーとメモリの窓を組み立ててコマンドリストに積む */
-		void Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData);
+		/**
+		 * @brief メニューバーとデバッグの窓を、いちばん上に描く
+		 * 受け取る物：なし。処理時間はRenderContextから、メモリの量はInitializeで覚えたMemoryから読む
+		 * 描き先：outputTarget（今のバックバッファ）
+		 * 描き方：ImGuiで窓を組み立て、ImGuiのシェーダーで描く
+		 */
+		void Render(RenderContext& renderContext);
 
 		/** @brief 窓「メモリ」の枠の欄に、番号の使い方を足す */
 		void AddSlotView(const char* name, const core::IdUsage& ids);

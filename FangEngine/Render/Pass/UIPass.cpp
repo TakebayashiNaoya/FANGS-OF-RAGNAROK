@@ -7,7 +7,6 @@
 #include "Core/Log.h"
 
 #include "Resource/Texture/Texture.h"
-#include "Render/Scene/FrameData.h"
 #include "Render/UI/UIDrawList.h"
 
 
@@ -146,9 +145,9 @@ namespace fangEngine::render
 	}
 
 
-	void UIPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
+	void UIPass::Render(RenderContext& renderContext, const UIDrawList& uiDrawList)
 	{
-		const core::Vector<UIQuad>& quads = frameData.uiDrawList->GetQuads();
+		const core::Vector<UIQuad>& quads = uiDrawList.GetQuads();
 		if (quads.empty()) return;
 
 		// 黙って描かずにいると、レイアウトの書き過ぎに気づけない

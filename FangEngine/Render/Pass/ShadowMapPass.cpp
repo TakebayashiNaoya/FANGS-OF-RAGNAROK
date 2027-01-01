@@ -7,11 +7,10 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "Render/DepthTarget.h"
 #include "Render/RenderContext.h"
 
 #include "Resource/Model/Model.h"
-#include "Render/Scene/FrameData.h"
-#include "Render/Scene/FrameTargets.h"
 #include "Render/Scene/ModelDrawer.h"
 #include "Render/Scene/RenderPath.h"
 #include "Render/Scene/Shadow/ShadowCascade.h"
@@ -155,9 +154,8 @@ namespace fangEngine::render
 	}
 
 
-	void ShadowMapPass::UpdateConstants(const RenderContext& renderContext, const FrameData& frameData)
+	void ShadowMapPass::UpdateConstants(const RenderContext& renderContext, const RenderView& renderView, const DirectionLight& directionLight)
 	{
-		const RenderView& renderView = *frameData.renderView;
 		const CameraData& camera = renderView.GetCamera();
 		const core::Vector3 cameraForward = core::Normalize(camera.target - camera.position);
 		const auto farDistances = CalculateCascadeFarDistances(camera.nearClip, m_settings.shadowDistance, SHADOW_CASCADE_COUNT, m_settings.logarithmicSplitRatio);
@@ -169,7 +167,7 @@ namespace fangEngine::render
 			// 区間を囲む球を、カメラの前の向きに置く
 			const FrustumSphere sphere = CalculateFrustumSphere(nearDistance, farDistances[cascadeIndex], camera.verticalFieldOfView, renderView.GetAspectRatio());
 			const core::Vector3 sphereCenter = camera.position + cameraForward * sphere.centerDistance;
-			const LightViewProjection lightViewProjection = CalculateLightViewProjection(frameData.sceneLight->directionLight.direction, sphereCenter, sphere.radius, SHADOW_MAP_SIZE);
+			const LightViewProjection lightViewProjection = CalculateLightViewProjection(directionLight.direction, sphereCenter, sphere.radius, SHADOW_MAP_SIZE);
 
 			m_lightViewProjections[cascadeIndex] = lightViewProjection.viewProjection;
 			shadowConstants.lightViewProjections[cascadeIndex] = lightViewProjection.viewProjection;
@@ -189,13 +187,12 @@ namespace fangEngine::render
 	}
 
 
-	void ShadowMapPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
+	void ShadowMapPass::Render(RenderContext& renderContext, const DepthTarget& shadowMapTarget, const RenderScene& renderScene, const ModelDrawer& modelDrawer)
 	{
 		if (m_settings.isEnabled == false) return;
 
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
-		const ModelDrawer& modelDrawer = *frameData.modelDrawer;
 
 		// ルートシグネチャとヒープをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
@@ -203,10 +200,10 @@ namespace fangEngine::render
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		const auto& renderObjects = frameData.renderScene->GetRenderObjects();
+		const auto& renderObjects = renderScene.GetRenderObjects();
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
 			// カスケードのスライスを消して描き先にする
-			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = frameTargets.shadowMapTarget.GetDSVHandle(cascadeIndex);
+			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = shadowMapTarget.GetDSVHandle(cascadeIndex);
 			commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 			commandList->OMSetRenderTargets(0, nullptr, FALSE, &dsvHandle);
 			commandList->SetGraphicsRoot32BitConstants(enRootParameter_LightViewProjection, MATRIX_VALUE_COUNT, &m_lightViewProjections[cascadeIndex], 0);
