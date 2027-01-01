@@ -8,7 +8,7 @@
 
 #include "Core/Log.h"
 
-#include "Render/Scene/FrameTargets.h"
+#include "Render/Scene/FrameTargetFormats.h"
 #include "Render/Scene/RenderView.h"
 
 
@@ -77,7 +77,7 @@ namespace fangEngine::render
 		pipelineStateDesc.InputLayout                                      = { INPUT_ELEMENT_DESCS, _countof(INPUT_ELEMENT_DESCS) };
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
 		pipelineStateDesc.NumRenderTargets                                 = 1;
-		pipelineStateDesc.RTVFormats[0]                                    = FrameTargets::SCENE_TARGET_FORMAT;
+		pipelineStateDesc.RTVFormats[0]                                    = SCENE_TARGET_FORMAT;
 		pipelineStateDesc.DSVFormat                                        = DXGI_FORMAT_UNKNOWN; // 深度を比べず、書きもしないため
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
 		m_pipelineState.Initialize(device, pipelineStateDesc);

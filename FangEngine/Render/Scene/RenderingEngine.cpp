@@ -1,13 +1,15 @@
 ﻿/**
  * @file RenderingEngine.cpp
- * @brief 描画のパスを全部持ち、1フレームを描く順に並べるクラスの実装
+ * @brief 描き先とパスを全部持ち、1フレームを描く順に並べるクラスの実装
  */
 #include "RenderingEngine.h"
 
+#include <array>
 #include <cstdint>
 
 #include "Render/RenderContext.h"
 
+#include "FrameTargetFormats.h"
 #include "Shadow/ShadowSettings.h"
 
 
@@ -15,7 +17,11 @@ namespace fangEngine::render
 {
 	namespace
 	{
-		/** @brief シーンの光を、定数バッファ(b2)の形に詰める */
+		// モデルのない所に見える色
+		constexpr std::array<float, 4> SCENE_TARGET_CLEAR_COLOR = { 0.5f, 0.5f, 0.5f, 1.0f };
+
+
+		/** @brief シーンのライトを、定数バッファ(b2)の形に詰める */
 		LightConstants CreateLightConstants(const SceneLight& sceneLight, const RenderView& renderView)
 		{
 			LightConstants lightConstants{};
@@ -51,7 +57,7 @@ namespace fangEngine::render
 
 	void RenderingEngine::Initialize(HWND window, RenderContext& renderContext)
 	{
-		// シャドウマップは窓の大きさで変わらないため、ここで1回だけ作る。
+		// シャドウマップはウィンドウの大きさで変わらないため、ここで1回だけ作る。
 		// 描く前に必ず切り替えるため、読む状態で作る。
 		DepthTargetDesc shadowMapDesc{};
 		shadowMapDesc.format = SHADOW_MAP_FORMAT;
@@ -62,7 +68,7 @@ namespace fangEngine::render
 		shadowMapDesc.initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 		shadowMapDesc.firstDSVSlot = enDSVSlot_ShadowMap0;
 		shadowMapDesc.srvSlot = enSRVSlot_ShadowMap;
-		m_frameTargets.shadowMapTarget.Create(renderContext, shadowMapDesc);
+		m_shadowMapTarget.Create(renderContext, shadowMapDesc);
 
 		m_shadowMapPass.Initialize(renderContext);
 		m_gBufferPass.Initialize(renderContext);
@@ -88,9 +94,9 @@ namespace fangEngine::render
 
 		renderContext.SetBackBufferSize(width, height);
 
-		// 最初に使うGバッファの段が書くため、書く状態で作る。
+		// 最初に使うGバッファのパスが書くため、書く状態で作る。
 		DepthTargetDesc depthBufferDesc{};
-		depthBufferDesc.format = FrameTargets::DEPTH_BUFFER_TARGET_FORMAT;
+		depthBufferDesc.format = DEPTH_BUFFER_TARGET_FORMAT;
 		depthBufferDesc.width = width;
 		depthBufferDesc.height = height;
 		depthBufferDesc.sliceCount = 1;
@@ -98,20 +104,20 @@ namespace fangEngine::render
 		depthBufferDesc.initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
 		depthBufferDesc.firstDSVSlot = enDSVSlot_Depth;
 		depthBufferDesc.srvSlot = enSRVSlot_Depth;
-		m_frameTargets.depthBufferTarget.Create(renderContext, depthBufferDesc);
+		m_depthBufferTarget.Create(renderContext, depthBufferDesc);
 
-		m_frameTargets.gBufferTarget.Create(renderContext, width, height);
+		m_gBufferTarget.Create(renderContext, width, height);
 
 		// 最初に使うライティングのパスが書くため、書く状態で作る。
 		RenderTargetDesc sceneDesc{};
-		sceneDesc.format = FrameTargets::SCENE_TARGET_FORMAT;
+		sceneDesc.format = SCENE_TARGET_FORMAT;
 		sceneDesc.width = width;
 		sceneDesc.height = height;
 		sceneDesc.initialState = D3D12_RESOURCE_STATE_RENDER_TARGET;
-		sceneDesc.clearColor = FrameTargets::SCENE_TARGET_CLEAR_COLOR;
+		sceneDesc.clearColor = SCENE_TARGET_CLEAR_COLOR;
 		sceneDesc.rtvSlot = enRTVSlot_Scene;
 		sceneDesc.srvSlot = enSRVSlot_Scene;
-		m_frameTargets.sceneTarget.Create(renderContext, sceneDesc);
+		m_sceneTarget.Create(renderContext, sceneDesc);
 
 		m_frameTargetsWidth = width;
 		m_frameTargetsHeight = height;
@@ -123,7 +129,7 @@ namespace fangEngine::render
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
 
 		// 今のバックバッファを借りる
-		m_frameTargets.outputTarget = renderContext.GetCurrentBackBufferTarget();
+		m_outputTarget = renderContext.GetCurrentBackBufferTarget();
 
 		// 定数バッファを書く
 		// 影のパスも同じ行列を読むため、描く前に全部書く。
@@ -134,7 +140,7 @@ namespace fangEngine::render
 
 		// 影を落とす物を、太陽から見た深度としてシャドウマップに描く。
 		SetShadowMapTarget(renderContext);
-		m_shadowMapPass.Render(renderContext, m_frameTargets.shadowMapTarget, renderScene, m_modelDrawer);
+		m_shadowMapPass.Render(renderContext, m_shadowMapTarget, renderScene, m_modelDrawer);
 
 		// ディファードで描きたい物を、Gバッファと深度バッファに描く。
 		SetGBufferTarget(renderContext);
@@ -142,7 +148,7 @@ namespace fangEngine::render
 
 		// Gバッファと深度バッファを読んで、sceneTargetにライティングの結果を書く。
 		SetSceneTarget(renderContext);
-		m_deferredLightingPass.Render(renderContext, m_frameTargets.gBufferTarget, m_frameTargets.depthBufferTarget, renderView, lightConstantBufferAddress);
+		m_deferredLightingPass.Render(renderContext, m_gBufferTarget, m_depthBufferTarget, renderView, lightConstantBufferAddress);
 
 		// 深度バッファも描き先に足し、sceneTargetにフォワードの物と当たり判定の線を重ねる。
 		SetSceneTargetWithDepth(renderContext);
@@ -151,7 +157,7 @@ namespace fangEngine::render
 
 		// outputTargetにシーンの絵を写し、UI、デバッグ情報の順に重ねる。
 		SetOutputTarget(renderContext);
-		m_outputPass.Render(renderContext, m_frameTargets.sceneTarget);
+		m_outputPass.Render(renderContext, m_sceneTarget);
 		m_uiPass.Render(renderContext, uiDrawList);
 		m_debugOverlay.Render(renderContext);
 	}
@@ -166,7 +172,7 @@ namespace fangEngine::render
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		m_frameTargets.shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		m_shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 		// シャドウマップの大きさに描く
 		const D3D12_VIEWPORT viewport{ 0.0f, 0.0f, static_cast<float>(SHADOW_MAP_SIZE), static_cast<float>(SHADOW_MAP_SIZE), 0.0f, 1.0f };
@@ -180,11 +186,11 @@ namespace fangEngine::render
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		m_gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_frameTargets.depthBufferTarget.GetDSVHandle();
-		commandList->OMSetRenderTargets(enGBufferSurface_Num, m_frameTargets.gBufferTarget.GetRTVHandles().data(), FALSE, &dsvHandle);
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBufferTarget.GetDSVHandle();
+		commandList->OMSetRenderTargets(enGBufferSurface_Num, m_gBufferTarget.GetRTVHandles().data(), FALSE, &dsvHandle);
 		renderContext.SetBackBufferViewport();
 
 		commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
@@ -195,16 +201,16 @@ namespace fangEngine::render
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		m_frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
-		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_frameTargets.sceneTarget.GetRTVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_sceneTarget.GetRTVHandle();
 		commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
 		renderContext.SetBackBufferViewport();
 
 		// モデルのない所はライティングが描かないため、先に消す
-		commandList->ClearRenderTargetView(rtvHandle, FrameTargets::SCENE_TARGET_CLEAR_COLOR.data(), 0, nullptr);
+		commandList->ClearRenderTargetView(rtvHandle, SCENE_TARGET_CLEAR_COLOR.data(), 0, nullptr);
 	}
 
 
@@ -213,11 +219,11 @@ namespace fangEngine::render
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
 		// ライティングが読んだ深度バッファを、フォワードで書けるようにする
-		m_frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		m_sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
-		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_frameTargets.sceneTarget.GetRTVHandle();
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_frameTargets.depthBufferTarget.GetDSVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_sceneTarget.GetRTVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBufferTarget.GetDSVHandle();
 		commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
 		renderContext.SetBackBufferViewport();
 	}
@@ -227,11 +233,11 @@ namespace fangEngine::render
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		m_frameTargets.outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		m_frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
 		// OutputPassが画面の全部を上書きするため、先に消さない
-		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_frameTargets.outputTarget->GetRTVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_outputTarget->GetRTVHandle();
 		commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
 		renderContext.SetBackBufferViewport();
 	}

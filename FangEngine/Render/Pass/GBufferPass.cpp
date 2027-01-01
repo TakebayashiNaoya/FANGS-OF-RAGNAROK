@@ -6,7 +6,8 @@
 
 #include "Render/RenderContext.h"
 
-#include "Render/Scene/FrameTargets.h"
+#include "Render/Scene/FrameTargetFormats.h"
+#include "Render/Scene/GBufferTarget.h"
 
 
 namespace fangEngine::render
@@ -51,7 +52,7 @@ namespace fangEngine::render
 		{
 			pipelineStateDesc.RTVFormats[index] = GBufferTarget::GetFormat(static_cast<EnGBufferSurface>(index));
 		}
-		pipelineStateDesc.DSVFormat                                        = FrameTargets::DEPTH_BUFFER_TARGET_FORMAT; // 深度バッファと同じ形式
+		pipelineStateDesc.DSVFormat                                        = DEPTH_BUFFER_TARGET_FORMAT;               // 深度バッファと同じ形式
 		pipelineStateDesc.SampleDesc.Count                                 = 1;                                        // マルチサンプリングしない
 		ModelDrawer::CreateOpaquePipelineStates(device, pipelineStateDesc, m_vertexShader, m_skinnedVertexShader, m_pipelineStates);
 	}

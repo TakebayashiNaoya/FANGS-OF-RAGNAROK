@@ -10,7 +10,7 @@
 
 #include "Resource/Model/Model.h"
 
-#include "Render/Scene/FrameTargets.h"
+#include "Render/Scene/FrameTargetFormats.h"
 
 
 namespace fangEngine::render
@@ -51,8 +51,8 @@ namespace fangEngine::render
 		pipelineStateDesc.DepthStencilState.DepthFunc                      = D3D12_COMPARISON_FUNC_LESS;               // 今より手前なら描く
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;   // 三角形を描く
 		pipelineStateDesc.NumRenderTargets                                 = 1;                                        // 描き先は1つ
-		pipelineStateDesc.RTVFormats[0]                                    = FrameTargets::SCENE_TARGET_FORMAT;        // 描き先と同じ形式
-		pipelineStateDesc.DSVFormat                                        = FrameTargets::DEPTH_BUFFER_TARGET_FORMAT; // 深度バッファと同じ形式
+		pipelineStateDesc.RTVFormats[0]                                    = SCENE_TARGET_FORMAT;                      // 描き先と同じ形式
+		pipelineStateDesc.DSVFormat                                        = DEPTH_BUFFER_TARGET_FORMAT;               // 深度バッファと同じ形式
 		pipelineStateDesc.SampleDesc.Count                                 = 1;                                        // マルチサンプリングしない
 		ModelDrawer::CreateOpaquePipelineStates(device, pipelineStateDesc, m_vertexShader, m_skinnedVertexShader, m_opaquePipelineStates);
 

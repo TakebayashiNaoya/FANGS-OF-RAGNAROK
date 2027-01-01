@@ -4,9 +4,11 @@
  */
 #include "DeferredLightingPass.h"
 
+#include "Render/DepthTarget.h"
 #include "Render/RenderContext.h"
 
-#include "Render/Scene/FrameTargets.h"
+#include "Render/Scene/FrameTargetFormats.h"
+#include "Render/Scene/GBufferTarget.h"
 #include "Render/Scene/RenderView.h"
 
 
@@ -95,7 +97,7 @@ namespace fangEngine::render
 		pipelineStateDesc.DepthStencilState.DepthEnable                    = FALSE;
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 		pipelineStateDesc.NumRenderTargets                                 = 1;
-		pipelineStateDesc.RTVFormats[0]                                    = FrameTargets::SCENE_TARGET_FORMAT;
+		pipelineStateDesc.RTVFormats[0]                                    = SCENE_TARGET_FORMAT;
 		pipelineStateDesc.DSVFormat                                        = DXGI_FORMAT_UNKNOWN; // 深度はSRVで読むため、DSVは付けない
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
 		m_pipelineState.Initialize(device, pipelineStateDesc);

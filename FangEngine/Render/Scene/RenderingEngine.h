@@ -1,6 +1,6 @@
 ﻿/**
  * @file RenderingEngine.h
- * @brief 描画のパスを全部持ち、1フレームを描く順に並べるクラス
+ * @brief 描き先とパスを全部持ち、1フレームを描く順に並べるクラス
  */
 #pragma once
 #include <Windows.h>
@@ -14,7 +14,11 @@
 #include "Light/LightConstants.h"
 #include "Light/SceneLight.h"
 
-#include "FrameTargets.h"
+#include "Render/BackBufferTarget.h"
+#include "Render/DepthTarget.h"
+#include "Render/RenderTarget.h"
+#include "GBufferTarget.h"
+
 #include "ModelDrawer.h"
 #include "Render/Pass/ShadowMapPass.h"
 #include "Render/Pass/GBufferPass.h"
@@ -33,8 +37,8 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief 描画のパスを全部持ち、1フレームを描く順に並べるクラス
-	 * 描く順とパスの持ち主を、ここを読めばわかるようにする。
+	 * @brief 描き先とパスを全部持ち、1フレームを描く順に並べるクラス
+	 * どのパスがどの描き先に、どの順で描くかを、ここを読めばわかるようにする。
 	 */
 	class RenderingEngine : private core::Noncopyable
 	{
@@ -72,19 +76,30 @@ namespace fangEngine::render
 
 	private:
 		core::Memory& m_memory;
-		FrameTargets  m_frameTargets; // パスの描き先
-		UINT          m_frameTargetsWidth  = 0;
-		UINT          m_frameTargetsHeight = 0;
 
-		ShadowMapPass                  m_shadowMapPass;
-		GBufferPass                    m_gBufferPass;
-		DeferredLightingPass           m_deferredLightingPass;
-		ForwardPass                    m_forwardPass;
-		ConstantBuffer<LightConstants> m_lightConstantBuffer; // フォワードとライティングが同じ値を読むため、ここで1回書く
-		ModelDrawer                    m_modelDrawer;         // 影・Gバッファ・フォワードが同じ行列を読むため、ここで1回書く
-		DebugLinePass                  m_debugLinePass;
-		OutputPass                     m_outputPass;
-		UIPass                         m_uiPass;
-		DebugOverlay                   m_debugOverlay; // RenderContextのDeviceを使うため、先に壊れるように下に置く
+		// 描き先
+		DepthTarget			m_shadowMapTarget;			// 太陽から見た深度
+		DepthTarget			m_depthBufferTarget;		// カメラから見た深度
+		GBufferTarget		m_gBufferTarget;			// ライティングに使う、モデルの表面の色・法線・metallic・roughness
+		RenderTarget		m_sceneTarget;				// ライティングの結果を入れ、フォワードと当たり判定の線を重ねて描画する
+		BackBufferTarget*	m_outputTarget	= nullptr;	// 今のバックバッファを、Executeの頭で取得
+
+		// ウィンドウの大きさが変わったかを確かめるため、作ったときの大きさを覚える
+		UINT	m_frameTargetsWidth		= 0;
+		UINT	m_frameTargetsHeight	= 0;
+
+		// 複数のパスが読む物。Executeの頭で、フレームごとに1回だけ書く。
+		ConstantBuffer<LightConstants>	m_lightConstantBuffer;	// シーンのライト。ライティングとフォワードが読む
+		ModelDrawer						m_modelDrawer;			// 物と骨の行列。影・Gバッファ・フォワードが読む
+
+		// パス
+		ShadowMapPass			m_shadowMapPass;
+		GBufferPass				m_gBufferPass;
+		DeferredLightingPass	m_deferredLightingPass;
+		ForwardPass				m_forwardPass;
+		DebugLinePass			m_debugLinePass;
+		OutputPass				m_outputPass;
+		UIPass					m_uiPass;
+		DebugOverlay			m_debugOverlay;
 	};
 } // namespace fangEngine::render
