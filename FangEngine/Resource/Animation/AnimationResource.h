@@ -31,7 +31,7 @@ namespace fangEngine::resource
 	public:
 		struct Impl;
 
-		explicit Skeleton(core::Memory& memory);
+		Skeleton();
 		~Skeleton();
 
 		/** @brief .skeletonを読む。読めなければ止める */
@@ -43,7 +43,6 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&         m_memory;
 		std::unique_ptr<Impl> m_impl;
 	};
 
@@ -54,8 +53,6 @@ namespace fangEngine::resource
 	class SkeletonBank : public ResourceBank<Skeleton>
 	{
 	public:
-		explicit SkeletonBank(core::Memory& memory) : ResourceBank(memory) {}
-
 		const wchar_t* GetExtension() const override { return L".skeleton"; }
 		void Load(const std::filesystem::path& path) override;
 	};
@@ -104,10 +101,10 @@ namespace fangEngine::resource
 	 */
 	struct AnimationClipJson
 	{
-		explicit AnimationClipJson(core::Memory& memory)
-			: instantEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
-			, intervalEvents(memory, core::enMemoryCategory_Animation, "AnimationClip")
-			, speedSections(memory, core::enMemoryCategory_Animation, "AnimationClip") {}
+		AnimationClipJson()
+			: instantEvents(core::enMemoryCategory_Animation, "AnimationClip")
+			, intervalEvents(core::enMemoryCategory_Animation, "AnimationClip")
+			, speedSections(core::enMemoryCategory_Animation, "AnimationClip") {}
 
 		bool                                 loop       = false; // 最後まで行ったら頭に戻る
 		bool                                 rootMotion = false; // Rootの動きを.motionから読む
@@ -119,10 +116,10 @@ namespace fangEngine::resource
 
 	/**
 	 * @brief クリップの.jsonの中身を読む
-	 * @details durationはクリップの長さ(秒)で、時刻を割合に直すのに使う。memoryはイベントの配列を取る先。
+	 * @details durationはクリップの長さ(秒)で、時刻を割合に直すのに使う。
 	 * 形が違うか、時刻がクリップの長さを越えていれば空を返す。
 	 */
-	std::optional<AnimationClipJson> ParseAnimationClipJson(std::string_view text, float duration, core::Memory& memory);
+	std::optional<AnimationClipJson> ParseAnimationClipJson(std::string_view text, float duration);
 
 
 	/**
@@ -144,7 +141,7 @@ namespace fangEngine::resource
 	public:
 		struct Impl;
 
-		explicit AnimationClip(core::Memory& memory);
+		AnimationClip();
 		~AnimationClip();
 
 		/** @brief .animと、同じ名前の.jsonを読む。ルートモーションのクリップは.motionも読む。読めないか、イベントがクリップの長さを越えていれば止める */
@@ -172,7 +169,6 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&                        m_memory;
 		std::unique_ptr<Impl>                m_impl;                  // ozzのクリップとルートモーションのトラック
 		bool                                 m_isLoop        = false;
 		bool                                 m_hasRootMotion = false;
@@ -188,8 +184,6 @@ namespace fangEngine::resource
 	class AnimationClipBank : public ResourceBank<AnimationClip>
 	{
 	public:
-		explicit AnimationClipBank(core::Memory& memory) : ResourceBank(memory) {}
-
 		const wchar_t* GetExtension() const override { return L".anim"; }
 		void Load(const std::filesystem::path& path) override;
 	};
@@ -231,8 +225,8 @@ namespace fangEngine::resource
 			float                         speed = 1.0f; // 再生の速さの倍率
 		};
 
-		explicit AnimationSet(core::Memory& memory)
-			: m_memory(memory), m_states(memory, core::enMemoryCategory_Animation, "AnimationSet") {}
+		AnimationSet()
+			: m_states(core::enMemoryCategory_Animation, "AnimationSet") {}
 
 		/** @brief .animset.jsonを読み、骨格とクリップを先に読んだ物から引く */
 		void Load(const std::filesystem::path& path, const SkeletonBank& skeletonBank, const AnimationClipBank& animationClipBank);
@@ -250,7 +244,6 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&       m_memory;
 		const Skeleton*     m_skeleton = nullptr;
 		core::Vector<State> m_states;
 	};
@@ -262,8 +255,8 @@ namespace fangEngine::resource
 	class AnimationSetBank : public ResourceBank<AnimationSet>
 	{
 	public:
-		AnimationSetBank(core::Memory& memory, const SkeletonBank& skeletonBank, const AnimationClipBank& animationClipBank)
-			: ResourceBank(memory), m_skeletonBank(skeletonBank), m_animationClipBank(animationClipBank) {}
+		AnimationSetBank(const SkeletonBank& skeletonBank, const AnimationClipBank& animationClipBank)
+			: m_skeletonBank(skeletonBank), m_animationClipBank(animationClipBank) {}
 
 		const wchar_t* GetExtension() const override { return L".animset.json"; }
 		void Load(const std::filesystem::path& path) override;

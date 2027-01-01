@@ -9,8 +9,8 @@
 
 namespace fangEngine::render
 {
-	RenderContext::RenderContext(core::Memory& memory)
-		: m_uploadBuffers(memory, core::enMemoryCategory_Render, "RenderContext")
+	RenderContext::RenderContext()
+		: m_uploadBuffers(core::enMemoryCategory_Render, "RenderContext")
 	{
 	}
 

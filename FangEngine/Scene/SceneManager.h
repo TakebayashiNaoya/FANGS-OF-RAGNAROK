@@ -22,8 +22,8 @@ namespace fangEngine::scene
 	class SceneManager : private core::Noncopyable
 	{
 	public:
-		SceneManager(core::Memory& memory, gameObject::GameObjectManager& gameObjectManager, level::LevelManager& levelManager, ui::UIContext& uiContext, const input::ActionSet& actions, render::RenderView& mainView)
-			: m_memory(memory), m_gameObjectManager(gameObjectManager), m_levelManager(levelManager), m_uiContext(uiContext), m_actions(actions), m_mainView(mainView) {}
+		SceneManager(gameObject::GameObjectManager& gameObjectManager, level::LevelManager& levelManager, ui::UIContext& uiContext, const input::ActionSet& actions, render::RenderView& mainView)
+			: m_gameObjectManager(gameObjectManager), m_levelManager(levelManager), m_uiContext(uiContext), m_actions(actions), m_mainView(mainView) {}
 
 		/** @brief 今のシーンのOnExitを呼ぶ */
 		~SceneManager();
@@ -36,7 +36,6 @@ namespace fangEngine::scene
 
 
 	private:
-		core::Memory&                  m_memory;
 		gameObject::GameObjectManager& m_gameObjectManager;
 		level::LevelManager&           m_levelManager;
 		ui::UIContext&                 m_uiContext;
@@ -51,7 +50,7 @@ namespace fangEngine::scene
 	template <typename T, typename... Args> void SceneManager::RequestChange(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<IScene, T>, "ISceneの派生クラスを指定してください");
-		std::unique_ptr<IScene> scene(new (m_memory, core::enMemoryCategory_Other, "Scene") T(std::forward<Args>(args)...));
+		std::unique_ptr<IScene> scene(new (core::enMemoryCategory_Other, "Scene") T(std::forward<Args>(args)...));
 		scene->m_sceneManager = this;
 		scene->m_gameObjectManager = &m_gameObjectManager;
 		scene->m_levelManager = &m_levelManager;

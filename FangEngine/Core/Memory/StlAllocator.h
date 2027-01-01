@@ -35,13 +35,13 @@ namespace fangEngine::core
 
 
 	public:
-		StlAllocator(Memory& memory, EnMemoryCategory category, const char* tag)
-			: m_memory(&memory), m_category(category), m_tag(tag) {}
+		StlAllocator(EnMemoryCategory category, const char* tag)
+			: m_category(category), m_tag(tag) {}
 
 		// mapやデバッグ版のvectorは、要素とは別の型を同じ種類とタグで取るため
 		template <typename U>
 		StlAllocator(const StlAllocator<U>& other)
-			: m_memory(other.m_memory), m_category(other.m_category), m_tag(other.m_tag) {}
+			: m_category(other.m_category), m_tag(other.m_tag) {}
 
 		T* allocate(size_t count)
 		{
@@ -50,14 +50,14 @@ namespace fangEngine::core
 
 			if (count > SIZE_MAX / sizeof(T)) throw std::bad_array_new_length();
 
-			void* data = m_memory->MallocMemory(count * sizeof(T), m_category, m_tag);
+			void* data = Memory::GetInstance().MallocMemory(count * sizeof(T), m_category, m_tag);
 			if (data == nullptr) throw std::bad_alloc();
 			return static_cast<T*>(data);
 		}
 
-		void deallocate(T* data, size_t) { Memory::FreeMemory(data); }
+		void deallocate(T* data, size_t) { Memory::GetInstance().FreeMemory(data); }
 
-		// FreeMemoryはヘッダーに書いた持ち主へ返すため、どのアロケーターで取った物でも返せる
+		// Memoryは1つだけのため、どのアロケーターで取った物でも返せる
 		template <typename U>
 		bool operator==(const StlAllocator<U>&) const { return true; }
 
@@ -65,7 +65,6 @@ namespace fangEngine::core
 	private:
 		template <typename U> friend class StlAllocator;
 
-		Memory*          m_memory;
 		EnMemoryCategory m_category;
 		const char*      m_tag;
 	};
@@ -90,8 +89,8 @@ namespace fangEngine::core
 		using Base::Base;
 		using Base::operator=;
 
-		Vector(Memory& memory, EnMemoryCategory category, const char* tag)
-			: Base(StlAllocator<T>(memory, category, tag)) {}
+		Vector(EnMemoryCategory category, const char* tag)
+			: Base(StlAllocator<T>(category, tag)) {}
 	};
 
 
@@ -113,8 +112,8 @@ namespace fangEngine::core
 		using Base::Base;
 		using Base::operator=;
 
-		Map(Memory& memory, EnMemoryCategory category, const char* tag)
-			: Base(typename Base::allocator_type(memory, category, tag)) {}
+		Map(EnMemoryCategory category, const char* tag)
+			: Base(typename Base::allocator_type(category, tag)) {}
 	};
 
 
@@ -136,7 +135,7 @@ namespace fangEngine::core
 		using Base::Base;
 		using Base::operator=;
 
-		UnorderedMap(Memory& memory, EnMemoryCategory category, const char* tag)
-			: Base(typename Base::allocator_type(memory, category, tag)) {}
+		UnorderedMap(EnMemoryCategory category, const char* tag)
+			: Base(typename Base::allocator_type(category, tag)) {}
 	};
 } // namespace fangEngine::core

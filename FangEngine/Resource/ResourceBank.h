@@ -49,16 +49,13 @@ namespace fangEngine::resource
 
 
 	protected:
-		explicit ResourceBank(core::Memory& memory) : m_memory(memory), m_resources(memory, core::enMemoryCategory_Asset, "ResourceBank") {}
+		ResourceBank() : m_resources(core::enMemoryCategory_Asset, "ResourceBank") {}
 
 		/** @brief 読み終えた物をパスで引けるようにする */
 		void Register(const std::filesystem::path& path, std::unique_ptr<T> resource) { m_resources.emplace(ToKey(path), std::move(resource)); }
 
-		core::Memory& GetMemory() const { return m_memory; }
-
 
 	private:
-		core::Memory&                                        m_memory;
 		core::UnorderedMap<std::wstring, std::unique_ptr<T>> m_resources; // キーはToKeyでそろえたパス
 	};
 

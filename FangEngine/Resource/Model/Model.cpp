@@ -13,7 +13,7 @@ namespace fangEngine::resource
 {
 	void Model::Load(const std::filesystem::path& path, const TextureBank& textureBank)
 	{
-		ModelData modelData(m_memory);
+		ModelData modelData;
 		LoadModel(path, modelData);
 		Initialize(modelData);
 
@@ -100,7 +100,7 @@ namespace fangEngine::resource
 
 	void ModelBank::Load(const std::filesystem::path& path)
 	{
-		std::unique_ptr<Model> model(new (GetMemory(), core::enMemoryCategory_Asset, "Model") Model(GetMemory(), m_renderContext));
+		std::unique_ptr<Model> model(new (core::enMemoryCategory_Asset, "Model") Model(m_renderContext));
 		model->Load(path, m_textureBank);
 		Register(path, std::move(model));
 	}

@@ -28,11 +28,8 @@ namespace fangEngine::resource
 	class Texture : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
-		/**
-		 * @param memory テクスチャを読む間の置き場も、ここから取る
-		 * @param renderContext テクスチャを作り、GPUに送るため
-		 */
-		Texture(core::Memory& memory, render::RenderContext& renderContext) : m_memory(memory), m_renderContext(renderContext) {}
+		/** @param renderContext テクスチャを作り、GPUに送るため */
+		explicit Texture(render::RenderContext& renderContext) : m_renderContext(renderContext) {}
 
 		/** @brief .ddsを読み、GPUに送り終えるまで待つ */
 		void Load(const std::filesystem::path& path);
@@ -63,7 +60,6 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&               m_memory;
 		render::RenderContext&      m_renderContext;
 		render::GpuResource         m_resource;    // 色のデータを入れるテクスチャ
 		D3D12_GPU_DESCRIPTOR_HANDLE m_gpuHandle{}; // シェーダーがSRVを探す場所
@@ -76,7 +72,7 @@ namespace fangEngine::resource
 	class TextureBank : public ResourceBank<Texture>
 	{
 	public:
-		TextureBank(core::Memory& memory, render::RenderContext& renderContext) : ResourceBank(memory), m_renderContext(renderContext) {}
+		explicit TextureBank(render::RenderContext& renderContext) : m_renderContext(renderContext) {}
 
 		const wchar_t* GetExtension() const override { return L".dds"; }
 		void Load(const std::filesystem::path& path) override;

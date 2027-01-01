@@ -21,12 +21,6 @@
 #include "RootMotion.h"
 
 
-namespace fangEngine::core
-{
-	class Memory;
-} // namespace fangEngine::core
-
-
 namespace fangEngine::render
 {
 	class ModelRender;
@@ -104,7 +98,7 @@ namespace fangEngine::animation
 
 	private:
 		/** @brief モデルの骨を、骨格の関節と名前で対応させる。骨格にない骨があれば止める */
-		Animator(core::Memory& memory, AnimationSystem& animationSystem, AnimatorId animatorId, const resource::AnimationSet& animationSet, const resource::Model& model, render::ModelRender& modelRender);
+		Animator(AnimationSystem& animationSystem, AnimatorId animatorId, const resource::AnimationSet& animationSet, const resource::Model& model, render::ModelRender& modelRender);
 
 		/** @brief 再生位置とフェードの重みを進め、ルートモーションを出す。Playの前は何もしない */
 		void Advance(float deltaTime);

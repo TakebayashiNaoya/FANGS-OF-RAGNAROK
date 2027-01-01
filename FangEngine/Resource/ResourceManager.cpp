@@ -24,15 +24,12 @@ namespace fangEngine::resource
 	} // namespace
 
 
-	ResourceManager::ResourceManager(render::RenderContext& renderContext, core::Memory& memory)
-		: m_memory(memory)
-		, m_textureBank(memory, renderContext)
-		, m_modelBank(memory, renderContext, m_textureBank)
-		, m_skeletonBank(memory)
-		, m_animationClipBank(memory)
-		, m_animationSetBank(memory, m_skeletonBank, m_animationClipBank)
-		, m_uiLayoutBank(memory, m_textureBank)
-		, m_gameBanks(memory, core::enMemoryCategory_Asset, "ResourceManager")
+	ResourceManager::ResourceManager(render::RenderContext& renderContext)
+		: m_textureBank(renderContext)
+		, m_modelBank(renderContext, m_textureBank)
+		, m_animationSetBank(m_skeletonBank, m_animationClipBank)
+		, m_uiLayoutBank(m_textureBank)
+		, m_gameBanks(core::enMemoryCategory_Asset, "ResourceManager")
 	{
 	}
 

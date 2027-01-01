@@ -52,11 +52,11 @@ namespace fangEngine::gameObject
 		static constexpr std::uint32_t MAX_OBJECT_COUNT = 1024; // 同時に置けるオブジェクトの数。超えたらFatal
 
 		// 作ったオブジェクトは、ここで受け取った物に所属する
-		GameObjectManager(core::Memory& memory, physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager, animation::AnimationSystem& animationSystem)
-			: m_memory(memory), m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager), m_animationSystem(animationSystem)
-			, m_pendingObjects(memory, core::enMemoryCategory_Other, "GameObjectManager")
+		GameObjectManager(physics::PhysicsWorld& physicsWorld, render::RenderScene& renderScene, const resource::ResourceManager& resourceManager, animation::AnimationSystem& animationSystem)
+			: m_physicsWorld(physicsWorld), m_renderScene(renderScene), m_resourceManager(resourceManager), m_animationSystem(animationSystem)
+			, m_pendingObjects(core::enMemoryCategory_Other, "GameObjectManager")
 			, m_objects(MakeObjectGroups(m_pendingObjects.get_allocator(), std::make_index_sequence<enUpdateGroup_Num>()))
-			, m_slots(memory, core::enMemoryCategory_Other, "GameObjectManager", MAX_OBJECT_COUNT) {}
+			, m_slots(core::enMemoryCategory_Other, "GameObjectManager", MAX_OBJECT_COUNT) {}
 		~GameObjectManager();
 		void Update(EnUpdateGroup group);
 
@@ -108,7 +108,6 @@ namespace fangEngine::gameObject
 
 
 	private:
-		core::Memory&                    m_memory;
 		physics::PhysicsWorld&           m_physicsWorld;
 		render::RenderScene&             m_renderScene;
 		const resource::ResourceManager& m_resourceManager;
@@ -126,7 +125,7 @@ namespace fangEngine::gameObject
 	template <typename T, typename... Args> T* GameObjectManager::CreateObject(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<IGameObject, T>, "IGameObjectの派生クラスを指定してください");
-		std::unique_ptr<IGameObject> object(new (m_memory, core::enMemoryCategory_Other, "GameObject") T(std::forward<Args>(args)...));
+		std::unique_ptr<IGameObject> object(new (core::enMemoryCategory_Other, "GameObject") T(std::forward<Args>(args)...));
 		object->m_physicsWorld = &m_physicsWorld;
 		object->m_renderScene = &m_renderScene;
 		object->m_resourceManager = &m_resourceManager;

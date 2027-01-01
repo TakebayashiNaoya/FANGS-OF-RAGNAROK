@@ -61,8 +61,8 @@ namespace fangEngine
 
 	void Application::Initialize()
 	{
-		core::GameTime::CreateInstance(m_memory);
-		audio::AudioSystem::CreateInstance(m_memory);
+		core::GameTime::CreateInstance();
+		audio::AudioSystem::CreateInstance();
 
 		// ウィンドウを作る
 		m_window = CreateMainWindow();
@@ -84,7 +84,7 @@ namespace fangEngine
 		debugOverlay.AddSlotView("GameObject", m_gameObjectManager.GetObjectIds());
 
 		// InputManagerを作る
-		m_inputManager.Initialize(m_window, m_memory);
+		m_inputManager.Initialize(m_window);
 	}
 
 

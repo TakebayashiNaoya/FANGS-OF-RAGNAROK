@@ -24,10 +24,10 @@ namespace fangEngine::audio
 	class AudioSystem : public core::MemoryObject, private core::Noncopyable
 	{
 	public:
-		static void CreateInstance(core::Memory& memory)
+		static void CreateInstance()
 		{
 			assert(s_instance == nullptr);
-			s_instance = new (memory, core::enMemoryCategory_Audio, "AudioSystem") AudioSystem(memory);
+			s_instance = new (core::enMemoryCategory_Audio, "AudioSystem") AudioSystem();
 		}
 		static AudioSystem& GetInstance()
 		{
@@ -48,7 +48,7 @@ namespace fangEngine::audio
 
 
 	private:
-		AudioSystem(core::Memory& memory);
+		AudioSystem();
 		~AudioSystem();
 
 

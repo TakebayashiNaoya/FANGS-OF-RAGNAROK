@@ -48,9 +48,6 @@ namespace fangEngine::physics
 		JPH::TempAllocatorImpl              temporaryAllocator{ TEMPORARY_MEMORY_BYTES };
 		JPH::JobSystemSingleThreaded        jobSystem{ JPH::cMaxPhysicsJobs };
 		JPH::PhysicsSystem                  physicsSystem;
-		core::Memory&                       memory; // ColliderとCharacterMoverを作るため。
-
-		explicit Impl(core::Memory& memory) : memory(memory) {}
 
 #ifdef JPH_DEBUG_RENDERER
 		std::unique_ptr<JPH::DebugRenderer> debugRenderer; // DrawDebugを初めて呼んだときに作る。

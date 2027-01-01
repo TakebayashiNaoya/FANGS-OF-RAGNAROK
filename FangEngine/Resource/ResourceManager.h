@@ -37,12 +37,12 @@ namespace fangEngine::resource
 	class ResourceManager : private core::Noncopyable
 	{
 	public:
-		ResourceManager(render::RenderContext& renderContext, core::Memory& memory);
+		explicit ResourceManager(render::RenderContext& renderContext);
 
 		/** @brief ゲームのバンクを足した逆の順に壊す。後のバンクは先のバンクの物を指しているため */
 		~ResourceManager();
 
-		/** @brief ゲームのバンクをT(memory, args...)で作って足す。同じ型か同じ拡張子のバンクがあれば止める */
+		/** @brief ゲームのバンクをT(args...)で作って足す。同じ型か同じ拡張子のバンクがあれば止める */
 		template <typename T, typename... Args> T& AddResourceBank(Args&&... args);
 
 		/** @brief 足したゲームのバンクを型で引く。なければ止める */
@@ -68,8 +68,6 @@ namespace fangEngine::resource
 
 
 	private:
-		core::Memory&     m_memory;
-
 		// エンジンのバンク。引く相手が先に来る順に並べる。読むのもこの順
 		TextureBank       m_textureBank;		// .dds
 		ModelBank         m_modelBank;			// .fmodel
@@ -93,7 +91,7 @@ namespace fangEngine::resource
 			core::Fatal(text.c_str());
 		}
 
-		std::unique_ptr<IResourceBank> bank(new (m_memory, core::enMemoryCategory_Asset, "ResourceManager") T(m_memory, std::forward<Args>(args)...));
+		std::unique_ptr<IResourceBank> bank(new (core::enMemoryCategory_Asset, "ResourceManager") T(std::forward<Args>(args)...));
 		CheckExtension(*bank);
 		T* ptr = static_cast<T*>(bank.get());
 		m_gameBanks.push_back(std::move(bank));

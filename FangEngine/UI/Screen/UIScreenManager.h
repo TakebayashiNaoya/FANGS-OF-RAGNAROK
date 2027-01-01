@@ -26,7 +26,7 @@ namespace fangEngine::ui
 	class UIScreenManager : private core::Noncopyable
 	{
 	public:
-		explicit UIScreenManager(core::Memory& memory);
+		UIScreenManager();
 		~UIScreenManager();
 
 		/** @brief 画面を作って足す。まだ開かない */
@@ -76,8 +76,6 @@ namespace fangEngine::ui
 
 
 	private:
-		core::Memory&	m_memory;
-
 		// 管理対象
 		core::Vector<std::unique_ptr<UIScreen>>	m_screens;
 
@@ -98,7 +96,7 @@ namespace fangEngine::ui
 			core::Fatal(text.c_str());
 		}
 
-		std::unique_ptr<UIScreen> screen(new (m_memory, core::enMemoryCategory_Other, "UI") T(m_memory, std::forward<Args>(args)...));
+		std::unique_ptr<UIScreen> screen(new (core::enMemoryCategory_Other, "UI") T(std::forward<Args>(args)...));
 		CheckSortOrder(*screen);
 		T* ptr = static_cast<T*>(screen.get());
 		m_screens.push_back(std::move(screen));

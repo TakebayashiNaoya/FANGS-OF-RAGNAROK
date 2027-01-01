@@ -12,11 +12,10 @@
 
 namespace fangEngine::animation
 {
-	AnimationSystem::AnimationSystem(core::Memory& memory)
-		: m_memory(memory)
-		, m_animators(memory, core::enMemoryCategory_Animation, "AnimationSystem")
+	AnimationSystem::AnimationSystem()
+		: m_animators(core::enMemoryCategory_Animation, "AnimationSystem")
 	{
-		RegisterOzzAllocator(memory);
+		RegisterOzzAllocator();
 	}
 
 
@@ -35,7 +34,7 @@ namespace fangEngine::animation
 			return nullptr;
 		}
 
-		auto animator = std::unique_ptr<Animator>(new (m_memory, core::enMemoryCategory_Animation, "Animator") Animator(m_memory, *this, animatorId, animationSet, model, modelRender));
+		auto animator = std::unique_ptr<Animator>(new (core::enMemoryCategory_Animation, "Animator") Animator(*this, animatorId, animationSet, model, modelRender));
 		m_animators[animatorId] = animator.get();
 		return animator;
 	}

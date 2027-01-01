@@ -19,7 +19,7 @@ namespace fangEngine::render
 		const RenderObjectId renderObjectId = AddRenderObject(*initData.model, core::Matrix{});
 		if (renderObjectId == INVALID_RENDER_OBJECT_ID) return nullptr;
 
-		auto modelRender = std::unique_ptr<ModelRender>(new (m_memory, core::enMemoryCategory_Render, "ModelRender") ModelRender(*this, renderObjectId));
+		auto modelRender = std::unique_ptr<ModelRender>(new (core::enMemoryCategory_Render, "ModelRender") ModelRender(*this, renderObjectId));
 		modelRender->SetForwardRendering(initData.isForwardRendering);
 		modelRender->SetVisible(initData.isVisible);
 		modelRender->SetPbrOffset(initData.metallicOffset, initData.roughnessOffset);

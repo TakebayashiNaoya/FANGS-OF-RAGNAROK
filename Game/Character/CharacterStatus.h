@@ -45,8 +45,6 @@ namespace game
 	class CharacterParameterBank : public fangEngine::resource::ResourceBank<CharacterParameter>
 	{
 	public:
-		explicit CharacterParameterBank(fangEngine::core::Memory& memory) : ResourceBank(memory) {}
-
 		const wchar_t* GetExtension() const override { return L".character.json"; }
 		void Load(const std::filesystem::path& path) override { Register(path, std::make_unique<CharacterParameter>(LoadJsonFile<CharacterParameter>(path))); }
 	};

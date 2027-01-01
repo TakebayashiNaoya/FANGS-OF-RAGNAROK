@@ -24,8 +24,8 @@ namespace fangEngine::core
 	public:
 		static constexpr std::uint32_t INVALID_ID = IdAllocator<N>::INVALID_ID;
 
-		SlotPool(Memory& memory, EnMemoryCategory category, const char* tag)
-			: m_slots(memory, category, tag, N) {}
+		SlotPool(EnMemoryCategory category, const char* tag)
+			: m_slots(category, tag, N) {}
 
 		/** @brief 空いている枠に値を入れ、その番号を返す。空きがなければINVALID_IDを返す */
 		[[nodiscard]] std::uint32_t Add(const T& value)

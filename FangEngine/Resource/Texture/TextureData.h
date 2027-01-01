@@ -17,8 +17,8 @@ namespace fangEngine::resource
 	struct TextureData
 	{
 		// 読む間だけ持つため、アセットではなくその他で数える
-		explicit TextureData(core::Memory& memory)
-			: pixels(memory, core::enMemoryCategory_Other, "Load")
+		TextureData()
+			: pixels(core::enMemoryCategory_Other, "Load")
 		{}
 
 		DXGI_FORMAT format{};              // テクスチャのフォーマット

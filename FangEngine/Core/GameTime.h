@@ -18,10 +18,10 @@ namespace fangEngine::core
 	{
 	public:
 		// 作るのと壊すのはApplicationだけ
-		static void CreateInstance(Memory& memory)
+		static void CreateInstance()
 		{
 			assert(s_instance == nullptr);
-			s_instance = new (memory, enMemoryCategory_Other, "GameTime") GameTime();
+			s_instance = new (enMemoryCategory_Other, "GameTime") GameTime();
 		}
 		static GameTime& GetInstance()
 		{

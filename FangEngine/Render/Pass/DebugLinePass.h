@@ -34,10 +34,10 @@ namespace fangEngine::render
 
 
 	public:
-		explicit DebugLinePass(core::Memory& memory)
-			: m_vertexShader(memory, core::enMemoryCategory_Debug)
-			, m_pixelShader(memory, core::enMemoryCategory_Debug)
-			, m_pendingVertices(memory, core::enMemoryCategory_Debug, "DebugLinePass")
+		DebugLinePass()
+			: m_vertexShader(core::enMemoryCategory_Debug)
+			, m_pixelShader(core::enMemoryCategory_Debug)
+			, m_pendingVertices(core::enMemoryCategory_Debug, "DebugLinePass")
 		{}
 
 		void Initialize(RenderContext& renderContext);

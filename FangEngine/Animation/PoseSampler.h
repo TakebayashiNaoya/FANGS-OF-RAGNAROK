@@ -11,12 +11,6 @@
 #include "Core/Noncopyable.h"
 
 
-namespace fangEngine::core
-{
-	class Memory;
-} // namespace fangEngine::core
-
-
 namespace fangEngine::resource
 {
 	class AnimationClip;
@@ -45,7 +39,7 @@ namespace fangEngine::animation
 	public:
 		static constexpr size_t MAX_INPUT_COUNT = 6; // フェード中の3層 × 両隣の2本
 
-		PoseSampler(core::Memory& memory, const resource::Skeleton& skeleton);
+		explicit PoseSampler(const resource::Skeleton& skeleton);
 		~PoseSampler();
 
 		/**

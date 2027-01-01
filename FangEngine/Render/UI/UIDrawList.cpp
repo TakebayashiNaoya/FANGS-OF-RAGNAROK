@@ -7,8 +7,8 @@
 
 namespace fangEngine::render
 {
-	UIDrawList::UIDrawList(core::Memory& memory)
-		: m_quads(memory, core::enMemoryCategory_Render, "UIDrawList")
+	UIDrawList::UIDrawList()
+		: m_quads(core::enMemoryCategory_Render, "UIDrawList")
 	{
 	}
 

@@ -36,7 +36,7 @@ namespace fangEngine::render
 
 
 	public:
-		explicit UIPass(core::Memory& memory);
+		UIPass();
 
 		void Initialize(RenderContext& renderContext);
 

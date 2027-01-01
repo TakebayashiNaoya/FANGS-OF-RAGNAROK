@@ -86,7 +86,7 @@ namespace fangEngine::physics
 			layer,
 			radius
 		});
-		return std::unique_ptr<CharacterMover>(new (m_impl->memory, core::enMemoryCategory_Physics, "CharacterMover") CharacterMover(std::move(impl), position));
+		return std::unique_ptr<CharacterMover>(new (core::enMemoryCategory_Physics, "CharacterMover") CharacterMover(std::move(impl), position));
 	}
 
 

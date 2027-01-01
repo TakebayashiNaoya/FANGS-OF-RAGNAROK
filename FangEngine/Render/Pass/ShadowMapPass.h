@@ -37,10 +37,10 @@ namespace fangEngine::render
 	class ShadowMapPass : private core::Noncopyable
 	{
 	public:
-		explicit ShadowMapPass(core::Memory& memory)
-			: m_vertexShader(memory, core::enMemoryCategory_Render)
-			, m_skinnedVertexShader(memory, core::enMemoryCategory_Render)
-			, m_pixelShader(memory, core::enMemoryCategory_Render)
+		ShadowMapPass()
+			: m_vertexShader(core::enMemoryCategory_Render)
+			, m_skinnedVertexShader(core::enMemoryCategory_Render)
+			, m_pixelShader(core::enMemoryCategory_Render)
 		{}
 
 		void Initialize(RenderContext& renderContext);

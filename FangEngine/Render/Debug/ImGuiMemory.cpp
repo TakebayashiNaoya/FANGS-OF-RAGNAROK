@@ -16,21 +16,21 @@ namespace fangEngine::render
 		constexpr const char* IMGUI_TAG = "ImGui";
 
 
-		void* Allocate(size_t size, void* userData)
+		void* Allocate(size_t size, void*)
 		{
-			return static_cast<core::Memory*>(userData)->MallocMemory(size, core::enMemoryCategory_Debug, IMGUI_TAG);
+			return core::Memory::GetInstance().MallocMemory(size, core::enMemoryCategory_Debug, IMGUI_TAG);
 		}
 
 
-		void Free(void* block, void* userData)
+		void Free(void* block, void*)
 		{
-			static_cast<core::Memory*>(userData)->FreeMemory(block);
+			core::Memory::GetInstance().FreeMemory(block);
 		}
 	} // namespace
 
 
-	void RegisterImGuiAllocator(core::Memory& memory)
+	void RegisterImGuiAllocator()
 	{
-		ImGui::SetAllocatorFunctions(Allocate, Free, &memory);
+		ImGui::SetAllocatorFunctions(Allocate, Free);
 	}
 } // namespace fangEngine::render

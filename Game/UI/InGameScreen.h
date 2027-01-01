@@ -16,7 +16,7 @@ namespace game
 	class InGameScreen final : public fangEngine::ui::UIScreen
 	{
 	public:
-		explicit InGameScreen(fangEngine::core::Memory& memory);
+		InGameScreen();
 
 		void OnCreate() override;
 

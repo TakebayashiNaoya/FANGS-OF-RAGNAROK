@@ -26,9 +26,9 @@ namespace fangEngine::render
 	class OutputPass : private core::Noncopyable
 	{
 	public:
-		explicit OutputPass(core::Memory& memory)
-			: m_vertexShader(memory, core::enMemoryCategory_Render)
-			, m_pixelShader(memory, core::enMemoryCategory_Render)
+		OutputPass()
+			: m_vertexShader(core::enMemoryCategory_Render)
+			, m_pixelShader(core::enMemoryCategory_Render)
 		{}
 
 		void Initialize(RenderContext& renderContext);

@@ -35,7 +35,7 @@ namespace fangEngine::render
 
 
 	public:
-		explicit RenderContext(core::Memory& memory);
+		RenderContext();
 		~RenderContext();
 
 

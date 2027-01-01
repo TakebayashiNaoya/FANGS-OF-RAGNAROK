@@ -68,7 +68,7 @@ namespace fangEngine::resource
 			uint32_t			uiPartsCount = 0;
 		};
 
-		explicit UILayout(core::Memory& memory);
+		UILayout();
 
 		/** @brief .layout.jsonを読み、テクスチャを先に読んだ物から引く */
 		void Load(const std::filesystem::path& path, const TextureBank& textureBank);
@@ -95,7 +95,7 @@ namespace fangEngine::resource
 	class UILayoutBank : public ResourceBank<UILayout>
 	{
 	public:
-		UILayoutBank(core::Memory& memory, const TextureBank& textureBank) : ResourceBank(memory), m_textureBank(textureBank) {}
+		explicit UILayoutBank(const TextureBank& textureBank) : m_textureBank(textureBank) {}
 
 		const wchar_t* GetExtension() const override { return L".layout.json"; }
 		void Load(const std::filesystem::path& path) override;

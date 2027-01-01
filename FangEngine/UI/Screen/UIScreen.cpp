@@ -13,10 +13,9 @@
 
 namespace fangEngine::ui
 {
-	UIObjectList::UIObjectList(core::Memory& memory, UIObject* parent)
-		: m_memory(memory)
-		, m_parent(parent)
-		, m_objects(memory, core::enMemoryCategory_Other, "UI")
+	UIObjectList::UIObjectList(UIObject* parent)
+		: m_parent(parent)
+		, m_objects(core::enMemoryCategory_Other, "UI")
 	{
 	}
 
@@ -26,7 +25,7 @@ namespace fangEngine::ui
 
 	UIObject& UIObjectList::Add(std::string_view name)
 	{
-		m_objects.emplace_back(new (m_memory, core::enMemoryCategory_Other, "UI") UIObject(m_memory, name, m_parent));
+		m_objects.emplace_back(new (core::enMemoryCategory_Other, "UI") UIObject(name, m_parent));
 		return *m_objects.back();
 	}
 
@@ -60,8 +59,8 @@ namespace fangEngine::ui
 	/*************************************************************/
 
 
-	UIScreen::UIScreen(core::Memory& memory, int sortOrder, bool isCapturingInput)
-		: m_uiObjects(memory, nullptr)
+	UIScreen::UIScreen(int sortOrder, bool isCapturingInput)
+		: m_uiObjects(nullptr)
 		, m_sortOrder(sortOrder)
 		, m_isCapturingInput(isCapturingInput)
 	{
@@ -104,12 +103,11 @@ namespace fangEngine::ui
 	/*************************************************************/
 
 
-	UIObject::UIObject(core::Memory& memory, std::string_view name, UIObject* parent)
-		: m_memory(memory)
-		, m_name(name)
+	UIObject::UIObject(std::string_view name, UIObject* parent)
+		: m_name(name)
 		, m_parent(parent)
-		, m_uiObjects(memory, this)
-		, m_uiParts(memory, core::enMemoryCategory_Other, "UI")
+		, m_uiObjects(this)
+		, m_uiParts(core::enMemoryCategory_Other, "UI")
 	{
 	}
 
