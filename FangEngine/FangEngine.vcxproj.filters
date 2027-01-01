@@ -186,7 +186,7 @@
     <ClCompile Include="Render\Pass\ShadowMapPass.cpp">
       <Filter>Render\Pass</Filter>
     </ClCompile>
-    <ClCompile Include="Render\Scene\GBuffer.cpp">
+    <ClCompile Include="Render\Scene\GBufferTarget.cpp">
       <Filter>Render\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp">
@@ -636,7 +636,7 @@
     <ClInclude Include="Render\Scene\FrameData.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Render\Scene\GBuffer.h">
+    <ClInclude Include="Render\Scene\GBufferTarget.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Render\Pass\DeferredLightingPass.h">

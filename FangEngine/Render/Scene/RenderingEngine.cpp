@@ -61,7 +61,7 @@ namespace fangEngine::render
 		// SRVは表の枠に書くため、描き先を作り直しても同じ場所にある。
 		const DescriptorHeaps& descriptorHeaps = renderContext.GetDescriptorHeaps();
 		m_frameData.shadowMapSRV = descriptorHeaps.GetSRVGpuHandle(enSRVSlot_ShadowMap);
-		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
 			m_frameData.gBufferSRVs[index] = descriptorHeaps.GetSRVGpuHandle(static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index));
 		}
@@ -140,7 +140,7 @@ namespace fangEngine::render
 
 		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
 		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = renderContext.GetDepthBufferTarget().GetDSVHandle();
-		commandList->OMSetRenderTargets(enGBufferTarget_Num, m_gBuffer.GetRTVHandles().data(), FALSE, &dsvHandle);
+		commandList->OMSetRenderTargets(enGBufferSurface_Num, m_gBuffer.GetRTVHandles().data(), FALSE, &dsvHandle);
 
 		m_modelPass.BeginRender(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 		m_modelPass.RenderDeferred(commandList, frameIndex, renderScene);

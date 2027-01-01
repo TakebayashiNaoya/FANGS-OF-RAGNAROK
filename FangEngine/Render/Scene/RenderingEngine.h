@@ -15,7 +15,7 @@
 #include "Light/SceneLight.h"
 
 #include "FrameData.h"
-#include "GBuffer.h"
+#include "GBufferTarget.h"
 #include "Render/Pass/ShadowMapPass.h"
 #include "Render/Pass/ModelPass.h"
 #include "Render/Pass/DeferredLightingPass.h"
@@ -62,7 +62,7 @@ namespace fangEngine::render
 
 		ShadowMapPass                  m_shadowMapPass;
 		ModelPass                      m_modelPass;
-		GBuffer                        m_gBuffer;
+		GBufferTarget                  m_gBuffer;
 		DeferredLightingPass           m_deferredLightingPass;
 		ConstantBuffer<LightConstants> m_lightConstantBuffer; // フォワードとライティングが同じ値を読むため、ここで1回書く
 		DebugLinePass                  m_debugLinePass;

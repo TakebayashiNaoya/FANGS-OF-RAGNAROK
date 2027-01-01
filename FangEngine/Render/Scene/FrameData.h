@@ -5,7 +5,7 @@
 #pragma once
 #include <d3d12.h>
 
-#include "GBuffer.h"
+#include "GBufferTarget.h"
 
 
 namespace fangEngine::render
@@ -25,7 +25,7 @@ namespace fangEngine::render
 	{
 		// Initializeで1回だけ置く物
 		D3D12_GPU_DESCRIPTOR_HANDLE	shadowMapSRV{};
-		D3D12_GPU_DESCRIPTOR_HANDLE	gBufferSRVs[enGBufferTarget_Num]{};
+		D3D12_GPU_DESCRIPTOR_HANDLE	gBufferSRVs[enGBufferSurface_Num]{};
 		D3D12_GPU_DESCRIPTOR_HANDLE	depthSRV{};
 
 		// 毎フレームExecuteの頭で置く物

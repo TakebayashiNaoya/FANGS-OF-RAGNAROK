@@ -19,7 +19,7 @@
     <ClCompile Include="Win32Window.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Render\Pass\DeferredLightingPass.cpp" />
-    <ClCompile Include="Render\Scene\GBuffer.cpp" />
+    <ClCompile Include="Render\Scene\GBufferTarget.cpp" />
     <ClCompile Include="Render\Scene\ModelRender.cpp" />
     <ClCompile Include="Render\Scene\RenderingEngine.cpp" />
     <ClCompile Include="Render\Scene\RenderScene.cpp" />
@@ -100,7 +100,7 @@
     <ClInclude Include="Render\Scene\CameraData.h" />
     <ClInclude Include="Render\Pass\DeferredLightingPass.h" />
     <ClInclude Include="Render\Scene\FrameData.h" />
-    <ClInclude Include="Render\Scene\GBuffer.h" />
+    <ClInclude Include="Render\Scene\GBufferTarget.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
     <ClInclude Include="Render\Scene\RenderingEngine.h" />
     <ClInclude Include="Render\Scene\RenderScene.h" />

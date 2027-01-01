@@ -124,7 +124,7 @@ namespace fangEngine::render
 		// 定数とテクスチャをセットする
 		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &frameData.renderView->GetInverseViewProjection().elements, 0);
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, frameData.lightConstantBufferAddress);
-		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
 			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, frameData.gBufferSRVs[index]);
 		}

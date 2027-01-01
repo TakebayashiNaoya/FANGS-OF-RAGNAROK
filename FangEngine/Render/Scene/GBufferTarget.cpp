@@ -1,8 +1,8 @@
 ﻿/**
- * @file GBuffer.cpp
+ * @file GBufferTarget.cpp
  * @brief ディファードで素材を書き込む描き先をまとめたクラスの実装
  */
-#include "GBuffer.h"
+#include "GBufferTarget.h"
 
 #include <iterator>
 
@@ -13,18 +13,18 @@ namespace fangEngine::render
 {
 	namespace
 	{
-		// EnGBufferTargetの順に並べた形式。GBuffer.hlsliの書き方と合わせる
+		// EnGBufferSurfaceの順に並べた形式。GBuffer.hlsliの書き方と合わせる
 		constexpr DXGI_FORMAT FORMATS[] =
 		{
 			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, // ベースカラー
 			DXGI_FORMAT_R16G16B16A16_FLOAT,  // 法線
 			DXGI_FORMAT_R8G8_UNORM,          // metallicとroughness
 		};
-		static_assert(std::size(FORMATS) == enGBufferTarget_Num);
+		static_assert(std::size(FORMATS) == enGBufferSurface_Num);
 	}
 
 
-	void GBuffer::SetSize(RenderContext& renderContext, UINT width, UINT height)
+	void GBufferTarget::SetSize(RenderContext& renderContext, UINT width, UINT height)
 	{
 		if (width == m_width && height == m_height) return;
 
@@ -32,7 +32,7 @@ namespace fangEngine::render
 		renderContext.WaitForGpu();
 
 		// 渡された幅と高さで作る。
-		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
 			RenderTargetDesc desc{};
 			desc.format = FORMATS[index];
@@ -42,8 +42,8 @@ namespace fangEngine::render
 			desc.rtvSlot = static_cast<EnRTVSlot>(enRTVSlot_GBuffer0 + index);
 			desc.srvSlot = static_cast<EnSRVSlot>(enSRVSlot_GBuffer0 + index);
 
-			m_gBufferTargets[index].Create(renderContext, desc);
-			m_rtvHandles[index] = m_gBufferTargets[index].GetRTVHandle();
+			m_surfaceTargets[index].Create(renderContext, desc);
+			m_rtvHandles[index] = m_surfaceTargets[index].GetRTVHandle();
 		}
 
 		m_width  = width;
@@ -51,17 +51,17 @@ namespace fangEngine::render
 	}
 
 
-	void GBuffer::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after)
+	void GBufferTarget::Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after)
 	{
-		for (RenderTarget& renderTarget : m_gBufferTargets)
+		for (RenderTarget& surfaceTarget : m_surfaceTargets)
 		{
-			renderTarget.Transition(commandList, after);
+			surfaceTarget.Transition(commandList, after);
 		}
 	}
 
 
-	DXGI_FORMAT GBuffer::GetFormat(EnGBufferTarget target)
+	DXGI_FORMAT GBufferTarget::GetFormat(EnGBufferSurface surface)
 	{
-		return FORMATS[target];
+		return FORMATS[surface];
 	}
 } // namespace fangEngine::render

@@ -12,7 +12,7 @@
 
 #include "Resource/Model/Model.h"
 #include "Render/Scene/RenderPath.h"
-#include "Render/Scene/GBuffer.h"
+#include "Render/Scene/GBufferTarget.h"
 
 
 namespace fangEngine::render
@@ -209,10 +209,10 @@ namespace fangEngine::render
 		// Gバッファに描くときは、ピクセルシェーダーと描き先だけを替える
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC gBufferPipelineStateDesc = pipelineStateDesc;
 		gBufferPipelineStateDesc.PS               = m_gBufferPixelShader.GetByteCode();
-		gBufferPipelineStateDesc.NumRenderTargets = enGBufferTarget_Num;
-		for (UINT index = 0; index < enGBufferTarget_Num; ++index)
+		gBufferPipelineStateDesc.NumRenderTargets = enGBufferSurface_Num;
+		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
-			gBufferPipelineStateDesc.RTVFormats[index] = GBuffer::GetFormat(static_cast<EnGBufferTarget>(index));
+			gBufferPipelineStateDesc.RTVFormats[index] = GBufferTarget::GetFormat(static_cast<EnGBufferSurface>(index));
 		}
 		CreateOpaquePipelineStates(device, gBufferPipelineStateDesc, m_gBufferPipelineStates);
 
