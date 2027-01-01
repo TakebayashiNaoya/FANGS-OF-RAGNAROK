@@ -59,7 +59,7 @@ namespace fangEngine
 		render::RenderContext m_renderContext{ m_memory };
 
 		// アニメーション
-		animation::AnimationSystem m_animationSystem{ m_memory }; // 骨格とクリップを読む前にozzの確保をMemoryに通すため、ResourceManagerより上に置く。GameObjectのAnimatorが枠を返すため、GameObjectより後に壊れる
+		animation::AnimationSystem m_animationSystem; // 骨格とクリップを読む前にozzの確保をMemoryに通すため、ResourceManagerより上に置く。GameObjectのAnimatorが枠を返すため、GameObjectより後に壊れる
 
 		// 描画
 		resource::ResourceManager m_resourceManager{ m_renderContext, m_memory }; // モデルのGPUの物をRenderContextより先に捨てるため、下に置く
@@ -70,7 +70,7 @@ namespace fangEngine
 
 		// 入力と物理
 		input::InputManager   m_inputManager; // GameObjectがActionSetの参照を持つため、GameObjectより後に壊れるように上に置く
-		physics::PhysicsWorld m_physicsWorld{ m_memory }; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。
+		physics::PhysicsWorld m_physicsWorld; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。
 
 		// UI
 		ui::UIContext m_uiContext{ m_memory, m_resourceManager }; // GameObjectが画面を引いて値を押し込むため、GameObjectより後に壊れるように上に置く

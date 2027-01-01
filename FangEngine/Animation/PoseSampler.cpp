@@ -34,14 +34,14 @@ namespace fangEngine::animation
 	};
 
 
-	PoseSampler::PoseSampler(core::Memory& memory, const resource::Skeleton& skeleton)
+	PoseSampler::PoseSampler(const resource::Skeleton& skeleton)
 		: m_skeleton(skeleton)
 	{
 		const ozz::animation::Skeleton& ozzSkeleton = skeleton.GetImpl().skeleton;
 
 		// 作業用のバッファを関節の数だけ取る
 		// Contextは動かせない型のため、Implを作ってから大きさを決める
-		m_impl.reset(new (memory, core::enMemoryCategory_Animation, "PoseSampler") Impl());
+		m_impl.reset(new (core::enMemoryCategory_Animation, "PoseSampler") Impl());
 		for (size_t inputIndex = 0; inputIndex < MAX_INPUT_COUNT; ++inputIndex)
 		{
 			m_impl->contexts[inputIndex].Resize(ozzSkeleton.num_joints());

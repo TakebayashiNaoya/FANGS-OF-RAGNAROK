@@ -10,12 +10,6 @@
 #include "Core/Noncopyable.h"
 
 
-namespace fangEngine::core
-{
-	class Memory;
-} // namespace fangEngine::core
-
-
 namespace fangEngine::render
 {
 	class ModelRender;
@@ -41,7 +35,7 @@ namespace fangEngine::animation
 
 	/**
 	 * @brief アニメーションをまとめて動かす仕組み
-	 * @details ozzの確保をmemoryに通す。骨格とクリップを読む前に作るため、ResourceManagerより先に作る。
+	 * @details ozzの確保をcore::Memoryに通す。骨格とクリップを読む前に作るため、ResourceManagerより先に作る。
 	 */
 	class AnimationSystem : private core::Noncopyable
 	{
@@ -52,7 +46,7 @@ namespace fangEngine::animation
 
 
 	public:
-		explicit AnimationSystem(core::Memory& memory);
+		AnimationSystem();
 		~AnimationSystem();
 
 		/**
@@ -76,8 +70,7 @@ namespace fangEngine::animation
 
 
 	private:
-		core::Memory& m_memory;
-		AnimatorPool  m_animators; // 動かすAnimatorの一覧
+		AnimatorPool m_animators; // 動かすAnimatorの一覧
 
 		friend class Animator; // 自分の枠を空けるため
 	};

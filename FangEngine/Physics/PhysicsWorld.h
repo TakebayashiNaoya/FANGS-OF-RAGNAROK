@@ -14,12 +14,6 @@
 #include "Core/Noncopyable.h"
 
 
-namespace fangEngine::core
-{
-	class Memory;
-} // namespace fangEngine::core
-
-
 namespace fangEngine::gameObject
 {
 	class IGameObject;
@@ -75,11 +69,7 @@ namespace fangEngine::physics
 
 
 	public:
-		/**
-		 * @brief Joltの確保をmemoryに通す。
-		 * @details 世界をいくつ作っても、同じmemoryを渡す。
-		 */
-		explicit PhysicsWorld(core::Memory& memory);
+		PhysicsWorld();
 		~PhysicsWorld();
 
 		/**

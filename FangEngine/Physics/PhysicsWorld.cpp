@@ -95,11 +95,11 @@ namespace fangEngine::physics
 			core::LogError(L"ボディの数が上限に達したため、作れませんでした。");
 			return nullptr;
 		}
-		return std::unique_ptr<Collider>(new (memory, core::enMemoryCategory_Physics, "Collider") Collider(*this, BodyId{ body.GetIndexAndSequenceNumber() }));
+		return std::unique_ptr<Collider>(new (core::enMemoryCategory_Physics, "Collider") Collider(*this, BodyId{ body.GetIndexAndSequenceNumber() }));
 	}
 
 
-	PhysicsWorld::PhysicsWorld(core::Memory& memory)
+	PhysicsWorld::PhysicsWorld()
 	{
 		if (g_worldCount == 0) {
 			RegisterJoltAllocator();
@@ -113,7 +113,7 @@ namespace fangEngine::physics
 		}
 		++g_worldCount;
 
-		m_impl = std::make_unique<Impl>(memory);
+		m_impl = std::make_unique<Impl>();
 		m_impl->physicsSystem.Init(
 			Impl::MAX_BODIES,
 			0, // ボディのミューテックスの数。0はJoltが決める。

@@ -33,14 +33,14 @@ namespace fangEngine::animation
 	} // namespace
 
 
-	Animator::Animator(core::Memory& memory, AnimationSystem& animationSystem, AnimatorId animatorId, const resource::AnimationSet& animationSet, const resource::Model& model, render::ModelRender& modelRender)
+	Animator::Animator(AnimationSystem& animationSystem, AnimatorId animatorId, const resource::AnimationSet& animationSet, const resource::Model& model, render::ModelRender& modelRender)
 		: m_animationSystem(animationSystem)
 		, m_animatorId(animatorId)
 		, m_animationSet(animationSet)
 		, m_model(model)
 		, m_modelRender(modelRender)
-		, m_poseSampler(memory, animationSet.GetSkeleton())
-		, m_jointMatrices(memory, core::enMemoryCategory_Animation, "Animator", animationSet.GetSkeleton().GetJointCount())
+		, m_poseSampler(animationSet.GetSkeleton())
+		, m_jointMatrices(core::enMemoryCategory_Animation, "Animator", animationSet.GetSkeleton().GetJointCount())
 	{
 		const resource::Skeleton& skeleton = animationSet.GetSkeleton();
 
