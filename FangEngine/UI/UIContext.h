@@ -28,7 +28,7 @@ namespace fangEngine::ui
 		/**
 		 * @param resourceManager レイアウトを引く口
 		 */
-		UIContext(core::Memory& memory, const resource::ResourceManager& resourceManager);
+		explicit UIContext(const resource::ResourceManager& resourceManager);
 
 		/**
 		 * @brief 画面を作り、読んであるレイアウトから階層を組んで足す。まだ開かない

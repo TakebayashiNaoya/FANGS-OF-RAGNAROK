@@ -45,7 +45,7 @@ namespace fangEngine::ui
 	class UIObjectList : private core::Noncopyable
 	{
 	public:
-		UIObjectList(core::Memory& memory, UIObject* parent);
+		explicit UIObjectList(UIObject* parent);
 		~UIObjectList();
 
 		/** @brief 作って後ろに足す */
@@ -62,8 +62,7 @@ namespace fangEngine::ui
 
 
 	private:
-		core::Memory&	m_memory;
-		UIObject*		m_parent;
+		UIObject*	m_parent;
 
 		// 管理対象
 		core::Vector<std::unique_ptr<UIObject>>	m_objects;	// 足した順
@@ -87,7 +86,7 @@ namespace fangEngine::ui
 		 * @param sortOrder 重なる順。大きいほど手前
 		 * @param isCapturingInput いちばん手前にある間、ゲームの入力を止めてUIが受けるか
 		 */
-		UIScreen(core::Memory& memory, int sortOrder, bool isCapturingInput);
+		UIScreen(int sortOrder, bool isCapturingInput);
 		virtual ~UIScreen();
 
 		/** @brief 描き先のRectから、直下から下のすべてのRectを出し直す */
@@ -153,7 +152,7 @@ namespace fangEngine::ui
 		/**
 		 * @param parent 画面の直下ならnullptr
 		 */
-		UIObject(core::Memory& memory, std::string_view name, UIObject* parent);
+		UIObject(std::string_view name, UIObject* parent);
 		~UIObject();
 		/** @brief 親のRectから、自分とパーツと子のRectを出し直す */
 		void UpdateRect(const UIRect& parentRect, float scale);
@@ -186,8 +185,6 @@ namespace fangEngine::ui
 
 
 	private:
-		core::Memory&	m_memory;
-
 		std::string		m_name;
 		UIObject*		m_parent;					// 画面の直下ならnullptr
 		UITransform		m_transform;				// 親のRectに対する置き方
@@ -299,7 +296,7 @@ namespace fangEngine::ui
 	template <typename T, typename... Args> T& UIObject::AddUIParts(Args&&... args)
 	{
 		static_assert(std::is_base_of_v<IUIParts, T>, "IUIPartsの派生クラスを指定してください");
-		std::unique_ptr<IUIParts> uiParts(new (m_memory, core::enMemoryCategory_Other, "UI") T(std::forward<Args>(args)...));
+		std::unique_ptr<IUIParts> uiParts(new (core::enMemoryCategory_Other, "UI") T(std::forward<Args>(args)...));
 		T* ptr = static_cast<T*>(uiParts.get());
 		uiParts->m_owner = this;
 		m_uiParts.push_back(std::move(uiParts));

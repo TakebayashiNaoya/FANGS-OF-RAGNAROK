@@ -73,14 +73,14 @@ namespace fangEngine
 		physics::PhysicsWorld m_physicsWorld; // GameObjectが世界にボディを置くため、GameObjectより後に壊れるように上に置く。
 
 		// UI
-		ui::UIContext m_uiContext{ m_memory, m_resourceManager }; // GameObjectが画面を引いて値を押し込むため、GameObjectより後に壊れるように上に置く
+		ui::UIContext m_uiContext{ m_resourceManager }; // GameObjectが画面を引いて値を押し込むため、GameObjectより後に壊れるように上に置く
 
 		// ゲーム
-		gameObject::GameObjectManager m_gameObjectManager{ m_memory, m_physicsWorld, m_renderScene, m_resourceManager, m_animationSystem }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
+		gameObject::GameObjectManager m_gameObjectManager{ m_physicsWorld, m_renderScene, m_resourceManager, m_animationSystem }; // GameObjectが描画関連のものを持つ可能性があるため、描画より先に壊れるようにrenderの下に置く
 
 		// 進行
 		level::LevelManager m_levelManager{ m_gameObjectManager };
-		scene::SceneManager m_sceneManager{ m_memory, m_gameObjectManager, m_levelManager, m_uiContext, m_inputManager.GetActions(), m_mainView }; // シーンが画面を閉じてレベルを捨てるため、いちばん先に壊れるよう最後に置く
+		scene::SceneManager m_sceneManager{ m_gameObjectManager, m_levelManager, m_uiContext, m_inputManager.GetActions(), m_mainView }; // シーンが画面を閉じてレベルを捨てるため、いちばん先に壊れるよう最後に置く
 
 		// ウィンドウ
 		HWND            m_window = nullptr;

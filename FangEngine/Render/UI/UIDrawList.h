@@ -19,7 +19,7 @@ namespace fangEngine::render
 	class UIDrawList : private core::Noncopyable
 	{
 	public:
-		explicit UIDrawList(core::Memory& memory);
+		UIDrawList();
 
 		void AddQuad(const UIQuad& quad);
 		const core::Vector<UIQuad>& GetQuads() const { return m_quads; }

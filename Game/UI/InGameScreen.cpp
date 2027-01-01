@@ -13,8 +13,8 @@ namespace game
 	} // namespace
 
 
-	InGameScreen::InGameScreen(fangEngine::core::Memory& memory)
-		: UIScreen(memory, SORT_ORDER, false)
+	InGameScreen::InGameScreen()
+		: UIScreen(SORT_ORDER, false)
 	{
 	}
 

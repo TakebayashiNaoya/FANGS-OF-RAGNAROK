@@ -9,12 +9,11 @@
 
 namespace fangEngine::ui
 {
-	UIScreenManager::UIScreenManager(core::Memory& memory)
-		: m_memory(memory)
-		, m_screens(memory, core::enMemoryCategory_Other, "UI")
-		, m_openScreens(memory, core::enMemoryCategory_Other, "UI")
-		, m_pendingOperations(memory, core::enMemoryCategory_Other, "UI")
-		, m_applyingOperations(memory, core::enMemoryCategory_Other, "UI")
+	UIScreenManager::UIScreenManager()
+		: m_screens(core::enMemoryCategory_Other, "UI")
+		, m_openScreens(core::enMemoryCategory_Other, "UI")
+		, m_pendingOperations(core::enMemoryCategory_Other, "UI")
+		, m_applyingOperations(core::enMemoryCategory_Other, "UI")
 	{
 	}
 
