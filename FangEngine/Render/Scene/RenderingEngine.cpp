@@ -123,8 +123,7 @@ namespace fangEngine::render
 
 	void RenderingEngine::Execute(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView, const SceneLight& sceneLight, const UIDrawList& uiDrawList)
 	{
-		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
-		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
 
 		// このフレームの描き先と、パスが読む物を置く
 		m_frameTargets.outputTarget = renderContext.GetCurrentBackBufferTarget();
@@ -150,24 +149,11 @@ namespace fangEngine::render
 		m_forwardPass.Render(renderContext, m_frameTargets, m_frameData);
 
 		// sceneTargetに当たり判定の線を重ねる。
-		m_debugLinePass.Render(commandList, frameIndex, renderView);
+		m_debugLinePass.Render(renderContext, m_frameTargets, m_frameData);
 
 		// outputTargetにシーンの絵を写し、UI、デバッグ情報の順に重ねる。
 		m_outputPass.Render(renderContext, m_frameTargets, m_frameData);
-		m_uiPass.Render(
-			commandList,
-			renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(),
-			frameIndex,
-			uiDrawList,
-			renderContext.GetBackBufferWidth(),
-			renderContext.GetBackBufferHeight()
-		);
-		m_debugOverlay.Render(
-			commandList,
-			renderContext.GetCpuFrameMilliseconds(),
-			renderContext.GetGpuFrameMilliseconds(),
-			m_memory,
-			renderContext
-		);
+		m_uiPass.Render(renderContext, m_frameTargets, m_frameData);
+		m_debugOverlay.Render(renderContext, m_frameTargets, m_frameData);
 	}
 } // namespace fangEngine::render

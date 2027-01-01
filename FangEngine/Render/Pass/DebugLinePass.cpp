@@ -8,7 +8,9 @@
 
 #include "Core/Log.h"
 
+#include "Render/Scene/FrameData.h"
 #include "Render/Scene/FrameTargets.h"
+#include "Render/Scene/RenderView.h"
 
 
 namespace fangEngine::render
@@ -116,10 +118,20 @@ namespace fangEngine::render
 	}
 
 
-	void DebugLinePass::Render(ID3D12GraphicsCommandList* commandList, UINT frameIndex, const RenderView& renderView)
+	void DebugLinePass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
 	{
 		if (m_pendingVertices.empty()) return;
 
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
+
+		// sceneTargetを描き先にする
+		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = frameTargets.sceneTarget.GetRTVHandle();
+		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, nullptr);
+		renderContext.SetBackBufferViewport();
+
+		// 積んだ線を、このフレームの頂点バッファへ写す
 		const UINT vertexCount = static_cast<UINT>(m_pendingVertices.size());
 		std::memcpy(m_mappedVertices[frameIndex], m_pendingVertices.data(), sizeof(LineVertex) * vertexCount);
 		m_pendingVertices.clear();
@@ -134,7 +146,7 @@ namespace fangEngine::render
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());
 
 		// 定数をセットする
-		commandList->SetGraphicsRoot32BitConstants(enRootParameter_ViewProjection, VIEW_PROJECTION_VALUE_COUNT, &renderView.GetViewProjection().elements, 0);
+		commandList->SetGraphicsRoot32BitConstants(enRootParameter_ViewProjection, VIEW_PROJECTION_VALUE_COUNT, &frameData.renderView->GetViewProjection().elements, 0);
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
@@ -146,7 +158,7 @@ namespace fangEngine::render
 
 	void DebugLinePass::Initialize(RenderContext&) {}
 	void DebugLinePass::AddLine(const core::Vector3&, const core::Vector3&, const core::Vector3&) {}
-	void DebugLinePass::Render(ID3D12GraphicsCommandList*, UINT, const RenderView&) {}
+	void DebugLinePass::Render(RenderContext&, FrameTargets&, const FrameData&) {}
 
 #endif // FANG_DEBUG_OR_PROFILE
 } // namespace fangEngine::render

@@ -7,6 +7,9 @@
 #include "Core/Log.h"
 
 #include "Resource/Texture/Texture.h"
+#include "Render/Scene/FrameData.h"
+#include "Render/Scene/FrameTargets.h"
+#include "Render/UI/UIDrawList.h"
 
 
 namespace fangEngine::render
@@ -144,16 +147,9 @@ namespace fangEngine::render
 	}
 
 
-	void UIPass::Render(
-		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* srvDescriptorHeap,
-		UINT frameIndex,
-		const UIDrawList& drawList,
-		float backBufferWidth,
-		float backBufferHeight
-	)
+	void UIPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
 	{
-		const core::Vector<UIQuad>& quads = drawList.GetQuads();
+		const core::Vector<UIQuad>& quads = frameData.uiDrawList->GetQuads();
 		if (quads.empty()) return;
 
 		// 黙って描かずにいると、レイアウトの書き過ぎに気づけない
@@ -161,8 +157,17 @@ namespace fangEngine::render
 			core::Fatal(L"UIのQuadが上限を超えました。レイアウトを見直してください。");
 		}
 
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+		const UINT frameIndex = renderContext.GetBackBufferIndex();
+
+		// outputTargetを描き先にする
+		frameTargets.outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		const D3D12_CPU_DESCRIPTOR_HANDLE outputRTVHandle = frameTargets.outputTarget->GetRTVHandle();
+		commandList->OMSetRenderTargets(1, &outputRTVHandle, FALSE, nullptr);
+		renderContext.SetBackBufferViewport();
+
 		// 頂点とドローの切れ目を作る
-		BuildUIVertices(quads, backBufferWidth, backBufferHeight, m_mappedVertices[frameIndex]);
+		BuildUIVertices(quads, renderContext.GetBackBufferWidth(), renderContext.GetBackBufferHeight(), m_mappedVertices[frameIndex]);
 		BuildUIBatches(quads, m_batches);
 
 		D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
@@ -174,7 +179,7 @@ namespace fangEngine::render
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 
 		// ヒープをセットする
-		ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap };
+		ID3D12DescriptorHeap* descriptorHeaps[] = { renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap() };
 		commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 		// 並べた順に描く

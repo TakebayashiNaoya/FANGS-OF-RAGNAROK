@@ -21,6 +21,7 @@
 #include "Core/Memory/Stats/RuntimeHeap.h"
 
 #include "Render/RenderContext.h"
+#include "Render/Scene/FrameTargets.h"
 #include "ImGuiMemory.h"
 
 
@@ -280,6 +281,8 @@ namespace fangEngine::render
 
 	void DebugOverlay::Initialize(HWND window, RenderContext& renderContext, core::Memory& memory)
 	{
+		m_memory = &memory;
+
 		// ImGuiが取る前に、OSやドライバが起動で使った量を覚える
 		const size_t usedSize    = core::QueryProcessMemory().usedSize;
 		const size_t countedSize = memory.GetTotalMemorySize();
@@ -331,8 +334,16 @@ namespace fangEngine::render
 	}
 
 
-	void DebugOverlay::Render(ID3D12GraphicsCommandList* commandList, float cpuFrameMilliseconds, float gpuFrameMilliseconds, const core::Memory& memory, const RenderContext& renderContext)
+	void DebugOverlay::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData&)
 	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
+		// outputTargetを描き先にする
+		frameTargets.outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		const D3D12_CPU_DESCRIPTOR_HANDLE outputRTVHandle = frameTargets.outputTarget->GetRTVHandle();
+		commandList->OMSetRenderTargets(1, &outputRTVHandle, FALSE, nullptr);
+		renderContext.SetBackBufferViewport();
+
 		// ImGuiのフレームを始める
 		ImGui_ImplDX12_NewFrame();
 		ImGui_ImplWin32_NewFrame();
@@ -350,17 +361,17 @@ namespace fangEngine::render
 		{
 			ImGui::Text("FPS: %.1f", framesPerSecond);
 			ImGui::Text(ToImGuiText(u8"1フレーム: %.2f ms"), frameTimeMilliseconds);
-			ImGui::Text(ToImGuiText(u8"CPU処理: %.2f ms"), cpuFrameMilliseconds);
-			ImGui::Text(ToImGuiText(u8"GPU処理: %.2f ms"), gpuFrameMilliseconds);
+			ImGui::Text(ToImGuiText(u8"CPU処理: %.2f ms"), renderContext.GetCpuFrameMilliseconds());
+			ImGui::Text(ToImGuiText(u8"GPU処理: %.2f ms"), renderContext.GetGpuFrameMilliseconds());
 			ImGui::Text(ToImGuiText(u8"解像度: %.0f x %.0f"), renderContext.GetBackBufferWidth(), renderContext.GetBackBufferHeight());
 			ImGui::TextDisabled(m_isUsingMouse ? ToImGuiText(u8"F1: カーソルを固定") : ToImGuiText(u8"F1: カーソルを出す"));
 
 			if (ImGui::BeginMenu(ToImGuiText(u8"メモリ")))
 			{
-				ImGui::Text(ToImGuiText(u8"メモリ数: %zu"), memory.GetMemoryCount());
-				ImGui::Text(ToImGuiText(u8"メモリサイズ: %zu bytes"), memory.GetTotalMemorySize());
+				ImGui::Text(ToImGuiText(u8"メモリ数: %zu"), m_memory->GetMemoryCount());
+				ImGui::Text(ToImGuiText(u8"メモリサイズ: %zu bytes"), m_memory->GetTotalMemorySize());
 #ifdef _DEBUG
-				const size_t bypassSize = core::CalculateBypassSize(core::QueryRuntimeHeapSize(), memory.GetTotalMemorySize(), memory.GetOverheadSize());
+				const size_t bypassSize = core::CalculateBypassSize(core::QueryRuntimeHeapSize(), m_memory->GetTotalMemorySize(), m_memory->GetOverheadSize());
 				ImGui::Text(ToImGuiText(u8"素通り: %.2f MiB"), static_cast<double>(bypassSize) / BYTES_PER_MEBIBYTE);
 #endif // _DEBUG
 				ImGui::Separator();
@@ -370,7 +381,7 @@ namespace fangEngine::render
 					ImGui::TableSetupColumn(ToImGuiText(u8"個数"));
 					ImGui::TableSetupColumn(ToImGuiText(u8"バイト"));
 					ImGui::TableHeadersRow();
-					for (const core::TagSummary& summary : core::SummarizeByTag(memory.GetRemainingBlocks())) {
+					for (const core::TagSummary& summary : core::SummarizeByTag(m_memory->GetRemainingBlocks())) {
 						ImGui::TableNextRow();
 						ImGui::TableNextColumn();
 						ImGui::TextUnformatted(summary.tag);
@@ -387,7 +398,7 @@ namespace fangEngine::render
 			ImGui::EndMainMenuBar();
 		}
 
-		DrawMemoryWindow(memory, renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
+		DrawMemoryWindow(*m_memory, renderContext, m_startupMemorySize, std::span(m_slotViews.data(), m_slotViewCount));
 		DrawRenderingWindow(renderContext);
 
 		// 組み立てた内容を描画データにする
@@ -460,7 +471,7 @@ namespace fangEngine::render
 	// Releaseビルドではデバッグ用オーバーレイは使わないため、何もしない関数を用意する
 	DebugOverlay::~DebugOverlay() {}
 	void DebugOverlay::Initialize(HWND, RenderContext&, core::Memory&) {}
-	void DebugOverlay::Render(ID3D12GraphicsCommandList*, float, float, const core::Memory&, const RenderContext&) {}
+	void DebugOverlay::Render(RenderContext&, FrameTargets&, const FrameData&) {}
 	void DebugOverlay::AddSlotView(const char*, const core::IdUsage&) {}
 	bool DebugOverlay::HandleMessage(HWND, UINT, WPARAM, LPARAM) { return false; }
 
