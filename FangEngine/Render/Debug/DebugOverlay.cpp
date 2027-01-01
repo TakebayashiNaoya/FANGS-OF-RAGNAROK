@@ -291,7 +291,7 @@ namespace fangEngine::render
 		CreateSRVDescriptorHeap(renderContext.GetDevice());
 
 		// ImGui本体の初期化
-		RegisterImGuiAllocator(memory);
+		RegisterImGuiAllocator();
 		ImGui::CreateContext();
 		ImGui::StyleColorsDark();
 

@@ -76,9 +76,9 @@ namespace fangEngine::input
 	}
 
 
-	void SdlGamepadReader::Initialize(core::Memory& memory)
+	void SdlGamepadReader::Initialize()
 	{
-		RegisterSdlAllocator(memory);
+		RegisterSdlAllocator();
 
 		// ウィンドウの機能も入れると、SDLがWindowsのメッセージを汲み始め、PeekMessageWと取り合うため、パッドだけにする
 		if (SDL_Init(SDL_INIT_GAMEPAD) == false) {

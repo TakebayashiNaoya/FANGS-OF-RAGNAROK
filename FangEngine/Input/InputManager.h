@@ -20,7 +20,7 @@ namespace fangEngine::input
 	class InputManager : private core::Noncopyable
 	{
 	public:
-		void Initialize(HWND window, core::Memory& memory);
+		void Initialize(HWND window);
 		void Update();
 
 		/** @brief マウスの移動を受け取る */

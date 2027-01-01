@@ -22,14 +22,14 @@ namespace fangEngine::input
 
 		// SDL_Quitのあとの確保は書き間違いのため止める。
 		// 解放はスレッドが終わるときにSDLが片付けで呼ぶため捨てる。
-		core::Memory* g_memory = nullptr;
+		bool g_isRegistered = false;
 
 
 		void* SDLCALL Allocate(size_t size)
 		{
-			assert(g_memory != nullptr);
+			assert(g_isRegistered);
 
-			return g_memory->MallocMemory(size, core::enMemoryCategory_Other, SDL_TAG);
+			return core::Memory::GetInstance().MallocMemory(size, core::enMemoryCategory_Other, SDL_TAG);
 		}
 
 
@@ -47,26 +47,24 @@ namespace fangEngine::input
 
 		void* SDLCALL Reallocate(void* block, size_t size)
 		{
-			assert(g_memory != nullptr);
+			assert(g_isRegistered);
 
-			return g_memory->ReallocMemory(block, size, core::enMemoryCategory_Other, SDL_TAG);
+			return core::Memory::GetInstance().ReallocMemory(block, size, core::enMemoryCategory_Other, SDL_TAG);
 		}
 
 
 		void SDLCALL Free(void* block)
 		{
-			if (g_memory == nullptr) return;
+			if (g_isRegistered == false) return;
 
-			core::Memory::FreeMemory(block);
+			core::Memory::GetInstance().FreeMemory(block);
 		}
 	} // namespace
 
 
-	void RegisterSdlAllocator(core::Memory& memory)
+	void RegisterSdlAllocator()
 	{
-		assert(g_memory == nullptr || g_memory == &memory);
-
-		g_memory = &memory;
+		g_isRegistered = true;
 		if (SDL_SetMemoryFunctions(Allocate, AllocateZeroed, Reallocate, Free) == false) {
 			core::LogError(L"SDLの確保の関数の差し替えに失敗しました。");
 		}
@@ -75,6 +73,6 @@ namespace fangEngine::input
 
 	void UnregisterSdlAllocator()
 	{
-		g_memory = nullptr;
+		g_isRegistered = false;
 	}
 } // namespace fangEngine::input

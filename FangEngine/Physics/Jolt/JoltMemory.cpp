@@ -5,7 +5,6 @@
 #include "JoltMemory.h"
 
 #include <algorithm>
-#include <cassert>
 #include <cstdint>
 #include <cstring>
 
@@ -21,18 +20,16 @@ namespace fangEngine::physics
 	{
 		constexpr const char* JOLT_TAG = "Jolt";
 
-		core::Memory* g_memory = nullptr;
-
 
 		void* Allocate(size_t size)
 		{
-			return g_memory->MallocMemory(size, core::enMemoryCategory_Physics, JOLT_TAG);
+			return core::Memory::GetInstance().MallocMemory(size, core::enMemoryCategory_Physics, JOLT_TAG);
 		}
 
 
 		void Free(void* block)
 		{
-			g_memory->FreeMemory(block);
+			core::Memory::GetInstance().FreeMemory(block);
 		}
 
 
@@ -73,21 +70,12 @@ namespace fangEngine::physics
 	} // namespace
 
 
-	void RegisterJoltAllocator(core::Memory& memory)
+	void RegisterJoltAllocator()
 	{
-		assert(g_memory == nullptr || g_memory == &memory);
-
-		g_memory = &memory;
 		JPH::Allocate = Allocate;
 		JPH::Reallocate = Reallocate;
 		JPH::Free = Free;
 		JPH::AlignedAllocate = AlignedAllocate;
 		JPH::AlignedFree = AlignedFree;
-	}
-
-
-	void UnregisterJoltAllocator()
-	{
-		g_memory = nullptr;
 	}
 } // namespace fangEngine::physics

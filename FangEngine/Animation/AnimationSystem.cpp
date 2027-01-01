@@ -16,7 +16,7 @@ namespace fangEngine::animation
 		: m_memory(memory)
 		, m_animators(memory, core::enMemoryCategory_Animation, "AnimationSystem")
 	{
-		RegisterOzzAllocator(memory);
+		RegisterOzzAllocator();
 	}
 
 

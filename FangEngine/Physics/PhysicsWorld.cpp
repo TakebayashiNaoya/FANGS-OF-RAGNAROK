@@ -101,10 +101,9 @@ namespace fangEngine::physics
 
 	PhysicsWorld::PhysicsWorld(core::Memory& memory)
 	{
-		// 2つ目の世界が別のmemoryを渡したら止めるため、毎回呼ぶ。
-		RegisterJoltAllocator(memory);
-
 		if (g_worldCount == 0) {
+			RegisterJoltAllocator();
+
 			// RegisterTypesは定義の食い違いをTraceで知らせてから止まるため、先に差し替える。
 			JPH::Trace = TraceToLog;
 			JPH_IF_ENABLE_ASSERTS(JPH::AssertFailed = AssertFailedToLog;)
@@ -137,7 +136,6 @@ namespace fangEngine::physics
 			JPH::UnregisterTypes();
 			delete JPH::Factory::sInstance;
 			JPH::Factory::sInstance = nullptr;
-			UnregisterJoltAllocator();
 		}
 	}
 

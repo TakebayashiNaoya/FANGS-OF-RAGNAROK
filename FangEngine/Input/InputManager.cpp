@@ -127,10 +127,10 @@ namespace fangEngine::input
 	}
 
 
-	void InputManager::Initialize(HWND window, core::Memory& memory)
+	void InputManager::Initialize(HWND window)
 	{
 		m_keyboardMouseReader.Initialize(window);
-		m_gamepadReader.Initialize(memory);
+		m_gamepadReader.Initialize();
 	}
 
 

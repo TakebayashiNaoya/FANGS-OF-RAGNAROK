@@ -5,23 +5,13 @@
 #pragma once
 
 
-namespace fangEngine::core
-{
-	class Memory;
-} // namespace fangEngine::core
-
-
 namespace fangEngine::input
 {
-	/**
-	 * @brief SDLの確保と解放をmemoryに通す。SDL_Initより前に呼ぶ
-	 * @details SDLは確保の関数をプロセスに1組しか持てないため、届け先のmemoryも1つだけ覚える。
-	 * 別のmemoryを渡すとassertで止まる。
-	 */
-	void RegisterSdlAllocator(core::Memory& memory);
+	/** @brief SDLの確保と解放をcore::Memoryに通す。SDL_Initより前に呼ぶ */
+	void RegisterSdlAllocator();
 
 	/**
-	 * @brief 覚えたmemoryを忘れる。SDL_Quitのあとに呼ぶ
+	 * @brief SDLの確保と解放をcore::Memoryに通すのをやめる。SDL_Quitのあとに呼ぶ
 	 * @details 関数は元に戻さない。
 	 * SDLがまだ持っているブロックを元のfreeに渡すと壊れるため。
 	 */

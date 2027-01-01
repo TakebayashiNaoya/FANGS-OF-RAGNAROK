@@ -22,21 +22,21 @@ namespace fangEngine::audio
 
 
 		// miniaudioの確保をMemoryに通す
-		void* Allocate(size_t size, void* userData)
+		void* Allocate(size_t size, void*)
 		{
-			return static_cast<core::Memory*>(userData)->MallocMemory(size, core::enMemoryCategory_Audio, MINIAUDIO_TAG);
+			return core::Memory::GetInstance().MallocMemory(size, core::enMemoryCategory_Audio, MINIAUDIO_TAG);
 		}
 
 
-		void* Reallocate(void* block, size_t size, void* userData)
+		void* Reallocate(void* block, size_t size, void*)
 		{
-			return static_cast<core::Memory*>(userData)->ReallocMemory(block, size, core::enMemoryCategory_Audio, MINIAUDIO_TAG);
+			return core::Memory::GetInstance().ReallocMemory(block, size, core::enMemoryCategory_Audio, MINIAUDIO_TAG);
 		}
 
 
 		void Free(void* block, void*)
 		{
-			core::Memory::FreeMemory(block);
+			core::Memory::GetInstance().FreeMemory(block);
 		}
 
 
@@ -48,16 +48,15 @@ namespace fangEngine::audio
 	} // namespace
 
 
-	AudioSystem::AudioSystem(core::Memory& memory)
-		: m_filePaths(memory, core::enMemoryCategory_Audio, "AudioSystem")
+	AudioSystem::AudioSystem()
+		: m_filePaths(core::enMemoryCategory_Audio, "AudioSystem")
 	{
 		ma_engine_config config = ma_engine_config_init();
-		config.allocationCallbacks.pUserData = &memory;
 		config.allocationCallbacks.onMalloc  = Allocate;
 		config.allocationCallbacks.onRealloc = Reallocate;
 		config.allocationCallbacks.onFree    = Free;
 
-		m_engine = static_cast<ma_engine*>(memory.MallocMemory(sizeof(ma_engine), core::enMemoryCategory_Audio, "AudioSystem"));
+		m_engine = static_cast<ma_engine*>(core::Memory::GetInstance().MallocMemory(sizeof(ma_engine), core::enMemoryCategory_Audio, "AudioSystem"));
 		if (ma_engine_init(&config, m_engine) != MA_SUCCESS) {
 			core::Fatal(L"miniaudioのエンジンを作れませんでした。");
 		}
@@ -68,7 +67,7 @@ namespace fangEngine::audio
 	{
 		// 登録した音と鳴っている音は、エンジンが片付ける
 		ma_engine_uninit(m_engine);
-		core::Memory::FreeMemory(m_engine);
+		core::Memory::GetInstance().FreeMemory(m_engine);
 	}
 
 

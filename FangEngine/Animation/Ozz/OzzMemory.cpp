@@ -26,11 +26,9 @@ namespace fangEngine::animation
 		class OzzAllocator : public ozz::memory::Allocator
 		{
 		public:
-			core::Memory* memory = nullptr; // 届け先。登録のときに入れる
-
 			void* Allocate(size_t size, size_t alignment) override
 			{
-				void* block = memory->MallocMemory(size + alignment + sizeof(void*), core::enMemoryCategory_Animation, OZZ_TAG);
+				void* block = core::Memory::GetInstance().MallocMemory(size + alignment + sizeof(void*), core::enMemoryCategory_Animation, OZZ_TAG);
 				if (block == nullptr) return nullptr;
 
 				const std::uintptr_t blockAddress = reinterpret_cast<std::uintptr_t>(block);
@@ -44,7 +42,7 @@ namespace fangEngine::animation
 			void Deallocate(void* alignedBlock) override
 			{
 				if (alignedBlock == nullptr) return;
-				core::Memory::FreeMemory(static_cast<void**>(alignedBlock)[-1]);
+				core::Memory::GetInstance().FreeMemory(static_cast<void**>(alignedBlock)[-1]);
 			}
 		};
 
@@ -55,20 +53,19 @@ namespace fangEngine::animation
 	} // namespace
 
 
-	void RegisterOzzAllocator(core::Memory& memory)
+	void RegisterOzzAllocator()
 	{
-		assert(g_allocator.memory == nullptr);
+		assert(g_previousAllocator == nullptr);
 
-		g_allocator.memory = &memory;
 		g_previousAllocator = ozz::memory::SetDefaulAllocator(&g_allocator);
 	}
 
 
 	void UnregisterOzzAllocator()
 	{
-		if (g_allocator.memory == nullptr) return;
+		if (g_previousAllocator == nullptr) return;
 
 		ozz::memory::SetDefaulAllocator(g_previousAllocator);
-		g_allocator.memory = nullptr;
+		g_previousAllocator = nullptr;
 	}
 } // namespace fangEngine::animation
