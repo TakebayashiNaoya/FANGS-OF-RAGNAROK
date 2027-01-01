@@ -636,6 +636,9 @@
     <ClInclude Include="Render\Scene\FrameData.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Render\Scene\FrameTargets.h">
+      <Filter>Render\Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Render\Scene\GBufferTarget.h">
       <Filter>Render\Scene</Filter>
     </ClInclude>

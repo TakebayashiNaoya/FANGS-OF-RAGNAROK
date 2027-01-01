@@ -81,9 +81,6 @@ namespace fangEngine::render
 	{
 		if (width == static_cast<UINT>(m_scissorRectangle.right) && height == static_cast<UINT>(m_scissorRectangle.bottom)) return;
 
-		// 前のフレームのコマンドも今のバッファを使っているかもしれないため、全部終わるまで待つ
-		WaitForGpu();
-
 		// 参照が1つでも残っているとResizeBuffersが失敗するため、先に手放す
 		for (BackBufferTarget& backBufferTarget : m_backBufferTargets)
 		{

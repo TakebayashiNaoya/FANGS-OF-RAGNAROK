@@ -50,7 +50,10 @@ namespace fangEngine::render
 		bool BeginUpload();
 		bool EndUpload();
 
-		/** @brief バックバッファと深度バッファを引数の大きさで作り直す */
+		/**
+		 * @brief バックバッファと深度バッファを引数の大きさで作り直す
+		 * 前のバッファはここで手放すため、呼ぶ側が先にGPUを待つこと。
+		 */
 		void SetBackBufferSize(UINT width, UINT height);
 
 		/** @brief 1フレームの描画の始めと終わり */

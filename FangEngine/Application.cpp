@@ -122,9 +122,8 @@ namespace fangEngine
 				continue;
 			}
 
-			// 大きさが変わっていたらバックバッファとGバッファを作り直し、カメラの縦横比もそろえる
-			m_renderContext.SetBackBufferSize(clientWidth, clientHeight);
-			m_renderingEngine.SetGBufferSize(m_renderContext, clientWidth, clientHeight);
+			// 大きさが変わっていたら描き先を作り直し、カメラの縦横比もそろえる
+			m_renderingEngine.SetFrameTargetsSize(m_renderContext, clientWidth, clientHeight);
 			m_mainView.SetAspectRatio(static_cast<float>(clientWidth) / clientHeight);
 
 			// 時間の更新処理

@@ -24,14 +24,8 @@ namespace fangEngine::render
 	}
 
 
-	void GBufferTarget::SetSize(RenderContext& renderContext, UINT width, UINT height)
+	void GBufferTarget::Create(RenderContext& renderContext, UINT width, UINT height)
 	{
-		if (width == m_width && height == m_height) return;
-
-		// 前のフレームのコマンドが今の描き先を読んでいるかもしれないため、手放す前に待機。
-		renderContext.WaitForGpu();
-
-		// 渡された幅と高さで作る。
 		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
 			RenderTargetDesc desc{};
@@ -45,9 +39,6 @@ namespace fangEngine::render
 			m_surfaceTargets[index].Create(renderContext, desc);
 			m_rtvHandles[index] = m_surfaceTargets[index].GetRTVHandle();
 		}
-
-		m_width  = width;
-		m_height = height;
 	}
 
 

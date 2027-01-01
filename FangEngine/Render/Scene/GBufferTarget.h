@@ -35,8 +35,11 @@ namespace fangEngine::render
 	class GBufferTarget : private core::Noncopyable
 	{
 	public:
-		/** @brief ウィンドウの大きさに合わせて、3枚の大きさを設定する */
-		void SetSize(RenderContext& renderContext, UINT width, UINT height);
+		/**
+		 * @brief 3枚を引数の大きさで作る
+		 * 前のリソースはここで手放すため、呼ぶ側が先にGPUを待つこと。
+		 */
+		void Create(RenderContext& renderContext, UINT width, UINT height);
 
 		/** @brief 3枚を同じ次の状態へ切り替える */
 		void Transition(ID3D12GraphicsCommandList* commandList, D3D12_RESOURCE_STATES after);
@@ -51,7 +54,5 @@ namespace fangEngine::render
 	private:
 		std::array<RenderTarget, enGBufferSurface_Num>                m_surfaceTargets;
 		std::array<D3D12_CPU_DESCRIPTOR_HANDLE, enGBufferSurface_Num> m_rtvHandles{}; // OMSetRenderTargetsにまとめて渡すため、並べて持つ
-		UINT                                                          m_width  = 0;
-		UINT                                                          m_height = 0;
 	};
 } // namespace fangEngine::render

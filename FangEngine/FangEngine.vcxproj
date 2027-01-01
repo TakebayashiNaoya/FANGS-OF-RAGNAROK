@@ -100,6 +100,7 @@
     <ClInclude Include="Render\Scene\CameraData.h" />
     <ClInclude Include="Render\Pass\DeferredLightingPass.h" />
     <ClInclude Include="Render\Scene\FrameData.h" />
+    <ClInclude Include="Render\Scene\FrameTargets.h" />
     <ClInclude Include="Render\Scene\GBufferTarget.h" />
     <ClInclude Include="Render\Scene\ModelRender.h" />
     <ClInclude Include="Render\Scene\RenderingEngine.h" />

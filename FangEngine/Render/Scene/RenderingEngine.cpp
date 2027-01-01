@@ -69,9 +69,18 @@ namespace fangEngine::render
 	}
 
 
-	void RenderingEngine::SetGBufferSize(RenderContext& renderContext, UINT width, UINT height)
+	void RenderingEngine::SetFrameTargetsSize(RenderContext& renderContext, UINT width, UINT height)
 	{
-		m_gBuffer.SetSize(renderContext, width, height);
+		if (width == m_frameTargetsWidth && height == m_frameTargetsHeight) return;
+
+		// 前のフレームのコマンドが今の描き先を使っているかもしれないため、手放す前に待つ。
+		renderContext.WaitForGpu();
+
+		renderContext.SetBackBufferSize(width, height);
+		m_frameTargets.gBufferTarget.Create(renderContext, width, height);
+
+		m_frameTargetsWidth = width;
+		m_frameTargetsHeight = height;
 	}
 
 
@@ -138,15 +147,15 @@ namespace fangEngine::render
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT                 frameIndex  = renderContext.GetBackBufferIndex();
 
-		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
 		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = renderContext.GetDepthBufferTarget().GetDSVHandle();
-		commandList->OMSetRenderTargets(enGBufferSurface_Num, m_gBuffer.GetRTVHandles().data(), FALSE, &dsvHandle);
+		commandList->OMSetRenderTargets(enGBufferSurface_Num, m_frameTargets.gBufferTarget.GetRTVHandles().data(), FALSE, &dsvHandle);
 
 		m_modelPass.BeginRender(commandList, renderContext.GetDescriptorHeaps().GetSRVDescriptorHeap(), m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex));
 		m_modelPass.RenderDeferred(commandList, frameIndex, renderScene);
 
 		// 読むパスはSRVしか受け取らないため、読む状態に戻してから出る。
-		m_gBuffer.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 	}
 
 

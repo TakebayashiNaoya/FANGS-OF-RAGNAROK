@@ -15,7 +15,7 @@
 #include "Light/SceneLight.h"
 
 #include "FrameData.h"
-#include "GBufferTarget.h"
+#include "FrameTargets.h"
 #include "Render/Pass/ShadowMapPass.h"
 #include "Render/Pass/ModelPass.h"
 #include "Render/Pass/DeferredLightingPass.h"
@@ -36,8 +36,8 @@ namespace fangEngine::render
 		explicit RenderingEngine(core::Memory& memory);
 		void Initialize(HWND window, RenderContext& renderContext);
 
-		/** @brief Gバッファを、バックバッファの大きさにそろえる */
-		void SetGBufferSize(RenderContext& renderContext, UINT width, UINT height);
+		/** @brief 大きさが変わっていたら、ウィンドウと同じ大きさの描き先を全部作り直す */
+		void SetFrameTargetsSize(RenderContext& renderContext, UINT width, UINT height);
 
 		/** @brief 1フレームを描く。BeginFrameとEndFrameの間で呼ぶ */
 		void Execute(RenderContext& renderContext, const RenderScene& renderScene, const RenderView& renderView, const SceneLight& sceneLight, const UIDrawList& uiDrawList);
@@ -58,11 +58,13 @@ namespace fangEngine::render
 
 	private:
 		core::Memory& m_memory;
-		FrameData     m_frameData; // パスの間で受け渡す物
+		FrameData     m_frameData;             // パスの間で受け渡す物
+		FrameTargets  m_frameTargets;          // パスの描き先
+		UINT          m_frameTargetsWidth  = 0;
+		UINT          m_frameTargetsHeight = 0;
 
 		ShadowMapPass                  m_shadowMapPass;
 		ModelPass                      m_modelPass;
-		GBufferTarget                  m_gBuffer;
 		DeferredLightingPass           m_deferredLightingPass;
 		ConstantBuffer<LightConstants> m_lightConstantBuffer; // フォワードとライティングが同じ値を読むため、ここで1回書く
 		DebugLinePass                  m_debugLinePass;
