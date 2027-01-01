@@ -150,19 +150,8 @@ namespace fangEngine::render
 		pipelineStateDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
 		m_pipelineStates.skinned.Initialize(device, pipelineStateDesc);
 
-		// 定数バッファとシャドウマップを作る
+		// 定数バッファを作る
 		m_constantBuffer.Initialize(renderContext, core::enMemoryCategory_Render);
-		// シャドウマップは描く前に必ず切り替えるため、読む状態で作る。
-		DepthTargetDesc shadowMapDesc{};
-		shadowMapDesc.format = SHADOW_MAP_FORMAT;
-		shadowMapDesc.width = SHADOW_MAP_SIZE;
-		shadowMapDesc.height = SHADOW_MAP_SIZE;
-		shadowMapDesc.sliceCount = SHADOW_CASCADE_COUNT;
-		shadowMapDesc.srvDimension = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
-		shadowMapDesc.initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-		shadowMapDesc.firstDSVSlot = enDSVSlot_ShadowMap0;
-		shadowMapDesc.srvSlot = enSRVSlot_ShadowMap;
-		m_shadowMapTarget.Create(renderContext, shadowMapDesc);
 	}
 
 
@@ -200,7 +189,7 @@ namespace fangEngine::render
 	}
 
 
-	void ShadowMapPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
+	void ShadowMapPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
 	{
 		if (m_settings.isEnabled == false) return;
 
@@ -220,12 +209,12 @@ namespace fangEngine::render
 		commandList->RSSetViewports(1, &viewport);
 		commandList->RSSetScissorRects(1, &scissorRectangle);
 
-		m_shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		frameTargets.shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 		const auto& renderObjects = frameData.renderScene->GetRenderObjects();
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
 			// カスケードのスライスを消して描き先にする
-			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_shadowMapTarget.GetDSVHandle(cascadeIndex);
+			const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = frameTargets.shadowMapTarget.GetDSVHandle(cascadeIndex);
 			commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 			commandList->OMSetRenderTargets(0, nullptr, FALSE, &dsvHandle);
 			commandList->SetGraphicsRoot32BitConstants(enRootParameter_LightViewProjection, MATRIX_VALUE_COUNT, &m_lightViewProjections[cascadeIndex], 0);
@@ -268,7 +257,5 @@ namespace fangEngine::render
 				}
 			}
 		}
-
-		m_shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 	}
 } // namespace fangEngine::render

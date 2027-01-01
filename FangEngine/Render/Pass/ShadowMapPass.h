@@ -9,7 +9,6 @@
 #include "Core/Memory/MemoryCounter.h"
 #include "Core/Math/Matrix.h"
 
-#include "Render/DepthTarget.h"
 #include "Render/RenderContext.h"
 #include "Render/Pipeline/Shader.h"
 #include "Render/Pipeline/RootSignature.h"
@@ -75,7 +74,6 @@ namespace fangEngine::render
 		Shader							m_pixelShader;										// MASKのメッシュの抜ける所を描かないシェーダー
 		RootSignature					m_rootSignature;
 		PipelineStates					m_pipelineStates;
-		DepthTarget						m_shadowMapTarget;
 		ConstantBuffer<ShadowConstants>	m_constantBuffer;									// ライティングへ渡す影の定数
 		ShadowSettings					m_settings;											// 窓で替える設定
 		core::Matrix					m_lightViewProjections[MAX_SHADOW_CASCADE_COUNT]{};	// カスケードごとに頂点シェーダーへ渡す行列

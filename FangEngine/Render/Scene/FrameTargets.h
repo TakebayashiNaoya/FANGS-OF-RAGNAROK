@@ -26,6 +26,7 @@ namespace fangEngine::render
 		static constexpr DXGI_FORMAT          SCENE_TARGET_FORMAT        = DXGI_FORMAT_R8G8B8A8_UNORM;
 		static constexpr std::array<float, 4> SCENE_TARGET_CLEAR_COLOR   = { 0.5f, 0.5f, 0.5f, 1.0f };
 
+		DepthTarget       shadowMapTarget;        // 太陽から見た深度
 		DepthTarget       depthBufferTarget;      // カメラから見た深度
 		GBufferTarget     gBufferTarget;          // モデルの素材
 		RenderTarget      sceneTarget;            // ライティングの結果。フォワードと線を重ねる

@@ -8,6 +8,8 @@
 
 #include "Render/RenderContext.h"
 
+#include "Shadow/ShadowSettings.h"
+
 
 namespace fangEngine::render
 {
@@ -49,6 +51,19 @@ namespace fangEngine::render
 
 	void RenderingEngine::Initialize(HWND window, RenderContext& renderContext)
 	{
+		// シャドウマップは窓の大きさで変わらないため、ここで1回だけ作る。
+		// 描く前に必ず切り替えるため、読む状態で作る。
+		DepthTargetDesc shadowMapDesc{};
+		shadowMapDesc.format = SHADOW_MAP_FORMAT;
+		shadowMapDesc.width = SHADOW_MAP_SIZE;
+		shadowMapDesc.height = SHADOW_MAP_SIZE;
+		shadowMapDesc.sliceCount = SHADOW_CASCADE_COUNT;
+		shadowMapDesc.srvDimension = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
+		shadowMapDesc.initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+		shadowMapDesc.firstDSVSlot = enDSVSlot_ShadowMap0;
+		shadowMapDesc.srvSlot = enSRVSlot_ShadowMap;
+		m_frameTargets.shadowMapTarget.Create(renderContext, shadowMapDesc);
+
 		m_shadowMapPass.Initialize(renderContext);
 		m_gBufferPass.Initialize(renderContext);
 		m_deferredLightingPass.Initialize(renderContext);
