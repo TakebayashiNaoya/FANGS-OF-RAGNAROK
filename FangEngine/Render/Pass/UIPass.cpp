@@ -8,7 +8,6 @@
 
 #include "Resource/Texture/Texture.h"
 #include "Render/Scene/FrameData.h"
-#include "Render/Scene/FrameTargets.h"
 #include "Render/UI/UIDrawList.h"
 
 
@@ -147,7 +146,7 @@ namespace fangEngine::render
 	}
 
 
-	void UIPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
+	void UIPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
 	{
 		const core::Vector<UIQuad>& quads = frameData.uiDrawList->GetQuads();
 		if (quads.empty()) return;
@@ -159,12 +158,6 @@ namespace fangEngine::render
 
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
-
-		// outputTargetを描き先にする
-		frameTargets.outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		const D3D12_CPU_DESCRIPTOR_HANDLE outputRTVHandle = frameTargets.outputTarget->GetRTVHandle();
-		commandList->OMSetRenderTargets(1, &outputRTVHandle, FALSE, nullptr);
-		renderContext.SetBackBufferViewport();
 
 		// 頂点とドローの切れ目を作る
 		BuildUIVertices(quads, renderContext.GetBackBufferWidth(), renderContext.GetBackBufferHeight(), m_mappedVertices[frameIndex]);

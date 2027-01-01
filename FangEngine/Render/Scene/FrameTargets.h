@@ -17,7 +17,7 @@ namespace fangEngine::render
 {
 	/**
 	 * @brief 1フレームの描き先を、使う順にまとめた構造体
-	 * 持つのはRenderingEngine。パスはここから描き先を取る。
+	 * 持つのはRenderingEngineで、描き先の切り替えもRenderingEngineがする。
 	 */
 	struct FrameTargets
 	{

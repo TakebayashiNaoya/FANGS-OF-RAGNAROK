@@ -79,14 +79,6 @@ namespace fangEngine::render
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		// outputTargetを描き先にし、sceneTargetを読む状態にする
-		// 画面の全部を上書きするため、先に消さない。
-		frameTargets.outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-		const D3D12_CPU_DESCRIPTOR_HANDLE outputRTVHandle = frameTargets.outputTarget->GetRTVHandle();
-		commandList->OMSetRenderTargets(1, &outputRTVHandle, FALSE, nullptr);
-		renderContext.SetBackBufferViewport();
-
 		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());

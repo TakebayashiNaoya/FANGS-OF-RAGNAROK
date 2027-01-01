@@ -78,19 +78,11 @@ namespace fangEngine::render
 	}
 
 
-	void ForwardPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
+	void ForwardPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
 		const ModelDrawer& modelDrawer = *frameData.modelDrawer;
-
-		// sceneTargetと深度バッファを描き先にする
-		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
-		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = frameTargets.sceneTarget.GetRTVHandle();
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = frameTargets.depthBufferTarget.GetDSVHandle();
-		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, &dsvHandle);
-		renderContext.SetBackBufferViewport();
 
 		// ルートシグネチャとヒープをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());

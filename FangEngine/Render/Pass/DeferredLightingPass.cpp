@@ -107,17 +107,6 @@ namespace fangEngine::render
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
-		// sceneTargetを描き先にし、Gバッファと深度バッファを読む状態にする
-		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-		frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = frameTargets.sceneTarget.GetRTVHandle();
-		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, nullptr);
-		renderContext.SetBackBufferViewport();
-
-		// モデルのない所はこのパスが描かないため、先に消す
-		commandList->ClearRenderTargetView(sceneRTVHandle, FrameTargets::SCENE_TARGET_CLEAR_COLOR.data(), 0, nullptr);
-
 		// ルートシグネチャとパイプラインステートをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());
 		commandList->SetPipelineState(m_pipelineState.GetPipelineState());

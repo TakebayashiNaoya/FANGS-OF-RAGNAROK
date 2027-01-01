@@ -51,6 +51,23 @@ namespace fangEngine::render
 
 
 	private:
+		//=====================================//
+		// Executeの中だけで呼ぶ関数群
+		// 描き先が替わる所で呼ぶ。パスは、上で呼んだ関数の描き先に描く。
+		//=====================================//
+		/** @brief シャドウマップを描き先にする。カスケードごとのDSVは、ShadowMapPassがセットする */
+		void SetShadowMapTarget(RenderContext& renderContext);
+		/** @brief Gバッファと深度バッファを描き先にし、深度を消す */
+		void SetGBufferTarget(RenderContext& renderContext);
+		/** @brief sceneTargetを描き先にして消し、Gバッファと深度バッファを読めるようにする */
+		void SetSceneTarget(RenderContext& renderContext);
+		/** @brief sceneTargetと深度バッファを描き先にする */
+		void SetSceneTargetWithDepth(RenderContext& renderContext);
+		/** @brief 今のバックバッファを描き先にし、sceneTargetを読めるようにする */
+		void SetOutputTarget(RenderContext& renderContext);
+
+
+	private:
 		core::Memory& m_memory;
 		FrameData     m_frameData;             // パスの間で受け渡す物
 		FrameTargets  m_frameTargets;          // パスの描き先

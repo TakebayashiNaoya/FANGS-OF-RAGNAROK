@@ -140,20 +140,106 @@ namespace fangEngine::render
 		m_shadowMapPass.UpdateConstants(renderContext, m_frameData);
 
 		// 影を落とす物を、シャドウマップに描く。
+		SetShadowMapTarget(renderContext);
 		m_shadowMapPass.Render(renderContext, m_frameTargets, m_frameData);
-		// RTVでGバッファに、DSVで深度バッファに描く。
-		m_gBufferPass.Render(renderContext, m_frameTargets, m_frameData);
-		// Gバッファと深度バッファを読んで、sceneTargetにライティングの結果を書く。
-		m_deferredLightingPass.Render(renderContext, m_frameTargets, m_frameData);
-		// sceneTargetにフォワードで描く。
-		m_forwardPass.Render(renderContext, m_frameTargets, m_frameData);
 
-		// sceneTargetに当たり判定の線を重ねる。
+		// RTVでGバッファに、DSVで深度バッファに描く。
+		SetGBufferTarget(renderContext);
+		m_gBufferPass.Render(renderContext, m_frameTargets, m_frameData);
+
+		// Gバッファと深度バッファを読んで、sceneTargetにライティングの結果を書く。
+		SetSceneTarget(renderContext);
+		m_deferredLightingPass.Render(renderContext, m_frameTargets, m_frameData);
+
+		// 深度バッファも描き先に足し、sceneTargetにフォワードの物と当たり判定の線を重ねる。
+		SetSceneTargetWithDepth(renderContext);
+		m_forwardPass.Render(renderContext, m_frameTargets, m_frameData);
 		m_debugLinePass.Render(renderContext, m_frameTargets, m_frameData);
 
 		// outputTargetにシーンの絵を写し、UI、デバッグ情報の順に重ねる。
+		SetOutputTarget(renderContext);
 		m_outputPass.Render(renderContext, m_frameTargets, m_frameData);
 		m_uiPass.Render(renderContext, m_frameTargets, m_frameData);
 		m_debugOverlay.Render(renderContext, m_frameTargets, m_frameData);
+	}
+
+
+
+
+	//=====================================//
+	// Executeの中だけで呼ぶ関数群
+	//=====================================//
+	void RenderingEngine::SetShadowMapTarget(RenderContext& renderContext)
+	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
+		m_frameTargets.shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+
+		// シャドウマップの大きさに描く
+		const D3D12_VIEWPORT viewport{ 0.0f, 0.0f, static_cast<float>(SHADOW_MAP_SIZE), static_cast<float>(SHADOW_MAP_SIZE), 0.0f, 1.0f };
+		const D3D12_RECT scissorRectangle{ 0, 0, static_cast<LONG>(SHADOW_MAP_SIZE), static_cast<LONG>(SHADOW_MAP_SIZE) };
+		commandList->RSSetViewports(1, &viewport);
+		commandList->RSSetScissorRects(1, &scissorRectangle);
+	}
+
+
+	void RenderingEngine::SetGBufferTarget(RenderContext& renderContext)
+	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
+		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_frameTargets.depthBufferTarget.GetDSVHandle();
+		commandList->OMSetRenderTargets(enGBufferSurface_Num, m_frameTargets.gBufferTarget.GetRTVHandles().data(), FALSE, &dsvHandle);
+		renderContext.SetBackBufferViewport();
+
+		commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+	}
+
+
+	void RenderingEngine::SetSceneTarget(RenderContext& renderContext)
+	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
+		m_frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_frameTargets.sceneTarget.GetRTVHandle();
+		commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
+		renderContext.SetBackBufferViewport();
+
+		// モデルのない所はライティングが描かないため、先に消す
+		commandList->ClearRenderTargetView(rtvHandle, FrameTargets::SCENE_TARGET_CLEAR_COLOR.data(), 0, nullptr);
+	}
+
+
+	void RenderingEngine::SetSceneTargetWithDepth(RenderContext& renderContext)
+	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
+		// ライティングが読んだ深度バッファを、フォワードで書けるようにする
+		m_frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_frameTargets.sceneTarget.GetRTVHandle();
+		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_frameTargets.depthBufferTarget.GetDSVHandle();
+		commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
+		renderContext.SetBackBufferViewport();
+	}
+
+
+	void RenderingEngine::SetOutputTarget(RenderContext& renderContext)
+	{
+		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
+
+		m_frameTargets.outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
+		m_frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
+		// OutputPassが画面の全部を上書きするため、先に消さない
+		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_frameTargets.outputTarget->GetRTVHandle();
+		commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
+		renderContext.SetBackBufferViewport();
 	}
 } // namespace fangEngine::render

@@ -21,7 +21,6 @@
 #include "Core/Memory/Stats/RuntimeHeap.h"
 
 #include "Render/RenderContext.h"
-#include "Render/Scene/FrameTargets.h"
 #include "ImGuiMemory.h"
 
 
@@ -334,15 +333,9 @@ namespace fangEngine::render
 	}
 
 
-	void DebugOverlay::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData&)
+	void DebugOverlay::Render(RenderContext& renderContext, FrameTargets&, const FrameData&)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
-
-		// outputTargetを描き先にする
-		frameTargets.outputTarget->Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		const D3D12_CPU_DESCRIPTOR_HANDLE outputRTVHandle = frameTargets.outputTarget->GetRTVHandle();
-		commandList->OMSetRenderTargets(1, &outputRTVHandle, FALSE, nullptr);
-		renderContext.SetBackBufferViewport();
 
 		// ImGuiのフレームを始める
 		ImGui_ImplDX12_NewFrame();

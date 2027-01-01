@@ -58,18 +58,10 @@ namespace fangEngine::render
 	}
 
 
-	void GBufferPass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
+	void GBufferPass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
-
-		// Gバッファと深度バッファを描き先にし、深度を消す
-		frameTargets.gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		frameTargets.depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_DEPTH_WRITE);
-		const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = frameTargets.depthBufferTarget.GetDSVHandle();
-		commandList->OMSetRenderTargets(enGBufferSurface_Num, frameTargets.gBufferTarget.GetRTVHandles().data(), FALSE, &dsvHandle);
-		renderContext.SetBackBufferViewport();
-		commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 		// ルートシグネチャとヒープをセットする
 		commandList->SetGraphicsRootSignature(m_rootSignature.GetRootSignature());

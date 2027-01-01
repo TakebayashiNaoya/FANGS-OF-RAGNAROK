@@ -79,7 +79,7 @@ namespace fangEngine::render
 		pipelineStateDesc.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
 		pipelineStateDesc.NumRenderTargets                                 = 1;
 		pipelineStateDesc.RTVFormats[0]                                    = FrameTargets::SCENE_TARGET_FORMAT;
-		pipelineStateDesc.DSVFormat                                        = DXGI_FORMAT_UNKNOWN; // 深度を比べないため、DSVは付けない
+		pipelineStateDesc.DSVFormat                                        = DXGI_FORMAT_UNKNOWN; // 深度を比べず、書きもしないため
 		pipelineStateDesc.SampleDesc.Count                                 = 1;
 		m_pipelineState.Initialize(device, pipelineStateDesc);
 
@@ -118,18 +118,12 @@ namespace fangEngine::render
 	}
 
 
-	void DebugLinePass::Render(RenderContext& renderContext, FrameTargets& frameTargets, const FrameData& frameData)
+	void DebugLinePass::Render(RenderContext& renderContext, FrameTargets&, const FrameData& frameData)
 	{
 		if (m_pendingVertices.empty()) return;
 
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 		const UINT frameIndex = renderContext.GetBackBufferIndex();
-
-		// sceneTargetを描き先にする
-		frameTargets.sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
-		const D3D12_CPU_DESCRIPTOR_HANDLE sceneRTVHandle = frameTargets.sceneTarget.GetRTVHandle();
-		commandList->OMSetRenderTargets(1, &sceneRTVHandle, FALSE, nullptr);
-		renderContext.SetBackBufferViewport();
 
 		// 積んだ線を、このフレームの頂点バッファへ写す
 		const UINT vertexCount = static_cast<UINT>(m_pendingVertices.size());
