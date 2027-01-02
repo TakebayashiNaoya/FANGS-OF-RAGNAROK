@@ -260,6 +260,10 @@ namespace fangEngine::render
 			{
 				ImGui::SeparatorText(ToImGuiText(u8"ディスクリプタ"));
 				ImGui::Text(ToImGuiText(u8"配ったSRV: %u / %u"), renderContext.GetDescriptorHeaps().GetSRVCount(), DescriptorHeaps::SRV_MAX_COUNT);
+
+				ImGui::SeparatorText(ToImGuiText(u8"GPU処理"));
+				ImGui::Text(ToImGuiText(u8"全体: %.3f ms (平均 %.3f ms)"), renderContext.GetGpuFrameMilliseconds(), renderContext.GetAverageGpuFrameMilliseconds());
+				ImGui::Text(ToImGuiText(u8"影のパス: %.3f ms (平均 %.3f ms)"), renderContext.GetGpuSectionMilliseconds(enGpuSection_ShadowMap), renderContext.GetAverageGpuSectionMilliseconds(enGpuSection_ShadowMap));
 			}
 			ImGui::End();
 		}

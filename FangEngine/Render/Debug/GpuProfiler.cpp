@@ -15,10 +15,20 @@ namespace fangEngine::render
 
 	namespace
 	{
-		constexpr UINT TIMESTAMP_COUNT_PER_FRAME = 2; // 先頭と末尾
+		constexpr UINT FRAME_TIMESTAMP_COUNT     = 2; // 先頭と末尾
+		constexpr UINT TIMESTAMP_COUNT_PER_FRAME = FRAME_TIMESTAMP_COUNT + enGpuSection_Num * 2; // フレームの2つの後ろに、区間ごとの始めと終わりを並べる
 		constexpr UINT TIMESTAMP_COUNT           = TIMESTAMP_COUNT_PER_FRAME * RenderContext::RENDER_TARGET_COUNT;
 
 		constexpr float MILLISECONDS_PER_SECOND = 1000.0f;
+
+		constexpr std::uint32_t AVERAGE_FRAME_COUNT = 120;
+
+
+		/** @brief 区間の始めの時刻を書く場所 */
+		UINT GetSectionBeginIndex(UINT frameIndex, EnGpuSection section)
+		{
+			return frameIndex * TIMESTAMP_COUNT_PER_FRAME + FRAME_TIMESTAMP_COUNT + static_cast<UINT>(section) * 2;
+		}
 	}
 
 
@@ -35,6 +45,7 @@ namespace fangEngine::render
 	void GpuProfiler::BeginFrame(ID3D12GraphicsCommandList* commandList, UINT frameIndex)
 	{
 		ReadFrameMilliseconds(frameIndex);
+		UpdateAverage();
 
 		// 測る処理の先頭でタイムスタンプを取る
 		commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, frameIndex * TIMESTAMP_COUNT_PER_FRAME);
@@ -56,6 +67,18 @@ namespace fangEngine::render
 			m_readbackBuffer.Get(),
 			sizeof(UINT64) * firstTimestampIndex
 		);
+	}
+
+
+	void GpuProfiler::BeginSection(ID3D12GraphicsCommandList* commandList, UINT frameIndex, EnGpuSection section)
+	{
+		commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, GetSectionBeginIndex(frameIndex, section));
+	}
+
+
+	void GpuProfiler::EndSection(ID3D12GraphicsCommandList* commandList, UINT frameIndex, EnGpuSection section)
+	{
+		commandList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, GetSectionBeginIndex(frameIndex, section) + 1);
 	}
 
 
@@ -105,9 +128,34 @@ namespace fangEngine::render
 			return static_cast<float>(elapsedSeconds * MILLISECONDS_PER_SECOND); // 秒をミリ秒に変換
 		};
 		m_frameMilliseconds = toMilliseconds(timestamps[firstTimestampIndex], timestamps[firstTimestampIndex + 1]);
+		for (UINT section = 0; section < enGpuSection_Num; ++section) {
+			const UINT beginIndex = GetSectionBeginIndex(frameIndex, static_cast<EnGpuSection>(section));
+			m_sectionMilliseconds[section] = toMilliseconds(timestamps[beginIndex], timestamps[beginIndex + 1]);
+		}
 
 		D3D12_RANGE writtenRange{}; // CPUは書いていないため、範囲は空にする
 		m_readbackBuffer.Get()->Unmap(0, &writtenRange);
+	}
+
+
+	void GpuProfiler::UpdateAverage()
+	{
+		m_totalFrameMilliseconds += m_frameMilliseconds;
+		for (UINT section = 0; section < enGpuSection_Num; ++section) {
+			m_totalSectionMilliseconds[section] += m_sectionMilliseconds[section];
+		}
+
+		++m_totalFrameCount;
+		if (m_totalFrameCount < AVERAGE_FRAME_COUNT) return;
+
+		// 平均を替えて、次の120フレームを数え始める
+		m_averageFrameMilliseconds = m_totalFrameMilliseconds / AVERAGE_FRAME_COUNT;
+		for (UINT section = 0; section < enGpuSection_Num; ++section) {
+			m_averageSectionMilliseconds[section] = m_totalSectionMilliseconds[section] / AVERAGE_FRAME_COUNT;
+		}
+		m_totalFrameMilliseconds = 0.0f;
+		m_totalSectionMilliseconds.fill(0.0f);
+		m_totalFrameCount = 0;
 	}
 
 #else
@@ -116,6 +164,8 @@ namespace fangEngine::render
 	void GpuProfiler::Initialize(RenderContext&) {}
 	void GpuProfiler::BeginFrame(ID3D12GraphicsCommandList*, UINT) {}
 	void GpuProfiler::EndFrame(ID3D12GraphicsCommandList*, UINT) {}
+	void GpuProfiler::BeginSection(ID3D12GraphicsCommandList*, UINT, EnGpuSection) {}
+	void GpuProfiler::EndSection(ID3D12GraphicsCommandList*, UINT, EnGpuSection) {}
 
 #endif // FANG_DEBUG_OR_PROFILE
 } // namespace fangEngine::render

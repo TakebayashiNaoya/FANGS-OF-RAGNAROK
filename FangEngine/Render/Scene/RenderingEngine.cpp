@@ -126,8 +126,10 @@ namespace fangEngine::render
 		const D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress = m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex);
 
 		// 影を落とす物を、太陽から見た深度としてシャドウマップに描く。
+		renderContext.BeginGpuSection(enGpuSection_ShadowMap);
 		SetShadowMapTarget(renderContext);
 		m_shadowMapPass.Render(renderContext, m_shadowMapTarget, renderScene, m_modelDrawer);
+		renderContext.EndGpuSection(enGpuSection_ShadowMap);
 
 		// ディファードで描きたい物を、Gバッファと深度バッファに描く。
 		SetGBufferTarget(renderContext);

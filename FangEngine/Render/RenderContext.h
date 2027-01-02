@@ -58,6 +58,10 @@ namespace fangEngine::render
 		bool BeginFrame();
 		bool EndFrame();
 
+		/** @brief GPUの処理時間を測る区間の始めと終わり */
+		inline void BeginGpuSection(EnGpuSection section) { m_gpuProfiler.BeginSection(m_commandList.Get(), m_backBufferIndex, section); }
+		inline void EndGpuSection(EnGpuSection section) { m_gpuProfiler.EndSection(m_commandList.Get(), m_backBufferIndex, section); }
+
 
 		//=====================================//
 		// 2か所以上から呼ぶ関数群
@@ -111,6 +115,10 @@ namespace fangEngine::render
 		inline float GetCpuFrameMilliseconds() const { return m_cpuProfiler.GetFrameMilliseconds(); }
 		/** @brief GPUの処理時間 */
 		inline float GetGpuFrameMilliseconds() const { return m_gpuProfiler.GetFrameMilliseconds(); }
+		inline float GetGpuSectionMilliseconds(EnGpuSection section) const { return m_gpuProfiler.GetSectionMilliseconds(section); }
+		/** @brief GPUの処理時間の、120フレームの平均 */
+		inline float GetAverageGpuFrameMilliseconds() const { return m_gpuProfiler.GetAverageFrameMilliseconds(); }
+		inline float GetAverageGpuSectionMilliseconds(EnGpuSection section) const { return m_gpuProfiler.GetAverageSectionMilliseconds(section); }
 
 
 	private:
