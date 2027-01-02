@@ -1,11 +1,12 @@
 /**
  * @file DeferredLightingPixelShader.hlsl
- * @brief Gバッファと深度を読み、ライトを当てるピクセルシェーダー
+ * @brief Gバッファと深度とシャドウマップを読み、ライトを当てるピクセルシェーダー
  */
 #include "ColorSpace.hlsli"
 #include "GBuffer.hlsli"
 #include "Lighting.hlsli"
 #include "PositionReconstruction.hlsli"
+#include "Shadow.hlsli"
 
 // FullScreenVertexShader.hlslが出す並びと同じにする
 struct VertexOutput
@@ -37,6 +38,7 @@ float4 main(VertexOutput input) : SV_TARGET
 	surface.roughness = max(surface.roughness, MIN_ROUGHNESS);
 
 	float3 worldPosition = ReconstructWorldPosition(input.uv, depth, inverseViewProjection);
-	float3 color         = CalculateLighting(surface, worldPosition);
+	float  shadowRate    = CalculateShadowRate(worldPosition, surface.normal, -lightDirection, length(cameraPosition - worldPosition));
+	float3 color         = CalculateLighting(surface, worldPosition, shadowRate);
 	return float4(LinearToSrgb(color), 1.0f);
 }

@@ -162,6 +162,7 @@ namespace fangEngine::render
 
 		ShadowConstants shadowConstants{};
 		float normalOffsets[MAX_SHADOW_CASCADE_COUNT]{};
+		float lightOffsets[MAX_SHADOW_CASCADE_COUNT]{};
 		float nearDistance = camera.nearClip;
 		for (std::uint32_t cascadeIndex = 0; cascadeIndex < SHADOW_CASCADE_COUNT; ++cascadeIndex) {
 			// 区間を囲む球を、カメラの前の向きに置く
@@ -172,10 +173,12 @@ namespace fangEngine::render
 			m_lightViewProjections[cascadeIndex] = lightViewProjection.viewProjection;
 			shadowConstants.lightViewProjections[cascadeIndex] = lightViewProjection.viewProjection;
 			normalOffsets[cascadeIndex] = m_settings.normalOffsetTexels * lightViewProjection.texelWorldSize;
+			lightOffsets[cascadeIndex] = m_settings.lightOffsetTexels * lightViewProjection.texelWorldSize;
 			nearDistance = farDistances[cascadeIndex];
 		}
 
 		shadowConstants.normalOffsets = core::Vector4{ normalOffsets[0], normalOffsets[1], normalOffsets[2], normalOffsets[3] };
+		shadowConstants.lightOffsets = core::Vector4{ lightOffsets[0], lightOffsets[1], lightOffsets[2], lightOffsets[3] };
 		shadowConstants.cascadeCount = m_settings.isEnabled ? SHADOW_CASCADE_COUNT : 0;
 		shadowConstants.shadowFilter = static_cast<std::uint32_t>(m_settings.filter);
 		shadowConstants.shadowMapTexelSize = 1.0f / static_cast<float>(SHADOW_MAP_SIZE);

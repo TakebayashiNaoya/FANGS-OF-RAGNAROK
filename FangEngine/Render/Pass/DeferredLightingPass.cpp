@@ -25,10 +25,12 @@ namespace fangEngine::render
 		{
 			enRootParameter_InverseViewProjection,	// b0：逆ビュー射影行列
 			enRootParameter_LightConstants,			// b2：シーンのライト
+			enRootParameter_ShadowConstants,		// b3：影の行列と設定
 			enRootParameter_GBuffer0,				// t0：Gバッファの1枚目
 			enRootParameter_GBuffer1,				// t1：Gバッファの2枚目
 			enRootParameter_GBuffer2,				// t2：Gバッファの3枚目
 			enRootParameter_Depth,					// t3：深度
+			enRootParameter_ShadowMap,				// t4：シャドウマップ
 			enRootParameter_Num
 		};
 
@@ -48,7 +50,7 @@ namespace fangEngine::render
 		m_pixelShader.Load(PIXEL_SHADER_FILE_NAME);
 
 		// ルートシグネチャを作る
-		// t0〜t3を1つずつ読む設定を作る
+		// t0〜t4を1つずつ読む設定を作る
 		D3D12_DESCRIPTOR_RANGE textureDescriptorRanges[TEXTURE_COUNT]{};
 		for (UINT index = 0; index < TEXTURE_COUNT; ++index)
 		{
@@ -68,6 +70,9 @@ namespace fangEngine::render
 		rootParameters[enRootParameter_LightConstants].ParameterType             = D3D12_ROOT_PARAMETER_TYPE_CBV;
 		rootParameters[enRootParameter_LightConstants].Descriptor.ShaderRegister = 2;
 		rootParameters[enRootParameter_LightConstants].ShaderVisibility          = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[enRootParameter_ShadowConstants].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+		rootParameters[enRootParameter_ShadowConstants].Descriptor.ShaderRegister = 3;
+		rootParameters[enRootParameter_ShadowConstants].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 		for (UINT index = 0; index < TEXTURE_COUNT; ++index)
 		{
 			D3D12_ROOT_PARAMETER& rootParameter = rootParameters[enRootParameter_GBuffer0 + index];
@@ -77,10 +82,27 @@ namespace fangEngine::render
 			rootParameter.ShaderVisibility                    = D3D12_SHADER_VISIBILITY_PIXEL;
 		}
 
-		// 読むのはピクセルの位置ちょうどのため、サンプラーは使わない
+		// シャドウマップの深度と比べるサンプラーを作る
+		// Gバッファと深度は、ピクセルの位置ちょうどを読むため、サンプラーを使わない。
+		D3D12_STATIC_SAMPLER_DESC staticSamplerDescs[2]{};
+		for (UINT index = 0; index < _countof(staticSamplerDescs); ++index) {
+			staticSamplerDescs[index].AddressU = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
+			staticSamplerDescs[index].AddressV = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
+			staticSamplerDescs[index].AddressW = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
+			staticSamplerDescs[index].ComparisonFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+			staticSamplerDescs[index].BorderColor = D3D12_STATIC_BORDER_COLOR_OPAQUE_WHITE; // 範囲の外は影にしない
+			staticSamplerDescs[index].MaxLOD = D3D12_FLOAT32_MAX;
+			staticSamplerDescs[index].ShaderRegister = index;
+			staticSamplerDescs[index].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		}
+		staticSamplerDescs[0].Filter = D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT; // s0：PCFで使う
+		staticSamplerDescs[1].Filter = D3D12_FILTER_COMPARISON_MIN_MAG_MIP_POINT; // s1：PCFなしで使う
+
 		D3D12_ROOT_SIGNATURE_DESC rootSignatureDesc{};
 		rootSignatureDesc.NumParameters = _countof(rootParameters);
 		rootSignatureDesc.pParameters   = rootParameters;
+		rootSignatureDesc.NumStaticSamplers = _countof(staticSamplerDescs);
+		rootSignatureDesc.pStaticSamplers = staticSamplerDescs;
 		m_rootSignature.Initialize(device, rootSignatureDesc);
 
 		// パイプラインステートを作る
@@ -104,7 +126,7 @@ namespace fangEngine::render
 	}
 
 
-	void DeferredLightingPass::Render(RenderContext& renderContext, const GBufferTarget& gBufferTarget, const DepthTarget& depthBufferTarget, const RenderView& renderView, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress)
+	void DeferredLightingPass::Render(RenderContext& renderContext, const GBufferTarget& gBufferTarget, const DepthTarget& depthBufferTarget, const DepthTarget& shadowMapTarget, const RenderView& renderView, D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress, D3D12_GPU_VIRTUAL_ADDRESS shadowConstantBufferAddress)
 	{
 		ID3D12GraphicsCommandList* commandList = renderContext.GetCommandList();
 
@@ -119,11 +141,13 @@ namespace fangEngine::render
 		// 定数とテクスチャをセットする
 		commandList->SetGraphicsRoot32BitConstants(enRootParameter_InverseViewProjection, INVERSE_VIEW_PROJECTION_VALUE_COUNT, &renderView.GetInverseViewProjection().elements, 0);
 		commandList->SetGraphicsRootConstantBufferView(enRootParameter_LightConstants, lightConstantBufferAddress);
+		commandList->SetGraphicsRootConstantBufferView(enRootParameter_ShadowConstants, shadowConstantBufferAddress);
 		for (UINT index = 0; index < enGBufferSurface_Num; ++index)
 		{
 			commandList->SetGraphicsRootDescriptorTable(enRootParameter_GBuffer0 + index, gBufferTarget.GetSRVHandle(static_cast<EnGBufferSurface>(index)));
 		}
 		commandList->SetGraphicsRootDescriptorTable(enRootParameter_Depth, depthBufferTarget.GetSRVHandle());
+		commandList->SetGraphicsRootDescriptorTable(enRootParameter_ShadowMap, shadowMapTarget.GetSRVHandle());
 
 		// 描く
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
