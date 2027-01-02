@@ -79,8 +79,8 @@ namespace fangEngine::render
 		float                               m_averageFrameMilliseconds = 0.0f;
 		std::array<float, enGpuSection_Num> m_averageSectionMilliseconds{};
 
-		float                               m_totalFrameMilliseconds = 0.0f; // 平均を出すために足している途中の値
+		float                               m_totalFrameMilliseconds   = 0.0f; // 平均を出すために足している途中の値
 		std::array<float, enGpuSection_Num> m_totalSectionMilliseconds{};
-		std::uint32_t                       m_totalFrameCount = 0;
+		std::uint32_t                       m_totalFrameCount          = 0;
 	};
 } // namespace fangEngine::render

@@ -52,19 +52,18 @@ float CalculateBlendWeight(float edgeDistance, float filterWidth, float blendBan
  */
 float BlendCascadeRates(float rates[MAX_SHADOW_CASCADE_COUNT], float weights[MAX_SHADOW_CASCADE_COUNT])
 {
-	// 帯が重なっても切り替わる所で値が飛ばないよう、粗い方から順に混ぜる
-	float blendedRate = 1.0f;
-	bool  hasCoarser  = false;
-	for (int i = MAX_SHADOW_CASCADE_COUNT - 1; i >= 0; --i)
+	// 細かい方から順に、残っている分を重みで配る
+	float totalRate   = 0.0f;
+	float totalWeight = 0.0f;
+	for (int i = 0; i < MAX_SHADOW_CASCADE_COUNT; ++i)
 	{
-		if (weights[i] > 0.0f)
-		{
-			// 混ぜる相手がなければ、そのまま使う
-			blendedRate = hasCoarser ? lerp(blendedRate, rates[i], weights[i]) : rates[i];
-			hasCoarser  = true;
-		}
+		float weight = (1.0f - totalWeight) * weights[i];
+		totalRate += rates[i] * weight;
+		totalWeight += weight;
 	}
-	return blendedRate;
+
+	// 写し始めと写し終わりで値が飛ばないよう、配った合計で割る。どれも写していなければ影なしにする
+	return totalWeight > 0.0f ? totalRate / totalWeight : 1.0f;
 }
 
 /**
