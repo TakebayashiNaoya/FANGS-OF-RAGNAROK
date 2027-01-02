@@ -59,7 +59,6 @@ namespace fangEngine::render
 		 */
 		void Render(RenderContext& renderContext, const DepthTarget& shadowMapTarget, const RenderScene& renderScene, const ModelDrawer& modelDrawer);
 
-		inline ShadowSettings& GetSettings() { return m_settings; }
 		inline D3D12_GPU_VIRTUAL_ADDRESS GetConstantBufferAddress(const RenderContext& renderContext) const { return m_constantBuffer.GetGpuVirtualAddress(renderContext.GetBackBufferIndex()); }
 
 
@@ -81,7 +80,7 @@ namespace fangEngine::render
 		RootSignature					m_rootSignature;
 		PipelineStates					m_pipelineStates;
 		ConstantBuffer<ShadowConstants>	m_constantBuffer;									// ライティングへ渡す影の定数
-		ShadowSettings					m_settings;											// 窓で替える設定
+		ShadowSettings					m_settings;											// 影の設定。値はShadowSettings.hで替える
 		core::Matrix					m_lightViewProjections[MAX_SHADOW_CASCADE_COUNT]{};	// カスケードごとに頂点シェーダーへ渡す行列
 	};
 } // namespace fangEngine::render

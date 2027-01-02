@@ -29,8 +29,7 @@ namespace fangEngine::render
 		float			blendBandRatio;									// つなぎ目の帯の幅。球の半径に対する割合
 		float			shadowFadeStartDistance;						// 影を薄くし始める、カメラからの距離
 		float			shadowDistance;
-		std::uint32_t	isCascadeColorVisible;
-		float			padding;
+		float			padding[2];
 	};
 	static_assert(sizeof(ShadowConstants) == 320);
 	static_assert(offsetof(ShadowConstants, normalOffsets) == 256);

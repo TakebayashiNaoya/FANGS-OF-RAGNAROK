@@ -185,7 +185,6 @@ namespace fangEngine::render
 		shadowConstants.blendBandRatio = m_settings.blendBandRatio;
 		shadowConstants.shadowFadeStartDistance = m_settings.shadowDistance * SHADOW_FADE_START_RATE;
 		shadowConstants.shadowDistance = m_settings.shadowDistance;
-		shadowConstants.isCascadeColorVisible = m_settings.isCascadeColorVisible ? 1 : 0;
 		m_constantBuffer.Copy(renderContext.GetBackBufferIndex(), shadowConstants);
 	}
 

@@ -1,6 +1,6 @@
 ﻿/**
  * @file ShadowSettings.h
- * @brief 影の設定。定数は作り直しが要る物、構造体は窓で毎フレーム替えられる物
+ * @brief 影の設定。値を替えるときは、ここを書き換えてビルドし直す
  */
 #pragma once
 #include <cstdint>
@@ -9,7 +9,7 @@
 
 namespace fangEngine::render
 {
-	// リソースかPSOに焼き込むため、書き換えてビルドし直して比べる。
+	// 作るときにリソースかPSOへ焼き込む値
 	constexpr std::uint32_t	MAX_SHADOW_CASCADE_COUNT	= 4;
 	constexpr std::uint32_t	SHADOW_CASCADE_COUNT		= 3;
 	constexpr std::uint32_t	SHADOW_MAP_SIZE				= 2048;
@@ -30,7 +30,7 @@ namespace fangEngine::render
 
 
 	/**
-	 * @brief 窓で替える影の設定
+	 * @brief 影のパスが毎フレーム読む設定
 	 */
 	struct ShadowSettings
 	{
@@ -41,6 +41,5 @@ namespace fangEngine::render
 		float			normalOffsetTexels		= 1.0f;		// 法線の向きへずらす量。テクセルの数
 		float			lightOffsetTexels		= 0.05f;	// ライトの向きへずらす量。テクセルの数
 		float			shadowDistance			= 50.0f;	// 影の距離（m）
-		bool			isCascadeColorVisible	= false;
 	};
 } // namespace fangEngine::render

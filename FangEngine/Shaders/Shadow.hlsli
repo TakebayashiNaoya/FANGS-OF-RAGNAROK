@@ -19,7 +19,6 @@ cbuffer ShadowConstants : register(b3)
 	float              blendBandRatio;          // つなぎ目の帯の幅。球の半径に対する割合
 	float              shadowFadeStartDistance; // 影を薄くし始める、カメラからの距離
 	float              shadowDistance;
-	uint               isCascadeColorVisible;
 };
 
 Texture2DArray<float> shadowMap : register(t4);
