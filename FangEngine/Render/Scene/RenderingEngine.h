@@ -65,7 +65,7 @@ namespace fangEngine::render
 		void SetShadowMapTarget(RenderContext& renderContext);
 		/** @brief Gバッファと深度バッファを描き先にし、深度を消す */
 		void SetGBufferTarget(RenderContext& renderContext);
-		/** @brief sceneTargetを描き先にして消し、Gバッファと深度バッファを読めるようにする */
+		/** @brief sceneTargetを描き先にして消し、Gバッファと深度バッファとシャドウマップを読めるようにする */
 		void SetSceneTarget(RenderContext& renderContext);
 		/** @brief sceneTargetと深度バッファを描き先にする */
 		void SetSceneTargetWithDepth(RenderContext& renderContext);

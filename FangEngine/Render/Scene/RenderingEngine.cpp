@@ -126,16 +126,18 @@ namespace fangEngine::render
 		const D3D12_GPU_VIRTUAL_ADDRESS lightConstantBufferAddress = m_lightConstantBuffer.GetGpuVirtualAddress(frameIndex);
 
 		// 影を落とす物を、太陽から見た深度としてシャドウマップに描く。
+		renderContext.BeginGpuSection(enGpuSection_ShadowMap);
 		SetShadowMapTarget(renderContext);
 		m_shadowMapPass.Render(renderContext, m_shadowMapTarget, renderScene, m_modelDrawer);
+		renderContext.EndGpuSection(enGpuSection_ShadowMap);
 
 		// ディファードで描きたい物を、Gバッファと深度バッファに描く。
 		SetGBufferTarget(renderContext);
 		m_gBufferPass.Render(renderContext, renderScene, m_modelDrawer);
 
-		// Gバッファと深度バッファを読んで、sceneTargetにライティングの結果を書く。
+		// Gバッファと深度バッファとシャドウマップを読んで、sceneTargetにライティングの結果を書く。
 		SetSceneTarget(renderContext);
-		m_deferredLightingPass.Render(renderContext, m_gBufferTarget, m_depthBufferTarget, renderView, lightConstantBufferAddress);
+		m_deferredLightingPass.Render(renderContext, m_gBufferTarget, m_depthBufferTarget, m_shadowMapTarget, renderView, lightConstantBufferAddress, m_shadowMapPass.GetConstantBufferAddress(renderContext));
 
 		// 深度バッファも描き先に足し、sceneTargetにフォワードの物と当たり判定の線を重ねる。
 		SetSceneTargetWithDepth(renderContext);
@@ -191,6 +193,7 @@ namespace fangEngine::render
 		m_sceneTarget.Transition(commandList, D3D12_RESOURCE_STATE_RENDER_TARGET);
 		m_gBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 		m_depthBufferTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		m_shadowMapTarget.Transition(commandList, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
 		const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_sceneTarget.GetRTVHandle();
 		commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);

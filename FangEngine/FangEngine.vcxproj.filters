@@ -793,6 +793,12 @@
     <None Include="Shaders\ShadowMap.hlsli">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Shaders\Shadow.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\ShadowProjection.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\ThirdParty\SDL3\lib\x64\SDL3.dll">

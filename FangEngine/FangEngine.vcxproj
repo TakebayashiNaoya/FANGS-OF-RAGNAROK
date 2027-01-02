@@ -277,7 +277,9 @@
     <None Include="Shaders\Material.hlsli" />
     <None Include="Shaders\ModelSurface.hlsli" />
     <None Include="Shaders\PositionReconstruction.hlsli" />
+    <None Include="Shaders\Shadow.hlsli" />
     <None Include="Shaders\ShadowMap.hlsli" />
+    <None Include="Shaders\ShadowProjection.hlsli" />
     <None Include="Shaders\Skinning.hlsli" />
   </ItemGroup>
   <ItemGroup>

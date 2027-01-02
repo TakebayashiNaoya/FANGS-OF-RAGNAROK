@@ -3,6 +3,7 @@
  * @brief カスケードの分け方と、ライトのビュー射影行列を作る計算
  */
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -65,6 +66,33 @@ namespace fangEngine::render
 		const float centerDistance = (farDistance + nearDistance) * (1.0f + spreadSquared) * 0.5f;
 		const float alongDistance = farDistance - centerDistance;
 		return FrustumSphere{ centerDistance, std::sqrt(alongDistance * alongDistance + farDistance * farDistance * spreadSquared) };
+	}
+
+
+	/**
+	 * @brief カメラの近くで、1枚目だけを使う距離
+	 */
+	struct NearBlendRange
+	{
+		float	startDistance;	// ここまでは1枚目だけを使う。
+		float	endDistance;	// ここで帯の重みへ移し終える。
+	};
+
+
+	/**
+	 * @brief カメラの近くで1枚目だけを使う距離を返す
+	 * @param bandWidth 1枚目の帯の幅（m）
+	 * @param farDistance 1枚目の区間の奥の距離
+	 */
+	inline NearBlendRange CalculateNearBlendRange(float bandWidth, float farDistance, float verticalFieldOfView, float aspectRatio)
+	{
+		// 画面の隅へ向かう視線は帯を斜めに横切るため、中央から隅までの角度のコサインで割る。
+		const float tangent = std::tan(verticalFieldOfView * 0.5f);
+		const float inverseCosine = std::sqrt(1.0f + (1.0f + aspectRatio * aspectRatio) * tangent * tangent);
+
+		// 区間の奥より先は1枚目に写っていない所があるため、奥までに移し終える。
+		const float endDistance = std::min(bandWidth * inverseCosine + bandWidth, farDistance);
+		return NearBlendRange{ endDistance - bandWidth, endDistance };
 	}
 
 

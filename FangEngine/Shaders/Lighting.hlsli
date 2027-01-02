@@ -47,8 +47,9 @@ float3 CalculateLightContribution(Surface surface, float3 toCamera, float3 toLig
 
 /**
  * @brief 平行光、点光源、環境光を当てた線形の色を出す
+ * @param directionLightRate 平行光が届く割合（0～1）。影の中は0
  */
-float3 CalculateLighting(Surface surface, float3 worldPosition)
+float3 CalculateLighting(Surface surface, float3 worldPosition, float directionLightRate)
 {
 	float3 toCamera = normalize(cameraPosition - worldPosition);
 
@@ -57,7 +58,7 @@ float3 CalculateLighting(Surface surface, float3 worldPosition)
 	float3 color = ambientLightColor * surface.baseColor;
 
 	// 平行光
-	color += CalculateLightContribution(surface, toCamera, -lightDirection) * directionLightColor;
+	color += CalculateLightContribution(surface, toCamera, -lightDirection) * directionLightColor * directionLightRate;
 
 	// 点光源
 	for (uint pointLightIndex = 0; pointLightIndex < pointLightCount; ++pointLightIndex)
