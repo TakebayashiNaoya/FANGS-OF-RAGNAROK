@@ -37,7 +37,7 @@ namespace fangEngine::render
 		bool			isEnabled				= true;
 		float			logarithmicSplitRatio	= 0.5f;		// 0で等間隔、1で対数
 		ShadowFilter	filter					= ShadowFilter::Pcf3x3;
-		float			blendBandRatio			= 0.1f;		// つなぎ目の帯の幅。球の半径に対する割合
+		float			blendBandRatio			= 0.3f;		// つなぎ目の帯の幅。球の半径に対する割合
 		float			normalOffsetTexels		= 1.0f;		// 法線の向きへずらす量。テクセルの数
 		float			lightOffsetTexels		= 0.05f;	// ライトの向きへずらす量。テクセルの数
 		float			shadowDistance			= 50.0f;	// 影の距離（m）

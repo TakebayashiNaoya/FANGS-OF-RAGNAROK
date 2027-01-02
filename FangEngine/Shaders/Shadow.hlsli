@@ -7,9 +7,6 @@
 
 #include "ShadowProjection.hlsli"
 
-// ShadowSettings.hのMAX_SHADOW_CASCADE_COUNTと同じにする
-#define MAX_SHADOW_CASCADE_COUNT 4
-
 // ShadowConstants.hと同じ並びにする
 cbuffer ShadowConstants : register(b3)
 {
@@ -19,8 +16,8 @@ cbuffer ShadowConstants : register(b3)
 	uint               cascadeCount;  // 0なら影を付けない
 	uint               shadowFilter;  // PCFで読む半径（テクセル）。0なら1回だけ読む
 	float              shadowMapTexelSize;
-	float              blendBandRatio;
-	float              shadowFadeStartDistance;
+	float              blendBandRatio;          // つなぎ目の帯の幅。球の半径に対する割合
+	float              shadowFadeStartDistance; // 影を薄くし始める、カメラからの距離
 	float              shadowDistance;
 	uint               isCascadeColorVisible;
 };
@@ -71,23 +68,29 @@ float CalculateShadowRate(float3 worldPosition, float3 normal, float3 toLight, f
 	float normalOffsetRate = saturate(1.0f - dot(normal, toLight));
 
 	// 影の距離より遠い所は、読まずに影なしにする
-	float rate  = 1.0f;
-	uint  count = distanceFromCamera < shadowDistance ? cascadeCount : 0;
+	uint  count                             = distanceFromCamera < shadowDistance ? cascadeCount : 0;
+	float rates[MAX_SHADOW_CASCADE_COUNT]   = {1.0f, 1.0f, 1.0f, 1.0f};
+	float weights[MAX_SHADOW_CASCADE_COUNT] = {0.0f, 0.0f, 0.0f, 0.0f};
 
-	// 細かい順に試し、写す範囲に入った最初のカスケードを読む
+	// 細かい順に読み、つなぎ目の帯の中なら次のカスケードも読む
 	for (uint cascadeIndex = 0; cascadeIndex < count; ++cascadeIndex)
 	{
 		// 法線の向きのずらしは、ライトを正面から受ける面で0になるため、ライトの向きへいつも少しずらす
 		float3 offsetPosition = worldPosition + normal * (normalOffsets[cascadeIndex] * normalOffsetRate) + toLight * lightOffsets[cascadeIndex];
 		float3 shadowPosition = ProjectToShadowMap(offsetPosition, lightViewProjections[cascadeIndex]);
-		if (CalculateEdgeDistance(shadowPosition) > filterWidth)
+
+		float weight = CalculateBlendWeight(CalculateEdgeDistance(shadowPosition), filterWidth, blendBandRatio);
+		if (weight > 0.0f)
 		{
-			rate = SampleShadowMap(shadowPosition, cascadeIndex);
-			break;
+			rates[cascadeIndex]   = SampleShadowMap(shadowPosition, cascadeIndex);
+			weights[cascadeIndex] = weight;
 		}
+		if (weight >= 1.0f) break;
 	}
 
-	return rate;
+	// 影の距離でいきなり消えないよう、手前から薄くする
+	float fade = CalculateShadowFade(distanceFromCamera, shadowFadeStartDistance, shadowDistance);
+	return lerp(1.0f, BlendCascadeRates(rates, weights), fade);
 }
 
 #endif // SHADOW_HLSLI
