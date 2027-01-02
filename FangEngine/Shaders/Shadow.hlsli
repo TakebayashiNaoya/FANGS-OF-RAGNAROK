@@ -19,6 +19,8 @@ cbuffer ShadowConstants : register(b3)
 	float              blendBandRatio;          // つなぎ目の帯の幅。球の半径に対する割合
 	float              shadowFadeStartDistance; // 影を薄くし始める、カメラからの距離
 	float              shadowDistance;
+	float              nearBlendStartDistance; // カメラからこの距離までは、1枚目だけを使う
+	float              nearBlendEndDistance;   // 1枚目だけの所から、帯の重みへ移し終える距離
 };
 
 Texture2DArray<float> shadowMap : register(t4);
@@ -79,6 +81,10 @@ float CalculateShadowRate(float3 worldPosition, float3 normal, float3 toLight, f
 		float3 shadowPosition = ProjectToShadowMap(offsetPosition, lightViewProjections[cascadeIndex]);
 
 		float weight = CalculateBlendWeight(CalculateEdgeDistance(shadowPosition), filterWidth, blendBandRatio);
+		if (cascadeIndex == 0)
+		{
+			weight = CalculateNearWeight(weight, distanceFromCamera, nearBlendStartDistance, nearBlendEndDistance);
+		}
 		if (weight > 0.0f)
 		{
 			rates[cascadeIndex]   = SampleShadowMap(shadowPosition, cascadeIndex);

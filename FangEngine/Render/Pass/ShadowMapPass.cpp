@@ -175,6 +175,13 @@ namespace fangEngine::render
 			normalOffsets[cascadeIndex] = m_settings.normalOffsetTexels * lightViewProjection.texelWorldSize;
 			lightOffsets[cascadeIndex] = m_settings.lightOffsetTexels * lightViewProjection.texelWorldSize;
 			nearDistance = farDistances[cascadeIndex];
+
+			// カメラの近くは1枚目だけを使う
+			if (cascadeIndex == 0) {
+				const NearBlendRange nearBlendRange = CalculateNearBlendRange(m_settings.blendBandRatio * sphere.radius, farDistances[0], camera.verticalFieldOfView, renderView.GetAspectRatio());
+				shadowConstants.nearBlendStartDistance = nearBlendRange.startDistance;
+				shadowConstants.nearBlendEndDistance = nearBlendRange.endDistance;
+			}
 		}
 
 		shadowConstants.normalOffsets = core::Vector4{ normalOffsets[0], normalOffsets[1], normalOffsets[2], normalOffsets[3] };

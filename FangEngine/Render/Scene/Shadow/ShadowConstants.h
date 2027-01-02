@@ -29,7 +29,8 @@ namespace fangEngine::render
 		float			blendBandRatio;									// つなぎ目の帯の幅。球の半径に対する割合
 		float			shadowFadeStartDistance;						// 影を薄くし始める、カメラからの距離
 		float			shadowDistance;
-		float			padding[2];
+		float			nearBlendStartDistance;							// カメラからこの距離までは、1枚目だけを使う。
+		float			nearBlendEndDistance;							// 1枚目だけの所から、帯の重みへ移し終える距離
 	};
 	static_assert(sizeof(ShadowConstants) == 320);
 	static_assert(offsetof(ShadowConstants, normalOffsets) == 256);

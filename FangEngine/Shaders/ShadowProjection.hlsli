@@ -48,6 +48,16 @@ float CalculateBlendWeight(float edgeDistance, float filterWidth, float blendBan
 }
 
 /**
+ * @brief 1枚目の重みを、カメラの近くで1に上げる。離れるにつれて元の重みへ戻す
+ */
+float CalculateNearWeight(float weight, float distanceFromCamera, float startDistance, float endDistance)
+{
+	// カメラが1枚目の端の帯に入っても、足元に粗い影を混ぜないため
+	float nearWeight = 1.0f - saturate((distanceFromCamera - startDistance) / (endDistance - startDistance));
+	return max(weight, nearWeight);
+}
+
+/**
  * @brief カスケードごとに読んだ割合を、重みで1つに混ぜる。重みが0のカスケードは使わない
  */
 float BlendCascadeRates(float rates[MAX_SHADOW_CASCADE_COUNT], float weights[MAX_SHADOW_CASCADE_COUNT])
